@@ -1228,6 +1228,60 @@ const VhsWorn = ({ card }: EffectProps) => (
 );
 
 /**
+ * Lumières de boum : salle de fête sombre balayée par un projecteur rotatif à 4 têtes, copiée image par
+ * image d'une vraie vidéo (« Disco - rotating lights and flashing torch », Wikimedia Commons, regardée
+ * seulement). Taches colorées qui filent du projecteur (hors champ, en haut) vers l'extérieur en
+ * s'allongeant, une toutes les 0,2 s ; éclat en étoile de temps en temps. Carte immobile.
+ */
+const PartyLights = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-boum">
+    <div className="tcg-vfx-boum-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-boum-taches">
+      {Array.from({ length: 12 }, (_, i) => (
+        <div key={i} className="tcg-vfx-boum-rayon">
+          <i />
+        </div>
+      ))}
+    </div>
+    <div className="tcg-vfx-boum-eclat" />
+  </div>
+);
+
+/**
+ * Gyrophare : l'illustration éclairée de nuit par la rampe à LED d'une voiture de police toute proche,
+ * copiée d'une vraie vidéo (« Jones Bouldevard and Coppper Crest Dr. Car Accident », Wikimedia Commons,
+ * regardée et mesurée seulement). Lueur rouge d'un côté, bleue de l'autre, dont l'opacité suit image
+ * par image le rouge et le bleu relevés (double éclat rouge puis éclat bleu, cycles de 0,4 s). Carte
+ * immobile.
+ */
+const PoliceLights = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-gyro">
+    <div className="tcg-vfx-gyro-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-gyro-rouge" />
+    <div className="tcg-vfx-gyro-bleu" />
+  </div>
+);
+
+/**
+ * Vieux tableau : l'illustration devenue une vieille toile de musée, copiée de détails de vrais tableaux
+ * du XVIIIe (Wikimedia Commons, regardés seulement) : vernis jauni, craquelure fine surtout horizontale
+ * (trait sombre et liseré clair), bords encrassés, reflet de la lampe. Matière fixe. Carte immobile.
+ */
+const OldPainting = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-tableau">
+    <div className="tcg-vfx-tableau-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-tableau-vernis" />
+    <div className="tcg-vfx-tableau-craquelure" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1359,6 +1413,9 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   lueurfeu: { render: Firelight },
   vhs: { render: Vhs },
   vhsusee: { render: VhsWorn },
+  boum: { render: PartyLights },
+  gyrophare: { render: PoliceLights },
+  vieuxtableau: { render: OldPainting },
 };
 
 /**
