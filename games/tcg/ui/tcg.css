@@ -5953,187 +5953,48 @@ body:has(.tcg-opening, .tcg-still)::before {
   }
 }
 
-/* nuagepet : un nuage de pet qui sort, gonfle, dérive et se dissipe. Mouvement copié d'une vraie
-   bouffée expirée (« Girl Smiles, Inhales and Exhales the Smoke of an Electronic Cigarette. Black
-   Background », YouTube, chaîne Stock City, https://www.youtube.com/watch?v=dokMKMfl90U : regardée et
-   mesurée seulement, rien repris). Relevé à 30 i/s : jet de 2,3 s où la surface du nuage est multipliée
-   par ~5 et son éclat monte au maximum, puis le nuage gonfle encore (surface × 7,7 en 4,6 s, donc la
-   taille croît comme la racine du temps), son bord avance vite au début (~9 % de la largeur par
-   seconde) puis ralentit, et son éclat retombe de moitié en ~2,7 s en se diluant. Ici : trois bouffées
-   vertes (texture de nuage bosselée) sortent d'un point à droite du milieu, filent vers la gauche en
-   montant un peu, gonflent et pâlissent selon ce relevé ; une bouffée toutes les 8 s. Différent de la
-   fumée verte (fumée continue qui monte du bas). Carte immobile. */
+/* nuagepet : un pet de gaz vert qui sort d'un point, s'enroule, s'étire, se déchire et se dissipe.
+   Modèle : une vraie bouffée expirée (« Girl Smiles, Inhales and Exhales the Smoke of an Electronic
+   Cigarette. Black Background », YouTube, chaîne Stock City, https://www.youtube.com/watch?v=dokMKMfl90U :
+   regardée image par image et mesurée seulement, rien repris). Relevé : le jet sort ~2 s, sa tête
+   s'enroule en champignon (deux tourbillons), la tige s'étire en filet, puis le nuage se déchire en
+   lambeaux et se dilue en voile ; son éclat retombe de moitié en ~2,7 s. Ici : planche de 73 vues
+   (12 i/s, 6 s) tirée d'une simulation de gaz (fluide 2D, tourbillons entretenus, turbulence qui
+   le déchire), puis 2 s sans rien ; une bouffée par source (origine, direction, taille : fiche
+   admin ; sans réglage, une source à droite du milieu qui file vers la gauche). Carte immobile. */
 .tcg-vfx-nuagepet {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-.tcg-vfx-nuagepet-tete,
-.tcg-vfx-nuagepet-corps,
-.tcg-vfx-nuagepet-queue {
+.tcg-vfx-nuagepet-gaz {
   position: absolute;
-  left: 62%;
-  top: 56%;
-  width: 46%;
+  left: var(--sx, 60%);
+  top: var(--sy, 56%);
+  width: calc(60% * var(--ss, 1));
   aspect-ratio: 1;
-  margin: -23% 0 0 -23%;
-  background: url("/tcg/nuagepet.png") center / contain no-repeat;
-  opacity: 0;
-  animation: tcg-vfx-nuagepet-tete 8s linear infinite;
+  /* la buse de la simulation (13 % 50 % de la vue) posée sur l'origine, tournée vers la direction */
+  transform-origin: 13% 50%;
+  transform: translate(-13%, -50%) rotate(var(--sa, -168deg));
+  background: url("/tcg/nuagepet-gaz.png") 0 0 / 7300% 100% no-repeat;
+  animation: tcg-vfx-nuagepet-gaz 8s steps(73, jump-none) infinite;
+  animation-delay: var(--sd, 0s);
 }
-.tcg-vfx-nuagepet-corps {
-  animation-name: tcg-vfx-nuagepet-corps;
-  animation-delay: 0.15s;
-}
-.tcg-vfx-nuagepet-queue {
-  animation-name: tcg-vfx-nuagepet-queue;
-  animation-delay: 0.35s;
-}
-@keyframes tcg-vfx-nuagepet-tete {
-  0.00% {
-    opacity: 0;
-    transform: translate(0%, 0%) rotate(0deg) scale(0.3);
+@keyframes tcg-vfx-nuagepet-gaz {
+  0% {
+    background-position: 0 0;
   }
-  3.75% {
-    opacity: 0.65;
-    transform: translate(-5.7%, -1.8%) rotate(0.8deg) scale(0.36);
+  75% {
+    background-position: 100% 0;
   }
-  12.50% {
-    opacity: 0.8;
-    transform: translate(-19%, -6%) rotate(2.8deg) scale(0.48);
-  }
-  20.00% {
-    opacity: 0.9;
-    transform: translate(-33.2%, -10.5%) rotate(4.9deg) scale(0.62);
-  }
-  28.75% {
-    opacity: 1;
-    transform: translate(-52.3%, -16.5%) rotate(7.7deg) scale(0.78);
-  }
-  37.50% {
-    opacity: 0.9;
-    transform: translate(-66.5%, -21%) rotate(9.8deg) scale(0.87);
-  }
-  45.00% {
-    opacity: 0.78;
-    transform: translate(-76%, -24%) rotate(11.2deg) scale(0.92);
-  }
-  57.50% {
-    opacity: 0.58;
-    transform: translate(-87.4%, -27.6%) rotate(12.9deg) scale(1);
-  }
-  75.00% {
-    opacity: 0.4;
-    transform: translate(-92.1%, -29.1%) rotate(13.6deg) scale(1.05);
-  }
-  93.75% {
-    opacity: 0;
-    transform: translate(-95%, -30%) rotate(14deg) scale(1.1);
-  }
-  100.00% {
-    opacity: 0;
-    transform: translate(-95%, -30%) rotate(14deg) scale(1.1);
-  }
-}
-@keyframes tcg-vfx-nuagepet-corps {
-  0.00% {
-    opacity: 0;
-    transform: translate(0%, 0%) rotate(0deg) scale(0.255);
-  }
-  3.75% {
-    opacity: 0.65;
-    transform: translate(-3.3%, -0.8%) rotate(-0.6deg) scale(0.306);
-  }
-  12.50% {
-    opacity: 0.8;
-    transform: translate(-11%, -2.8%) rotate(-2deg) scale(0.408);
-  }
-  20.00% {
-    opacity: 0.9;
-    transform: translate(-19.2%, -4.9%) rotate(-3.5deg) scale(0.527);
-  }
-  28.75% {
-    opacity: 1;
-    transform: translate(-30.3%, -7.7%) rotate(-5.5deg) scale(0.663);
-  }
-  37.50% {
-    opacity: 0.9;
-    transform: translate(-38.5%, -9.8%) rotate(-7deg) scale(0.739);
-  }
-  45.00% {
-    opacity: 0.78;
-    transform: translate(-44%, -11.2%) rotate(-8deg) scale(0.782);
-  }
-  57.50% {
-    opacity: 0.58;
-    transform: translate(-50.6%, -12.9%) rotate(-9.2deg) scale(0.85);
-  }
-  75.00% {
-    opacity: 0.4;
-    transform: translate(-53.4%, -13.6%) rotate(-9.7deg) scale(0.892);
-  }
-  93.75% {
-    opacity: 0;
-    transform: translate(-55%, -14%) rotate(-10deg) scale(0.935);
-  }
-  100.00% {
-    opacity: 0;
-    transform: translate(-55%, -14%) rotate(-10deg) scale(0.935);
-  }
-}
-@keyframes tcg-vfx-nuagepet-queue {
-  0.00% {
-    opacity: 0;
-    transform: translate(0%, 0%) rotate(0deg) scale(0.21);
-  }
-  3.75% {
-    opacity: 0.65;
-    transform: translate(-1.2%, -0.2%) rotate(0.5deg) scale(0.252);
-  }
-  12.50% {
-    opacity: 0.8;
-    transform: translate(-4%, -0.8%) rotate(1.6deg) scale(0.336);
-  }
-  20.00% {
-    opacity: 0.9;
-    transform: translate(-7%, -1.4%) rotate(2.8deg) scale(0.434);
-  }
-  28.75% {
-    opacity: 1;
-    transform: translate(-11%, -2.2%) rotate(4.4deg) scale(0.546);
-  }
-  37.50% {
-    opacity: 0.9;
-    transform: translate(-14%, -2.8%) rotate(5.6deg) scale(0.609);
-  }
-  45.00% {
-    opacity: 0.78;
-    transform: translate(-16%, -3.2%) rotate(6.4deg) scale(0.644);
-  }
-  57.50% {
-    opacity: 0.58;
-    transform: translate(-18.4%, -3.7%) rotate(7.4deg) scale(0.7);
-  }
-  75.00% {
-    opacity: 0.4;
-    transform: translate(-19.4%, -3.9%) rotate(7.8deg) scale(0.735);
-  }
-  93.75% {
-    opacity: 0;
-    transform: translate(-20%, -4%) rotate(8deg) scale(0.77);
-  }
-  100.00% {
-    opacity: 0;
-    transform: translate(-20%, -4%) rotate(8deg) scale(0.77);
+  100% {
+    background-position: 100% 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tcg-vfx-nuagepet-tete,
-  .tcg-vfx-nuagepet-corps,
-  .tcg-vfx-nuagepet-queue {
+  .tcg-vfx-nuagepet-gaz {
     animation: none;
-    opacity: 0.5;
-    transform: translate(-50%, -14%) scale(0.8);
+    background-position: 27.78% 0;
   }
 }
 
@@ -6142,29 +6003,42 @@ body:has(.tcg-opening, .tcg-still)::before {
    regardée et mesurée seulement, rien repris). Relevé sur 96 images à 30 i/s : grains de 2 à 3 px
    (image de 1 280 px), éclat très inégal (centiles 18 / 40 / 119 au-dessus du fond), vitesse médiane
    ~2,3 % de la largeur par seconde (90e centile 7,4 %), en tous sens avec une légère montée, et chaque
-   grain scintille en tournant (éclat × 0,83 à 1,33 d'une image à l'autre). Ici : 420 grains semés
-   dans un rayon qui descend du haut droit vers le bas gauche, chacun tourne lentement sur sa petite
-   boucle à sa vitesse et scintille image par image, dans un léger voile de lumière (le rayon) ; planche de 48 vues à 24 i/s. Carte immobile. */
+   grain scintille en tournant (éclat × 0,83 à 1,33 d'une image à l'autre). Ici : un rayon par source
+   (bande 4:1 de 150 % de la largeur, qui part de l'origine dans sa direction : fiche admin ; sans
+   réglage, il entre en haut à droite et descend vers le bas gauche), 560 grains qui tournent sur
+   leur petite boucle et scintillent image par image, dans un léger voile de lumière ; planche de 48
+   vues à 24 i/s qui boucle sans saut (mouvement et scintillement périodiques sur les 2 s). */
 .tcg-vfx-poussiere {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
+.tcg-vfx-poussiere-faisceau {
+  position: absolute;
+  left: var(--sx, 86%);
+  top: var(--sy, 2%);
+  width: calc(150% * var(--ss, 1));
+  aspect-ratio: 4;
+  transform-origin: 0 50%;
+  transform: translateY(-50%) rotate(var(--sa, 122deg));
+}
 .tcg-vfx-poussiere-rayon {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    121deg,
-    transparent 44%,
-    rgb(255 240 205 / 0.16) 55%,
-    transparent 66%
+    to bottom,
+    transparent 14%,
+    rgb(255 240 205 / 0.16) 50%,
+    transparent 86%
   );
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 55%, transparent);
 }
 .tcg-vfx-poussiere-grains {
   position: absolute;
   inset: 0;
   background: url("/tcg/poussiere-rayon.png") 0 0 / 4800% 100% no-repeat;
   animation: tcg-vfx-poussiere-grains 2s steps(48, jump-none) infinite;
+  animation-delay: var(--sd, 0s);
 }
 @keyframes tcg-vfx-poussiere-grains {
   0% {
@@ -6219,6 +6093,29 @@ body:has(.tcg-opening, .tcg-still)::before {
   animation-duration: 11s;
   animation-delay: -4s;
 }
+/* Sources placées (fiche admin) : une colonne comme celles du rendu par défaut, sa base au milieu
+   sur l'origine, à la taille réglée. */
+.tcg-vfx-vapeur-source {
+  position: absolute;
+  left: calc(var(--sx) - 13% * var(--ss));
+  top: calc(var(--sy) - 50% * var(--ss));
+  width: calc(26% * var(--ss));
+  height: calc(50% * var(--ss));
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.4),
+    #000 45%,
+    #000 55%,
+    rgb(0 0 0 / 0.1) 90%,
+    transparent
+  );
+  animation: tcg-vfx-vapeur-balance 9s ease-in-out infinite alternate;
+  animation-delay: var(--sd);
+}
+.tcg-vfx-vapeur-source .tcg-vfx-vapeur-fil {
+  animation-delay: calc(var(--sd) * 0.7);
+}
 .tcg-vfx-vapeur-fil,
 .tcg-vfx-vapeur-fil2 {
   position: absolute;
@@ -6266,6 +6163,7 @@ body:has(.tcg-opening, .tcg-still)::before {
 @media (prefers-reduced-motion: reduce) {
   .tcg-vfx-vapeur-g,
   .tcg-vfx-vapeur-d,
+  .tcg-vfx-vapeur-source,
   .tcg-vfx-vapeur-fil,
   .tcg-vfx-vapeur-fil2 {
     animation: none;

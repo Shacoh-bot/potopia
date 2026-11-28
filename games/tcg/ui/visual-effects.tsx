@@ -13,7 +13,13 @@ import {
 import { energyLayerUrl } from "./energy-layer";
 import { watchFrozenSvg } from "./offscreen-pause";
 import type { CardData } from "./cards";
-import { type EffectTuning, effectForceMax } from "../src/card-rules";
+import {
+  type EffectSource,
+  type EffectTuning,
+  effectForceMax,
+  effectSourcesFor,
+  PLACED_EFFECTS,
+} from "../src/card-rules";
 import { faction, PremiumArt as BaseArt } from "./premium";
 import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
 
@@ -75,7 +81,28 @@ type EffectProps = {
    * énergie) ne changent que 2 fois par seconde (`calcMode="discrete"`) au lieu de chaque image.
    */
   paced?: boolean;
+  /** Effets placés (`PLACED_EFFECTS`) : sources réglées sur la carte ; absentes : par défaut. */
+  sources?: EffectSource[] | null;
 };
+
+/**
+ * Variables CSS d'une source d'effet placé : origine (`--sx`, `--sy`, en % de la fenêtre),
+ * taille (`--ss`), direction (`--sa`) et décalage de ses animations (`--sd`, en s : les sources
+ * d'une même carte ne sont pas en phase).
+ */
+function sourceStyle(s: EffectSource, delay: number): CSSProperties {
+  return {
+    "--sx": `${s.x}%`,
+    "--sy": `${s.y}%`,
+    "--ss": s.size ?? 1,
+    "--sa": `${s.angle ?? 0}deg`,
+    "--sd": `${delay}s`,
+  } as CSSProperties;
+}
+
+/** Sources par défaut d'un effet placé (le rendu sans réglage). */
+const defaultSources = (key: string): readonly EffectSource[] =>
+  PLACED_EFFECTS[key]?.defaults ?? [];
 
 /** Boucle `values` d'une animation SVG (étapes séparées par « ; ») tirée en `n` paliers égaux. */
 export function pacedValues(values: string, n: number): string {
@@ -1455,29 +1482,36 @@ const NeonFailure = ({ card }: EffectProps) => (
 );
 
 /**
- * Nuage de pet : une bouffée verte qui sort, gonfle, file vers la gauche et se dissipe, au rythme
- * d'une vraie bouffée expirée filmée (YouTube, chaîne Stock City, regardée et mesurée seulement) ;
- * une bouffée toutes les 8 s. Carte immobile.
+ * Nuage de pet : un jet de gaz vert qui sort d'un point, s'enroule en tourbillons, s'étire, se
+ * déchire en filets et se dissipe, au rythme d'une vraie bouffée expirée filmée (YouTube, chaîne
+ * Stock City, regardée image par image et mesurée seulement) ; planche de 73 vues tirée d'une
+ * simulation de gaz. Une bouffée toutes les 8 s par source ; chaque source a son origine, sa
+ * direction et sa taille (fiche admin). Carte immobile.
  */
-const FartCloud = ({ card }: EffectProps) => (
+const FartCloud = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-nuagepet">
     <PremiumArt card={card} />
-    <div className="tcg-vfx-nuagepet-queue" />
-    <div className="tcg-vfx-nuagepet-corps" />
-    <div className="tcg-vfx-nuagepet-tete" />
+    {(sources ?? defaultSources("nuagepet")).map((src, i) => (
+      <div key={i} className="tcg-vfx-nuagepet-gaz" style={sourceStyle(src, -i * 2.7)} />
+    ))}
   </div>
 );
 
 /**
  * Poussière dans un rayon de soleil : copiée d'une vraie vidéo (« House Dust in morning sun ray »,
  * YouTube, chaîne Lasiejach, regardée et mesurée seulement). Des grains semés dans un rayon (du haut
- * droit vers le bas gauche) dérivent et scintillent comme relevé ; planche de 48 vues. Carte immobile.
+ * droit vers le bas gauche, ou placé sur la carte) dérivent et scintillent comme relevé ; planche de
+ * 48 vues qui boucle sans saut (scintillement périodique sur les 2 s). Carte immobile.
  */
-const SunbeamDust = ({ card }: EffectProps) => (
+const SunbeamDust = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-poussiere">
     <PremiumArt card={card} />
-    <div className="tcg-vfx-poussiere-rayon" />
-    <div className="tcg-vfx-poussiere-grains" />
+    {(sources ?? defaultSources("poussiere")).map((src, i) => (
+      <div key={i} className="tcg-vfx-poussiere-faisceau" style={sourceStyle(src, -i * 0.7)}>
+        <div className="tcg-vfx-poussiere-rayon" />
+        <div className="tcg-vfx-poussiere-grains" />
+      </div>
+    ))}
   </div>
 );
 
@@ -1485,19 +1519,31 @@ const SunbeamDust = ({ card }: EffectProps) => (
  * Vapeur de cuisine : copiée d'une vraie vidéo (« Steam Rises From the Cup », YouTube, chaîne Only
  * Videohive Video, regardée et mesurée seulement). Deux colonnes de filaments montent à ~9 % de la
  * hauteur par seconde, pâles au départ, nettes au milieu, effacées en haut, avec un lent balancement.
- * Carte immobile.
+ * Placée (fiche admin) : une colonne par source, à son origine et à sa taille. Carte immobile.
  */
-const KitchenSteam = ({ card }: EffectProps) => (
+const KitchenSteam = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-vapeur">
     <PremiumArt card={card} />
-    <div className="tcg-vfx-vapeur-g">
-      <div className="tcg-vfx-vapeur-fil" />
-      <div className="tcg-vfx-vapeur-fil2" />
-    </div>
-    <div className="tcg-vfx-vapeur-d">
-      <div className="tcg-vfx-vapeur-fil" />
-      <div className="tcg-vfx-vapeur-fil2" />
-    </div>
+    {sources ? (
+      // Sources placées (fiche admin) : une colonne par source, sa base à l'origine.
+      sources.map((src, i) => (
+        <div key={i} className="tcg-vfx-vapeur-source" style={sourceStyle(src, -i * 3.1)}>
+          <div className="tcg-vfx-vapeur-fil" />
+          <div className="tcg-vfx-vapeur-fil2" />
+        </div>
+      ))
+    ) : (
+      <>
+        <div className="tcg-vfx-vapeur-g">
+          <div className="tcg-vfx-vapeur-fil" />
+          <div className="tcg-vfx-vapeur-fil2" />
+        </div>
+        <div className="tcg-vfx-vapeur-d">
+          <div className="tcg-vfx-vapeur-fil" />
+          <div className="tcg-vfx-vapeur-fil2" />
+        </div>
+      </>
+    )}
   </div>
 );
 
@@ -1682,6 +1728,8 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "etoiles",
   // planche de la poussière avancée par `background-position`
   "poussiere",
+  // planche du gaz du pet avancée par `background-position`
+  "nuagepet",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */
@@ -1755,7 +1803,15 @@ export function VisualEffectLayer({
       }
     >
       {/* Animé ; sur une planche, en pause au repos (image fixe) : voir l'en-tête. */}
-      <Effect still={false} card={card} full={full} {...(paced ? { paced } : null)} />
+      <Effect
+        still={false}
+        card={card}
+        full={full}
+        {...(paced ? { paced } : null)}
+        {...(effectKey && PLACED_EFFECTS[effectKey]
+          ? { sources: effectSourcesFor(tuning, full) }
+          : null)}
+      />
     </div>
   );
   if (!boost) return layer(false);

@@ -269,6 +269,37 @@ describe("createCard", () => {
     await expect(
       updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { vitesse: 0 } } }),
     ).rejects.toThrow(ZodError);
+    // sources placées (vapeur, pet, rayon) : gardées par version ; refusées ailleurs ou hors bornes
+    const sources = [
+      { x: 20, y: 70, size: 1.5 },
+      { x: 80, y: 65 },
+    ];
+    const placed = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuning: {
+        vapeur: { sources },
+        nuagepet: { sourcesFull: [{ x: 50, y: 50, angle: -90, size: 0.5 }] },
+      },
+    });
+    expect(placed.effectTuning).toEqual({
+      vapeur: { sources },
+      nuagepet: { sourcesFull: [{ x: 50, y: 50, angle: -90, size: 0.5 }] },
+    });
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { sources } } }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, {
+        ...BASE,
+        effectTuning: { vapeur: { sources: [{ x: 120, y: 50 }] } },
+      }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, {
+        ...BASE,
+        effectTuning: { vapeur: { sources: Array.from({ length: 7 }, () => ({ x: 1, y: 1 })) } },
+      }),
+    ).rejects.toThrow(ZodError);
   });
 
   it("règle les points lumineux à part pour la normale et la full art (retrait, déplacement)", async () => {

@@ -4,8 +4,10 @@ import { deleteObject, headObject, presignPut } from "@app/storage";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  EFFECT_SOURCE_LIMITS,
   EFFECT_TUNING_LIMITS,
   effectForceMax,
+  PLACED_EFFECTS,
   type EffectTunings,
   CARD_IMAGE_TYPES,
   CARD_SOUND_TYPE,
@@ -124,6 +126,27 @@ const frameSchemaFull = frameSchemaFrom(FRAME_ZOOM.fullMin);
 
 /** Point lumineux (`GlowPoint`). */
 const percent = z.coerce.number().min(0).max(100);
+
+/** Sources d'un effet placé (`EffectSource`), au plus `EFFECT_SOURCE_LIMITS.count`. */
+const effectSourcesSchema = z
+  .array(
+    z.object({
+      x: z.number().min(0).max(100),
+      y: z.number().min(0).max(100),
+      size: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.size.min)
+        .max(EFFECT_SOURCE_LIMITS.size.max)
+        .optional(),
+      angle: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.angle.min)
+        .max(EFFECT_SOURCE_LIMITS.angle.max)
+        .optional(),
+    }),
+    "Sources d'un effet : liste attendue.",
+  )
+  .max(EFFECT_SOURCE_LIMITS.count, `Sources d'un effet : ${EFFECT_SOURCE_LIMITS.count} au plus.`);
 const glowPointSchema = z
   .object({
     kind: z.enum(GLOW_KINDS, "Lumière : type inconnu.").optional(),
@@ -215,12 +238,21 @@ const cardFields = z.object({
           .min(EFFECT_TUNING_LIMITS.vitesse.min)
           .max(EFFECT_TUNING_LIMITS.vitesse.max)
           .optional(),
+        sources: effectSourcesSchema.optional(),
+        sourcesFull: effectSourcesSchema.optional(),
       }),
       "Réglages des effets : objet attendu.",
     )
     // Force au-delà de 100 % : seulement pour les effets qui savent l'intensifier.
     .superRefine((all, ctx) => {
       for (const [key, t] of Object.entries(all ?? {})) {
+        // Sources : seulement pour les effets qu'on place sur l'illustration.
+        if ((t.sources?.length || t.sourcesFull?.length) && !PLACED_EFFECTS[key])
+          ctx.addIssue({
+            code: "custom",
+            path: [key, "sources"],
+            message: `Réglage de l'effet ${key} : cet effet ne se place pas sur l'illustration.`,
+          });
         if (t.force !== undefined && t.force > effectForceMax(key))
           ctx.addIssue({
             code: "custom",

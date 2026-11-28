@@ -13,6 +13,9 @@ import {
 } from "react";
 import {
   EFFECT_TUNING_LIMITS,
+  type EffectSource,
+  effectSourcesFor,
+  PLACED_EFFECTS,
   effectForceMax,
   type EffectTuning,
   type EffectTunings,
@@ -45,6 +48,7 @@ import { SNAP_CARDS } from "../src/snap-cards";
 import { CardFlip } from "./CardFlip";
 import { EffectPicker } from "./EffectPicker";
 import { GameCard, GameCardDefs } from "./GameCard";
+import { EffectSourcesControls, EffectSourcesOverlay } from "./EffectSourcesEditor";
 import { GlowPointsEditor } from "./GlowPointsEditor";
 import { ImageFramer } from "./ImageFramer";
 import { pastedImage, sendCardImages, sizeWarning, toCardImages } from "./toCardWebp";
@@ -234,6 +238,9 @@ export function CardEditor({
   // Réglages des effets visuels (curseurs force et vitesse) par clé d'effet, communs aux deux
   // versions ; un effet laissé au rendu par défaut n'a pas d'entrée.
   const [tuning, setTuning] = useState<EffectTunings>(() => card?.effectTuning ?? {});
+  // Effet placé dont on place les sources sur l'aperçu (calque de placement), ou aucun.
+  const [placing, setPlacing] = useState<string | null>(null);
+  const previewArea = useRef<HTMLDivElement>(null);
   const [frames, setFrames] = useState<Record<Layout, ImageFrame>>(() => ({
     normal: frameFor(card ?? {}, "normal") ?? DEFAULT_FRAME,
     fullart: frameFor(card ?? {}, "fullart") ?? DEFAULT_FRAME,
@@ -448,6 +455,27 @@ export function CardEditor({
     });
   }
 
+  /**
+   * Sources d'un effet placé sur la version montrée (`sources`, ou `sourcesFull` pour la full
+   * art) ; null : retour à celles par défaut (la full art reprend alors celles de la normale).
+   */
+  function setSources(key: string, list: EffectSource[] | null) {
+    const field = layout === "fullart" ? "sourcesFull" : "sources";
+    setTuning((all) => {
+      // le champ de cette version retiré, puis remis s'il y a une liste
+      const { [field]: _old, ...rest } = all[key] ?? {};
+      const next: EffectTuning = list ? { ...rest, [field]: list } : rest;
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
+  /** Sources montrées d'un effet placé : réglées sur cette version, sinon celles par défaut. */
+  const shownSources = (key: string): readonly EffectSource[] =>
+    effectSourcesFor(tuning[key], layout === "fullart") ?? PLACED_EFFECTS[key]?.defaults ?? [];
+
   /** Curseurs d'un effet coché : force et vitesse, aperçu en direct sur la carte. */
   const tuningRow = (key: string) => {
     const name = catalogEffects.find((v) => v.key === key)?.name ?? key;
@@ -476,14 +504,24 @@ export function CardEditor({
         <span className="text-text text-sm">{name}</span>
         {slider("force", "Force")}
         {slider("vitesse", "Vitesse")}
+        {PLACED_EFFECTS[key] && (
+          <EffectSourcesControls
+            effectKey={key}
+            name={name}
+            sources={shownSources(key)}
+            custom={!!effectSourcesFor(tuning[key], layout === "fullart")}
+            placing={placing === key}
+            onPlacing={(on) => setPlacing(on ? key : null)}
+            onChange={(list) => setSources(key, list)}
+          />
+        )}
         {tuning[key] && (
           <button
             type="button"
             className="text-accent self-start text-xs underline"
-            onClick={() => {
-              tune(key, "force", null);
-              tune(key, "vitesse", null);
-            }}
+            onClick={() =>
+              setTuning((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)))
+            }
           >
             Rendu par défaut
           </button>
@@ -799,15 +837,26 @@ export function CardEditor({
         >
           <div className="flex shrink-0 flex-col items-center gap-3">
             <GameCardDefs />
-            <CardFlip button>
-              <GameCard
-                card={preview}
-                imageUrl={image}
-                layout={layout}
-                setSize={setSize}
-                author={author}
-              />
-            </CardFlip>
+            {/* Aperçu ; un effet placé en cours de réglage y pose son calque de placement. */}
+            <div ref={previewArea} className="relative">
+              <CardFlip button>
+                <GameCard
+                  card={preview}
+                  imageUrl={image}
+                  layout={layout}
+                  setSize={setSize}
+                  author={author}
+                />
+              </CardFlip>
+              {placing && shownEffects.includes(placing) && PLACED_EFFECTS[placing] && (
+                <EffectSourcesOverlay
+                  area={previewArea}
+                  effectKey={placing}
+                  sources={shownSources(placing)}
+                  onChange={(list) => setSources(placing, list)}
+                />
+              )}
+            </div>
             {/* Les deux versions de la carte : chacune active ou non, avec son illustration et
                 son cadrage (réglés à droite pour la version choisie ici). */}
             <div

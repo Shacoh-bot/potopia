@@ -71,3 +71,67 @@ describe("réglages des effets visuels (curseurs de la fiche admin)", () => {
     ).toBe(sans);
   });
 });
+
+describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)", () => {
+  const count = (html: string, cls: string) => html.split(`class="${cls}"`).length - 1;
+
+  it("sans sources réglées : le rendu par défaut (vapeur : ses deux colonnes d'origine)", () => {
+    const sans = renderToStaticMarkup(<VisualEffectLayer effectKey="vapeur" card={CARD} />);
+    expect(count(sans, "tcg-vfx-vapeur-g")).toBe(1);
+    expect(count(sans, "tcg-vfx-vapeur-d")).toBe(1);
+    expect(sans).not.toContain("tcg-vfx-vapeur-source");
+    expect(
+      renderToStaticMarkup(
+        <VisualEffectLayer effectKey="vapeur" card={CARD} tuning={{ sources: [] }} />,
+      ),
+    ).toBe(sans);
+    // pet et rayon : une source par défaut
+    const pet = renderToStaticMarkup(<VisualEffectLayer effectKey="nuagepet" card={CARD} />);
+    expect(count(pet, "tcg-vfx-nuagepet-gaz")).toBe(1);
+    expect(pet).toContain("--sa:-168deg");
+  });
+
+  it("une source par réglage, à son origine, sa taille et sa direction", () => {
+    const html = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="poussiere"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 10, y: 20, angle: 45, size: 2 },
+            { x: 90, y: 5 },
+          ],
+        }}
+      />,
+    );
+    expect(count(html, "tcg-vfx-poussiere-faisceau")).toBe(2);
+    expect(html).toContain("--sx:10%;--sy:20%;--ss:2;--sa:45deg");
+    const vapeur = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="vapeur"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 30, y: 60 },
+            { x: 50, y: 60 },
+            { x: 70, y: 60 },
+          ],
+        }}
+      />,
+    );
+    expect(count(vapeur, "tcg-vfx-vapeur-source")).toBe(3);
+    expect(vapeur).not.toContain("tcg-vfx-vapeur-g");
+  });
+
+  it("la full art reprend les sources de la normale, sauf les siennes", () => {
+    const normal = [{ x: 10, y: 10, angle: 0 }];
+    const full = [{ x: 70, y: 80, angle: 90 }];
+    const render = (tuning: object, fullArt: boolean) =>
+      renderToStaticMarkup(
+        <VisualEffectLayer effectKey="nuagepet" card={CARD} full={fullArt} tuning={tuning} />,
+      );
+    expect(render({ sources: normal }, true)).toContain("--sx:10%");
+    expect(render({ sources: normal, sourcesFull: full }, true)).toContain("--sx:70%");
+    expect(render({ sources: normal, sourcesFull: full }, false)).toContain("--sx:10%");
+  });
+});
