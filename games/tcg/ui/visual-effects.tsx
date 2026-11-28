@@ -1118,6 +1118,28 @@ const Wind = ({ full }: EffectProps) => (
   </div>
 );
 
+/**
+ * Vieux film : l'illustration projetée comme un film muet des années 1910-1920, copiée d'une vraie
+ * projection (The Phantom of the Opera, 1925, domaine public ; scripts/vieux-film-sprite.mjs).
+ * L'illustration est teintée une fois (filtre fixe) ; par-dessus, à la cadence d'époque (18 i/s) :
+ * une planche pré-calculée de 40 vues (rayures verticales, poussières et poils d'une image), le
+ * grain qui saute, le papillotement du projecteur (opacité seule) et la vignette fixe. La carte, le
+ * cadre et le texte ne bougent pas ; l'image ne sautille pas. Deux dosages : `couleur` (image
+ * gardée en couleur, vieillie) et `sepia` (vrai noir et blanc viré au sépia).
+ */
+const oldFilm = (dosage: "couleur" | "sepia") =>
+  function OldFilm({ card }: EffectProps) {
+    return (
+      <div className="tcg-vfx-film" data-dosage={dosage}>
+        <div className="tcg-vfx-film-art">
+          <PremiumArt card={card} />
+        </div>
+        <div className="tcg-vfx-film-rayures" />
+        <div className="tcg-vfx-film-flicker" />
+      </div>
+    );
+  };
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1153,6 +1175,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   feuilles: { render: falling("leaf") },
   ombres: { render: Shadows },
   vent: { render: Wind },
+  vieuxfilm: { render: oldFilm("couleur") },
+  vieuxfilmsepia: { render: oldFilm("sepia") },
 };
 
 /**
@@ -1170,6 +1194,9 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "mirage",
   "vitrail",
   "energie",
+  // planche du vieux film avancée par `background-position` (tcg-vfx-film-rayures)
+  "vieuxfilm",
+  "vieuxfilmsepia",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */

@@ -1505,6 +1505,170 @@ body:has(.tcg-opening, .tcg-still)::before {
   opacity: 1;
 }
 
+/* vieuxfilm, vieuxfilmsepia : projection de film muet (référence : The Phantom of the Opera, 1925,
+   domaine public). Illustration teintée une fois (filtre fixe, aucune image recalculée) ; à 18 i/s,
+   la planche de 40 vues de rayures, poussières et poils (scripts/vieux-film-sprite.mjs, 180 × 252
+   par vue) avancée par paliers, le grain (tuile qui saute, transform), le papillotement du
+   projecteur (voile sombre, opacité par paliers, 23 vues : il ne retombe pas avec la planche) et la
+   vignette fixe. Rien ne bouge la carte ni l'image. */
+.tcg-vfx-film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-film-art {
+  position: absolute;
+  inset: 0;
+  filter: sepia(0.45) saturate(0.7) contrast(1.06) brightness(0.96);
+}
+.tcg-vfx-film[data-dosage="sepia"] .tcg-vfx-film-art {
+  filter: grayscale(1) sepia(0.62) contrast(1.2) brightness(0.92);
+}
+.tcg-vfx-film-rayures {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: url("/tcg/vieux-film.png") 0 0 / 4000% 100% no-repeat;
+  animation: tcg-vfx-film-rayures 2.222s steps(40, jump-none) infinite;
+}
+@keyframes tcg-vfx-film-rayures {
+  to {
+    background-position: 100% 0;
+  }
+}
+.tcg-vfx-film-rayures::before {
+  content: "";
+  position: absolute;
+  inset: -96px;
+  background: url("/tcg/vieux-film-grain.webp") 0 0 / 192px 192px;
+  opacity: 0.6;
+  animation: tcg-vfx-film-grain 0.5s infinite;
+  animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-film-grain {
+  0.0% {
+    transform: translate(0px, 0px);
+  }
+  11.11% {
+    transform: translate(-27px, -84px);
+  }
+  22.22% {
+    transform: translate(-74px, -90px);
+  }
+  33.33% {
+    transform: translate(63px, -27px);
+  }
+  44.44% {
+    transform: translate(68px, -38px);
+  }
+  55.56% {
+    transform: translate(47px, -38px);
+  }
+  66.67% {
+    transform: translate(-24px, -58px);
+  }
+  77.78% {
+    transform: translate(30px, 73px);
+  }
+  88.89% {
+    transform: translate(-6px, 42px);
+  }
+}
+.tcg-vfx-film-flicker {
+  position: absolute;
+  inset: 0;
+  background: #120c05;
+  opacity: 0;
+  animation: tcg-vfx-film-flicker 1.278s infinite;
+  animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-film-flicker {
+  0.0% {
+    opacity: 0.02;
+  }
+  4.35% {
+    opacity: 0.02;
+  }
+  8.7% {
+    opacity: 0;
+  }
+  13.04% {
+    opacity: 0.09;
+  }
+  17.39% {
+    opacity: 0.09;
+  }
+  21.74% {
+    opacity: 0;
+  }
+  26.09% {
+    opacity: 0.05;
+  }
+  30.43% {
+    opacity: 0.05;
+  }
+  34.78% {
+    opacity: 0.09;
+  }
+  39.13% {
+    opacity: 0;
+  }
+  43.48% {
+    opacity: 0.07;
+  }
+  47.83% {
+    opacity: 0.12;
+  }
+  52.17% {
+    opacity: 0.05;
+  }
+  56.52% {
+    opacity: 0.07;
+  }
+  60.87% {
+    opacity: 0.12;
+  }
+  65.22% {
+    opacity: 0.04;
+  }
+  69.57% {
+    opacity: 0.09;
+  }
+  73.91% {
+    opacity: 0.12;
+  }
+  78.26% {
+    opacity: 0.07;
+  }
+  82.61% {
+    opacity: 0.05;
+  }
+  86.96% {
+    opacity: 0.07;
+  }
+  91.3% {
+    opacity: 0.05;
+  }
+  95.65% {
+    opacity: 0.04;
+  }
+}
+.tcg-vfx-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 75% at 50% 50%, transparent 52%, rgb(22 13 4 / 0.6) 100%),
+    linear-gradient(90deg, rgb(10 6 2 / 0.4), transparent 5%, transparent 95%, rgb(10 6 2 / 0.4));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-film-rayures,
+  .tcg-vfx-film-rayures::before,
+  .tcg-vfx-film-flicker {
+    animation: none;
+  }
+}
+
 /* donnees : colonnes de caractères qui tombent, effacées vers le haut. */
 .tcg-vfx-rain {
   position: absolute;

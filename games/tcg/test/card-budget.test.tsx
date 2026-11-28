@@ -68,6 +68,8 @@ const ANIMABLES = new Set(["transform", "opacity", "scale", "rotate", "translate
  * - tcg-energie-hue (et -paliers) : teinte de l'énergie (`hue-rotate` seul, calque à part,
  *   `will-change: filter`) sur sa couche masquée calculée une fois (energy-layer.ts) ; remplace
  *   l'`<animate>` SVG qui recalculait toute la chaîne de filtres sur l'illustration (27/11).
+ * - tcg-vfx-film-rayures : planche pré-calculée du vieux film (40 vues, 18 i/s, une seule boîte
+ *   par carte), comme les éclats SR ; l'effet est déclaré lourd (EFFETS_LOURDS).
  */
 const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-glitch": ["clip-path"],
@@ -75,6 +77,7 @@ const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-sr-spark-sprite": ["background-position"],
   "tcg-energie-hue": ["filter"],
   "tcg-energie-hue-paliers": ["filter"],
+  "tcg-vfx-film-rayures": ["background-position"],
 };
 
 /**

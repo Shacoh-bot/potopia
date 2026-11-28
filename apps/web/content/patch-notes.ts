@@ -64,6 +64,17 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-11-28",
+    title: "Cartes : nouvel effet « Vieux film »",
+    publicTitle: "Petites retouches",
+    items: [
+      {
+        admin: true,
+        text: "Nouvel effet visuel « Vieux film », en deux dosages : image vieillie gardée en couleur, ou vrai noir et blanc sépia. Fines rayures, poussières d'une image, grain, papillotement et bords sombres, à 18 images par seconde, copiés d'une vraie projection de 1925. La carte ne bouge pas.",
+      },
+    ],
+  },
+  {
     date: "2026-11-27",
     title: "Cartes : effets plus légers à afficher",
     publicTitle: "Petites retouches",

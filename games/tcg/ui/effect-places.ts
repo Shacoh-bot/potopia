@@ -23,6 +23,8 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   neon: "frame",
   aurore: "card",
   lenticulaire: "image",
+  vieuxfilm: "image",
+  vieuxfilmsepia: "image",
   glitch: "image",
   or: "image",
   aquarelle: "image",
