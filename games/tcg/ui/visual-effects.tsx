@@ -1368,6 +1368,44 @@ const Tapestry = ({ card }: EffectProps) => (
 );
 
 /**
+ * Phare : le faisceau tournant d'un phare dans l'air de la nuit, copié d'une vraie vidéo (« Portland
+ * Bill Lighthouse and foghorn at night », YouTube, chaîne Oliver Mills, regardée et mesurée
+ * seulement). Deux faisceaux opposés partent du feu, raccourcissent en tournant (perspective),
+ * s'éclaircissent en venant vers la caméra, puis éclat en étoile au feu. Un tour en 8 s. Placé sur
+ * le feu de la full art de Don Papa ; un voile de nuit fixe éteint en partie les faisceaux peints.
+ * Carte immobile.
+ */
+const LighthouseBeam = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-phare">
+    <div className="tcg-vfx-phare-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-phare-voile" />
+    <div className="tcg-vfx-phare-axe-g">
+      <div className="tcg-vfx-phare-g" />
+    </div>
+    <div className="tcg-vfx-phare-axe-d">
+      <div className="tcg-vfx-phare-d" />
+    </div>
+    <div className="tcg-vfx-phare-eclat" />
+  </div>
+);
+
+/**
+ * Étoiles qui scintillent : copiées d'une vraie vidéo (« Sirius twinkling in colors », YouTube,
+ * chaîne Theo Wellington, regardée et mesurée seulement). Dix étoiles dans les coins du haut dont
+ * l'éclat et la couleur (bleu, vert, blanc, rouge) changent à chaque image comme mesuré ; planche
+ * de 50 vues à 25 i/s. Carte immobile.
+ */
+const TwinklingStars = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-etoiles">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-etoiles-g" />
+    <div className="tcg-vfx-etoiles-d" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1507,6 +1545,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   bulles: { render: SoapBubbles },
   vieillebd: { render: OldComic },
   tapisserie: { render: Tapestry },
+  phare: { render: LighthouseBeam },
+  etoiles: { render: TwinklingStars },
 };
 
 /**
@@ -1538,6 +1578,8 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "vhsusee",
   // planche des reflets avancée par `background-position`
   "couchant",
+  // planche des étoiles avancée par `background-position`
+  "etoiles",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */

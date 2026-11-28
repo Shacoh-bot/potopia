@@ -4975,3 +4975,412 @@ body:has(.tcg-opening, .tcg-still)::before {
     radial-gradient(ellipse 80% 75% at 50% 50%, rgb(110 80 40 / 0) 60%, rgb(110 80 40 / 0.22) 100%),
     linear-gradient(rgb(236 218 176 / 0.05), rgb(236 218 176 / 0.05));
 }
+
+/* phare : le faisceau tournant d'un phare, de nuit, dans l'air, copié d'une vraie vidéo (« Portland
+   Bill Lighthouse and foghorn at night », YouTube, chaîne Oliver Mills : regardée et mesurée
+   seulement, rien repris). Ce qu'on y voit, à 25 i/s : faisceaux vus de côté dans la brume, les
+   plus forts au feu (moitié de l'éclat à ~3 % de la largeur, puis longue traîne), fins (~2,5° de
+   demi-largeur) ; en tournant ils raccourcissent, s'éclaircissent en venant vers la caméra, puis
+   éclat en étoile au feu (~0,5 s du pied au pied) et le faisceau repart de l'autre côté. Ici : les
+   2 faisceaux opposés de la carte, un tour en 8 s (20 s au vrai phare), longueur = |cos| de l'angle
+   (perspective), force selon la lumière renvoyée vers l'avant ; cône doux par masque conique ;
+   seuls transform et opacité bougent. Placé sur le feu de la full art de Don Papa. Carte immobile. */
+.tcg-vfx-phare {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-phare-art {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.74) saturate(0.9);
+}
+.tcg-vfx-phare-voile {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 18 48 / 0.62);
+  mask-image:
+    conic-gradient(
+      from 0deg at 70% 11%,
+      transparent 52deg,
+      black 66deg,
+      black 92deg,
+      transparent 104deg,
+      transparent 232deg,
+      black 246deg,
+      black 286deg,
+      transparent 300deg
+    ),
+    radial-gradient(ellipse 7% 5.2% at 18.6% 16.1%, black 60%, transparent);
+  mask-composite: subtract;
+}
+.tcg-vfx-phare-axe-g,
+.tcg-vfx-phare-axe-d {
+  position: absolute;
+  inset: 0;
+  transform-origin: 70% 11%;
+}
+.tcg-vfx-phare-axe-g {
+  transform: rotate(-20deg);
+}
+.tcg-vfx-phare-axe-d {
+  transform: rotate(-11deg);
+}
+.tcg-vfx-phare-g,
+.tcg-vfx-phare-d {
+  position: absolute;
+  top: -1%;
+  height: 24%;
+  animation: tcg-vfx-phare-d 4s linear infinite;
+}
+.tcg-vfx-phare-d {
+  left: 70%;
+  width: 90%;
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    to right,
+    rgb(255 253 244),
+    rgb(255 246 222 / 0.85) 4%,
+    rgb(255 232 180 / 0.55) 14%,
+    rgb(255 226 168 / 0.32) 45%,
+    transparent 100%
+  );
+  mask-image: conic-gradient(
+    from 0deg at 0 50%,
+    transparent 84deg,
+    black 88deg,
+    black 92deg,
+    transparent 96deg
+  );
+}
+.tcg-vfx-phare-g {
+  right: 30%;
+  width: 130%;
+  transform-origin: 100% 50%;
+  animation-name: tcg-vfx-phare-g;
+  background: linear-gradient(
+    to left,
+    rgb(255 253 244),
+    rgb(255 246 222 / 0.85) 3%,
+    rgb(255 232 180 / 0.55) 10%,
+    rgb(255 226 168 / 0.32) 32%,
+    transparent 75%
+  );
+  mask-image: conic-gradient(
+    from 0deg at 100% 50%,
+    transparent 264deg,
+    black 268deg,
+    black 272deg,
+    transparent 276deg
+  );
+}
+.tcg-vfx-phare-eclat {
+  position: absolute;
+  left: 40%;
+  top: -11.5%;
+  width: 60%;
+  aspect-ratio: 1;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 100% 5% at 50% 50%, rgb(255 250 235 / 0.8), transparent 70%),
+    radial-gradient(ellipse 5% 60% at 50% 50%, rgb(255 250 235 / 0.5), transparent 70%),
+    radial-gradient(
+      circle closest-side,
+      rgb(255 252 240),
+      rgb(255 240 200 / 0.75) 12%,
+      rgb(255 225 165 / 0.28) 38%,
+      transparent 100%
+    );
+  animation: tcg-vfx-phare-eclat 4s linear infinite;
+}
+@keyframes tcg-vfx-phare-d {
+  0.0% {
+    transform: scaleX(0.03);
+    opacity: 0.25;
+  }
+  2.0% {
+    transform: scaleX(0.063);
+    opacity: 0.251;
+  }
+  4.0% {
+    transform: scaleX(0.125);
+    opacity: 0.252;
+  }
+  5.556% {
+    transform: scaleX(0.174);
+    opacity: 0.255;
+  }
+  11.111% {
+    transform: scaleX(0.342);
+    opacity: 0.268;
+  }
+  16.667% {
+    transform: scaleX(0.5);
+    opacity: 0.29;
+  }
+  22.222% {
+    transform: scaleX(0.643);
+    opacity: 0.32;
+  }
+  27.778% {
+    transform: scaleX(0.766);
+    opacity: 0.357;
+  }
+  33.333% {
+    transform: scaleX(0.866);
+    opacity: 0.4;
+  }
+  38.889% {
+    transform: scaleX(0.94);
+    opacity: 0.447;
+  }
+  44.444% {
+    transform: scaleX(0.985);
+    opacity: 0.498;
+  }
+  50.0% {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  55.556% {
+    transform: scaleX(0.985);
+    opacity: 0.628;
+  }
+  61.111% {
+    transform: scaleX(0.94);
+    opacity: 0.704;
+  }
+  66.667% {
+    transform: scaleX(0.866);
+    opacity: 0.775;
+  }
+  72.222% {
+    transform: scaleX(0.766);
+    opacity: 0.839;
+  }
+  77.778% {
+    transform: scaleX(0.643);
+    opacity: 0.895;
+  }
+  83.333% {
+    transform: scaleX(0.5);
+    opacity: 0.94;
+  }
+  88.889% {
+    transform: scaleX(0.342);
+    opacity: 0.973;
+  }
+  94.444% {
+    transform: scaleX(0.174);
+    opacity: 0.993;
+  }
+  96.0% {
+    transform: scaleX(0.125);
+    opacity: 0.996;
+  }
+  98.0% {
+    transform: scaleX(0.063);
+    opacity: 0.999;
+  }
+  100.0% {
+    transform: scaleX(0.03);
+    opacity: 1;
+  }
+}
+@keyframes tcg-vfx-phare-g {
+  0.0% {
+    transform: scaleX(0.03);
+    opacity: 1;
+  }
+  2.0% {
+    transform: scaleX(0.063);
+    opacity: 0.999;
+  }
+  4.0% {
+    transform: scaleX(0.125);
+    opacity: 0.996;
+  }
+  5.556% {
+    transform: scaleX(0.174);
+    opacity: 0.993;
+  }
+  11.111% {
+    transform: scaleX(0.342);
+    opacity: 0.973;
+  }
+  16.667% {
+    transform: scaleX(0.5);
+    opacity: 0.94;
+  }
+  22.222% {
+    transform: scaleX(0.643);
+    opacity: 0.895;
+  }
+  27.778% {
+    transform: scaleX(0.766);
+    opacity: 0.839;
+  }
+  33.333% {
+    transform: scaleX(0.866);
+    opacity: 0.775;
+  }
+  38.889% {
+    transform: scaleX(0.94);
+    opacity: 0.704;
+  }
+  44.444% {
+    transform: scaleX(0.985);
+    opacity: 0.628;
+  }
+  50.0% {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  55.556% {
+    transform: scaleX(0.985);
+    opacity: 0.498;
+  }
+  61.111% {
+    transform: scaleX(0.94);
+    opacity: 0.447;
+  }
+  66.667% {
+    transform: scaleX(0.866);
+    opacity: 0.4;
+  }
+  72.222% {
+    transform: scaleX(0.766);
+    opacity: 0.357;
+  }
+  77.778% {
+    transform: scaleX(0.643);
+    opacity: 0.32;
+  }
+  83.333% {
+    transform: scaleX(0.5);
+    opacity: 0.29;
+  }
+  88.889% {
+    transform: scaleX(0.342);
+    opacity: 0.268;
+  }
+  94.444% {
+    transform: scaleX(0.174);
+    opacity: 0.255;
+  }
+  96.0% {
+    transform: scaleX(0.125);
+    opacity: 0.252;
+  }
+  98.0% {
+    transform: scaleX(0.063);
+    opacity: 0.251;
+  }
+  100.0% {
+    transform: scaleX(0.03);
+    opacity: 0.25;
+  }
+}
+@keyframes tcg-vfx-phare-eclat {
+  0.0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  2.0% {
+    opacity: 0.531;
+    transform: scale(0.859);
+  }
+  4.0% {
+    opacity: 0.08;
+    transform: scale(0.724);
+  }
+  5.556% {
+    opacity: 0.008;
+    transform: scale(0.702);
+  }
+  50.0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  94.444% {
+    opacity: 0.008;
+    transform: scale(0.702);
+  }
+  96.0% {
+    opacity: 0.08;
+    transform: scale(0.724);
+  }
+  98.0% {
+    opacity: 0.531;
+    transform: scale(0.859);
+  }
+  100.0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-phare-g,
+  .tcg-vfx-phare-d,
+  .tcg-vfx-phare-eclat {
+    animation: none;
+  }
+  .tcg-vfx-phare-g,
+  .tcg-vfx-phare-d {
+    transform: scaleX(0.9);
+    opacity: 0.6;
+  }
+}
+
+/* etoiles : des étoiles qui scintillent, copiées d'une vraie vidéo (« Sirius twinkling in colors »,
+   YouTube, chaîne Theo Wellington : regardée et mesurée seulement, rien repris). Ce qu'on y voit, à
+   30 i/s : l'éclat de l'étoile change à chaque image (0,57 à 1,52 fois l'éclat moyen, presque aucune
+   suite d'une image à l'autre) et sa couleur saute sans cesse : bleu 34 %, vert 26 %, blanc 25 %,
+   rouge 15 %, chaque couleur ne durant que 1 à 2 images. Ici : 10 étoiles dans les deux coins du
+   haut (là où les full art de Shacoh muchacho et de Don Papa ont leur ciel), éclat et couleur tirés
+   image par image avec ces mesures (les faibles moins colorées), petite croix sur les plus fortes ;
+   planche de 50 vues à 25 i/s, 2 coins sur 2 rangées. La carte ne bouge pas. */
+.tcg-vfx-etoiles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-etoiles-g,
+.tcg-vfx-etoiles-d {
+  position: absolute;
+  top: 0;
+  width: 30%;
+  height: 32%;
+  background: url("/tcg/etoiles-scintillement.png") 0 0 / 5000% 200% no-repeat;
+  animation: tcg-vfx-etoiles-g 2s steps(50, jump-none) infinite;
+}
+.tcg-vfx-etoiles-g {
+  left: 0;
+}
+.tcg-vfx-etoiles-d {
+  right: 0;
+  background-position: 0 100%;
+  animation-name: tcg-vfx-etoiles-d;
+}
+@keyframes tcg-vfx-etoiles-g {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100% 0;
+  }
+}
+@keyframes tcg-vfx-etoiles-d {
+  0% {
+    background-position: 0 100%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-etoiles-g,
+  .tcg-vfx-etoiles-d {
+    animation: none;
+  }
+}
