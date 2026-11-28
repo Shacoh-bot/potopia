@@ -25,6 +25,7 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   lenticulaire: "image",
   vieuxfilm: "image",
   vieuxfilmsepia: "image",
+  visionnocturne: "image",
   filmnoir: "image",
   glitch: "image",
   or: "image",

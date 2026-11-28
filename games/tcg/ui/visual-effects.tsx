@@ -1136,6 +1136,22 @@ const FilmNoir = ({ card }: EffectProps) => (
 );
 
 /**
+ * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
+ * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
+ * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
+ * les scintillements d'une image (planche pré-calculée) et le bruit fin du tube (tuile qui saute) ;
+ * l'oculaire rond au bord sombre est fixe. La carte ne bouge pas.
+ */
+const NightVision = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vision">
+    <div className="tcg-vfx-vision-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vision-scint" />
+  </div>
+);
+
+/**
  * Vieux film : l'illustration projetée comme un film muet des années 1910-1920, copiée d'une vraie
  * projection (The Phantom of the Opera, 1925, domaine public ; scripts/vieux-film-sprite.mjs).
  * L'illustration est teintée une fois (filtre fixe) ; par-dessus, à la cadence d'époque (18 i/s) :
@@ -1194,6 +1210,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vent: { render: Wind },
   vieuxfilm: { render: oldFilm("couleur") },
   vieuxfilmsepia: { render: oldFilm("sepia") },
+  visionnocturne: { render: NightVision },
   filmnoir: { render: FilmNoir },
 };
 

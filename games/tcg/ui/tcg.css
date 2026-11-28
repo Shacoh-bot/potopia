@@ -2923,3 +2923,58 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* visionnocturne : vue d'intensificateur de lumière (référence : jumelles de vision nocturne, vidéo du
+   FBI, domaine public). Illustration passée une fois en vert pâle doux (filtre fixe) ; à 24 i/s, la
+   planche de 12 vues de scintillements (scripts/vision-nocturne-sprite.mjs) avancée par paliers et
+   le bruit fin du tube (tuile du vieux film, transform par paliers) ; oculaire rond fixe. */
+.tcg-vfx-vision {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #020604;
+}
+.tcg-vfx-vision-art {
+  position: absolute;
+  inset: 0;
+  filter: grayscale(1) contrast(0.88) brightness(1.3) sepia(1) hue-rotate(102deg) saturate(1.35)
+    blur(0.5px);
+}
+.tcg-vfx-vision-scint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: url("/tcg/vision-nocturne.png") 0 0 / 1200% 100% no-repeat;
+  animation: tcg-vfx-vision-scint 0.5s steps(12, jump-none) infinite;
+}
+@keyframes tcg-vfx-vision-scint {
+  to {
+    background-position: 100% 0;
+  }
+}
+.tcg-vfx-vision-scint::before {
+  content: "";
+  position: absolute;
+  inset: -96px;
+  background: url("/tcg/vieux-film-grain.webp") 0 0 / 96px 96px;
+  opacity: 0.5;
+  animation: tcg-vfx-film-grain 0.375s infinite;
+  animation-timing-function: steps(1, end);
+}
+.tcg-vfx-vision::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle closest-side at 50% 50%,
+    transparent 80%,
+    rgb(2 10 6 / 0.7) 93%,
+    #010302 100%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-vision-scint,
+  .tcg-vfx-vision-scint::before {
+    animation: none;
+  }
+}

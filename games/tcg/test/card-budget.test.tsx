@@ -78,6 +78,7 @@ const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-energie-hue": ["filter"],
   "tcg-energie-hue-paliers": ["filter"],
   "tcg-vfx-film-rayures": ["background-position"],
+  "tcg-vfx-vision-scint": ["background-position"],
 };
 
 /**
