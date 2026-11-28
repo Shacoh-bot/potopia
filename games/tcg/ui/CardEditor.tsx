@@ -54,7 +54,7 @@ import { ImageFramer } from "./ImageFramer";
 import { pastedImage, sendCardImages, sizeWarning, toCardImages } from "./toCardWebp";
 import { FINAL_ART } from "./v5";
 import { VISUAL_EFFECTS } from "./visual-effects";
-import { isRetiredEffect } from "./effect-places";
+import { canReverseEffect, isRetiredEffect } from "./effect-places";
 
 /** Onglets de la colonne à droite de la carte. */
 const SIDE_TABS = [
@@ -472,6 +472,18 @@ export function CardEditor({
     });
   }
 
+  /** Coche « Reverse » d'un effet (carte normale) ; décochée, le réglage est retiré. */
+  function setReverse(key: string, on: boolean) {
+    setTuning((all) => {
+      const { reverse: _old, ...rest } = all[key] ?? {};
+      const next: EffectTuning = on ? { ...rest, reverse: true } : rest;
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
   /** Sources montrées d'un effet placé : réglées sur cette version, sinon celles par défaut. */
   const shownSources = (key: string): readonly EffectSource[] =>
     effectSourcesFor(tuning[key], layout === "fullart") ?? PLACED_EFFECTS[key]?.defaults ?? [];
@@ -504,6 +516,20 @@ export function CardEditor({
         <span className="text-text text-sm">{name}</span>
         {slider("force", "Force")}
         {slider("vitesse", "Vitesse")}
+        {layout !== "fullart" && canReverseEffect(key) && (
+          <label
+            className="text-muted flex items-center gap-2 text-xs"
+            title="Cochée : l'effet couvre toute la carte normale, ligne du type et texte compris. Décochée : l'illustration seule."
+          >
+            <input
+              type="checkbox"
+              checked={tuning[key]?.reverse === true}
+              aria-label={`Reverse : ${name}`}
+              onChange={(e) => setReverse(key, e.target.checked)}
+            />
+            Reverse (toute la carte, type et texte compris)
+          </label>
+        )}
         {PLACED_EFFECTS[key] && (
           <EffectSourcesControls
             effectKey={key}

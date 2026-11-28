@@ -277,6 +277,12 @@ export interface EffectTuning {
   sources?: EffectSource[];
   /** Sources sur la full art ; absentes : celles de la normale. */
   sourcesFull?: EffectSource[];
+  /**
+   * Coche « Reverse » (carte normale seulement) : l'effet, posé d'office sur l'illustration seule,
+   * couvre toute la carte, ligne du type et texte compris. Sans effet en full art, ni pour les
+   * effets de cadre ou qui redessinent l'illustration.
+   */
+  reverse?: boolean;
 }
 
 /**

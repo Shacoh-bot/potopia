@@ -240,6 +240,7 @@ const cardFields = z.object({
           .optional(),
         sources: effectSourcesSchema.optional(),
         sourcesFull: effectSourcesSchema.optional(),
+        reverse: z.boolean().optional(),
       }),
       "Réglages des effets : objet attendu.",
     )
