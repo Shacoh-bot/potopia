@@ -321,6 +321,10 @@ export const PLACED_EFFECTS: Readonly<
   nuagepet: { direction: true, defaults: [{ x: 60, y: 56, angle: -168 }] },
   // le rayon entre en haut à droite et descend vers le bas gauche
   poussiere: { direction: true, defaults: [{ x: 86, y: 2, angle: 122 }] },
+  // Fumées (anciens effets) : sans réglage, fond de fumée + 9 bouffées sur toute la largeur ;
+  // placées, un petit panache par source, sa base à l'origine (point de départ : bas, au milieu).
+  fumeeblanche: { direction: false, defaults: [{ x: 50, y: 95 }] },
+  fumeeverte: { direction: false, defaults: [{ x: 50, y: 95 }] },
 };
 
 /**

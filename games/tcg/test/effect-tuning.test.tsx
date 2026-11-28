@@ -123,6 +123,39 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(vapeur).not.toContain("tcg-vfx-vapeur-g");
   });
 
+  it("fumées blanche et verte : sans réglage, rendu d'origine inchangé ; placées, un panache par source", () => {
+    for (const key of ["fumeeblanche", "fumeeverte"]) {
+      const sans = renderToStaticMarkup(<VisualEffectLayer effectKey={key} card={CARD} />);
+      // rendu d'origine : le fond de fumée et les 9 bouffées sur toute la largeur, aucune source
+      expect(count(sans, "tcg-vfx-smoke-base")).toBe(1);
+      expect(count(sans, "tcg-vfx-puff")).toBe(9);
+      expect(sans).not.toContain("tcg-vfx-smoke-src");
+      expect(sans).not.toContain("var(--ss)");
+      expect(
+        renderToStaticMarkup(
+          <VisualEffectLayer effectKey={key} card={CARD} tuning={{ sources: [] }} />,
+        ),
+      ).toBe(sans);
+      const placee = renderToStaticMarkup(
+        <VisualEffectLayer
+          effectKey={key}
+          card={CARD}
+          tuning={{
+            sources: [
+              { x: 20, y: 70, size: 0.5 },
+              { x: 80, y: 40 },
+            ],
+          }}
+        />,
+      );
+      expect(count(placee, "tcg-vfx-smoke-src")).toBe(2);
+      expect(count(placee, "tcg-vfx-smoke-base")).toBe(2);
+      expect(count(placee, "tcg-vfx-puff")).toBe(12);
+      expect(placee).toContain("--sx:20%;--sy:70%;--ss:0.5");
+      expect(placee).toContain("--sx:80%;--sy:40%;--ss:1");
+    }
+  });
+
   it("la full art reprend les sources de la normale, sauf les siennes", () => {
     const normal = [{ x: 10, y: 10, angle: 0 }];
     const full = [{ x: 70, y: 80, angle: 90 }];

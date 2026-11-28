@@ -1838,6 +1838,47 @@ body:has(.tcg-opening, .tcg-still)::before {
   transform: translate(var(--dx-mid), -180px) scale(1.6);
   animation: tcg-vfx-puff 7s ease-out infinite;
 }
+/* Fumée placée (fiche admin) : un petit panache par source, ancré à l'origine (--sx, --sy), à sa
+   taille (--ss) ; fond et bouffées reprennent les classes du rendu d'origine (aucune fusion de plus),
+   plus petits, et les bouffées montent moins haut (tcg-vfx-plume). */
+.tcg-vfx-smoke-src {
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  width: 0;
+  height: 0;
+}
+.tcg-vfx-smoke-src .tcg-vfx-smoke-base {
+  left: calc(-60px * var(--ss));
+  right: auto;
+  bottom: calc(-22px * var(--ss));
+  width: calc(120px * var(--ss));
+  height: calc(48px * var(--ss));
+}
+.tcg-vfx-smoke-src .tcg-vfx-puff {
+  bottom: auto;
+  top: calc(var(--s) / -2);
+  transform: translate(var(--dx-mid), calc(-110px * var(--ss))) scale(1.4);
+  animation-name: tcg-vfx-plume;
+}
+@keyframes tcg-vfx-plume {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--dx), calc(-240px * var(--ss))) scale(2.2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-smoke-src .tcg-vfx-puff {
+    animation: none;
+  }
+}
 @keyframes tcg-vfx-puff {
   0% {
     transform: translate(0, 0) scale(0.6);

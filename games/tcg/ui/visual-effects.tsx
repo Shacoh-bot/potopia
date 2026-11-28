@@ -813,30 +813,73 @@ const PUFFS = (() => {
 })();
 
 /**
+ * Panache d'une fumée placée : 6 bouffées (graine fixe), un peu plus petites et montant moins haut
+ * que celles du fond ; `x`, `size`, `dx` en px, multipliés par la taille de la source (`--ss`).
+ */
+const PLUME = (() => {
+  const rnd = seeded(41);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  return Array.from({ length: 6 }, (_, i) => ({
+    x: r1((rnd() - 0.5) * 30),
+    size: r1(60 + rnd() * 40),
+    dx: r1((rnd() - 0.5) * 60),
+    duration: r1(5 + rnd() * 2),
+    delay: r1(-(i / 6) * 6 - rnd() * 0.5),
+  }));
+})();
+
+/**
  * Fumée d'une couleur (« r g b ») : un fond de fumée au pied de la carte, et des bouffées floues
- * qui montent, grossissent, dérivent sur le côté et s'estompent. Figée ou mouvement réduit : les
- * bouffées restent posées à mi-hauteur.
+ * qui montent, grossissent, dérivent sur le côté et s'estompent. Placée (fiche admin, sources
+ * réglées) : un petit panache par source, sa base à l'origine, à sa taille ; sans réglage, le rendu
+ * d'origine à l'identique. Figée ou mouvement réduit : les bouffées restent posées à mi-hauteur.
  */
 const smoke = (rgb: string) => {
-  const Smoke = () => (
+  const Smoke = ({ sources }: EffectProps) => (
     <div className="tcg-vfx-smoke" style={{ "--smoke": rgb } as CSSProperties}>
-      <div className="tcg-vfx-smoke-base" />
-      {PUFFS.map((p, i) => (
-        <div
-          key={i}
-          className="tcg-vfx-puff"
-          style={
-            {
-              left: `${p.left}%`,
-              "--s": `${p.size}px`,
-              "--dx": `${p.dx}px`,
-              "--dx-mid": `${p.dx / 2}px`,
-              animationDuration: `${p.duration}s`,
-              animationDelay: `${p.delay}s`,
-            } as CSSProperties
-          }
-        />
-      ))}
+      {sources ? (
+        sources.map((src, i) => (
+          <div key={i} className="tcg-vfx-smoke-src" style={sourceStyle(src, -i * 1.9)}>
+            <div className="tcg-vfx-smoke-base" />
+            {PLUME.map((p, j) => (
+              <div
+                key={j}
+                className="tcg-vfx-puff"
+                style={
+                  {
+                    left: `calc(${p.x}px * var(--ss))`,
+                    "--s": `calc(${p.size}px * var(--ss))`,
+                    "--dx": `calc(${p.dx}px * var(--ss))`,
+                    "--dx-mid": `calc(${p.dx / 2}px * var(--ss))`,
+                    animationDuration: `${p.duration}s`,
+                    animationDelay: `calc(${p.delay}s + var(--sd))`,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+        ))
+      ) : (
+        <>
+          <div className="tcg-vfx-smoke-base" />
+          {PUFFS.map((p, i) => (
+            <div
+              key={i}
+              className="tcg-vfx-puff"
+              style={
+                {
+                  left: `${p.left}%`,
+                  "--s": `${p.size}px`,
+                  "--dx": `${p.dx}px`,
+                  "--dx-mid": `${p.dx / 2}px`,
+                  animationDuration: `${p.duration}s`,
+                  animationDelay: `${p.delay}s`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </>
+      )}
     </div>
   );
   return Smoke;
