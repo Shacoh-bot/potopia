@@ -2878,3 +2878,48 @@ body:has(.tcg-opening, .tcg-still)::before {
   will-change: transform;
   cursor: grabbing;
 }
+
+/* filmnoir : polar des années 1940 (référence : bande-annonce de Criss Cross, 1949, domaine public).
+   Illustration passée une fois en noir et blanc contrasté (filtre fixe) ; ombre fixe d'un treillis
+   en losanges (barreaux sombres, losanges éclairés), limitée à la zone où tombe la lumière ; lumière
+   dure d'un côté (dégradé fixe) ; grain fin qui saute à 24 i/s (même tuile et mêmes positions que le
+   vieux film, transform par paliers). */
+.tcg-vfx-noir {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-noir-art {
+  position: absolute;
+  inset: 0;
+  filter: grayscale(1) contrast(1.6) brightness(0.86);
+}
+.tcg-vfx-noir-treillis {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(42deg, transparent 0 13%, rgb(0 0 0 / 0.72) 15% 23%, transparent 25% 32%),
+    repeating-linear-gradient(-42deg, transparent 0 13%, rgb(0 0 0 / 0.72) 15% 23%, transparent 25% 32%);
+  mask-image: radial-gradient(ellipse 85% 75% at 72% 28%, #000 35%, transparent 88%);
+}
+.tcg-vfx-noir-grain {
+  position: absolute;
+  inset: -96px;
+  background: url("/tcg/vieux-film-grain.webp") 0 0 / 128px 128px;
+  opacity: 0.4;
+  animation: tcg-vfx-film-grain 0.375s infinite;
+  animation-timing-function: steps(1, end);
+}
+.tcg-vfx-noir::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.2) 38%, transparent 55%, rgb(0 0 0 / 0.3)),
+    radial-gradient(ellipse 85% 80% at 60% 40%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-noir-grain {
+    animation: none;
+  }
+}

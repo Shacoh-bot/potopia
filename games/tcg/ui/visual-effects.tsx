@@ -1119,6 +1119,23 @@ const Wind = ({ full }: EffectProps) => (
 );
 
 /**
+ * Film noir : l'illustration filmée comme un polar des années 1940, copiée d'une vraie bande-annonce
+ * (Criss Cross, 1949, domaine public, archive.org `CrissCrossTrailer`). Ce qu'on y voit et que
+ * reprend l'effet : noir et blanc très contrasté (noirs bouchés, blancs francs), lumière dure venue
+ * d'un côté, l'ombre d'un treillis en losanges jetée sur le décor, grain fin de pellicule 35 mm à
+ * 24 i/s. Tout est fixe sauf le grain (transform par paliers) ; la carte ne bouge pas.
+ */
+const FilmNoir = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-noir">
+    <div className="tcg-vfx-noir-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-noir-treillis" />
+    <div className="tcg-vfx-noir-grain" />
+  </div>
+);
+
+/**
  * Vieux film : l'illustration projetée comme un film muet des années 1910-1920, copiée d'une vraie
  * projection (The Phantom of the Opera, 1925, domaine public ; scripts/vieux-film-sprite.mjs).
  * L'illustration est teintée une fois (filtre fixe) ; par-dessus, à la cadence d'époque (18 i/s) :
@@ -1177,6 +1194,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vent: { render: Wind },
   vieuxfilm: { render: oldFilm("couleur") },
   vieuxfilmsepia: { render: oldFilm("sepia") },
+  filmnoir: { render: FilmNoir },
 };
 
 /**
@@ -1197,6 +1215,7 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   // planche du vieux film avancée par `background-position` (tcg-vfx-film-rayures)
   "vieuxfilm",
   "vieuxfilmsepia",
+  "filmnoir",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */
