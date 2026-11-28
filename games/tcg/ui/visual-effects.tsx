@@ -1167,6 +1167,38 @@ const RainOnGlass = ({ card }: EffectProps) => (
 );
 
 /**
+ * Caméra de surveillance : l'illustration vue sur l'écran d'une caméra de surveillance, copiée d'une
+ * vraie vidéo (supérette de Sydney, domaine public ; scripts/surveillance-sprite.mjs). Couleurs un
+ * peu lavées (filtre fixe) ; horodatage en haut à gauche qui avance d'une seconde par seconde
+ * (planche de 60 vues, paliers) ; nom de la caméra fixe en bas à droite. La carte ne bouge pas.
+ */
+const Surveillance = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-cctv">
+    <div className="tcg-vfx-cctv-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-cctv-heure" />
+  </div>
+);
+
+/**
+ * Télé cathodique : l'illustration sur l'écran bombé d'un vieux téléviseur, copiée d'une vraie vidéo
+ * filmée devant un poste (Wikimedia Commons, « Crt television »). Écran aux coins arrondis et bords
+ * sombres, reflet de fenêtre sur la vitre, image un peu terne et douce (fixes) ; neige qui saute à
+ * 25 i/s (tuile, transform par paliers) ; « VCR 1 » vert affiché à l'écran par moments (opacité par
+ * paliers). La carte ne bouge pas.
+ */
+const CrtTelevision = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-crt">
+    <div className="tcg-vfx-crt-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-crt-neige" />
+    <div className="tcg-vfx-crt-osd">VCR 1</div>
+  </div>
+);
+
+/**
  * Vieux film : l'illustration projetée comme un film muet des années 1910-1920, copiée d'une vraie
  * projection (The Phantom of the Opera, 1925, domaine public ; scripts/vieux-film-sprite.mjs).
  * L'illustration est teintée une fois (filtre fixe) ; par-dessus, à la cadence d'époque (18 i/s) :
@@ -1225,6 +1257,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vent: { render: Wind },
   vieuxfilm: { render: oldFilm("couleur") },
   vieuxfilmsepia: { render: oldFilm("sepia") },
+  televiseur: { render: CrtTelevision },
+  surveillance: { render: Surveillance },
   pluievitre: { render: RainOnGlass },
   visionnocturne: { render: NightVision },
   filmnoir: { render: FilmNoir },
