@@ -3149,3 +3149,577 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* orage : nuit d'orage, copiée d'une vraie vidéo (« Lightning Storm in Rolla », Wikimedia Commons,
+   CC BY 3.0 : regardée et mesurée seulement, rien repris). Ce qu'on y voit : éclairs cachés dans les
+   nuages (aucun trait de foudre visible), tout le ciel vire d'un coup au bleu-violet, plus fort en
+   haut, le sol reste presque noir ; montée en 1-3 images, re-flash, retombée en ~10 images ; plusieurs
+   0,5 à 4,4 s entre deux éclairs (ici 0,55 / 1,25 / 2,2 s) ; pas de pluie visible sur la source. Illustration assombrie une fois
+   (filtre fixe) ; l'éclair est un dégradé fixe dont seule l'opacité suit, image par image (30 i/s),
+   la luminosité mesurée de 3 éclairs de la vidéo. La carte ne bouge pas. */
+.tcg-vfx-orage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-orage-art {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.62) saturate(0.8);
+}
+.tcg-vfx-orage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(12 16 48 / 0.45),
+    rgb(8 10 30 / 0.2) 60%,
+    rgb(0 0 0 / 0.35)
+  );
+}
+.tcg-vfx-orage-eclair {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(170 180 255 / 0.82),
+    rgb(130 142 240 / 0.5) 40%,
+    rgb(100 110 210 / 0.16) 72%,
+    rgb(80 90 180 / 0.06)
+  );
+  opacity: 0;
+  animation: tcg-vfx-orage-eclair 4s infinite;
+  animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-orage-eclair {
+  0% {
+    opacity: 0;
+  }
+  5.0% {
+    opacity: 0.01;
+  }
+  5.83% {
+    opacity: 0.01;
+  }
+  6.67% {
+    opacity: 0.01;
+  }
+  7.5% {
+    opacity: 0.39;
+  }
+  8.34% {
+    opacity: 0.28;
+  }
+  9.17% {
+    opacity: 0.1;
+  }
+  10.01% {
+    opacity: 0.09;
+  }
+  10.84% {
+    opacity: 0.05;
+  }
+  11.67% {
+    opacity: 0.03;
+  }
+  12.51% {
+    opacity: 0;
+  }
+  18.75% {
+    opacity: 0.01;
+  }
+  19.58% {
+    opacity: 0.03;
+  }
+  20.42% {
+    opacity: 0.28;
+  }
+  21.25% {
+    opacity: 0.14;
+  }
+  22.09% {
+    opacity: 0.28;
+  }
+  22.92% {
+    opacity: 0.25;
+  }
+  23.76% {
+    opacity: 0.45;
+  }
+  24.59% {
+    opacity: 1;
+  }
+  25.42% {
+    opacity: 0.97;
+  }
+  26.26% {
+    opacity: 0.78;
+  }
+  27.09% {
+    opacity: 0.6;
+  }
+  27.93% {
+    opacity: 0.43;
+  }
+  28.76% {
+    opacity: 0.55;
+  }
+  29.59% {
+    opacity: 0.53;
+  }
+  30.43% {
+    opacity: 0.3;
+  }
+  31.26% {
+    opacity: 0.11;
+  }
+  32.1% {
+    opacity: 0.25;
+  }
+  32.93% {
+    opacity: 0;
+  }
+  50.0% {
+    opacity: 0.04;
+  }
+  50.83% {
+    opacity: 0.04;
+  }
+  51.67% {
+    opacity: 0.12;
+  }
+  52.5% {
+    opacity: 0.23;
+  }
+  53.34% {
+    opacity: 0.51;
+  }
+  54.17% {
+    opacity: 0.53;
+  }
+  55.01% {
+    opacity: 0.47;
+  }
+  55.84% {
+    opacity: 0.44;
+  }
+  56.67% {
+    opacity: 0.38;
+  }
+  57.51% {
+    opacity: 0.23;
+  }
+  58.34% {
+    opacity: 0.16;
+  }
+  59.18% {
+    opacity: 0.42;
+  }
+  60.01% {
+    opacity: 0.49;
+  }
+  60.84% {
+    opacity: 0.63;
+  }
+  61.68% {
+    opacity: 0.18;
+  }
+  62.51% {
+    opacity: 0.06;
+  }
+  63.35% {
+    opacity: 0.03;
+  }
+  64.18% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* faisceaux : faisceaux de lumière qui tombent en biais, copiés d'une vraie vidéo (« Crepuscular Rays
+   through Fig Tree and House », Wikimedia Commons, CC BY 4.0 : regardée et mesurée seulement, rien
+   repris). Ce qu'on y voit : faisceaux larges et doux, en diagonale depuis un coin haut, qui
+   s'effacent en descendant ; ils ne bougent presque pas (feuillage), leur éclat varie lentement de
+   ~7 % sur une vingtaine de secondes ; pas de poussière visible. Faisceaux en dégradés fixes ; seule
+   l'opacité respire (20 s) et un léger glissement (transform, 13 s). La carte ne bouge pas. */
+.tcg-vfx-faisceaux {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-faisceaux-art {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.86) contrast(1.06);
+}
+.tcg-vfx-faisceaux-lumiere {
+  position: absolute;
+  inset: -20%;
+  background:
+    linear-gradient(
+      118deg,
+      transparent 30%,
+      rgb(255 246 214 / 0.72) 34%,
+      rgb(255 246 214 / 0.52) 38%,
+      transparent 43%
+    ),
+    linear-gradient(118deg, transparent 47%, rgb(255 246 214 / 0.46) 49%, transparent 52%),
+    linear-gradient(
+      118deg,
+      transparent 55%,
+      rgb(255 246 214 / 0.64) 59%,
+      rgb(255 246 214 / 0.42) 64%,
+      transparent 69%
+    ),
+    linear-gradient(118deg, transparent 72%, rgb(255 246 214 / 0.4) 75%, transparent 79%);
+  mask-image: radial-gradient(
+    ellipse 95% 90% at 88% 8%,
+    #000 30%,
+    rgb(0 0 0 / 0.6) 60%,
+    transparent 92%
+  );
+  animation:
+    tcg-vfx-faisceaux-souffle 20s ease-in-out infinite,
+    tcg-vfx-faisceaux-glisse 13s ease-in-out infinite alternate;
+}
+@keyframes tcg-vfx-faisceaux-souffle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.86;
+  }
+}
+@keyframes tcg-vfx-faisceaux-glisse {
+  to {
+    transform: translateX(2.5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-orage-eclair,
+  .tcg-vfx-faisceaux-lumiere {
+    animation: none;
+  }
+}
+
+/* lueurfeu : scène éclairée par un feu tout proche, copiée d'une vraie vidéo (« Campfire at night -
+   Claytor Lake State Park », Wikimedia Commons, CC BY 2.0 : regardée et mesurée seulement, rien
+   repris). Ce qu'on y voit sur les pierres éclairées : lumière orangée, plus forte en bas près du
+   feu, qui vacille vite (écart d'une image à l'autre ~2 %, ±10 % au plus, presque plus de lien
+   après 3 images) sur une dérive lente. Illustration réchauffée une fois (filtre fixe) ; la lueur
+   est un dégradé fixe dont seule l'opacité suit, à 15 i/s, 6 s de luminosité relevées sur la vidéo.
+   Pas de flammes ni d'escarbilles ajoutées. La carte ne bouge pas. */
+.tcg-vfx-feu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-feu-art {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.78) sepia(0.18) saturate(1.1);
+}
+.tcg-vfx-feu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, transparent 35%, rgb(20 8 0 / 0.4));
+}
+.tcg-vfx-feu-lueur {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 120% 85% at 50% 108%,
+    rgb(255 150 50 / 0.55),
+    rgb(255 120 30 / 0.28) 45%,
+    rgb(255 100 20 / 0.08) 75%,
+    transparent
+  );
+  animation: tcg-vfx-feu-lueur 6s infinite;
+  animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-feu-lueur {
+  0.0% {
+    opacity: 0.39;
+  }
+  1.11% {
+    opacity: 0.31;
+  }
+  2.22% {
+    opacity: 0.3;
+  }
+  3.33% {
+    opacity: 0.31;
+  }
+  4.44% {
+    opacity: 0.34;
+  }
+  5.56% {
+    opacity: 0.32;
+  }
+  6.67% {
+    opacity: 0.27;
+  }
+  7.78% {
+    opacity: 0.32;
+  }
+  8.89% {
+    opacity: 0.3;
+  }
+  10.0% {
+    opacity: 0.33;
+  }
+  11.11% {
+    opacity: 0.36;
+  }
+  12.22% {
+    opacity: 0.38;
+  }
+  13.33% {
+    opacity: 0.36;
+  }
+  14.44% {
+    opacity: 0.42;
+  }
+  15.56% {
+    opacity: 0.55;
+  }
+  16.67% {
+    opacity: 0.46;
+  }
+  17.78% {
+    opacity: 0.41;
+  }
+  18.89% {
+    opacity: 0.48;
+  }
+  20.0% {
+    opacity: 0.54;
+  }
+  21.11% {
+    opacity: 0.66;
+  }
+  22.22% {
+    opacity: 0.56;
+  }
+  23.33% {
+    opacity: 0.56;
+  }
+  24.44% {
+    opacity: 0.61;
+  }
+  25.56% {
+    opacity: 0.39;
+  }
+  26.67% {
+    opacity: 0.47;
+  }
+  27.78% {
+    opacity: 0.37;
+  }
+  28.89% {
+    opacity: 0.52;
+  }
+  30.0% {
+    opacity: 0.44;
+  }
+  31.11% {
+    opacity: 0.45;
+  }
+  32.22% {
+    opacity: 0.4;
+  }
+  33.33% {
+    opacity: 0.33;
+  }
+  34.44% {
+    opacity: 0.29;
+  }
+  35.56% {
+    opacity: 0.3;
+  }
+  36.67% {
+    opacity: 0.28;
+  }
+  37.78% {
+    opacity: 0.24;
+  }
+  38.89% {
+    opacity: 0.29;
+  }
+  40.0% {
+    opacity: 0.31;
+  }
+  41.11% {
+    opacity: 0.38;
+  }
+  42.22% {
+    opacity: 0.52;
+  }
+  43.33% {
+    opacity: 0.37;
+  }
+  44.44% {
+    opacity: 0.31;
+  }
+  45.56% {
+    opacity: 0.49;
+  }
+  46.67% {
+    opacity: 0.46;
+  }
+  47.78% {
+    opacity: 0.31;
+  }
+  48.89% {
+    opacity: 0.4;
+  }
+  50.0% {
+    opacity: 0.36;
+  }
+  51.11% {
+    opacity: 0.47;
+  }
+  52.22% {
+    opacity: 0.23;
+  }
+  53.33% {
+    opacity: 0.45;
+  }
+  54.44% {
+    opacity: 0.67;
+  }
+  55.56% {
+    opacity: 0.37;
+  }
+  56.67% {
+    opacity: 0.35;
+  }
+  57.78% {
+    opacity: 0.47;
+  }
+  58.89% {
+    opacity: 0.51;
+  }
+  60.0% {
+    opacity: 0.44;
+  }
+  61.11% {
+    opacity: 0.61;
+  }
+  62.22% {
+    opacity: 0.59;
+  }
+  63.33% {
+    opacity: 0.56;
+  }
+  64.44% {
+    opacity: 0.37;
+  }
+  65.56% {
+    opacity: 0.44;
+  }
+  66.67% {
+    opacity: 0.35;
+  }
+  67.78% {
+    opacity: 0.46;
+  }
+  68.89% {
+    opacity: 0.36;
+  }
+  70.0% {
+    opacity: 0.48;
+  }
+  71.11% {
+    opacity: 0.57;
+  }
+  72.22% {
+    opacity: 0.72;
+  }
+  73.33% {
+    opacity: 0.62;
+  }
+  74.44% {
+    opacity: 0.69;
+  }
+  75.56% {
+    opacity: 0.59;
+  }
+  76.67% {
+    opacity: 0.63;
+  }
+  77.78% {
+    opacity: 0.56;
+  }
+  78.89% {
+    opacity: 0.4;
+  }
+  80.0% {
+    opacity: 0.55;
+  }
+  81.11% {
+    opacity: 0.62;
+  }
+  82.22% {
+    opacity: 0.46;
+  }
+  83.33% {
+    opacity: 0.63;
+  }
+  84.44% {
+    opacity: 0.59;
+  }
+  85.56% {
+    opacity: 0.65;
+  }
+  86.67% {
+    opacity: 0.46;
+  }
+  87.78% {
+    opacity: 0.54;
+  }
+  88.89% {
+    opacity: 0.56;
+  }
+  90.0% {
+    opacity: 0.48;
+  }
+  91.11% {
+    opacity: 0.49;
+  }
+  92.22% {
+    opacity: 0.5;
+  }
+  93.33% {
+    opacity: 0.54;
+  }
+  94.44% {
+    opacity: 0.51;
+  }
+  95.56% {
+    opacity: 0.45;
+  }
+  96.67% {
+    opacity: 0.42;
+  }
+  97.78% {
+    opacity: 0.43;
+  }
+  98.89% {
+    opacity: 0.41;
+  }
+  100% {
+    opacity: 0.39;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-feu-lueur {
+    animation: none;
+    opacity: 0.5;
+  }
+}

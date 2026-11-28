@@ -1136,6 +1136,49 @@ const FilmNoir = ({ card }: EffectProps) => (
 );
 
 /**
+ * Orage : nuit d'orage copiée d'une vraie vidéo (« Lightning Storm in Rolla », Wikimedia Commons,
+ * regardée et mesurée seulement). Éclairs cachés dans les nuages : le ciel vire d'un coup au
+ * bleu-violet, plus fort en haut ; l'opacité du dégradé suit image par image la luminosité mesurée
+ * de 3 éclairs. Illustration assombrie une fois (filtre fixe). La carte ne bouge pas.
+ */
+const Storm = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-orage">
+    <div className="tcg-vfx-orage-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-orage-eclair" />
+  </div>
+);
+
+/**
+ * Faisceaux de lumière : faisceaux doux qui tombent en biais d'un coin haut, copiés d'une vraie vidéo
+ * (« Crepuscular Rays through Fig Tree and House », Wikimedia Commons, regardée et mesurée
+ * seulement) ; éclat qui respire de ~7 % (opacité), léger glissement (transform). Carte immobile.
+ */
+const LightRays = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-faisceaux">
+    <div className="tcg-vfx-faisceaux-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-faisceaux-lumiere" />
+  </div>
+);
+
+/**
+ * Lueur de feu : l'illustration éclairée par un feu tout proche, copiée d'une vraie vidéo (« Campfire
+ * at night », Wikimedia Commons, regardée et mesurée seulement). Lueur orangée venue du bas dont
+ * l'opacité suit, à 15 i/s, la luminosité relevée sur les pierres éclairées. Carte immobile.
+ */
+const Firelight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-feu">
+    <div className="tcg-vfx-feu-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-feu-lueur" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1262,6 +1305,9 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   pluievitre: { render: RainOnGlass },
   visionnocturne: { render: NightVision },
   filmnoir: { render: FilmNoir },
+  orage: { render: Storm },
+  faisceaux: { render: LightRays },
+  lueurfeu: { render: Firelight },
 };
 
 /**
