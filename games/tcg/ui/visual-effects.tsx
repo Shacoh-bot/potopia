@@ -1317,6 +1317,57 @@ const FireworksLight = ({ card }: EffectProps) => (
 );
 
 /**
+ * Bulles de savon : des bulles qui montent devant l'illustration, copiées de deux vraies vidéos
+ * (« Blowing bubbles » et « Bubbles, Saxon Garden Warsaw », Wikimedia Commons, regardées et mesurées
+ * seulement). Intérieur transparent voilé de blanc en bas, bord fin irisé qui tourne, reflet blanc en haut ;
+ * 8 bulles de tailles diverses montent en dérivant, 2 éclatent en chemin. Carte immobile.
+ */
+const SoapBubbles = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-bulles">
+    <div className="tcg-vfx-bulles-art">
+      <PremiumArt card={card} />
+    </div>
+    {Array.from({ length: 8 }, (_, i) => (
+      <div key={i} className={`tcg-vfx-bulles-voie tcg-vfx-bulles-v${i + 1}`}>
+        <i>
+          <b />
+        </i>
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Vieille BD : l'illustration imprimée comme un vieil illustré, copiée d'un vrai scan brut de 1946
+ * (« Koko and Kola #1 », archive.org, domaine public, regardé et mesuré seulement). Couleurs passées,
+ * papier crème entre des points de trame à 45°, bords bruns. Rien ne bouge.
+ */
+const OldComic = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vbd">
+    <div className="tcg-vfx-vbd-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vbd-trame" />
+    <div className="tcg-vfx-vbd-papier" />
+  </div>
+);
+
+/**
+ * Tapisserie : l'illustration brodée en laine sur lin, copiée d'une vraie photo rapprochée de la
+ * Tapisserie de Bayeux (« Stitching Detail of Harold », Wikimedia Commons, regardée et mesurée seulement).
+ * Couleurs matées, brins de laine obliques et fils de couchure en travers, voile de lin. Rien ne bouge.
+ */
+const Tapestry = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-tapis">
+    <div className="tcg-vfx-tapis-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-tapis-brins" />
+    <div className="tcg-vfx-tapis-lin" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1453,6 +1504,9 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vieuxtableau: { render: OldPainting },
   couchant: { render: SunsetGlitter },
   feuxartifice: { render: FireworksLight },
+  bulles: { render: SoapBubbles },
+  vieillebd: { render: OldComic },
+  tapisserie: { render: Tapestry },
 };
 
 /**

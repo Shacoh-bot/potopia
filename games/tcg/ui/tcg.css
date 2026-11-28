@@ -4678,3 +4678,300 @@ body:has(.tcg-opening, .tcg-still)::before {
     opacity: 0.4;
   }
 }
+
+/* bulles : des bulles de savon qui montent devant l'illustration, copiées de deux vraies vidéos
+   (« Blowing bubbles » et « Bubbles, Saxon Garden Warsaw », Wikimedia Commons : regardées et mesurées
+   seulement, rien repris). Ce qu'on y voit : intérieur presque transparent avec un voile blanchâtre en bas
+   (reflet du ciel), bord fin aux bandes irisées rose-magenta, cyan, jaune-vert qui tournent sur le bord,
+   reflet blanc vif en haut d'un côté et reflet faible à l'opposé ; la bulle reste ronde et s'ovalise à
+   peine ; soufflée, elle monte de ~0,5 largeur par seconde, puis flotte plus lentement ; certaines
+   éclatent d'une image à la suivante. Ici : 8 bulles de tailles diverses (6 à 22 % de la largeur) qui
+   montent du bas en dérivant un peu (voie : transform seul), se déforment à peine (bulle : scale) ; le bord
+   irisé tourne lentement (anneau : rotate) ; 2 bulles éclatent en chemin. La carte ne bouge pas. */
+.tcg-vfx-bulles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-bulles-art {
+  position: absolute;
+  inset: 0;
+}
+.tcg-vfx-bulles-voie {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tcg-vfx-bulles-voie > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 26% 17% at 32% 26%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 100%),
+    radial-gradient(ellipse 12% 8% at 72% 78%, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 100%),
+    radial-gradient(ellipse 70% 40% at 50% 88%, rgb(240 248 255 / 0.22), rgb(240 248 255 / 0) 100%);
+  animation: tcg-vfx-bulles-forme 0.9s linear infinite alternate;
+}
+.tcg-vfx-bulles-voie > i > b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgb(255 110 220 / 0.75),
+    rgb(120 235 255 / 0.7),
+    rgb(230 255 140 / 0.6),
+    rgb(255 160 230 / 0.7),
+    rgb(140 200 255 / 0.65),
+    rgb(255 110 220 / 0.75)
+  );
+  mask: radial-gradient(circle closest-side, transparent 78%, #000 87%, #000 97%, transparent 100%);
+  -webkit-mask: radial-gradient(
+    circle closest-side,
+    transparent 78%,
+    #000 87%,
+    #000 97%,
+    transparent 100%
+  );
+  animation: tcg-vfx-bulles-tour 6s linear infinite;
+}
+.tcg-vfx-bulles-v1 {
+  left: 8%;
+  width: 15%;
+  animation: tcg-vfx-bulles-m1 7s linear -0s infinite;
+}
+.tcg-vfx-bulles-v2 {
+  left: 30%;
+  width: 9%;
+  animation: tcg-vfx-bulles-m2 5.6s linear -1.4s infinite;
+}
+.tcg-vfx-bulles-v3 {
+  left: 55%;
+  width: 22%;
+  animation: tcg-vfx-bulles-m3 9s linear -2.6s infinite;
+}
+.tcg-vfx-bulles-v4 {
+  left: 74%;
+  width: 12%;
+  animation: tcg-vfx-bulles-m4 6.4s linear -0.6s infinite;
+}
+.tcg-vfx-bulles-v5 {
+  left: 18%;
+  width: 6%;
+  animation: tcg-vfx-bulles-m5 5s linear -3.8s infinite;
+}
+.tcg-vfx-bulles-v6 {
+  left: 64%;
+  width: 7%;
+  animation: tcg-vfx-bulles-m6 5.4s linear -4.6s infinite;
+}
+.tcg-vfx-bulles-v7 {
+  left: 42%;
+  width: 13%;
+  animation: tcg-vfx-bulles-m7 7.8s linear -5.6s infinite;
+}
+.tcg-vfx-bulles-v8 {
+  left: 84%;
+  width: 8%;
+  animation: tcg-vfx-bulles-m8 6s linear -3s infinite;
+}
+@keyframes tcg-vfx-bulles-forme {
+  0% {
+    transform: scale(1, 1);
+  }
+  100% {
+    transform: scale(1.04, 0.96);
+  }
+}
+@keyframes tcg-vfx-bulles-tour {
+  100% {
+    transform: rotate(1turn);
+  }
+}
+@keyframes tcg-vfx-bulles-m1 {
+  0% {
+    transform: translate(0, 105%);
+  }
+  100% {
+    transform: translate(67%, -30%);
+  }
+}
+@keyframes tcg-vfx-bulles-m2 {
+  0% {
+    transform: translate(0, 105%);
+  }
+  100% {
+    transform: translate(-67%, -30%);
+  }
+}
+@keyframes tcg-vfx-bulles-m3 {
+  0% {
+    transform: translate(0, 105%);
+  }
+  100% {
+    transform: translate(36%, -30%);
+  }
+}
+@keyframes tcg-vfx-bulles-m4 {
+  0% {
+    transform: translate(0, 105%);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(-50%, 25%);
+    opacity: 1;
+  }
+  60.6% {
+    transform: translate(-50%, 25%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-83%, -30%);
+    opacity: 0;
+  }
+}
+@keyframes tcg-vfx-bulles-m5 {
+  0% {
+    transform: translate(0, 105%);
+  }
+  100% {
+    transform: translate(83%, -30%);
+  }
+}
+@keyframes tcg-vfx-bulles-m6 {
+  0% {
+    transform: translate(0, 105%);
+  }
+  100% {
+    transform: translate(100%, -30%);
+  }
+}
+@keyframes tcg-vfx-bulles-m7 {
+  0% {
+    transform: translate(0, 105%);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(-37%, 25%);
+    opacity: 1;
+  }
+  60.6% {
+    transform: translate(-37%, 25%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-62%, -30%);
+    opacity: 0;
+  }
+}
+@keyframes tcg-vfx-bulles-m8 {
+  0% {
+    transform: translate(0, 105%);
+  }
+  100% {
+    transform: translate(-62%, -30%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-bulles-v1,
+  .tcg-vfx-bulles-v2,
+  .tcg-vfx-bulles-v3,
+  .tcg-vfx-bulles-v4,
+  .tcg-vfx-bulles-v5,
+  .tcg-vfx-bulles-v6,
+  .tcg-vfx-bulles-v7,
+  .tcg-vfx-bulles-v8,
+  .tcg-vfx-bulles-voie > i,
+  .tcg-vfx-bulles-voie > i > b {
+    animation: none;
+  }
+  .tcg-vfx-bulles-v1,
+  .tcg-vfx-bulles-v2,
+  .tcg-vfx-bulles-v3,
+  .tcg-vfx-bulles-v4,
+  .tcg-vfx-bulles-v5,
+  .tcg-vfx-bulles-v6,
+  .tcg-vfx-bulles-v7,
+  .tcg-vfx-bulles-v8 {
+    transform: translateY(45%);
+  }
+}
+
+/* vieillebd : l'illustration imprimée comme un vieil illustré, copiée d'un vrai scan brut de 1946
+   (« Koko and Kola #1 », archive.org, domaine public : regardé et mesuré seulement, rien repris). Ce
+   qu'on y voit : papier jauni (blanc relevé RGB 230/200/158, plus brun vers les bords), aplats en trame
+   de points inclinée à 45°, papier crème visible entre les points. Ici : couleurs passées (filtre fixe
+   sépia léger, moins saturé), grille fixe de papier crème percée de points à 45° (trame grossie pour se
+   voir sur une carte), bords bruns. Rien ne bouge. */
+.tcg-vfx-vbd {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-vbd-art {
+  position: absolute;
+  inset: 0;
+  filter: sepia(0.16) saturate(0.95) contrast(0.98) brightness(1.02);
+}
+.tcg-vfx-vbd-trame {
+  position: absolute;
+  inset: -50%;
+  background-image: radial-gradient(circle, rgb(230 200 158 / 0) 50%, rgb(230 200 158 / 0.34) 72%);
+  background-size: 4px 4px;
+  transform: rotate(45deg);
+}
+.tcg-vfx-vbd-papier {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 75% 70% at 50% 50%,
+      rgb(150 100 40 / 0) 55%,
+      rgb(150 100 40 / 0.24) 100%
+    ),
+    linear-gradient(rgb(238 206 159 / 0.06), rgb(238 206 159 / 0.06));
+}
+
+/* tapisserie : l'illustration brodée comme une tapisserie de laine sur lin, copiée d'une vraie photo
+   rapprochée de la Tapisserie de Bayeux (« Stitching Detail of Harold », Wikimedia Commons, domaine
+   public : regardée et mesurée seulement, rien repris). Ce qu'on y voit : toile de lin écrue (RGB
+   236/218/176), laine en fils torsadés dont chaque brin fait de petits traits obliques (~45°), fils de
+   couchure en travers à intervalle régulier, couleurs mates et peu nombreuses. Ici : couleurs matées
+   (filtre fixe), deux trames fixes de fils (brins obliques à 45°, couchure horizontale), voile de lin.
+   Rien ne bouge. */
+.tcg-vfx-tapis {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-tapis-art {
+  position: absolute;
+  inset: 0;
+  filter: saturate(0.9) sepia(0.12) contrast(1.05);
+}
+.tcg-vfx-tapis-brins {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgb(255 248 225 / 0.2) 0 1px,
+      rgb(255 248 225 / 0) 1px 2px,
+      rgb(40 25 10 / 0.18) 2px 3px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(40 25 10 / 0) 0 6px,
+      rgb(40 25 10 / 0.22) 6px 7px,
+      rgb(255 248 225 / 0.14) 7px 8px
+    );
+}
+.tcg-vfx-tapis-lin {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 75% at 50% 50%, rgb(110 80 40 / 0) 60%, rgb(110 80 40 / 0.22) 100%),
+    linear-gradient(rgb(236 218 176 / 0.05), rgb(236 218 176 / 0.05));
+}
