@@ -6179,3 +6179,95 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* vapeur : la vapeur qui monte d'un plat chaud, copiée d'une vraie vidéo (« Steam Rises From the
+   Cup. White smoke on black background », YouTube, chaîne Only Videohive Video,
+   https://www.youtube.com/watch?v=Mg3Hcr7J8EY : regardée et mesurée seulement, rien repris). Relevé
+   sur 600 images à 30 i/s : la vapeur monte à ~9 % de la hauteur par seconde (1 px par image sur 336),
+   en filaments qui se tordent ; elle est pâle au départ (0,4), la plus visible vers le milieu (0,95)
+   et disparaît vers le haut (0,1) ; colonne étroite (3 à 10 % de la largeur), qui se balance lentement
+   (écart ~5 % de la largeur) ; faible : 38 à 98 au-dessus du noir. Ici : deux colonnes de filaments
+   (texture qui se raccorde en hauteur) qui montent à cette vitesse, deux couches à vitesses
+   différentes pour que les filaments changent de forme, fondu bas/milieu/haut comme relevé, lent
+   balancement. Carte immobile. */
+.tcg-vfx-vapeur {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-vapeur-g,
+.tcg-vfx-vapeur-d {
+  position: absolute;
+  bottom: 46%;
+  left: 24%;
+  width: 26%;
+  height: 50%;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.4),
+    #000 45%,
+    #000 55%,
+    rgb(0 0 0 / 0.1) 90%,
+    transparent
+  );
+  animation: tcg-vfx-vapeur-balance 9s ease-in-out infinite alternate;
+}
+.tcg-vfx-vapeur-d {
+  left: 50%;
+  bottom: 44%;
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+.tcg-vfx-vapeur-fil,
+.tcg-vfx-vapeur-fil2 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200%;
+  background: url("/tcg/vapeur-fils.png") 0 0 / 100% 50% repeat-y;
+  animation: tcg-vfx-vapeur-monte 5.6s linear infinite;
+}
+.tcg-vfx-vapeur-fil2 {
+  opacity: 0.7;
+  transform: scaleX(-1);
+  animation-name: tcg-vfx-vapeur-monte2;
+  animation-duration: 7.6s;
+}
+.tcg-vfx-vapeur-d .tcg-vfx-vapeur-fil {
+  animation-duration: 6.3s;
+  animation-delay: -2s;
+}
+@keyframes tcg-vfx-vapeur-balance {
+  0% {
+    transform: translateX(-12%);
+  }
+  100% {
+    transform: translateX(12%);
+  }
+}
+@keyframes tcg-vfx-vapeur-monte {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+@keyframes tcg-vfx-vapeur-monte2 {
+  0% {
+    transform: scaleX(-1) translateY(0);
+  }
+  100% {
+    transform: scaleX(-1) translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-vapeur-g,
+  .tcg-vfx-vapeur-d,
+  .tcg-vfx-vapeur-fil,
+  .tcg-vfx-vapeur-fil2 {
+    animation: none;
+  }
+}

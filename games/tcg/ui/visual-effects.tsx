@@ -1482,6 +1482,26 @@ const SunbeamDust = ({ card }: EffectProps) => (
 );
 
 /**
+ * Vapeur de cuisine : copiée d'une vraie vidéo (« Steam Rises From the Cup », YouTube, chaîne Only
+ * Videohive Video, regardée et mesurée seulement). Deux colonnes de filaments montent à ~9 % de la
+ * hauteur par seconde, pâles au départ, nettes au milieu, effacées en haut, avec un lent balancement.
+ * Carte immobile.
+ */
+const KitchenSteam = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vapeur">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-vapeur-g">
+      <div className="tcg-vfx-vapeur-fil" />
+      <div className="tcg-vfx-vapeur-fil2" />
+    </div>
+    <div className="tcg-vfx-vapeur-d">
+      <div className="tcg-vfx-vapeur-fil" />
+      <div className="tcg-vfx-vapeur-fil2" />
+    </div>
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1626,6 +1646,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   neonpanne: { render: NeonFailure },
   poussiere: { render: SunbeamDust },
   nuagepet: { render: FartCloud },
+  vapeur: { render: KitchenSteam },
 };
 
 /**
