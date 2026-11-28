@@ -64,6 +64,17 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-11-28",
+    title: "Booster : 5 sons de victoire Sonic",
+    publicTitle: "Petites retouches",
+    items: [
+      {
+        admin: true,
+        text: "Booster : 5 sons de victoire Sonic rejoignent le tirage au hasard d'une SR ou SSR (Sonic 2, Sonic CD, Sonic 3 & Knuckles, Sonic Adventure 1 et 2). Les autres sons ne changent pas.",
+      },
+    ],
+  },
+  {
     date: "2026-11-27",
     title: "Cartes : effets plus légers à afficher",
     publicTitle: "Petites retouches",
