@@ -29,6 +29,15 @@ describe("effet visuel Glitch, doux pour garder la carte lisible", () => {
     expect(Math.max(...slices.map(Math.abs))).toBeLessThanOrEqual(4);
   });
 
+  it("fait aussi sauter les tranches sur la carte en petit survolée (Potodex, planches, banc)", () => {
+    // La carte figée (`.tcg-still`) est insensible au pointeur : `:hover` n'y arrive jamais, c'est
+    // `data-live` (posé par `Tilt`) qui dit qu'elle est survolée. Bug du 28/11 : en petit, le
+    // Glitch ne sautait jamais, il ne « marchait qu'en zoomant ».
+    const rule = css.match(/([^{}]*)\{\s*opacity: 1;\s*animation: tcg-glitch /);
+    expect(rule?.[1]).toMatch(/\.tcg-tilt:hover \.tcg-glitch-slice/);
+    expect(rule?.[1]).toMatch(/\.tcg-still\[data-live\] \.tcg-glitch-slice/);
+  });
+
   it("ne garde aucun décalage fixe dans le composant", () => {
     expect(snap).not.toMatch(/translateX\(-?4px\)/);
   });

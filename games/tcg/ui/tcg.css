@@ -314,7 +314,10 @@
 }
 
 /* Glitch : canaux rouge et cyan écartés de 1 px au repos (la carte reste lisible), 3 px par
-   à-coups brefs toutes les 3,2 s ; au survol, des tranches de l'image sautent de côté (4 px au plus). */
+   à-coups brefs toutes les 3,2 s ; au survol, des tranches de l'image sautent de côté (4 px au plus).
+   Survol = `:hover` (carte agrandie, booster) OU `data-live` (carte en petit du Potodex, des planches
+   et du banc : insensible au pointeur sous son lien, `:hover` n'y arrive jamais ; `Tilt` pose
+   `data-live` sur la `.tcg-still` survolée). Sans ce second sélecteur, le Glitch ne sautait qu'en grand. */
 .tcg-glitch-red {
   transform: translateX(-1px);
   animation: tcg-glitch-red 3.2s steps(1) infinite;
@@ -354,7 +357,8 @@
 .tcg-glitch-slice {
   opacity: 0;
 }
-.tcg-tilt:hover .tcg-glitch-slice {
+.tcg-tilt:hover .tcg-glitch-slice,
+.tcg-still[data-live] .tcg-glitch-slice {
   opacity: 1;
   animation: tcg-glitch 0.7s steps(1) infinite;
 }
