@@ -1179,6 +1179,28 @@ const Firelight = ({ card }: EffectProps) => (
 );
 
 /**
+ * VHS : l'illustration vue comme un enregistrement de caméscope VHS, copiée d'une vraie capture VHS-C
+ * (archive.org `bautizo-2001.-vhs-c`, regardée seulement). Image molle, couleurs qui bavent vers la
+ * droite (copie floue décalée en transparence, fixe), bande déchirée en bas (planche
+ * pré-calculée scripts hors dépôt, 30 vues à 30 i/s), bande verdâtre fugace en haut, date du
+ * caméscope. La carte ne bouge pas.
+ */
+const Vhs = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vhs">
+    <div className="tcg-vfx-vhs-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bave">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bruit" />
+    <div className="tcg-vfx-vhs-haut" />
+    <div className="tcg-vfx-vhs-bas" />
+    <div className="tcg-vfx-vhs-date" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1308,6 +1330,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   orage: { render: Storm },
   faisceaux: { render: LightRays },
   lueurfeu: { render: Firelight },
+  vhs: { render: Vhs },
 };
 
 /**
@@ -1334,6 +1357,8 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "pluievitre",
   "surveillance",
   "televiseur",
+  // planche de la bande du bas avancée par `background-position`, copie floue en fusion
+  "vhs",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */

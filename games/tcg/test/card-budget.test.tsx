@@ -81,6 +81,7 @@ const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-vfx-vision-scint": ["background-position"],
   "tcg-vfx-pluie-coulees": ["background-position"],
   "tcg-vfx-cctv-heure": ["background-position"],
+  "tcg-vfx-vhs-bas": ["background-position"],
 };
 
 /**

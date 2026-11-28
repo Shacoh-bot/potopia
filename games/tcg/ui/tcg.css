@@ -3723,3 +3723,97 @@ body:has(.tcg-opening, .tcg-still)::before {
     opacity: 0.5;
   }
 }
+
+/* vhs : l'illustration vue comme un vieil enregistrement de caméscope VHS, copiée d'une vraie capture
+   VHS-C non retouchée (archive.org `bautizo-2001.-vhs-c`, regardée seulement, rien repris). Ce qu'on y
+   voit et que reprend l'effet : image molle à l'horizontale ; couleurs à basse définition qui bavent
+   vers la droite (surtout les rouges) ; couleurs un peu poussées ; bande déchirée en bas (commutation
+   des têtes : lignes poussées vers la droite, trou noir à gauche, éclats clairs, change à chaque
+   image, 30 i/s) ; bande verdâtre fugace en haut ; date du caméscope en bas à gauche, chiffres blancs
+   cernés de noir. Bave = copie floue et saturée, décalée à droite, en transparence (pas de fusion de couleurs : budget des cartes). Filtres et bave fixes ; seules la planche du bas (background-position par paliers),
+   la bande du haut (opacité) et le bruit (transform) bougent. La carte ne bouge pas. */
+.tcg-vfx-vhs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-vhs-art {
+  position: absolute;
+  inset: 0;
+  filter: blur(0.6px) saturate(1.22) contrast(1.06) brightness(1.03);
+}
+.tcg-vfx-vhs-bave {
+  position: absolute;
+  inset: 0;
+  transform: translateX(1.4%);
+  filter: blur(1.6px) saturate(2);
+  opacity: 0.3;
+}
+.tcg-vfx-vhs-bruit {
+  position: absolute;
+  inset: -96px;
+  background: url("/tcg/vieux-film-grain.webp") 0 0 / 96px 96px;
+  opacity: 0.16;
+  animation: tcg-vfx-film-grain 0.375s infinite;
+  animation-timing-function: steps(1, end);
+}
+.tcg-vfx-vhs-haut {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7%;
+  background: linear-gradient(
+    to bottom,
+    rgb(150 200 60 / 0.55),
+    rgb(120 190 90 / 0.25) 70%,
+    transparent
+  );
+  opacity: 0;
+  animation: tcg-vfx-vhs-haut 5s infinite;
+  animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-vhs-haut {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  31% {
+    opacity: 1;
+  }
+  33.6% {
+    opacity: 0;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  78.4% {
+    opacity: 0;
+  }
+}
+.tcg-vfx-vhs-bas {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6%;
+  background: url("/tcg/vhs-bas.png") 0 0 / 3000% 100% no-repeat;
+  animation: tcg-vfx-vhs-bas 1s steps(30, jump-none) infinite;
+}
+@keyframes tcg-vfx-vhs-bas {
+  to {
+    background-position: 100% 0;
+  }
+}
+.tcg-vfx-vhs-date {
+  position: absolute;
+  left: 5%;
+  bottom: 9%;
+  width: 40%;
+  aspect-ratio: 330 / 112;
+  background: url("/tcg/vhs-date.png") 0 0 / 100% 100% no-repeat;
+  filter: blur(0.4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-vhs-bruit,
+  .tcg-vfx-vhs-haut,
+  .tcg-vfx-vhs-bas {
+    animation: none;
+  }
+}
