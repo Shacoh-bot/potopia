@@ -3817,3 +3817,110 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* vhsusee : la même VHS, mais sur une cassette usée, copiée de vraies cassettes abîmées lues sur un
+   téléviseur (archive.org `20260813-132226` « Opening to The Saint 1997 VHS (Damaged) », et `VHS Damaged
+   Spliced #2`, CC BY-SA : regardées seulement, rien repris). Ce qu'on y voit, image par image : des
+   tirets de perte d'une ligne, blancs à violets, courts, surtout dans les deux tiers du bas, qui changent
+   à chaque image et s'épaississent par bouffées ; puis une barre de défilement : bord haut déchiré
+   violet hérissé de petites pointes, neige sombre striée dessous, qui descend l'image en ~1 s puis
+   disparaît. Base VHS reprise (molle, couleurs qui bavent, bande du bas) ; pas de date (cassette du
+   commerce). Tirets : planche (background-position par paliers, 30 i/s) ; barre : transform par paliers
+   (30 i/s) et 3 textures alternées en opacité. La carte ne bouge pas. */
+.tcg-vfx-vhsu-env {
+  position: absolute;
+  inset: 0;
+  animation: tcg-vfx-vhsu-env 3s ease-in-out infinite;
+}
+@keyframes tcg-vfx-vhsu-env {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  12%,
+  42% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.45;
+  }
+}
+.tcg-vfx-vhsu-points {
+  position: absolute;
+  inset: 0;
+  background: url("/tcg/vhsu-points.png") 0 0 / 3000% 100% no-repeat;
+  animation: tcg-vfx-vhsu-points 1s steps(30, jump-none) infinite;
+}
+@keyframes tcg-vfx-vhsu-points {
+  to {
+    background-position: 100% 0;
+  }
+}
+.tcg-vfx-vhsu-barre {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24%;
+  transform: translateY(-100%);
+  animation: tcg-vfx-vhsu-barre 3s steps(36, end) infinite;
+}
+@keyframes tcg-vfx-vhsu-barre {
+  0% {
+    transform: translateY(-100%);
+  }
+  40%,
+  100% {
+    transform: translateY(420%);
+  }
+}
+.tcg-vfx-vhsu-barre > i {
+  position: absolute;
+  inset: 0;
+  background: url("/tcg/vhsu-barre.png") 0 0 / 100% 300% no-repeat;
+  animation: tcg-vfx-vhsu-tic 0.1s infinite;
+  animation-timing-function: steps(1, end);
+}
+.tcg-vfx-vhsu-barre > i:nth-child(2) {
+  background-position: 0 50%;
+  animation-name: tcg-vfx-vhsu-tac;
+}
+.tcg-vfx-vhsu-barre > i:nth-child(3) {
+  background-position: 0 100%;
+  animation-name: tcg-vfx-vhsu-toc;
+}
+@keyframes tcg-vfx-vhsu-tic {
+  0% {
+    opacity: 1;
+  }
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tcg-vfx-vhsu-tac {
+  0%,
+  66.6%,
+  100% {
+    opacity: 0;
+  }
+  33.3% {
+    opacity: 1;
+  }
+}
+@keyframes tcg-vfx-vhsu-toc {
+  0%,
+  33.3% {
+    opacity: 0;
+  }
+  66.6%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-vhsu-env,
+  .tcg-vfx-vhsu-points,
+  .tcg-vfx-vhsu-barre,
+  .tcg-vfx-vhsu-barre > i {
+    animation: none;
+  }
+}

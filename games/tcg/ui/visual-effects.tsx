@@ -1201,6 +1201,33 @@ const Vhs = ({ card }: EffectProps) => (
 );
 
 /**
+ * VHS usée : la VHS (même base) sur une cassette abîmée, copiée de vraies cassettes usées lues sur un
+ * téléviseur (archive.org, regardées seulement) : tirets de perte blancs-violets qui changent à chaque
+ * image (planche, 30 i/s) et barre de défilement au bord déchiré qui descend l'image en ~1 s (transform
+ * par paliers, 3 textures alternées en opacité). Pas de date (cassette du commerce). Carte immobile.
+ */
+const VhsWorn = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vhs">
+    <div className="tcg-vfx-vhs-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bave">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bruit" />
+    <div className="tcg-vfx-vhsu-env">
+      <div className="tcg-vfx-vhsu-points" />
+    </div>
+    <div className="tcg-vfx-vhsu-barre">
+      <i />
+      <i />
+      <i />
+    </div>
+    <div className="tcg-vfx-vhs-bas" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1331,6 +1358,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   faisceaux: { render: LightRays },
   lueurfeu: { render: Firelight },
   vhs: { render: Vhs },
+  vhsusee: { render: VhsWorn },
 };
 
 /**
@@ -1359,6 +1387,7 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "televiseur",
   // planche de la bande du bas avancée par `background-position`, copie floue en fusion
   "vhs",
+  "vhsusee",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */
