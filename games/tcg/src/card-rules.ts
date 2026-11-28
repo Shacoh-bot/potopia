@@ -263,7 +263,8 @@ export function visualEffectsFor(
  */
 /**
  * Réglages d'un effet visuel sur une carte (curseurs de la fiche admin) : `force` (0 à 1 : part de
- * l'effet posée sur la carte sans lui) et `vitesse` (multiplie la vitesse de ses animations).
+ * l'effet posée sur la carte sans lui ; 1 à 2 : effet intensifié, voir `EFFECT_FORCE_CAPPED`) et
+ * `vitesse` (multiplie la vitesse de ses animations).
  * Absents : le rendu par défaut de l'effet, inchangé.
  */
 export interface EffectTuning {
@@ -276,9 +277,45 @@ export type EffectTunings = Record<string, EffectTuning>;
 
 /** Bornes des curseurs ; `default` : le rendu validé de l'effet (aucun réglage enregistré). */
 export const EFFECT_TUNING_LIMITS = {
-  force: { min: 0, max: 1, default: 1 },
+  force: { min: 0, max: 2, default: 1 },
   vitesse: { min: 0.25, max: 3, default: 1 },
 } as const;
+
+/**
+ * Effets dont la force plafonne à 1 (100 %, le rendu validé). Au-delà de 1, la force pose une
+ * copie de l'effet SANS l'illustration redessinée, à l'opacité `force - 1`, sur l'effet : ses
+ * calques (lueurs, grain, pluie, faisceaux…) sont repassés une fois de plus. Ça ne marche pas pour :
+ * - les effets en fusion de couleurs (`mix-blend-mode`) : la copie translucide est un groupe
+ *   isolé, la fusion s'y ferait sur du vide (couleurs fausses au lieu d'un effet plus fort) ;
+ * - les effets qui SONT l'illustration redessinée (style complet, papier opaque, relief) : sans
+ *   l'illustration, la copie n'a presque rien à repasser.
+ */
+export const EFFECT_FORCE_CAPPED: ReadonlySet<string> = new Set([
+  // fusion de couleurs
+  "holo",
+  "eclair",
+  "vitrail",
+  "energie",
+  "metal",
+  "mirage",
+  "fumeeverte",
+  "fumeeblanche",
+  "braises",
+  "caustiques",
+  "rayons",
+  "aquarelle",
+  "cosmos",
+  // illustration redessinée seulement
+  "lenticulaire",
+  "glitch",
+  "or",
+  "parallaxe",
+]);
+
+/** Force maximale du curseur d'un effet : 2 (200 %), ou 1 pour ceux de `EFFECT_FORCE_CAPPED`. */
+export function effectForceMax(key: string): number {
+  return EFFECT_FORCE_CAPPED.has(key) ? 1 : EFFECT_TUNING_LIMITS.force.max;
+}
 
 export function glowPointsFor(
   card: { glowPoints?: GlowPoint[]; glowPointsFull?: GlowPoint[] },

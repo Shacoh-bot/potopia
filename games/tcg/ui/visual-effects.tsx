@@ -1,12 +1,37 @@
 "use client";
 
-import { type ComponentType, type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentType,
+  createContext,
+  type CSSProperties,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { energyLayerUrl } from "./energy-layer";
 import { watchFrozenSvg } from "./offscreen-pause";
 import type { CardData } from "./cards";
-import type { EffectTuning } from "../src/card-rules";
-import { faction, PremiumArt } from "./premium";
-import { ExtraArt, type ExtraStyle } from "./snap-styles";
+import { type EffectTuning, effectForceMax } from "../src/card-rules";
+import { faction, PremiumArt as BaseArt } from "./premium";
+import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
+
+/**
+ * Copie d'intensification (force réglée au-delà de 100 %, voir `EFFECT_FORCE_CAPPED`) : l'effet
+ * y est rendu SANS l'illustration redessinée, pour ne repasser que ses calques.
+ */
+const BoostCopy = createContext(false);
+
+/** Illustration redessinée par un effet ; absente de la copie d'intensification. */
+function PremiumArt(props: Parameters<typeof BaseArt>[0]) {
+  return useContext(BoostCopy) ? null : <BaseArt {...props} />;
+}
+
+/** Illustration au style complet ; absente de la copie d'intensification. */
+function ExtraArt(props: Parameters<typeof BaseExtraArt>[0]) {
+  return useContext(BoostCopy) ? null : <BaseExtraArt {...props} />;
+}
 
 /*
  * Effets visuels des cartes : le rendu (CSS de tcg.css, section « Effets visuels », et JS ici) de
@@ -1613,38 +1638,65 @@ export function VisualEffectLayer({
   const def = effectKey ? VISUAL_EFFECTS[effectKey] : undefined;
   const lourd = !!effectKey && EFFETS_LOURDS.has(effectKey);
   const ref = useRef<HTMLDivElement>(null);
+  const boostRef = useRef<HTMLDivElement>(null);
+  const force = tuning?.force;
+  // Force au-delà de 100 % (effets non plafonnés, `effectForceMax`) : copie sans illustration.
+  const boost =
+    force !== undefined && force > 1 ? Math.min(force, effectForceMax(effectKey ?? "")) - 1 : 0;
   // Animations SVG (SMIL) des effets lourds : tcg.css ne peut pas les arrêter (voir EFFETS_LOURDS).
-  useEffect(() => (lourd && ref.current && watchFrozenSvg(ref.current)) || undefined, [lourd]);
+  useEffect(() => {
+    if (!lourd) return;
+    const stops = [ref.current, boostRef.current].flatMap((el) => (el ? [watchFrozenSvg(el)] : []));
+    return () => stops.forEach((stop) => stop?.());
+  }, [lourd, boost > 0]);
   const vitesse = tuning?.vitesse;
   // Vitesse réglée : toutes les animations CSS de l'effet d'un coup (`playbackRate`), y compris
   // celles qui (re)démarrent plus tard. Sans réglage : rien n'est touché.
   useEffect(() => {
-    const el = ref.current;
-    if (!el || vitesse === undefined || typeof el.getAnimations !== "function") return;
+    const els = [ref.current, boostRef.current].filter((el) => el !== null);
+    if (vitesse === undefined || typeof els[0]?.getAnimations !== "function") return;
     const apply = () => {
-      for (const a of el.getAnimations({ subtree: true })) a.playbackRate = vitesse;
+      for (const el of els)
+        for (const a of el.getAnimations({ subtree: true })) a.playbackRate = vitesse;
     };
     apply();
-    el.addEventListener("animationstart", apply);
+    for (const el of els) el.addEventListener("animationstart", apply);
     return () => {
-      el.removeEventListener("animationstart", apply);
-      for (const a of el.getAnimations({ subtree: true })) a.playbackRate = 1;
+      for (const el of els) {
+        el.removeEventListener("animationstart", apply);
+        for (const a of el.getAnimations({ subtree: true })) a.playbackRate = 1;
+      }
     };
-  }, [vitesse, effectKey]);
+  }, [vitesse, effectKey, boost > 0]);
   if (!def) return null;
   const Effect = def.render;
-  return (
+  const layer = (copy: boolean) => (
     <div
-      ref={ref}
+      ref={copy ? boostRef : ref}
       className="tcg-vfx"
       aria-hidden
       data-effect={effectKey}
       data-lourd={lourd ? "" : undefined}
-      // Force réglée : l'effet en partie transparent sur la carte sans lui ; sans réglage, rien.
-      style={tuning?.force === undefined ? undefined : { opacity: tuning.force }}
+      data-boost={copy ? "" : undefined}
+      // Force réglée : sous 100 %, l'effet en partie transparent sur la carte sans lui ; au-delà, la
+      // copie sans illustration à l'opacité `force - 1`. Sans réglage, rien.
+      style={
+        copy
+          ? { opacity: boost }
+          : force === undefined || force >= 1
+            ? undefined
+            : { opacity: force }
+      }
     >
       {/* Animé ; sur une planche, en pause au repos (image fixe) : voir l'en-tête. */}
       <Effect still={false} card={card} full={full} {...(paced ? { paced } : null)} />
     </div>
+  );
+  if (!boost) return layer(false);
+  return (
+    <>
+      {layer(false)}
+      <BoostCopy.Provider value>{layer(true)}</BoostCopy.Provider>
+    </>
   );
 }

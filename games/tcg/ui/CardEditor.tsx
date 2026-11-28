@@ -13,6 +13,7 @@ import {
 } from "react";
 import {
   EFFECT_TUNING_LIMITS,
+  effectForceMax,
   type EffectTuning,
   type EffectTunings,
   ALT_ART_CHANCE,
@@ -459,7 +460,7 @@ export function CardEditor({
           <input
             type="range"
             min={lim.min}
-            max={lim.max}
+            max={field === "force" ? effectForceMax(key) : lim.max}
             step={0.05}
             value={value}
             aria-label={`${label} : ${name}`}

@@ -251,9 +251,21 @@ describe("createCard", () => {
     expect((await updateCard(ADMIN, card.id, { ...BASE, effectTuning: {} })).effectTuning).toEqual(
       {},
     );
+    // force au-delà de 100 % : jusqu'à 200 % pour un effet qui s'intensifie, 100 % au plus sinon
+    expect(
+      (await updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { force: 1.8 } } }))
+        .effectTuning,
+    ).toEqual({ boum: { force: 1.8 } });
     await expect(
-      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { force: 1.5 } } }),
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { force: 2.5 } } }),
     ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { holo: { force: 1.2 } } }),
+    ).rejects.toThrow(ZodError);
+    expect(
+      (await updateCard(ADMIN, card.id, { ...BASE, effectTuning: { holo: { force: 1 } } }))
+        .effectTuning,
+    ).toEqual({ holo: { force: 1 } });
     await expect(
       updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { vitesse: 0 } } }),
     ).rejects.toThrow(ZodError);

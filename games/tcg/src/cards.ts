@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   EFFECT_TUNING_LIMITS,
+  effectForceMax,
   type EffectTunings,
   CARD_IMAGE_TYPES,
   CARD_SOUND_TYPE,
@@ -217,6 +218,17 @@ const cardFields = z.object({
       }),
       "Réglages des effets : objet attendu.",
     )
+    // Force au-delà de 100 % : seulement pour les effets qui savent l'intensifier.
+    .superRefine((all, ctx) => {
+      for (const [key, t] of Object.entries(all ?? {})) {
+        if (t.force !== undefined && t.force > effectForceMax(key))
+          ctx.addIssue({
+            code: "custom",
+            path: [key, "force"],
+            message: `Réglage de l'effet ${key} : force 100 % au plus (cet effet ne s'intensifie pas).`,
+          });
+      }
+    })
     .nullish(),
   // Mise en page affichée. Absent : celle enregistrée ne change pas ; à la création, normale (full
   // art pour une variante).
