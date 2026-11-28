@@ -3925,15 +3925,16 @@ body:has(.tcg-opening, .tcg-still)::before {
   }
 }
 
-/* boum : lumières de fête dans une salle sombre, copiées image par image d'une vraie vidéo
-   (« Disco - rotating lights and flashing torch », Wikimedia Commons, CC BY-SA 4.0 : regardée
-   seulement, rien repris). Ce qu'on y voit, à 30 i/s : un projecteur rotatif à 4 têtes (rouge, jaune,
-   sarcelle, blanc) ; chaque tache naît petite et ovale près du projecteur, file vers l'extérieur le long
-   d'un rayon en s'allongeant et en s'élargissant, et sort de l'image en 6 à 8 images ; une nouvelle
-   tache toutes les ~0,2 s, d'une autre couleur et dans une autre direction, 1 à 2 à la fois ; de temps
-   en temps, une lentille face à l'objectif fait un éclat en étoile (2 images). Ici le projecteur est
-   au-dessus de l'illustration (hors champ) ; salle assombrie une fois (filtre fixe). Taches : 12 rayons
-   fixes, transform et opacité seulement, par paliers de 30 i/s (boucle de 2,4 s). La carte ne bouge pas. */
+/* boum : lumières de soirée en faisceaux, copiées d'une vraie vidéo (« Moving Heads and Haze »,
+   YouTube, youtu.be/LeTzuIV18K4 : regardée et mesurée seulement, rien repris), avec la boule à
+   facettes vue dans la même salle. Ce qu'on y voit (planches à 1 et 6 i/s) : des lyres accrochées au
+   plafond dont les faisceaux larges (~20 à 25° d'ouverture) se voient dans la fumée, plus forts près
+   de la lyre puis dilués vers le sol ; chaque lyre balaie ~50 à 60° en 1 à 1,5 s, aller-retour ;
+   les couleurs (vert, bleu, magenta, cyan, blanc, jaune) changent d'un coup toutes les 1,5 à 2 s ;
+   quand un faisceau passe face à l'objectif, éclat blanc en étoile (~2 images) ; la boule sème des
+   petits points blancs qui tournent lentement sur les murs. Ici : 4 lyres au bord haut, cône doux par
+   image (comme le cône du phare), 2 couleurs par lyre qui se relaient par paliers ; salle assombrie
+   une fois (filtre fixe). Seuls transform et opacité bougent. La carte ne bouge pas. */
 .tcg-vfx-boum {
   position: absolute;
   inset: 0;
@@ -3942,224 +3943,201 @@ body:has(.tcg-opening, .tcg-still)::before {
 .tcg-vfx-boum-art {
   position: absolute;
   inset: 0;
-  filter: brightness(0.42) saturate(0.85);
+  filter: brightness(0.5) saturate(0.85);
 }
 .tcg-vfx-boum::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 60% 22% at 50% 0%, rgb(255 235 200 / 0.22), transparent);
+  background: linear-gradient(to bottom, rgb(150 160 255 / 0.16), transparent 45%);
 }
-.tcg-vfx-boum-rayon {
+.tcg-vfx-boum-tete {
+  position: absolute;
+  top: -3%;
+  width: 60%;
+  height: 100%;
+  margin-left: -30%;
+  transform-origin: 50% 0;
+  animation: tcg-vfx-boum-pan 3s ease-in-out infinite alternate;
+}
+/* Faisceau : cône doux dessiné une fois en image (boum-faisceau-*.png : bords fondus, plus fort près de
+   la lyre puis dilué), aucun masque à recalculer pendant qu'il tourne. */
+.tcg-vfx-boum-tete > i {
   position: absolute;
   inset: 0;
-  transform-origin: 50% -14%;
-}
-.tcg-vfx-boum-rayon > i {
-  position: absolute;
-  left: 41%;
-  top: -14%;
-  width: 18%;
-  height: 26%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse closest-side,
-    rgb(var(--boum-coeur) / 0.95),
-    rgb(var(--boum-teinte) / 0.8) 38%,
-    rgb(var(--boum-teinte) / 0.25) 72%,
-    transparent
-  );
-  transform-origin: 50% 0;
-  opacity: 0;
-  animation: tcg-vfx-boum-tache 2.4s infinite;
+  background: var(--boum-img) center / 100% 100% no-repeat;
+  animation: tcg-vfx-boum-couleur 3s infinite;
   animation-timing-function: steps(1, end);
 }
-.tcg-vfx-boum-rayon:nth-child(1) {
-  transform: rotate(-48deg);
+.tcg-vfx-boum-tete > i + i {
+  opacity: 0;
 }
-.tcg-vfx-boum-rayon:nth-child(1) > i {
-  --boum-coeur: 255 255 255;
-  --boum-teinte: 235 240 255;
+.tcg-vfx-boum-tete > b {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 7%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    rgb(255 255 255),
+    rgb(255 255 255 / 0.4) 40%,
+    transparent
+  );
+}
+.tcg-vfx-boum-t1 {
+  left: 16%;
+  --boum-a0: -38deg;
+  --boum-a1: 22deg;
+  animation-duration: 2.6s;
   animation-delay: 0s;
 }
-.tcg-vfx-boum-rayon:nth-child(2) {
-  transform: rotate(28deg);
+.tcg-vfx-boum-t1 > i {
+  --boum-img: url("/tcg/boum-faisceau-vert.png");
+  animation-duration: 3.2s;
+  animation-delay: 0s;
 }
-.tcg-vfx-boum-rayon:nth-child(2) > i {
-  --boum-coeur: 255 250 210;
-  --boum-teinte: 255 205 60;
-  animation-delay: -0.2s;
+.tcg-vfx-boum-t1 > i + i {
+  --boum-img: url("/tcg/boum-faisceau-bleu.png");
+  animation-name: tcg-vfx-boum-couleur-b;
 }
-.tcg-vfx-boum-rayon:nth-child(3) {
-  transform: rotate(-8deg);
+.tcg-vfx-boum-t2 {
+  left: 40%;
+  --boum-a0: 30deg;
+  --boum-a1: -26deg;
+  animation-duration: 3.4s;
+  animation-delay: -1.1s;
 }
-.tcg-vfx-boum-rayon:nth-child(3) > i {
-  --boum-coeur: 255 220 220;
-  --boum-teinte: 255 55 60;
-  animation-delay: -0.4s;
+.tcg-vfx-boum-t2 > i {
+  --boum-img: url("/tcg/boum-faisceau-magenta.png");
+  animation-duration: 4s;
+  animation-delay: -1.1s;
 }
-.tcg-vfx-boum-rayon:nth-child(4) {
-  transform: rotate(58deg);
+.tcg-vfx-boum-t2 > i + i {
+  --boum-img: url("/tcg/boum-faisceau-blanc.png");
+  animation-name: tcg-vfx-boum-couleur-b;
 }
-.tcg-vfx-boum-rayon:nth-child(4) > i {
-  --boum-coeur: 225 255 245;
-  --boum-teinte: 70 230 195;
+.tcg-vfx-boum-t3 {
+  left: 62%;
+  --boum-a0: -24deg;
+  --boum-a1: 34deg;
+  animation-duration: 3s;
   animation-delay: -0.6s;
 }
-.tcg-vfx-boum-rayon:nth-child(5) {
-  transform: rotate(-32deg);
+.tcg-vfx-boum-t3 > i {
+  --boum-img: url("/tcg/boum-faisceau-cyan.png");
+  animation-duration: 2.8s;
+  animation-delay: -0.6s;
 }
-.tcg-vfx-boum-rayon:nth-child(5) > i {
-  --boum-coeur: 255 255 255;
-  --boum-teinte: 235 240 255;
-  animation-delay: -0.8s;
+.tcg-vfx-boum-t3 > i + i {
+  --boum-img: url("/tcg/boum-faisceau-jaune.png");
+  animation-name: tcg-vfx-boum-couleur-b;
 }
-.tcg-vfx-boum-rayon:nth-child(6) {
-  transform: rotate(14deg);
+.tcg-vfx-boum-t4 {
+  left: 85%;
+  --boum-a0: 36deg;
+  --boum-a1: -20deg;
+  animation-duration: 2.2s;
+  animation-delay: -1.7s;
 }
-.tcg-vfx-boum-rayon:nth-child(6) > i {
-  --boum-coeur: 255 250 210;
-  --boum-teinte: 255 205 60;
-  animation-delay: -1s;
+.tcg-vfx-boum-t4 > i {
+  --boum-img: url("/tcg/boum-faisceau-bleu.png");
+  animation-duration: 3.6s;
+  animation-delay: -1.7s;
 }
-.tcg-vfx-boum-rayon:nth-child(7) {
-  transform: rotate(-62deg);
+.tcg-vfx-boum-t4 > i + i {
+  --boum-img: url("/tcg/boum-faisceau-vert.png");
+  animation-name: tcg-vfx-boum-couleur-b;
 }
-.tcg-vfx-boum-rayon:nth-child(7) > i {
-  --boum-coeur: 255 220 220;
-  --boum-teinte: 255 55 60;
-  animation-delay: -1.2s;
+/* Boule à facettes : en haut au milieu, et ses points de lumière qui tournent autour d'elle. */
+.tcg-vfx-boum-boule {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 9%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.95) 0 8%, transparent 14%),
+    repeating-conic-gradient(rgb(200 205 225) 0 10deg, rgb(110 115 140) 10deg 20deg);
+  box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.35);
 }
-.tcg-vfx-boum-rayon:nth-child(8) {
-  transform: rotate(42deg);
-}
-.tcg-vfx-boum-rayon:nth-child(8) > i {
-  --boum-coeur: 225 255 245;
-  --boum-teinte: 70 230 195;
-  animation-delay: -1.4s;
-}
-.tcg-vfx-boum-rayon:nth-child(9) {
-  transform: rotate(-20deg);
-}
-.tcg-vfx-boum-rayon:nth-child(9) > i {
-  --boum-coeur: 255 255 255;
-  --boum-teinte: 235 240 255;
-  animation-delay: -1.6s;
-}
-.tcg-vfx-boum-rayon:nth-child(10) {
-  transform: rotate(4deg);
-}
-.tcg-vfx-boum-rayon:nth-child(10) > i {
-  --boum-coeur: 255 250 210;
-  --boum-teinte: 255 205 60;
-  animation-delay: -1.8s;
-}
-.tcg-vfx-boum-rayon:nth-child(11) {
-  transform: rotate(52deg);
-}
-.tcg-vfx-boum-rayon:nth-child(11) > i {
-  --boum-coeur: 255 220 220;
-  --boum-teinte: 255 55 60;
-  animation-delay: -2s;
-}
-.tcg-vfx-boum-rayon:nth-child(12) {
-  transform: rotate(-40deg);
-}
-.tcg-vfx-boum-rayon:nth-child(12) > i {
-  --boum-coeur: 225 255 245;
-  --boum-teinte: 70 230 195;
-  animation-delay: -2.2s;
-}
-@keyframes tcg-vfx-boum-tache {
-  0.0% {
-    opacity: 0.9;
-    transform: translateY(10%) scale(0.67, 0.4);
-  }
-  1.389% {
-    opacity: 1;
-    transform: translateY(30%) scale(0.715, 0.55);
-  }
-  2.778% {
-    opacity: 1;
-    transform: translateY(58%) scale(0.766, 0.72);
-  }
-  4.167% {
-    opacity: 1;
-    transform: translateY(92%) scale(0.82, 0.9);
-  }
-  5.556% {
-    opacity: 1;
-    transform: translateY(132%) scale(0.88, 1.1);
-  }
-  6.944% {
-    opacity: 1;
-    transform: translateY(178%) scale(0.946, 1.32);
-  }
-  8.333% {
-    opacity: 0.95;
-    transform: translateY(230%) scale(1.018, 1.56);
-  }
-  9.722% {
-    opacity: 0.9;
-    transform: translateY(288%) scale(1.096, 1.82);
-  }
-  11.111% {
-    opacity: 0.8;
-    transform: translateY(352%) scale(1.18, 2.1);
-  }
-  12.5% {
-    opacity: 0.65;
-    transform: translateY(422%) scale(1.27, 2.4);
-  }
-  13.889%,
-  100% {
-    opacity: 0;
-    transform: translateY(422%) scale(1.27, 2.4);
-  }
+.tcg-vfx-boum-points {
+  position: absolute;
+  left: -25%;
+  top: -69%;
+  width: 150%;
+  height: 150%;
+  background: url("/tcg/boum-points.png") center / 100% 100% no-repeat;
+  opacity: 0.6;
+  animation: tcg-vfx-boum-tourne 24s linear infinite;
 }
 .tcg-vfx-boum-eclat {
   position: absolute;
-  left: 30%;
-  top: -18%;
-  width: 40%;
-  height: 40%;
-  background:
-    linear-gradient(90deg, transparent 49%, rgb(255 230 230 / 0.9) 50%, transparent 51%),
-    linear-gradient(transparent 49.5%, rgb(255 200 200 / 0.7) 50%, transparent 50.5%),
-    radial-gradient(
-      closest-side,
-      rgb(255 250 245),
-      rgb(255 70 70 / 0.75) 30%,
-      rgb(255 60 60 / 0.2) 65%,
-      transparent
-    );
+  left: 22%;
+  top: -22%;
+  width: 56%;
+  aspect-ratio: 1;
   opacity: 0;
-  animation: tcg-vfx-boum-eclat 4.8s infinite;
+  background:
+    radial-gradient(ellipse 100% 4% at 50% 50%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(ellipse 4% 70% at 50% 50%, rgb(255 255 255 / 0.6), transparent 70%),
+    radial-gradient(circle closest-side, rgb(255 255 255), rgb(230 235 255 / 0.5) 20%, transparent);
+  animation: tcg-vfx-boum-eclat 5.2s infinite;
   animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-boum-pan {
+  from {
+    transform: rotate(var(--boum-a0));
+  }
+  to {
+    transform: rotate(var(--boum-a1));
+  }
+}
+@keyframes tcg-vfx-boum-couleur {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes tcg-vfx-boum-couleur-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes tcg-vfx-boum-tourne {
+  to {
+    transform: rotate(360deg);
+  }
 }
 @keyframes tcg-vfx-boum-eclat {
   0% {
     opacity: 0;
   }
-  48.611% {
-    opacity: 0.85;
-  }
-  49.306% {
+  61.5% {
     opacity: 1;
   }
-  50.0%,
-  100% {
+  62.8% {
+    opacity: 0.55;
+  }
+  64.1% {
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tcg-vfx-boum-rayon > i,
+  .tcg-vfx-boum-tete,
+  .tcg-vfx-boum-tete > i,
+  .tcg-vfx-boum-points,
   .tcg-vfx-boum-eclat {
     animation: none;
-  }
-  .tcg-vfx-boum-rayon:nth-child(-n + 2) > i {
-    opacity: 0.9;
-    transform: translateY(160%) scale(0.76, 0.95);
   }
 }
 
@@ -4526,15 +4504,18 @@ body:has(.tcg-opening, .tcg-still)::before {
   }
 }
 
-/* feuxartifice : la scène éclairée de nuit par un feu d'artifice tiré au-dessus, copiée d'une vraie
-   vidéo (« Douglas Emhoff and Kamala Harris watching fireworks on Inauguration night », Wikimedia
-   Commons, domaine public : regardée et mesurée seulement, rien repris). Ce qu'on y voit, à 30 i/s :
-   chaque gerbe éclaire d'un coup tout le ciel et le bord des silhouettes de sa couleur (montée en
-   ~0,1 s), la lumière reste ~1 s en baissant un peu puis s'éteint en ~1 s ; gerbes roses, dorées,
-   rouges, blanc-argent ; crépitement en éclats blancs d'une image. Illustration assombrie (filtre
-   fixe) ; 4 lueurs fixes venues du haut, chacune de sa couleur et à sa place, dont seule l'opacité
-   suit cette courbe mesurée, décalées sur 8 s ; 3 éclats blancs d'une image après la gerbe dorée.
-   Pas de fusée dessinée (l'illustration a les siennes). La carte ne bouge pas. */
+/* feuxartifice : un vrai feu d'artifice tiré au-dessus de la scène, de nuit, copié de vraies vidéos
+   (gerbes : « Best Fireworks Festival Nagaoka Nigata JAPAN », YouTube, chaîne M Hide, youtu.be/CWYKpwlVGso,
+   et « 4K 120fps Slow Motion Fireworks », YouTube, chaîne Erik Durnall, youtu.be/4Xj8LsxgWPA ; lumière
+   sur la scène : « Douglas Emhoff and Kamala Harris watching fireworks on Inauguration night », Wikimedia
+   Commons, domaine public ; toutes regardées et mesurées seulement, rien repris). Ce qu'on y voit : la
+   fusée monte en trait clair qui ralentit (~0,7 s), éclair blanc au point d'éclatement (1 à 2 images),
+   la gerbe s'ouvre en ~0,5 s en traînées droites aux pointes blanches, tient ~1 s en s'élargissant un
+   peu, puis ses étoiles changent de couleur (le rouge vire au blanc), tombent et s'éteignent en ~1 s ;
+   chaque gerbe éclaire d'un coup le ciel et la scène de sa couleur (montée ~0,1 s, ~1 s haute, extinction
+   ~1 s). Ici : 4 gerbes (rose, dorée, rouge, argent) dessinées en image (feux-*.png), chacune avec sa
+   fusée, son éclair et sa lueur sur la scène, décalées sur 8 s ; crépitement en éclats blancs d'une
+   image après la gerbe dorée. Seuls transform et opacité bougent. La carte ne bouge pas. */
 .tcg-vfx-feux {
   position: absolute;
   inset: 0;
@@ -4605,6 +4586,215 @@ body:has(.tcg-opening, .tcg-still)::before {
   animation-delay: 1.7s;
   animation-timing-function: steps(1, end);
 }
+.tcg-vfx-feux-pose {
+  position: absolute;
+  inset: 0;
+}
+.tcg-vfx-feux-gerbe,
+.tcg-vfx-feux-etoiles,
+.tcg-vfx-feux-coeur {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  background: center / 100% 100% no-repeat;
+  animation: tcg-vfx-feux-ouvre 8s linear infinite;
+}
+.tcg-vfx-feux-etoiles {
+  animation-name: tcg-vfx-feux-retombe;
+}
+.tcg-vfx-feux-coeur {
+  background: radial-gradient(
+    circle closest-side,
+    rgb(255 252 240),
+    rgb(255 240 210 / 0.5) 35%,
+    transparent
+  );
+  animation-name: tcg-vfx-feux-eclair;
+}
+.tcg-vfx-feux-fusee {
+  position: absolute;
+  width: 1.1%;
+  height: 26%;
+  translate: -50% 0;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(255 245 220),
+    rgb(255 205 140 / 0.55) 18%,
+    transparent
+  );
+  border-radius: 50%;
+  animation: tcg-vfx-feux-monte 8s linear infinite;
+}
+.tcg-vfx-feux-p1 > * {
+  left: 24%;
+  top: 20%;
+  animation-delay: 0s;
+}
+.tcg-vfx-feux-p1 > .tcg-vfx-feux-gerbe {
+  width: 50%;
+  background-image: url("/tcg/feux-rose-gerbe.png");
+}
+.tcg-vfx-feux-p1 > .tcg-vfx-feux-etoiles {
+  width: 50%;
+  background-image: url("/tcg/feux-rose-etoiles.png");
+}
+.tcg-vfx-feux-p1 > .tcg-vfx-feux-coeur {
+  width: 15%;
+}
+.tcg-vfx-feux-p2 > * {
+  left: 72%;
+  top: 15%;
+  animation-delay: 1.7s;
+}
+.tcg-vfx-feux-p2 > .tcg-vfx-feux-gerbe {
+  width: 56%;
+  background-image: url("/tcg/feux-or-gerbe.png");
+}
+.tcg-vfx-feux-p2 > .tcg-vfx-feux-etoiles {
+  width: 56%;
+  background-image: url("/tcg/feux-or-etoiles.png");
+}
+.tcg-vfx-feux-p2 > .tcg-vfx-feux-coeur {
+  width: 16.8%;
+}
+.tcg-vfx-feux-p3 > * {
+  left: 46%;
+  top: 30%;
+  animation-delay: 3.6s;
+}
+.tcg-vfx-feux-p3 > .tcg-vfx-feux-gerbe {
+  width: 44%;
+  background-image: url("/tcg/feux-rouge-gerbe.png");
+}
+.tcg-vfx-feux-p3 > .tcg-vfx-feux-etoiles {
+  width: 44%;
+  background-image: url("/tcg/feux-rouge-etoiles.png");
+}
+.tcg-vfx-feux-p3 > .tcg-vfx-feux-coeur {
+  width: 13.2%;
+}
+.tcg-vfx-feux-p4 > * {
+  left: 82%;
+  top: 34%;
+  animation-delay: 5.5s;
+}
+.tcg-vfx-feux-p4 > .tcg-vfx-feux-gerbe {
+  width: 36%;
+  background-image: url("/tcg/feux-argent-gerbe.png");
+}
+.tcg-vfx-feux-p4 > .tcg-vfx-feux-etoiles {
+  width: 36%;
+  background-image: url("/tcg/feux-argent-etoiles.png");
+}
+.tcg-vfx-feux-p4 > .tcg-vfx-feux-coeur {
+  width: 10.8%;
+}
+@keyframes tcg-vfx-feux-ouvre {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  0.6% {
+    opacity: 1;
+    transform: scale(0.25);
+  }
+  2.5% {
+    opacity: 1;
+    transform: scale(0.72);
+  }
+  6.25% {
+    opacity: 0.95;
+    transform: scale(0.95);
+  }
+  12.5% {
+    opacity: 0.7;
+    transform: translateY(2%) scale(1.02);
+  }
+  18.75% {
+    opacity: 0.2;
+    transform: translateY(5%) scale(1.05);
+  }
+  21.5% {
+    opacity: 0;
+    transform: translateY(6%) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6%) scale(1.06);
+  }
+}
+@keyframes tcg-vfx-feux-retombe {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  9% {
+    opacity: 0;
+    transform: translateY(2%) scale(1.03);
+  }
+  13.5% {
+    opacity: 0.9;
+    transform: translateY(3%) scale(1.04);
+  }
+  20% {
+    opacity: 0.6;
+    transform: translateY(7%) scale(1.07);
+  }
+  27.5% {
+    opacity: 0;
+    transform: translateY(12%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12%) scale(1.1);
+  }
+}
+@keyframes tcg-vfx-feux-eclair {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  0.5% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  2.5% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes tcg-vfx-feux-monte {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  90% {
+    opacity: 0;
+    transform: translateY(130%);
+  }
+  90.6% {
+    opacity: 0.9;
+    transform: translateY(130%);
+  }
+  95% {
+    opacity: 0.85;
+    transform: translateY(45%);
+  }
+  99.6% {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
 @keyframes tcg-vfx-feux-gerbe {
   0.0% {
     opacity: 0;
@@ -4671,7 +4861,8 @@ body:has(.tcg-opening, .tcg-still)::before {
   .tcg-vfx-feux-g2,
   .tcg-vfx-feux-g3,
   .tcg-vfx-feux-g4,
-  .tcg-vfx-feux-crep {
+  .tcg-vfx-feux-crep,
+  .tcg-vfx-feux-pose > * {
     animation: none;
   }
   .tcg-vfx-feux-g1 {

@@ -232,6 +232,33 @@ describe("createCard", () => {
     expect(shown.layout).toBe("normal");
   });
 
+  it("garde les réglages des effets (curseurs) ; sans réglage, aucun ; hors bornes : refusé", async () => {
+    // carte sans réglage : rien d'enregistré, chaque effet garde son rendu par défaut
+    const card = await createCard(ADMIN, { ...BASE, setId });
+    expect(card.effectTuning).toEqual({});
+    const tuned = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuning: { boum: { force: 0.6, vitesse: 1.5 }, orage: { vitesse: 0.5 } },
+    });
+    expect(tuned.effectTuning).toEqual({
+      boum: { force: 0.6, vitesse: 1.5 },
+      orage: { vitesse: 0.5 },
+    });
+    // absent (mise à jour en masse) : les réglages restent ; objet vide : retirés
+    expect((await updateCard(ADMIN, card.id, { ...BASE })).effectTuning).toEqual(
+      tuned.effectTuning,
+    );
+    expect((await updateCard(ADMIN, card.id, { ...BASE, effectTuning: {} })).effectTuning).toEqual(
+      {},
+    );
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { force: 1.5 } } }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { vitesse: 0 } } }),
+    ).rejects.toThrow(ZodError);
+  });
+
   it("règle les points lumineux à part pour la normale et la full art (retrait, déplacement)", async () => {
     const a = { x: 40, y: 30, size: 6, color: "#7cff6b", speed: 0 };
     const b = { x: 60, y: 30, size: 6, color: "#ff2d7a", speed: 4 };

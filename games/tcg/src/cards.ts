@@ -4,6 +4,8 @@ import { deleteObject, headObject, presignPut } from "@app/storage";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  EFFECT_TUNING_LIMITS,
+  type EffectTunings,
   CARD_IMAGE_TYPES,
   CARD_SOUND_TYPE,
   CARD_LAYOUTS,
@@ -196,6 +198,26 @@ const cardFields = z.object({
     .array(glowPointSchema, "Lumières (full art) : liste attendue.")
     .max(GLOW_LIMITS.points, `Lumières (full art) : ${GLOW_LIMITS.points} au plus.`)
     .optional(),
+  // Réglages des effets visuels (curseurs force et vitesse), par clé d'effet. Absent : ceux
+  // enregistrés ne changent pas ; null ou objet vide : aucun (chaque effet garde son rendu).
+  effectTuning: z
+    .record(
+      z.string().max(60),
+      z.object({
+        force: z
+          .number()
+          .min(EFFECT_TUNING_LIMITS.force.min)
+          .max(EFFECT_TUNING_LIMITS.force.max)
+          .optional(),
+        vitesse: z
+          .number()
+          .min(EFFECT_TUNING_LIMITS.vitesse.min)
+          .max(EFFECT_TUNING_LIMITS.vitesse.max)
+          .optional(),
+      }),
+      "Réglages des effets : objet attendu.",
+    )
+    .nullish(),
   // Mise en page affichée. Absent : celle enregistrée ne change pas ; à la création, normale (full
   // art pour une variante).
   layout: z.enum(CARD_LAYOUTS, "Mise en page inconnue.").optional(),
@@ -225,6 +247,12 @@ function parseCard(input: CardInput) {
     // JSON null en base : Prisma attend DbNull.
     imageFrame: fields.imageFrame ?? Prisma.DbNull,
     // undefined : Prisma laisse la colonne telle quelle
+    effectTuning:
+      fields.effectTuning === undefined
+        ? undefined
+        : fields.effectTuning && Object.keys(fields.effectTuning).length
+          ? fields.effectTuning
+          : Prisma.DbNull,
     imageFrameFull:
       fields.imageFrameFull === undefined ? undefined : (fields.imageFrameFull ?? Prisma.DbNull),
   };
@@ -271,6 +299,7 @@ type CardRow = Omit<
   | "layout"
   | "glowPoints"
   | "glowPointsFull"
+  | "effectTuning"
   | "imageFrame"
   | "imageFrameFull"
   | "visualEffectKeys"
@@ -282,6 +311,7 @@ type CardRow = Omit<
   layout: string;
   glowPoints: unknown;
   glowPointsFull: unknown;
+  effectTuning: unknown;
   visualEffects: { effectKey: string; version: string }[];
   effectParams: unknown;
   imageFrame: unknown;
@@ -302,6 +332,7 @@ export function toCard(row: CardRow): Card {
     prepStage: row.prepStage as CardPrepStage,
     glowPoints: (row.glowPoints as GlowPoint[] | null) ?? [],
     glowPointsFull: (row.glowPointsFull as GlowPoint[] | null) ?? [],
+    effectTuning: (row.effectTuning as EffectTunings | null) ?? {},
     effectParams: (row.effectParams as EffectParams | null) ?? null,
     imageFrame: (row.imageFrame as ImageFrame | null) ?? null,
     imageFrameFull: (row.imageFrameFull as ImageFrame | null) ?? null,
@@ -596,6 +627,7 @@ export async function updateCard(
           ...resolveVersions(fields, current, current.layout),
           glowPoints: fields.glowPoints,
           glowPointsFull: fields.glowPointsFull,
+          effectTuning: fields.effectTuning,
           visualEffects,
         },
         include: withSet,
@@ -616,6 +648,7 @@ export async function updateCard(
         ...resolveVersions(fields, current, current.layout),
         glowPoints: fields.glowPoints,
         glowPointsFull: fields.glowPointsFull,
+        effectTuning: fields.effectTuning,
         visualEffects,
       },
       include: withSet,

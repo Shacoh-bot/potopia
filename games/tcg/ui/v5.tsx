@@ -832,7 +832,14 @@ export function FinalCard({
   const frameEffects = placed("frame");
   const effects = (keys: string[]) =>
     keys.map((k) => (
-      <VisualEffectLayer key={k} effectKey={k} card={card} full={full} paced={pacedEffects} />
+      <VisualEffectLayer
+        key={k}
+        effectKey={k}
+        card={card}
+        full={full}
+        paced={pacedEffects}
+        tuning={card.effectTuning?.[k]}
+      />
     ));
   // La bordure grise des encadrés laisse la place au filet doré (`PanelTrim`), posé à
   // l'intérieur : l'encadré de l'effet rogne ce qui dépasse.

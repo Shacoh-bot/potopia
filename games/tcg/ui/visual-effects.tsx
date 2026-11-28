@@ -4,6 +4,7 @@ import { type ComponentType, type CSSProperties, useEffect, useId, useRef, useSt
 import { energyLayerUrl } from "./energy-layer";
 import { watchFrozenSvg } from "./offscreen-pause";
 import type { CardData } from "./cards";
+import type { EffectTuning } from "../src/card-rules";
 import { faction, PremiumArt } from "./premium";
 import { ExtraArt, type ExtraStyle } from "./snap-styles";
 
@@ -1228,23 +1229,25 @@ const VhsWorn = ({ card }: EffectProps) => (
 );
 
 /**
- * Lumières de boum : salle de fête sombre balayée par un projecteur rotatif à 4 têtes, copiée image par
- * image d'une vraie vidéo (« Disco - rotating lights and flashing torch », Wikimedia Commons, regardée
- * seulement). Taches colorées qui filent du projecteur (hors champ, en haut) vers l'extérieur en
- * s'allongeant, une toutes les 0,2 s ; éclat en étoile de temps en temps. Carte immobile.
+ * Lumières de boum : lumières de soirée en faisceaux, copiées d'une vraie vidéo (« Moving Heads and
+ * Haze », YouTube, regardée et mesurée seulement). Quatre lyres au plafond balaient la salle sombre de
+ * faisceaux larges visibles dans la fumée, leurs couleurs changent d'un coup ; une boule à facettes
+ * sème des points blancs qui tournent ; éclat blanc quand un faisceau passe face à nous. Carte immobile.
  */
 const PartyLights = ({ card }: EffectProps) => (
   <div className="tcg-vfx-boum">
     <div className="tcg-vfx-boum-art">
       <PremiumArt card={card} />
     </div>
-    <div className="tcg-vfx-boum-taches">
-      {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="tcg-vfx-boum-rayon">
-          <i />
-        </div>
-      ))}
-    </div>
+    <div className="tcg-vfx-boum-points" />
+    {[1, 2, 3, 4].map((n) => (
+      <div key={n} className={`tcg-vfx-boum-tete tcg-vfx-boum-t${n}`}>
+        <i />
+        <i />
+        <b />
+      </div>
+    ))}
+    <div className="tcg-vfx-boum-boule" />
     <div className="tcg-vfx-boum-eclat" />
   </div>
 );
@@ -1297,11 +1300,11 @@ const SunsetGlitter = ({ card }: EffectProps) => (
 );
 
 /**
- * Feux d'artifice : la scène éclairée de nuit par un feu d'artifice tiré au-dessus, copiée d'une vraie
- * vidéo (« Douglas Emhoff and Kamala Harris watching fireworks on Inauguration night », Wikimedia
- * Commons, regardée et mesurée seulement). Quatre lueurs colorées venues du haut (rose, dorée, rouge,
- * blanc-argent) dont l'opacité suit la courbe relevée (montée en 0,1 s, ~1 s haute, extinction en ~1 s),
- * plus des éclats blancs d'une image (crépitement). Carte immobile.
+ * Feux d'artifice : un vrai feu d'artifice tiré au-dessus de la scène, copié de vraies vidéos
+ * (Nagaoka et un ralenti, YouTube ; lumière sur la scène d'après une vidéo de Wikimedia Commons ;
+ * regardées et mesurées seulement). Quatre gerbes (rose, dorée, rouge, argent) : la fusée monte,
+ * éclair, la gerbe s'ouvre en traînées aux pointes blanches, tient, puis ses étoiles changent de
+ * couleur et retombent en s'éteignant ; chaque gerbe éclaire la scène de sa couleur. Carte immobile.
  */
 const FireworksLight = ({ card }: EffectProps) => (
   <div className="tcg-vfx-feux">
@@ -1313,6 +1316,14 @@ const FireworksLight = ({ card }: EffectProps) => (
     <div className="tcg-vfx-feux-g3" />
     <div className="tcg-vfx-feux-g4" />
     <div className="tcg-vfx-feux-crep" />
+    {[1, 2, 3, 4].map((n) => (
+      <div key={n} className={`tcg-vfx-feux-pose tcg-vfx-feux-p${n}`}>
+        <div className="tcg-vfx-feux-fusee" />
+        <div className="tcg-vfx-feux-coeur" />
+        <div className="tcg-vfx-feux-gerbe" />
+        <div className="tcg-vfx-feux-etoiles" />
+      </div>
+    ))}
   </div>
 );
 
@@ -1588,9 +1599,12 @@ export function VisualEffectLayer({
   card,
   full = false,
   paced,
+  tuning,
 }: {
   effectKey: string | null | undefined;
   card: CardData;
+  /** Réglages de la carte pour cet effet (curseurs de la fiche admin) ; absents : rendu par défaut. */
+  tuning?: EffectTuning;
   /** Full art (sinon carte normale). */
   full?: boolean;
   /** Filtres animés par paliers (banc d'essai, étape 7) ; absent : chaque image. */
@@ -1601,6 +1615,22 @@ export function VisualEffectLayer({
   const ref = useRef<HTMLDivElement>(null);
   // Animations SVG (SMIL) des effets lourds : tcg.css ne peut pas les arrêter (voir EFFETS_LOURDS).
   useEffect(() => (lourd && ref.current && watchFrozenSvg(ref.current)) || undefined, [lourd]);
+  const vitesse = tuning?.vitesse;
+  // Vitesse réglée : toutes les animations CSS de l'effet d'un coup (`playbackRate`), y compris
+  // celles qui (re)démarrent plus tard. Sans réglage : rien n'est touché.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || vitesse === undefined || typeof el.getAnimations !== "function") return;
+    const apply = () => {
+      for (const a of el.getAnimations({ subtree: true })) a.playbackRate = vitesse;
+    };
+    apply();
+    el.addEventListener("animationstart", apply);
+    return () => {
+      el.removeEventListener("animationstart", apply);
+      for (const a of el.getAnimations({ subtree: true })) a.playbackRate = 1;
+    };
+  }, [vitesse, effectKey]);
   if (!def) return null;
   const Effect = def.render;
   return (
@@ -1610,6 +1640,8 @@ export function VisualEffectLayer({
       aria-hidden
       data-effect={effectKey}
       data-lourd={lourd ? "" : undefined}
+      // Force réglée : l'effet en partie transparent sur la carte sans lui ; sans réglage, rien.
+      style={tuning?.force === undefined ? undefined : { opacity: tuning.force }}
     >
       {/* Animé ; sur une planche, en pause au repos (image fixe) : voir l'en-tête. */}
       <Effect still={false} card={card} full={full} {...(paced ? { paced } : null)} />

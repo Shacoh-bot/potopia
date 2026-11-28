@@ -12,6 +12,9 @@ import {
   useTransition,
 } from "react";
 import {
+  EFFECT_TUNING_LIMITS,
+  type EffectTuning,
+  type EffectTunings,
   ALT_ART_CHANCE,
   CARD_LAYOUTS,
   CARD_LIMITS,
@@ -227,6 +230,9 @@ export function CardEditor({
     normal: card?.glowPoints ?? [],
     fullart: card ? glowPointsFor(card, "fullart") : [],
   }));
+  // Réglages des effets visuels (curseurs force et vitesse) par clé d'effet, communs aux deux
+  // versions ; un effet laissé au rendu par défaut n'a pas d'entrée.
+  const [tuning, setTuning] = useState<EffectTunings>(() => card?.effectTuning ?? {});
   const [frames, setFrames] = useState<Record<Layout, ImageFrame>>(() => ({
     normal: frameFor(card ?? {}, "normal") ?? DEFAULT_FRAME,
     fullart: frameFor(card ?? {}, "fullart") ?? DEFAULT_FRAME,
@@ -298,10 +304,11 @@ export function CardEditor({
       imageFrameFull: frames.fullart,
       glowPoints: glow.normal,
       glowPointsFull: glow.fullart,
+      effectTuning: tuning,
       // pour la mention AA de l'aperçu (`isAltArt`, selon `ALT_ART_NEEDS_NORMAL`)
       hasNormal: versions.normal,
     }),
-    [fields, cost, power, shownText, card, sets, setId, setSizes, frames, glow, versions],
+    [fields, cost, power, shownText, card, sets, setId, setSizes, frames, glow, versions, tuning],
   );
 
   function set<K extends keyof Fields>(key: K, value: Fields[K]) {
@@ -338,6 +345,7 @@ export function CardEditor({
         imageFrameFull: images.fullart ? frames.fullart : null,
         glowPoints: glow.normal,
         glowPointsFull: glow.fullart,
+        effectTuning: tuning,
         hasNormal: versions.normal,
         hasFullArt: versions.fullart,
         // version montrée par défaut (planches) : la normale si elle existe
@@ -424,6 +432,64 @@ export function CardEditor({
     set(effectsField, [...otherEffects]);
     setGlow((g) => ({ ...g, [layout]: g[otherLayout].map((p) => ({ ...p })) }));
   }
+
+  /** Règle un curseur d'un effet ; revenu à sa valeur par défaut, le réglage est retiré. */
+  function tune(key: string, name: keyof typeof EFFECT_TUNING_LIMITS, value: number | null) {
+    setTuning((all) => {
+      const off = value === null || value === EFFECT_TUNING_LIMITS[name].default;
+      const next: EffectTuning = Object.fromEntries(
+        Object.entries({ ...all[key], [name]: value }).filter(([k]) => k !== name || !off),
+      );
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
+  /** Curseurs d'un effet coché : force et vitesse, aperçu en direct sur la carte. */
+  const tuningRow = (key: string) => {
+    const name = catalogEffects.find((v) => v.key === key)?.name ?? key;
+    const slider = (field: keyof typeof EFFECT_TUNING_LIMITS, label: string) => {
+      const lim = EFFECT_TUNING_LIMITS[field];
+      const value = tuning[key]?.[field] ?? lim.default;
+      return (
+        <label className="text-muted flex items-center gap-2 text-xs">
+          <span className="w-12 shrink-0">{label}</span>
+          <input
+            type="range"
+            min={lim.min}
+            max={lim.max}
+            step={0.05}
+            value={value}
+            aria-label={`${label} : ${name}`}
+            className="w-28"
+            onChange={(e) => tune(key, field, Number(e.target.value))}
+          />
+          <span className="w-10 text-right tabular-nums">{Math.round(value * 100)} %</span>
+        </label>
+      );
+    };
+    return (
+      <div key={key} data-effect-tuning={key} className="flex flex-col gap-0.5">
+        <span className="text-text text-sm">{name}</span>
+        {slider("force", "Force")}
+        {slider("vitesse", "Vitesse")}
+        {tuning[key] && (
+          <button
+            type="button"
+            className="text-accent self-start text-xs underline"
+            onClick={() => {
+              tune(key, "force", null);
+              tune(key, "vitesse", null);
+            }}
+          >
+            Rendu par défaut
+          </button>
+        )}
+      </div>
+    );
+  };
 
   /** Une case d'effet visuel (de la version montrée). */
   const effectRow = (v: VisualEffect) => {
@@ -951,6 +1017,23 @@ export function CardEditor({
             style={{ gridTemplateRows: `repeat(${belowRows}, auto)` }}
           >
             {below.map(effectRow)}
+          </div>
+        )}
+        {shownEffects.length > 0 && (
+          <div
+            role="group"
+            aria-labelledby="tcg-effect-tuning"
+            className="flex flex-wrap gap-x-6 gap-y-2 lg:w-0 lg:min-w-full xl:col-span-2"
+          >
+            <p id="tcg-effect-tuning" className="text-text w-full text-sm font-medium">
+              Réglages des effets cochés
+            </p>
+            <p className="text-muted w-full text-xs">
+              Force : part de l&apos;effet sur la carte (100 % = rendu validé). Vitesse : celle de
+              ses animations (sans effet sur un effet fixe). Communs aux deux versions ; sans
+              réglage, l&apos;effet garde son rendu par défaut.
+            </p>
+            {shownEffects.filter((k) => VISUAL_EFFECTS[k]).map(tuningRow)}
           </div>
         )}
       </div>

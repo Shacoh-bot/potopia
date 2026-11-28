@@ -261,6 +261,25 @@ export function visualEffectsFor(
  * Points lumineux d'une version. Sans liste propre à la full art (carte fictive, vieux appel), la
  * full art reprend ceux de la normale.
  */
+/**
+ * Réglages d'un effet visuel sur une carte (curseurs de la fiche admin) : `force` (0 à 1 : part de
+ * l'effet posée sur la carte sans lui) et `vitesse` (multiplie la vitesse de ses animations).
+ * Absents : le rendu par défaut de l'effet, inchangé.
+ */
+export interface EffectTuning {
+  force?: number;
+  vitesse?: number;
+}
+
+/** Réglages par clé d'effet visuel ; un effet sans réglage n'a pas d'entrée. */
+export type EffectTunings = Record<string, EffectTuning>;
+
+/** Bornes des curseurs ; `default` : le rendu validé de l'effet (aucun réglage enregistré). */
+export const EFFECT_TUNING_LIMITS = {
+  force: { min: 0, max: 1, default: 1 },
+  vitesse: { min: 0.25, max: 3, default: 1 },
+} as const;
+
 export function glowPointsFor(
   card: { glowPoints?: GlowPoint[]; glowPointsFull?: GlowPoint[] },
   version: CardLayout,
@@ -413,6 +432,8 @@ export type Card = {
   glowPoints: GlowPoint[];
   /** Points lumineux de la version full art, réglés à part de ceux de la normale. */
   glowPointsFull: GlowPoint[];
+  /** Réglages des effets visuels par clé (curseurs de la fiche admin) ; absent ou vide : aucun. */
+  effectTuning?: EffectTunings;
   ideaId: string | null;
   baseCardId: string | null;
   /** Carte dont celle-ci est le doublon (choisie au passage au « Doublon ») ; null : aucune. */
