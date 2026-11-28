@@ -5575,3 +5575,607 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* neonpanne : un néon en panne qui grésille, copié d'une vraie vidéo (« Vintage Style Flickering
+   Neon », YouTube, chaîne Top Line Sign Co., https://www.youtube.com/watch?v=jdVgho5AZyM : regardée et
+   mesurée seulement, rien repris). Relevé sur le plan fixe de l'enseigne, à 30 i/s : la lueur autour du
+   tube (halo sur le mur) est stable 2,6 s, puis grésille 0,5 s (elle tombe à ~0,3 avec des trous d'une
+   image à ~0,08), se rallume 0,2 s, s'éteint 0,67 s (halo ~0, le tube garde ~0,5 : le verre luit encore)
+   en revenant lentement (0,01 à 0,13), puis repart en tremblant (0,32 à 0,97). Ici : la lumière de la
+   scène suit ce relevé image par image (voile sombre quand le néon faiblit, lueur rose et bleue quand il
+   brille), boucle de 8 s avec une grande panne et un petit grésillement. La carte ne bouge pas. */
+.tcg-vfx-neonpanne {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-neonpanne-lueur,
+.tcg-vfx-neonpanne-voile {
+  position: absolute;
+  inset: 0;
+  animation: tcg-vfx-neonpanne-lueur 8s steps(1, end) infinite;
+}
+.tcg-vfx-neonpanne-lueur {
+  opacity: 0.3;
+  background:
+    radial-gradient(ellipse 70% 45% at 30% 8%, rgb(255 60 200 / 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 75% 95%, rgb(60 200 255 / 0.5), transparent 70%);
+}
+.tcg-vfx-neonpanne-voile {
+  opacity: 0;
+  background: rgb(8 2 18);
+  animation-name: tcg-vfx-neonpanne-voile;
+}
+@keyframes tcg-vfx-neonpanne-voile {
+  0.000% {
+    opacity: 0;
+  }
+  25.000% {
+    opacity: 0.04;
+  }
+  25.417% {
+    opacity: 0.4;
+  }
+  25.833% {
+    opacity: 0.37;
+  }
+  26.667% {
+    opacity: 0.54;
+  }
+  27.083% {
+    opacity: 0.37;
+  }
+  27.917% {
+    opacity: 0.35;
+  }
+  28.333% {
+    opacity: 0.55;
+  }
+  28.750% {
+    opacity: 0.35;
+  }
+  29.167% {
+    opacity: 0.4;
+  }
+  30.000% {
+    opacity: 0.41;
+  }
+  30.417% {
+    opacity: 0.4;
+  }
+  30.833% {
+    opacity: 0.35;
+  }
+  31.250% {
+    opacity: 0.3;
+  }
+  31.667% {
+    opacity: 0.2;
+  }
+  32.083% {
+    opacity: 0;
+  }
+  35.417% {
+    opacity: 0.43;
+  }
+  35.833% {
+    opacity: 0.59;
+  }
+  37.500% {
+    opacity: 0.6;
+  }
+  37.917% {
+    opacity: 0.59;
+  }
+  38.750% {
+    opacity: 0.58;
+  }
+  39.583% {
+    opacity: 0.57;
+  }
+  40.417% {
+    opacity: 0.55;
+  }
+  41.250% {
+    opacity: 0.54;
+  }
+  42.083% {
+    opacity: 0.53;
+  }
+  42.917% {
+    opacity: 0.52;
+  }
+  43.333% {
+    opacity: 0.51;
+  }
+  44.167% {
+    opacity: 0.12;
+  }
+  44.583% {
+    opacity: 0.08;
+  }
+  45.000% {
+    opacity: 0.06;
+  }
+  45.417% {
+    opacity: 0.15;
+  }
+  45.833% {
+    opacity: 0.09;
+  }
+  46.250% {
+    opacity: 0;
+  }
+  46.667% {
+    opacity: 0.02;
+  }
+  47.083% {
+    opacity: 0.23;
+  }
+  47.500% {
+    opacity: 0.37;
+  }
+  47.917% {
+    opacity: 0.32;
+  }
+  48.333% {
+    opacity: 0.28;
+  }
+  48.750% {
+    opacity: 0.25;
+  }
+  49.167% {
+    opacity: 0.35;
+  }
+  49.583% {
+    opacity: 0.39;
+  }
+  50.000% {
+    opacity: 0.24;
+  }
+  50.417% {
+    opacity: 0.09;
+  }
+  50.833% {
+    opacity: 0;
+  }
+  70.833% {
+    opacity: 0.04;
+  }
+  71.250% {
+    opacity: 0.4;
+  }
+  71.667% {
+    opacity: 0.37;
+  }
+  72.500% {
+    opacity: 0.54;
+  }
+  72.917% {
+    opacity: 0.37;
+  }
+  73.750% {
+    opacity: 0.35;
+  }
+  74.167% {
+    opacity: 0.55;
+  }
+  74.583% {
+    opacity: 0.35;
+  }
+  75.000% {
+    opacity: 0.4;
+  }
+  75.833% {
+    opacity: 0.41;
+  }
+  76.250% {
+    opacity: 0.4;
+  }
+  76.667% {
+    opacity: 0.35;
+  }
+  77.083% {
+    opacity: 0.3;
+  }
+  77.500% {
+    opacity: 0;
+  }
+  100.000% {
+    opacity: 0;
+  }
+}
+@keyframes tcg-vfx-neonpanne-lueur {
+  0.000% {
+    opacity: 0.3;
+  }
+  25.000% {
+    opacity: 0.28;
+  }
+  25.417% {
+    opacity: 0.1;
+  }
+  25.833% {
+    opacity: 0.12;
+  }
+  26.667% {
+    opacity: 0.03;
+  }
+  27.083% {
+    opacity: 0.11;
+  }
+  27.500% {
+    opacity: 0.12;
+  }
+  27.917% {
+    opacity: 0.13;
+  }
+  28.333% {
+    opacity: 0.02;
+  }
+  28.750% {
+    opacity: 0.13;
+  }
+  29.167% {
+    opacity: 0.1;
+  }
+  30.833% {
+    opacity: 0.12;
+  }
+  31.250% {
+    opacity: 0.15;
+  }
+  31.667% {
+    opacity: 0.2;
+  }
+  32.083% {
+    opacity: 0.3;
+  }
+  35.417% {
+    opacity: 0.08;
+  }
+  35.833% {
+    opacity: 0.01;
+  }
+  36.667% {
+    opacity: 0;
+  }
+  38.750% {
+    opacity: 0.01;
+  }
+  40.000% {
+    opacity: 0.02;
+  }
+  40.417% {
+    opacity: 0.03;
+  }
+  42.500% {
+    opacity: 0.04;
+  }
+  44.167% {
+    opacity: 0.24;
+  }
+  44.583% {
+    opacity: 0.26;
+  }
+  45.000% {
+    opacity: 0.27;
+  }
+  45.417% {
+    opacity: 0.22;
+  }
+  45.833% {
+    opacity: 0.25;
+  }
+  46.250% {
+    opacity: 0.3;
+  }
+  46.667% {
+    opacity: 0.29;
+  }
+  47.083% {
+    opacity: 0.18;
+  }
+  47.500% {
+    opacity: 0.12;
+  }
+  47.917% {
+    opacity: 0.14;
+  }
+  48.333% {
+    opacity: 0.16;
+  }
+  48.750% {
+    opacity: 0.17;
+  }
+  49.167% {
+    opacity: 0.12;
+  }
+  49.583% {
+    opacity: 0.11;
+  }
+  50.000% {
+    opacity: 0.18;
+  }
+  50.417% {
+    opacity: 0.26;
+  }
+  50.833% {
+    opacity: 0.3;
+  }
+  70.833% {
+    opacity: 0.28;
+  }
+  71.250% {
+    opacity: 0.1;
+  }
+  71.667% {
+    opacity: 0.12;
+  }
+  72.500% {
+    opacity: 0.03;
+  }
+  72.917% {
+    opacity: 0.11;
+  }
+  73.333% {
+    opacity: 0.12;
+  }
+  73.750% {
+    opacity: 0.13;
+  }
+  74.167% {
+    opacity: 0.02;
+  }
+  74.583% {
+    opacity: 0.13;
+  }
+  75.000% {
+    opacity: 0.1;
+  }
+  76.667% {
+    opacity: 0.12;
+  }
+  77.083% {
+    opacity: 0.15;
+  }
+  77.500% {
+    opacity: 0.3;
+  }
+  100.000% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-neonpanne-lueur,
+  .tcg-vfx-neonpanne-voile {
+    animation: none;
+  }
+}
+
+/* nuagepet : un nuage de pet qui sort, gonfle, dérive et se dissipe. Mouvement copié d'une vraie
+   bouffée expirée (« Girl Smiles, Inhales and Exhales the Smoke of an Electronic Cigarette. Black
+   Background », YouTube, chaîne Stock City, https://www.youtube.com/watch?v=dokMKMfl90U : regardée et
+   mesurée seulement, rien repris). Relevé à 30 i/s : jet de 2,3 s où la surface du nuage est multipliée
+   par ~5 et son éclat monte au maximum, puis le nuage gonfle encore (surface × 7,7 en 4,6 s, donc la
+   taille croît comme la racine du temps), son bord avance vite au début (~9 % de la largeur par
+   seconde) puis ralentit, et son éclat retombe de moitié en ~2,7 s en se diluant. Ici : trois bouffées
+   vertes (texture de nuage bosselée) sortent d'un point à droite du milieu, filent vers la gauche en
+   montant un peu, gonflent et pâlissent selon ce relevé ; une bouffée toutes les 8 s. Différent de la
+   fumée verte (fumée continue qui monte du bas). Carte immobile. */
+.tcg-vfx-nuagepet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-nuagepet-tete,
+.tcg-vfx-nuagepet-corps,
+.tcg-vfx-nuagepet-queue {
+  position: absolute;
+  left: 62%;
+  top: 56%;
+  width: 46%;
+  aspect-ratio: 1;
+  margin: -23% 0 0 -23%;
+  background: url("/tcg/nuagepet.png") center / contain no-repeat;
+  opacity: 0;
+  animation: tcg-vfx-nuagepet-tete 8s linear infinite;
+}
+.tcg-vfx-nuagepet-corps {
+  animation-name: tcg-vfx-nuagepet-corps;
+  animation-delay: 0.15s;
+}
+.tcg-vfx-nuagepet-queue {
+  animation-name: tcg-vfx-nuagepet-queue;
+  animation-delay: 0.35s;
+}
+@keyframes tcg-vfx-nuagepet-tete {
+  0.00% {
+    opacity: 0;
+    transform: translate(0%, 0%) rotate(0deg) scale(0.3);
+  }
+  3.75% {
+    opacity: 0.65;
+    transform: translate(-5.7%, -1.8%) rotate(0.8deg) scale(0.36);
+  }
+  12.50% {
+    opacity: 0.8;
+    transform: translate(-19%, -6%) rotate(2.8deg) scale(0.48);
+  }
+  20.00% {
+    opacity: 0.9;
+    transform: translate(-33.2%, -10.5%) rotate(4.9deg) scale(0.62);
+  }
+  28.75% {
+    opacity: 1;
+    transform: translate(-52.3%, -16.5%) rotate(7.7deg) scale(0.78);
+  }
+  37.50% {
+    opacity: 0.9;
+    transform: translate(-66.5%, -21%) rotate(9.8deg) scale(0.87);
+  }
+  45.00% {
+    opacity: 0.78;
+    transform: translate(-76%, -24%) rotate(11.2deg) scale(0.92);
+  }
+  57.50% {
+    opacity: 0.58;
+    transform: translate(-87.4%, -27.6%) rotate(12.9deg) scale(1);
+  }
+  75.00% {
+    opacity: 0.4;
+    transform: translate(-92.1%, -29.1%) rotate(13.6deg) scale(1.05);
+  }
+  93.75% {
+    opacity: 0;
+    transform: translate(-95%, -30%) rotate(14deg) scale(1.1);
+  }
+  100.00% {
+    opacity: 0;
+    transform: translate(-95%, -30%) rotate(14deg) scale(1.1);
+  }
+}
+@keyframes tcg-vfx-nuagepet-corps {
+  0.00% {
+    opacity: 0;
+    transform: translate(0%, 0%) rotate(0deg) scale(0.255);
+  }
+  3.75% {
+    opacity: 0.65;
+    transform: translate(-3.3%, -0.8%) rotate(-0.6deg) scale(0.306);
+  }
+  12.50% {
+    opacity: 0.8;
+    transform: translate(-11%, -2.8%) rotate(-2deg) scale(0.408);
+  }
+  20.00% {
+    opacity: 0.9;
+    transform: translate(-19.2%, -4.9%) rotate(-3.5deg) scale(0.527);
+  }
+  28.75% {
+    opacity: 1;
+    transform: translate(-30.3%, -7.7%) rotate(-5.5deg) scale(0.663);
+  }
+  37.50% {
+    opacity: 0.9;
+    transform: translate(-38.5%, -9.8%) rotate(-7deg) scale(0.739);
+  }
+  45.00% {
+    opacity: 0.78;
+    transform: translate(-44%, -11.2%) rotate(-8deg) scale(0.782);
+  }
+  57.50% {
+    opacity: 0.58;
+    transform: translate(-50.6%, -12.9%) rotate(-9.2deg) scale(0.85);
+  }
+  75.00% {
+    opacity: 0.4;
+    transform: translate(-53.4%, -13.6%) rotate(-9.7deg) scale(0.892);
+  }
+  93.75% {
+    opacity: 0;
+    transform: translate(-55%, -14%) rotate(-10deg) scale(0.935);
+  }
+  100.00% {
+    opacity: 0;
+    transform: translate(-55%, -14%) rotate(-10deg) scale(0.935);
+  }
+}
+@keyframes tcg-vfx-nuagepet-queue {
+  0.00% {
+    opacity: 0;
+    transform: translate(0%, 0%) rotate(0deg) scale(0.21);
+  }
+  3.75% {
+    opacity: 0.65;
+    transform: translate(-1.2%, -0.2%) rotate(0.5deg) scale(0.252);
+  }
+  12.50% {
+    opacity: 0.8;
+    transform: translate(-4%, -0.8%) rotate(1.6deg) scale(0.336);
+  }
+  20.00% {
+    opacity: 0.9;
+    transform: translate(-7%, -1.4%) rotate(2.8deg) scale(0.434);
+  }
+  28.75% {
+    opacity: 1;
+    transform: translate(-11%, -2.2%) rotate(4.4deg) scale(0.546);
+  }
+  37.50% {
+    opacity: 0.9;
+    transform: translate(-14%, -2.8%) rotate(5.6deg) scale(0.609);
+  }
+  45.00% {
+    opacity: 0.78;
+    transform: translate(-16%, -3.2%) rotate(6.4deg) scale(0.644);
+  }
+  57.50% {
+    opacity: 0.58;
+    transform: translate(-18.4%, -3.7%) rotate(7.4deg) scale(0.7);
+  }
+  75.00% {
+    opacity: 0.4;
+    transform: translate(-19.4%, -3.9%) rotate(7.8deg) scale(0.735);
+  }
+  93.75% {
+    opacity: 0;
+    transform: translate(-20%, -4%) rotate(8deg) scale(0.77);
+  }
+  100.00% {
+    opacity: 0;
+    transform: translate(-20%, -4%) rotate(8deg) scale(0.77);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-nuagepet-tete,
+  .tcg-vfx-nuagepet-corps,
+  .tcg-vfx-nuagepet-queue {
+    animation: none;
+    opacity: 0.5;
+    transform: translate(-50%, -14%) scale(0.8);
+  }
+}
+
+/* poussiere : la poussière qui danse dans un rayon de soleil, copiée d'une vraie vidéo (« House Dust
+   in morning sun ray », YouTube, chaîne Lasiejach, https://www.youtube.com/watch?v=EY7fjPPQRuw :
+   regardée et mesurée seulement, rien repris). Relevé sur 96 images à 30 i/s : grains de 2 à 3 px
+   (image de 1 280 px), éclat très inégal (centiles 18 / 40 / 119 au-dessus du fond), vitesse médiane
+   ~2,3 % de la largeur par seconde (90e centile 7,4 %), en tous sens avec une légère montée, et chaque
+   grain scintille en tournant (éclat × 0,83 à 1,33 d'une image à l'autre). Ici : 420 grains semés
+   dans un rayon qui descend du haut droit vers le bas gauche, chacun tourne lentement sur sa petite
+   boucle à sa vitesse et scintille image par image, dans un léger voile de lumière (le rayon) ; planche de 48 vues à 24 i/s. Carte immobile. */
+.tcg-vfx-poussiere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-poussiere-rayon {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    121deg,
+    transparent 44%,
+    rgb(255 240 205 / 0.16) 55%,
+    transparent 66%
+  );
+}
+.tcg-vfx-poussiere-grains {
+  position: absolute;
+  inset: 0;
+  background: url("/tcg/poussiere-rayon.png") 0 0 / 4800% 100% no-repeat;
+  animation: tcg-vfx-poussiere-grains 2s steps(48, jump-none) infinite;
+}
+@keyframes tcg-vfx-poussiere-grains {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-poussiere-grains {
+    animation: none;
+  }
+}

@@ -1442,6 +1442,46 @@ const TwinklingStars = ({ card }: EffectProps) => (
 );
 
 /**
+ * Néon en panne : copié d'une vraie vidéo (« Vintage Style Flickering Neon », YouTube, chaîne Top
+ * Line Sign Co., regardée et mesurée seulement). La lumière de la scène suit, image par image, la
+ * lueur relevée autour d'un tube qui grésille, s'éteint puis repart ; boucle de 8 s. Carte immobile.
+ */
+const NeonFailure = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-neonpanne">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-neonpanne-lueur" />
+    <div className="tcg-vfx-neonpanne-voile" />
+  </div>
+);
+
+/**
+ * Nuage de pet : une bouffée verte qui sort, gonfle, file vers la gauche et se dissipe, au rythme
+ * d'une vraie bouffée expirée filmée (YouTube, chaîne Stock City, regardée et mesurée seulement) ;
+ * une bouffée toutes les 8 s. Carte immobile.
+ */
+const FartCloud = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-nuagepet">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-nuagepet-queue" />
+    <div className="tcg-vfx-nuagepet-corps" />
+    <div className="tcg-vfx-nuagepet-tete" />
+  </div>
+);
+
+/**
+ * Poussière dans un rayon de soleil : copiée d'une vraie vidéo (« House Dust in morning sun ray »,
+ * YouTube, chaîne Lasiejach, regardée et mesurée seulement). Des grains semés dans un rayon (du haut
+ * droit vers le bas gauche) dérivent et scintillent comme relevé ; planche de 48 vues. Carte immobile.
+ */
+const SunbeamDust = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-poussiere">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-poussiere-rayon" />
+    <div className="tcg-vfx-poussiere-grains" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1583,6 +1623,9 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   tapisserie: { render: Tapestry },
   phare: { render: LighthouseBeam },
   etoiles: { render: TwinklingStars },
+  neonpanne: { render: NeonFailure },
+  poussiere: { render: SunbeamDust },
+  nuagepet: { render: FartCloud },
 };
 
 /**
@@ -1616,6 +1659,8 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "couchant",
   // planche des étoiles avancée par `background-position`
   "etoiles",
+  // planche de la poussière avancée par `background-position`
+  "poussiere",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */

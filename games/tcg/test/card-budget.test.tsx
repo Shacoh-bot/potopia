@@ -86,6 +86,7 @@ const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-vfx-couchant-reflets": ["background-position"],
   "tcg-vfx-etoiles-g": ["background-position"],
   "tcg-vfx-etoiles-d": ["background-position"],
+  "tcg-vfx-poussiere-grains": ["background-position"],
 };
 
 /**
