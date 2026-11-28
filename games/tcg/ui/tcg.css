@@ -2898,8 +2898,18 @@ body:has(.tcg-opening, .tcg-still)::before {
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(42deg, transparent 0 13%, rgb(0 0 0 / 0.72) 15% 23%, transparent 25% 32%),
-    repeating-linear-gradient(-42deg, transparent 0 13%, rgb(0 0 0 / 0.72) 15% 23%, transparent 25% 32%);
+    repeating-linear-gradient(
+      42deg,
+      transparent 0 13%,
+      rgb(0 0 0 / 0.72) 15% 23%,
+      transparent 25% 32%
+    ),
+    repeating-linear-gradient(
+      -42deg,
+      transparent 0 13%,
+      rgb(0 0 0 / 0.72) 15% 23%,
+      transparent 25% 32%
+    );
   mask-image: radial-gradient(ellipse 85% 75% at 72% 28%, #000 35%, transparent 88%);
 }
 .tcg-vfx-noir-grain {
@@ -2915,7 +2925,13 @@ body:has(.tcg-opening, .tcg-still)::before {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(100deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.2) 38%, transparent 55%, rgb(0 0 0 / 0.3)),
+    linear-gradient(
+      100deg,
+      rgb(0 0 0 / 0.62),
+      rgb(0 0 0 / 0.2) 38%,
+      transparent 55%,
+      rgb(0 0 0 / 0.3)
+    ),
     radial-gradient(ellipse 85% 80% at 60% 40%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3095,7 +3111,11 @@ body:has(.tcg-opening, .tcg-still)::before {
   right: 16%;
   bottom: 26%;
   color: #4ee86a;
-  font: 700 clamp(10px, 13cqw, 40px) / 1 "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  font:
+    700 clamp(10px, 13cqw, 40px) / 1 "Arial Narrow",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
   letter-spacing: 0.06em;
   text-shadow: 0 0 3px rgb(78 232 106 / 0.6);
   opacity: 0;

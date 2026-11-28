@@ -97,9 +97,9 @@ const { perles, planche } = await page.evaluate(
         g.lineCap = "round";
         g.lineJoin = "round";
         g.beginPath();
-        cl.chemin.slice(0, n + 1).forEach(([x, y], i) =>
-          i ? g.lineTo(v * W + x, y) : g.moveTo(v * W + x, y),
-        );
+        cl.chemin
+          .slice(0, n + 1)
+          .forEach(([x, y], i) => (i ? g.lineTo(v * W + x, y) : g.moveTo(v * W + x, y)));
         g.strokeStyle = `rgb(0 0 0 / ${0.32 * efface})`;
         g.lineWidth = cl.r * 0.9;
         g.stroke();

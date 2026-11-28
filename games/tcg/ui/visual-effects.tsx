@@ -1282,7 +1282,12 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   // planche du vieux film avancée par `background-position` (tcg-vfx-film-rayures)
   "vieuxfilm",
   "vieuxfilmsepia",
+  // ambiance : grain (transform) et planches avancées par `background-position`
   "filmnoir",
+  "visionnocturne",
+  "pluievitre",
+  "surveillance",
+  "televiseur",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */
