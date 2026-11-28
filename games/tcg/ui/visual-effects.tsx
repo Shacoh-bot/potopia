@@ -1282,6 +1282,41 @@ const OldPainting = ({ card }: EffectProps) => (
 );
 
 /**
+ * Reflets du couchant : le soleil couchant qui scintille sur la mer, copié d'une vraie vidéo (« Sun
+ * glitter on Brofjorden », Wikimedia Commons, regardée et mesurée seulement) : nappe de petits reflets
+ * dorés rangés le long des rides, qui changent toutes les 1 à 2 images (planche de 16 vues, 25 i/s),
+ * en chemin qui s'évase sous un soleil placé à droite ; lumière chaude fixe. Carte immobile.
+ */
+const SunsetGlitter = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-couchant">
+    <div className="tcg-vfx-couchant-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-couchant-reflets" />
+  </div>
+);
+
+/**
+ * Feux d'artifice : la scène éclairée de nuit par un feu d'artifice tiré au-dessus, copiée d'une vraie
+ * vidéo (« Douglas Emhoff and Kamala Harris watching fireworks on Inauguration night », Wikimedia
+ * Commons, regardée et mesurée seulement). Quatre lueurs colorées venues du haut (rose, dorée, rouge,
+ * blanc-argent) dont l'opacité suit la courbe relevée (montée en 0,1 s, ~1 s haute, extinction en ~1 s),
+ * plus des éclats blancs d'une image (crépitement). Carte immobile.
+ */
+const FireworksLight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-feux">
+    <div className="tcg-vfx-feux-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-feux-g1" />
+    <div className="tcg-vfx-feux-g2" />
+    <div className="tcg-vfx-feux-g3" />
+    <div className="tcg-vfx-feux-g4" />
+    <div className="tcg-vfx-feux-crep" />
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1416,6 +1451,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   boum: { render: PartyLights },
   gyrophare: { render: PoliceLights },
   vieuxtableau: { render: OldPainting },
+  couchant: { render: SunsetGlitter },
+  feuxartifice: { render: FireworksLight },
 };
 
 /**
@@ -1445,6 +1482,8 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   // planche de la bande du bas avancée par `background-position`, copie floue en fusion
   "vhs",
   "vhsusee",
+  // planche des reflets avancée par `background-position`
+  "couchant",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */

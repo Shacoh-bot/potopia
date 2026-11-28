@@ -4473,3 +4473,208 @@ body:has(.tcg-opening, .tcg-still)::before {
   background: url("/tcg/tableau-craquelure.png") 0 0 / 100% 100% no-repeat;
   opacity: 0.8;
 }
+
+/* couchant : la lumière du soleil couchant qui scintille sur la mer, copiée d'une vraie vidéo
+   (« Sun glitter on Brofjorden », Wikimedia Commons, CC BY-SA 4.0 : regardée et mesurée seulement,
+   rien repris). Ce qu'on y voit, à 25 i/s : une nappe de petits reflets un peu plus larges que hauts,
+   rangés le long des rides, dense au centre et plus clairsemée vers les bords ; chaque reflet ne vit
+   que 1 à 2 images, la nappe entière change sans arrêt. Ici : chemin du soleil (sous un soleil placé à
+   droite, horizon vers mi-hauteur) qui s'évase vers le bas, reflets dorés du couchant ; planche de
+   16 vues à 25 i/s ; lumière chaude fixe sur l'illustration. La carte ne bouge pas. */
+.tcg-vfx-couchant {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-couchant-art {
+  position: absolute;
+  inset: 0;
+  filter: saturate(1.12) sepia(0.12);
+}
+.tcg-vfx-couchant::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 55% at 77% 48%,
+    rgb(255 170 80 / 0.22),
+    rgb(255 140 60 / 0.08) 60%,
+    transparent
+  );
+}
+.tcg-vfx-couchant-reflets {
+  position: absolute;
+  left: 38%;
+  right: 0;
+  top: 51%;
+  height: 30%;
+  background: url("/tcg/couchant-reflets.png") 0 0 / 1600% 100% no-repeat;
+  animation: tcg-vfx-couchant-reflets 0.64s steps(16, jump-none) infinite;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+@keyframes tcg-vfx-couchant-reflets {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-couchant-reflets {
+    animation: none;
+  }
+}
+
+/* feuxartifice : la scène éclairée de nuit par un feu d'artifice tiré au-dessus, copiée d'une vraie
+   vidéo (« Douglas Emhoff and Kamala Harris watching fireworks on Inauguration night », Wikimedia
+   Commons, domaine public : regardée et mesurée seulement, rien repris). Ce qu'on y voit, à 30 i/s :
+   chaque gerbe éclaire d'un coup tout le ciel et le bord des silhouettes de sa couleur (montée en
+   ~0,1 s), la lumière reste ~1 s en baissant un peu puis s'éteint en ~1 s ; gerbes roses, dorées,
+   rouges, blanc-argent ; crépitement en éclats blancs d'une image. Illustration assombrie (filtre
+   fixe) ; 4 lueurs fixes venues du haut, chacune de sa couleur et à sa place, dont seule l'opacité
+   suit cette courbe mesurée, décalées sur 8 s ; 3 éclats blancs d'une image après la gerbe dorée.
+   Pas de fusée dessinée (l'illustration a les siennes). La carte ne bouge pas. */
+.tcg-vfx-feux {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-feux-art {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.74) saturate(0.92);
+}
+.tcg-vfx-feux-g1,
+.tcg-vfx-feux-g2,
+.tcg-vfx-feux-g3,
+.tcg-vfx-feux-g4,
+.tcg-vfx-feux-crep {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: tcg-vfx-feux-gerbe 8s linear infinite;
+}
+.tcg-vfx-feux-g1 {
+  background:
+    radial-gradient(
+      ellipse 95% 70% at 24% 6%,
+      rgb(255 90 150 / 0.6),
+      rgb(255 90 150 / 0.26) 45%,
+      transparent 85%
+    ),
+    linear-gradient(to bottom, rgb(255 90 150 / 0.2), rgb(255 90 150 / 0.07));
+  animation-delay: 0s;
+}
+.tcg-vfx-feux-g2 {
+  background:
+    radial-gradient(
+      ellipse 95% 70% at 72% 4%,
+      rgb(255 200 110 / 0.6),
+      rgb(255 200 110 / 0.26) 45%,
+      transparent 85%
+    ),
+    linear-gradient(to bottom, rgb(255 200 110 / 0.2), rgb(255 200 110 / 0.07));
+  animation-delay: 1.7s;
+}
+.tcg-vfx-feux-g3 {
+  background:
+    radial-gradient(
+      ellipse 95% 70% at 46% 0%,
+      rgb(255 70 80 / 0.6),
+      rgb(255 70 80 / 0.26) 45%,
+      transparent 85%
+    ),
+    linear-gradient(to bottom, rgb(255 70 80 / 0.2), rgb(255 70 80 / 0.07));
+  animation-delay: 3.6s;
+}
+.tcg-vfx-feux-g4 {
+  background:
+    radial-gradient(
+      ellipse 95% 70% at 84% 14%,
+      rgb(225 225 255 / 0.6),
+      rgb(225 225 255 / 0.26) 45%,
+      transparent 85%
+    ),
+    linear-gradient(to bottom, rgb(225 225 255 / 0.2), rgb(225 225 255 / 0.07));
+  animation-delay: 5.5s;
+}
+.tcg-vfx-feux-crep {
+  background: radial-gradient(ellipse 110% 80% at 72% 4%, rgb(255 250 235 / 0.42), transparent 80%);
+  animation-name: tcg-vfx-feux-crep;
+  animation-delay: 1.7s;
+  animation-timing-function: steps(1, end);
+}
+@keyframes tcg-vfx-feux-gerbe {
+  0.0% {
+    opacity: 0;
+  }
+  1.25% {
+    opacity: 1;
+  }
+  4.0% {
+    opacity: 0.85;
+  }
+  12.5% {
+    opacity: 0.7;
+  }
+  18.75% {
+    opacity: 0.35;
+  }
+  22.5% {
+    opacity: 0.16;
+  }
+  27.5% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tcg-vfx-feux-crep {
+  0.0% {
+    opacity: 0;
+  }
+  12.375% {
+    opacity: 0;
+  }
+  12.5% {
+    opacity: 1;
+  }
+  12.912% {
+    opacity: 0;
+  }
+  14.875% {
+    opacity: 0;
+  }
+  15.0% {
+    opacity: 0.7;
+  }
+  15.413% {
+    opacity: 0;
+  }
+  17.75% {
+    opacity: 0;
+  }
+  17.875% {
+    opacity: 0.9;
+  }
+  18.288% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-feux-g1,
+  .tcg-vfx-feux-g2,
+  .tcg-vfx-feux-g3,
+  .tcg-vfx-feux-g4,
+  .tcg-vfx-feux-crep {
+    animation: none;
+  }
+  .tcg-vfx-feux-g1 {
+    opacity: 0.4;
+  }
+}

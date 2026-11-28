@@ -38,6 +38,8 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   boum: "image",
   gyrophare: "image",
   vieuxtableau: "image",
+  couchant: "image",
+  feuxartifice: "image",
   glitch: "image",
   or: "image",
   aquarelle: "image",
