@@ -2978,3 +2978,39 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* pluievitre : vitre mouillée (référence : gouttes sur une fenêtre, Las Palmas, CC0). Illustration
+   un peu assombrie (filtre fixe) ; perles fixes (une image) ; à 15 i/s, la planche de 30 vues des
+   coulées (scripts/pluie-vitre-sprite.mjs) avancée par paliers. */
+.tcg-vfx-pluie {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-pluie-art {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.82) saturate(0.85);
+}
+.tcg-vfx-pluie::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/tcg/pluie-vitre-perles.png") 0 0 / 100% 100% no-repeat;
+}
+.tcg-vfx-pluie-coulees {
+  position: absolute;
+  inset: 0;
+  background: url("/tcg/pluie-vitre.webp") 0 0 / 3000% 100% no-repeat;
+  animation: tcg-vfx-pluie-coulees 2s steps(30, jump-none) infinite;
+}
+@keyframes tcg-vfx-pluie-coulees {
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-pluie-coulees {
+    animation: none;
+  }
+}

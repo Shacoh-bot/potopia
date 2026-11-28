@@ -1152,6 +1152,21 @@ const NightVision = ({ card }: EffectProps) => (
 );
 
 /**
+ * Pluie sur vitre : l'illustration vue derrière une vitre mouillée, copiée d'une vraie vidéo de
+ * gouttes sur une fenêtre (Las Palmas, CC0 ; scripts/pluie-vitre-sprite.mjs). Perles rondes fixes ;
+ * par-dessus, à 15 i/s, les coulées qui descendent en zigzag et leur traînée qui s'efface (planche
+ * pré-calculée). L'illustration est un peu assombrie (filtre fixe). La carte ne bouge pas.
+ */
+const RainOnGlass = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-pluie">
+    <div className="tcg-vfx-pluie-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-pluie-coulees" />
+  </div>
+);
+
+/**
  * Vieux film : l'illustration projetée comme un film muet des années 1910-1920, copiée d'une vraie
  * projection (The Phantom of the Opera, 1925, domaine public ; scripts/vieux-film-sprite.mjs).
  * L'illustration est teintée une fois (filtre fixe) ; par-dessus, à la cadence d'époque (18 i/s) :
@@ -1210,6 +1225,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vent: { render: Wind },
   vieuxfilm: { render: oldFilm("couleur") },
   vieuxfilmsepia: { render: oldFilm("sepia") },
+  pluievitre: { render: RainOnGlass },
   visionnocturne: { render: NightVision },
   filmnoir: { render: FilmNoir },
 };
