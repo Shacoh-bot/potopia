@@ -335,6 +335,8 @@ export const PLACED_EFFECTS: Readonly<
   lanterne: { direction: false, defaults: [{ x: 50, y: 3 }] },
   // la chute de « L'eau est vraiment mal faite » (normale) ; la source est le haut de la chute
   cascade: { direction: false, defaults: [{ x: 78, y: 6 }] },
+  // le bord du toit du manège des « Mains baladeuses de Garnetto » (normale), de gauche à droite
+  chenillard: { direction: true, defaults: [{ x: 21, y: 20, angle: 5 }] },
 };
 
 /**

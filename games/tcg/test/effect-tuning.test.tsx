@@ -134,6 +134,28 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(deux).toContain("--sx:70%;--sy:20%;--ss:0.5");
   });
 
+  it("chenillard : une rangée de 12 ampoules par source, une sur quatre en phase", () => {
+    const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="chenillard" card={CARD} />);
+    expect(count(seule, "tcg-vfx-chenillard-ampoule")).toBe(12);
+    expect(seule).toContain("--sx:21%;--sy:20%");
+    expect(seule.split("--ad:-0.433s").length - 1).toBe(3);
+    const deux = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="chenillard"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 10, y: 20, angle: 0 },
+            { x: 50, y: 60, size: 0.5, angle: 90 },
+          ],
+        }}
+      />,
+    );
+    expect(count(deux, "tcg-vfx-chenillard-rang")).toBe(2);
+    expect(count(deux, "tcg-vfx-chenillard-ampoule")).toBe(24);
+    expect(deux).toContain("--sa:90deg");
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

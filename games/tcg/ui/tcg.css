@@ -6518,3 +6518,83 @@ body:has(.tcg-opening, .tcg-still)::before {
     opacity: 0.9;
   }
 }
+
+/* chenillard : une rangée d'ampoules de fête foraine qui s'allument tour à tour, copiée d'une
+   vraie vidéo (« Chasing Lights in a Channel », YouTube, chaîne Action Lighting, Inc.,
+   https://www.youtube.com/watch?v=9IYS_v67aiQ : regardée et mesurée seulement, rien repris).
+   Relevé caméra fixe, 300 images à 30 i/s (scripts/mesure_chenillard_ligne.py et images
+   regardées) : une ampoule sur quatre est allumée ; chaque ampoule revient toutes les 13 images
+   (0,433 s), donc la lumière saute d'une ampoule à la suivante tous les ~0,11 s ; une ampoule
+   s'allume en une image et s'éteint en ~5 images (0,17 s : le filament refroidit). Ici : 12
+   ampoules (verre pâle toujours visible), l'éclat chaud qui monte d'un coup puis retombe, une
+   allumée sur quatre, le long d'une ligne placée (fiche admin : départ, direction, longueur).
+   Illustration, carte immobile. */
+.tcg-vfx-chenillard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* la rangée : part de la source, longue de 40 % de la largeur à la taille 1, tournée de --sa */
+.tcg-vfx-chenillard-rang {
+  position: absolute;
+  left: var(--sx, 21%);
+  top: var(--sy, 20%);
+  width: calc(40% * var(--ss, 1));
+  height: 0;
+  transform-origin: 0 0;
+  transform: rotate(var(--sa, 5deg));
+}
+.tcg-vfx-chenillard-ampoule {
+  position: absolute;
+  top: 0;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle at 40% 35%,
+    rgba(255, 252, 235, 0.75),
+    rgba(240, 220, 170, 0.35) 60%,
+    rgba(150, 120, 70, 0.25)
+  );
+}
+/* l'éclat : monte en une image, retombe en ~0,17 s, revient toutes les 0,433 s */
+.tcg-vfx-chenillard-ampoule::after {
+  content: "";
+  position: absolute;
+  inset: -110%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 240, 1) 0 16%,
+    rgba(255, 214, 120, 0.85) 24%,
+    rgba(255, 170, 60, 0.28) 45%,
+    rgba(255, 150, 40, 0) 70%
+  );
+  opacity: 0.06;
+  animation: tcg-vfx-chenillard-eclat 0.433s linear infinite;
+  animation-delay: var(--ad, 0s);
+}
+@keyframes tcg-vfx-chenillard-eclat {
+  0% {
+    opacity: 0.06;
+  }
+  2% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  42% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0.06;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-chenillard-ampoule::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}

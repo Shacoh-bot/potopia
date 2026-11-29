@@ -1790,6 +1790,34 @@ const PixelWaterfall = ({ card, full, sources }: EffectProps) => (
   </div>
 );
 
+/**
+ * Chenillard : une rangée d'ampoules de fête foraine qui s'allument tour à tour (une sur quatre),
+ * copiée d'une vraie vidéo (ampoules de marquise, caméra fixe, YouTube, chaîne Action Lighting,
+ * regardée et mesurée seulement). Effet placé : une rangée par source (fiche admin : départ,
+ * direction, longueur). Carte immobile.
+ */
+const ChaserLights = ({ card, sources }: EffectProps) => (
+  <div className="tcg-vfx-chenillard">
+    <PremiumArt card={card} />
+    {(sources ?? defaultSources("chenillard")).map((src, i) => (
+      <div key={i} className="tcg-vfx-chenillard-rang" style={sourceStyle(src, 0)}>
+        {Array.from({ length: 12 }, (_, k) => (
+          <span
+            key={k}
+            className="tcg-vfx-chenillard-ampoule"
+            style={
+              {
+                left: `${(k * 100) / 11}%`,
+                "--ad": `${((k % 4) * 0.108 - 0.433).toFixed(3)}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1852,6 +1880,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   lucioles: { render: Fireflies },
   averse: { render: Downpour },
   cascade: { render: PixelWaterfall },
+  chenillard: { render: ChaserLights },
 };
 
 /**
