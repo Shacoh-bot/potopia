@@ -234,6 +234,12 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("tcg-vfx-flammes-lueur").length - 1).toBe(1);
   });
 
+  it("mouettes : 4 mouettes, dans les deux sens", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="mouettes" card={CARD} />);
+    expect(html.split("tcg-vfx-mouettes-o").length - 1).toBe(4);
+    expect(html.split("--ms:reverse").length - 1).toBe(2);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

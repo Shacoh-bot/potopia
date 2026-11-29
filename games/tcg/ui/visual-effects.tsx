@@ -2774,6 +2774,48 @@ const FlameTongues = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Mouettes : quelques mouettes qui planent en traversant le haut de l'illustration (deux vers la droite, deux vers
+ * la gauche), ailes en « M » qui fléchissent et oiseau qui se penche lentement ; balancement, silhouette et
+ * couleurs copiés d'une vraie vidéo (mouette en vol, Wikimedia Commons, regardée et mesurée seulement), vitesse
+ * de traversée choisie (la caméra suivait l'oiseau). Carte immobile.
+ */
+const MOUETTES: CSSProperties[] = [
+  { "--my": "9%", "--mw": "10%", "--mt": "12s", "--md": "-3s", "--ms": "normal" } as CSSProperties,
+  {
+    "--my": "17%",
+    "--mw": "6.5%",
+    "--mt": "15s",
+    "--md": "-9s",
+    "--ms": "normal",
+  } as CSSProperties,
+  {
+    "--my": "6%",
+    "--mw": "4.5%",
+    "--mt": "18s",
+    "--md": "-13s",
+    "--ms": "reverse",
+  } as CSSProperties,
+  {
+    "--my": "24%",
+    "--mw": "3.6%",
+    "--mt": "14s",
+    "--md": "-6s",
+    "--ms": "reverse",
+  } as CSSProperties,
+];
+
+const GullsFlight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-mouettes">
+    <PremiumArt card={card} />
+    {MOUETTES.map((style, i) => (
+      <span key={i} className="tcg-vfx-mouettes-o" style={style}>
+        <i />
+      </span>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2848,6 +2890,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   flaques: { render: PuddleRipples },
   lasers: { render: StageLasers },
   flammes: { render: FlameTongues },
+  mouettes: { render: GullsFlight },
 };
 
 /**
