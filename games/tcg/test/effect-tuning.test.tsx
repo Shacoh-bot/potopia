@@ -91,6 +91,27 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(pet).toContain("--sa:-168deg");
   });
 
+  it("lanterne : une lanterne par défaut en haut au milieu, une par source réglée", () => {
+    const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="lanterne" card={CARD} />);
+    expect(count(seule, "tcg-vfx-lanterne-attache")).toBe(1);
+    expect(seule).toContain("--sx:50%;--sy:3%");
+    const deux = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="lanterne"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 25, y: 6 },
+            { x: 70, y: 4, size: 0.6 },
+          ],
+        }}
+      />,
+    );
+    expect(count(deux, "tcg-vfx-lanterne-attache")).toBe(2);
+    expect(count(deux, "tcg-vfx-lanterne-pendule")).toBe(2);
+    expect(deux).toContain("--sx:70%;--sy:4%;--ss:0.6");
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

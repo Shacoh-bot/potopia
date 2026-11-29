@@ -1674,6 +1674,27 @@ const oldFilm = (dosage: "couleur" | "sepia") =>
     );
   };
 
+/**
+ * Lanterne qui se balance : copiée d'une vraie vidéo (lustre filmé à caméra fixe pendant un séisme,
+ * YouTube, chaîne Newsflare, regardée et mesurée seulement). Pendule de 2,62 s, ±8,5° autour du point
+ * d'attache, avec une lente dérive : la lumière chaude et la pénombre autour tournent ensemble. Placée
+ * (fiche admin) : une lanterne par source, accrochée à son origine, à sa taille. Carte immobile.
+ */
+const SwingingLantern = ({ card, sources }: EffectProps) => (
+  <div className="tcg-vfx-lanterne">
+    <PremiumArt card={card} />
+    {(sources ?? defaultSources("lanterne")).map((src, i) => (
+      <div key={i} className="tcg-vfx-lanterne-attache" style={sourceStyle(src, -i * 0.9)}>
+        <div className="tcg-vfx-lanterne-pendule">
+          <div className="tcg-vfx-lanterne-ombre" />
+          <div className="tcg-vfx-lanterne-lumiere" />
+          <div className="tcg-vfx-lanterne-foyer" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1732,6 +1753,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   brumesol: { render: GroundFog },
   sousleau: { render: UnderwaterLight },
   embruns: { render: SeaSpray },
+  lanterne: { render: SwingingLantern },
 };
 
 /**

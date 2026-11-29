@@ -6187,3 +6187,100 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* lanterne : lanterne qui se balance, copiée d'une vraie vidéo (« Huge chandelier violently swings
+   during magnitude 5.6 earthquake in Indonesia », YouTube, chaîne Newsflare,
+   https://www.youtube.com/watch?v=PUBwuVT1PQY : regardée et mesurée seulement, rien repris).
+   Relevé sur 240 images (24 i/s, caméra fixe : 3 px d'écart) : le lustre va et vient en pendule,
+   période 2,62 s (autocorrélation : pics à 2,62 / 5,25 / 7,92 s), ±8,5° autour du point d'attache,
+   ralenti aux bouts, avec une lente dérive du centre (~8 s). Ici : la lumière chaude de la lanterne et
+   la pénombre autour tournent ensemble autour du point d'attache (source placée, en haut au milieu
+   par défaut) ; illustration, carte immobile. */
+.tcg-vfx-lanterne {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* attache et pendule couvrent la carte et tournent autour du point d'attache (--sx, --sy) */
+.tcg-vfx-lanterne-attache,
+.tcg-vfx-lanterne-pendule {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--sx, 50%) var(--sy, 3%);
+}
+.tcg-vfx-lanterne-attache {
+  animation: tcg-vfx-lanterne-derive 7.9s ease-in-out infinite alternate;
+  animation-delay: var(--sd, 0s);
+}
+.tcg-vfx-lanterne-pendule {
+  animation: tcg-vfx-lanterne-balance 1.31s ease-in-out infinite alternate;
+  animation-delay: var(--sd, 0s);
+}
+/* la pénombre : grand voile sombre (3 fois la carte, assez pour ±10,5°) percé autour de la lumière, qui suit le
+   balancement ; son trou est à 60 % de la hauteur sous le point d'attache (la lumière tombe sur
+   les tables et le sol : même angle, balayage plus large qu'à la lanterne) */
+.tcg-vfx-lanterne-ombre {
+  position: absolute;
+  left: calc(var(--sx, 50%) - 150%);
+  top: calc(var(--sy, 3%) - 150%);
+  width: 300%;
+  height: 300%;
+  background: radial-gradient(
+    calc(24% * var(--ss, 1)) calc(21% * var(--ss, 1)) at 50% 70%,
+    transparent 25%,
+    rgba(20, 10, 2, 0.45) 65%,
+    rgba(12, 6, 0, 0.72)
+  );
+}
+/* la lumière chaude sous la lanterne */
+.tcg-vfx-lanterne-lumiere {
+  position: absolute;
+  left: calc(var(--sx, 50%) - 60% * var(--ss, 1));
+  top: calc(var(--sy, 3%) + 60% - 50% * var(--ss, 1));
+  width: calc(120% * var(--ss, 1));
+  height: calc(100% * var(--ss, 1));
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 196, 110, 0.42),
+    rgba(255, 160, 70, 0.18) 55%,
+    transparent
+  );
+}
+/* le foyer de la lanterne elle-même, au bout du balancement */
+.tcg-vfx-lanterne-foyer {
+  position: absolute;
+  left: var(--sx, 50%);
+  top: calc(var(--sy, 3%) + 12%);
+  width: calc(18% * var(--ss, 1));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 236, 180, 0.75),
+    rgba(255, 180, 90, 0.3) 45%,
+    transparent
+  );
+}
+@keyframes tcg-vfx-lanterne-balance {
+  0% {
+    transform: rotate(-8.5deg);
+  }
+  100% {
+    transform: rotate(8.5deg);
+  }
+}
+@keyframes tcg-vfx-lanterne-derive {
+  0% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-lanterne-attache,
+  .tcg-vfx-lanterne-pendule {
+    animation: none;
+  }
+}

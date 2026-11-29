@@ -331,6 +331,8 @@ export const PLACED_EFFECTS: Readonly<
   // placées, un petit panache par source, sa base à l'origine (point de départ : bas, au milieu).
   fumeeblanche: { direction: false, defaults: [{ x: 50, y: 95 }] },
   fumeeverte: { direction: false, defaults: [{ x: 50, y: 95 }] },
+  // la lanterne pend en haut au milieu ; la source est son point d'attache
+  lanterne: { direction: false, defaults: [{ x: 50, y: 3 }] },
 };
 
 /**
