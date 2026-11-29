@@ -4,6 +4,7 @@ import {
   type ComponentType,
   createContext,
   type CSSProperties,
+  Fragment,
   useContext,
   useEffect,
   useId,
@@ -19,6 +20,7 @@ import {
   effectForceMax,
   effectSourcesFor,
   PLACED_EFFECTS,
+  EFFECT_QUANTITY,
 } from "../src/card-rules";
 import { faction, PremiumArt as BaseArt } from "./premium";
 import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
@@ -83,6 +85,8 @@ type EffectProps = {
   paced?: boolean;
   /** Effets placés (`PLACED_EFFECTS`) : sources réglées sur la carte ; absentes : par défaut. */
   sources?: EffectSource[] | null;
+  /** Effets à quantité (`EFFECT_QUANTITY`) : quantité réglée ; absente : celle par défaut. */
+  quantite?: number;
 };
 
 /**
@@ -1674,6 +1678,802 @@ const oldFilm = (dosage: "couleur" | "sepia") =>
     );
   };
 
+/**
+ * Averse : la pluie qui tombe dans la scène, copiée d'une vraie vidéo (pluie sous un réverbère,
+ * caméra fixe, YouTube, chaîne SleepDroid Studios Sleep Sounds, regardée et mesurée seulement).
+ * Traînées claires penchées de 21°, sur deux plans de profondeur (loin : fines et lentes ; près :
+ * longues et rapides), et un léger voile gris-bleu. Retouche du 29/11 : trois plans de traînées plus
+ * fines et plus nombreuses, sur toute la carte (coche « Reverse » cochée par défaut en carte
+ * normale ; l'illustration n'est plus redessinée). Carte immobile.
+ */
+const Downpour = () => (
+  <div className="tcg-vfx-averse">
+    <div className="tcg-vfx-averse-voile" />
+    <div className="tcg-vfx-averse-pente">
+      <div className="tcg-vfx-averse-plan tcg-vfx-averse-loin" />
+      <div className="tcg-vfx-averse-plan tcg-vfx-averse-mi" />
+      <div className="tcg-vfx-averse-plan tcg-vfx-averse-pres" />
+    </div>
+  </div>
+);
+
+/**
+ * Cascade en pixels : l'eau d'une cascade qui tombe bloc par bloc, pour les illustrations en
+ * pixels, copiée d'une vraie vidéo (petite cascade, caméra fixe, YouTube, chaîne Serghei Starus,
+ * regardée et mesurée seulement). Effet placé : une chute par source (fiche admin), accrochée par
+ * le haut, à sa taille, avec l'écume qui bouillonne à son pied. Carte immobile.
+ */
+/** Sans réglage, en full art : la chute de « L'eau est vraiment mal faite » (full art), plus petite. */
+const CASCADE_FULL: readonly EffectSource[] = [{ x: 83, y: 14, size: 0.65 }];
+const PixelWaterfall = ({ card, full, sources }: EffectProps) => (
+  <div className="tcg-vfx-cascade">
+    <PremiumArt card={card} />
+    {(sources ?? (full ? CASCADE_FULL : defaultSources("cascade"))).map((src, i) => (
+      <Fragment key={i}>
+        <div className="tcg-vfx-cascade-chute" style={sourceStyle(src, -i * 0.37)}>
+          <div className="tcg-vfx-cascade-eau" />
+          <div className="tcg-vfx-cascade-reflets" />
+        </div>
+        <div className="tcg-vfx-cascade-ecume" style={sourceStyle(src, 0)}>
+          <div />
+          <div />
+          <div />
+        </div>
+      </Fragment>
+    ))}
+  </div>
+);
+
+/**
+ * Chenillard : une rangée d'ampoules de fête foraine qui s'allument tour à tour (une sur quatre),
+ * copiée d'une vraie vidéo (ampoules de marquise, caméra fixe, YouTube, chaîne Action Lighting,
+ * regardée et mesurée seulement). Effet placé : une rangée par source (fiche admin : départ,
+ * direction, longueur). Carte immobile.
+ */
+const ChaserLights = ({ card, sources }: EffectProps) => (
+  <div className="tcg-vfx-chenillard">
+    <PremiumArt card={card} />
+    {(sources ?? defaultSources("chenillard")).map((src, i) => (
+      <div key={i} className="tcg-vfx-chenillard-rang" style={sourceStyle(src, 0)}>
+        {Array.from({ length: 12 }, (_, k) => (
+          <span
+            key={k}
+            className="tcg-vfx-chenillard-ampoule"
+            style={
+              {
+                left: `${(k * 100) / 11}%`,
+                "--ad": `${((k % 4) * 0.108 - 0.433).toFixed(3)}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Étoiles filantes : de brèves traînées droites et parallèles, copiées d'une vraie vidéo (Perséides
+ * en temps réel, YouTube, chaîne Magic Carpet Media, regardée et mesurée seulement) : ~0,4 s
+ * chacune. Partout sur l'illustration (toute la carte en full art). Quantité réglable (fiche admin,
+ * `EFFECT_QUANTITY` : 1 à 12 par cycle de 16 s, 4 par défaut : une toutes les ~4 s comme la
+ * vidéo), vitesse générale par le curseur Vitesse. Carte immobile.
+ */
+/** 12 points de départ semés sur toute la surface (la traînée file vers le bas droit, à 56°). */
+const METEORES: readonly { left: number; top: number; width: number; j: number }[] = [
+  { left: 8, top: 6, width: 18, j: 0.1 },
+  { left: 58, top: 30, width: 16, j: -0.2 },
+  { left: 22, top: 62, width: 17, j: 0.15 },
+  { left: 66, top: 4, width: 20, j: -0.1 },
+  { left: 40, top: 16, width: 15, j: 0.2 },
+  { left: 4, top: 40, width: 16, j: -0.15 },
+  { left: 72, top: 52, width: 15, j: 0.05 },
+  { left: 34, top: 44, width: 18, j: -0.05 },
+  { left: 52, top: 70, width: 14, j: 0.12 },
+  { left: 14, top: 22, width: 15, j: -0.18 },
+  { left: 80, top: 20, width: 14, j: 0.08 },
+  { left: 6, top: 76, width: 15, j: -0.08 },
+];
+
+const ShootingStars = ({ card, quantite }: EffectProps) => {
+  const n = Math.max(
+    1,
+    Math.min(METEORES.length, quantite ?? EFFECT_QUANTITY.filante?.default ?? 4),
+  );
+  return (
+    <div className="tcg-vfx-filante">
+      <PremiumArt card={card} />
+      {METEORES.slice(0, n).map((m, i) => (
+        <div
+          key={i}
+          className="tcg-vfx-filante-m"
+          style={
+            {
+              left: `${m.left}%`,
+              top: `${m.top}%`,
+              width: `${m.width}%`,
+              // passages répartis sur le cycle de 16 s, un peu irréguliers
+              "--fd": `${(-((i + 0.5 + m.j) * 16) / n).toFixed(2)}s`,
+            } as CSSProperties
+          }
+        >
+          <span className="tcg-vfx-filante-trait" />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Confettis : des papiers de couleur qui tombent en culbutant (face, tranche, revers) et en se
+ * balançant ; couleurs, tailles et culbutes d'après une vraie vidéo (lancer de confettis, Wikimedia
+ * Commons, regardée et mesurée seulement), trajets créés. Carte immobile.
+ */
+const CONFETTIS: CSSProperties[] = [
+  {
+    left: "3.0%",
+    width: "3.54%",
+    aspectRatio: "1.4",
+    "--cy": "6353%",
+    "--sx": "-91%",
+    "--cd": "4.6s",
+    "--cl": "-0.01s",
+    "--ct": "0.62s",
+    "--cr": "300deg",
+    "--cc": "#ff2e9a",
+  } as CSSProperties,
+  {
+    left: "7.1%",
+    width: "3.25%",
+    aspectRatio: "1.48",
+    "--cy": "7315%",
+    "--sx": "-92%",
+    "--cd": "4.7s",
+    "--cl": "-0.22s",
+    "--ct": "0.49s",
+    "--cr": "90deg",
+    "--cc": "#f2c23a",
+  } as CSSProperties,
+  {
+    left: "10.6%",
+    width: "3.9%",
+    aspectRatio: "1.46",
+    "--cy": "6014%",
+    "--sx": "80%",
+    "--cd": "4.4s",
+    "--cl": "-3.04s",
+    "--ct": "0.67s",
+    "--cr": "195deg",
+    "--cc": "#3cc8e6",
+  } as CSSProperties,
+  {
+    left: "15.0%",
+    width: "1.41%",
+    aspectRatio: "0.28",
+    "--cy": "3190%",
+    "--sx": "362%",
+    "--cd": "3.9s",
+    "--cl": "-2.41s",
+    "--ct": "0.56s",
+    "--cr": "180deg",
+    "--cc": "#8a4fd8",
+  } as CSSProperties,
+  {
+    left: "18.2%",
+    width: "3.49%",
+    aspectRatio: "1.63",
+    "--cy": "7502%",
+    "--sx": "74%",
+    "--cd": "3.4s",
+    "--cl": "-2.76s",
+    "--ct": "0.51s",
+    "--cr": "225deg",
+    "--cc": "#e8283c",
+  } as CSSProperties,
+  {
+    left: "22.5%",
+    width: "4.24%",
+    aspectRatio: "1.5",
+    "--cy": "5683%",
+    "--sx": "98%",
+    "--cd": "4.6s",
+    "--cl": "-4.36s",
+    "--ct": "0.65s",
+    "--cr": "240deg",
+    "--cc": "#f6f6f6",
+  } as CSSProperties,
+  {
+    left: "27.4%",
+    width: "4.05%",
+    aspectRatio: "1.75",
+    "--cy": "6941%",
+    "--sx": "-118%",
+    "--cd": "4.3s",
+    "--cl": "-1.46s",
+    "--ct": "0.4s",
+    "--cr": "330deg",
+    "--cc": "#ff2e9a",
+  } as CSSProperties,
+  {
+    left: "34.1%",
+    width: "1.44%",
+    aspectRatio: "0.28",
+    "--cy": "3123%",
+    "--sx": "393%",
+    "--cd": "3.4s",
+    "--cl": "-3.15s",
+    "--ct": "0.46s",
+    "--cr": "225deg",
+    "--cc": "#f2c23a",
+  } as CSSProperties,
+  {
+    left: "37.9%",
+    width: "3.62%",
+    aspectRatio: "1.67",
+    "--cy": "7411%",
+    "--sx": "72%",
+    "--cd": "3.7s",
+    "--cl": "-2.44s",
+    "--ct": "0.37s",
+    "--cr": "330deg",
+    "--cc": "#2f7de0",
+  } as CSSProperties,
+  {
+    left: "42.0%",
+    width: "3.26%",
+    aspectRatio: "1.52",
+    "--cy": "7490%",
+    "--sx": "90%",
+    "--cd": "4s",
+    "--cl": "-0.09s",
+    "--ct": "0.75s",
+    "--cr": "0deg",
+    "--cc": "#3dbb5a",
+  } as CSSProperties,
+  {
+    left: "46.6%",
+    width: "4.18%",
+    aspectRatio: "1.8",
+    "--cy": "6917%",
+    "--sx": "-111%",
+    "--cd": "3.8s",
+    "--cl": "-1.59s",
+    "--ct": "0.66s",
+    "--cr": "90deg",
+    "--cc": "#c0399e",
+  } as CSSProperties,
+  {
+    left: "49.2%",
+    width: "1.76%",
+    aspectRatio: "0.28",
+    "--cy": "2556%",
+    "--sx": "-334%",
+    "--cd": "4.2s",
+    "--cl": "-3.93s",
+    "--ct": "0.41s",
+    "--cr": "195deg",
+    "--cc": "#e8283c",
+  } as CSSProperties,
+  {
+    left: "53.7%",
+    width: "3.98%",
+    aspectRatio: "1.58",
+    "--cy": "6377%",
+    "--sx": "142%",
+    "--cd": "3.9s",
+    "--cl": "-2.05s",
+    "--ct": "0.67s",
+    "--cr": "90deg",
+    "--cc": "#f2c23a",
+  } as CSSProperties,
+  {
+    left: "57.9%",
+    width: "4.38%",
+    aspectRatio: "1.3",
+    "--cy": "4768%",
+    "--sx": "-63%",
+    "--cd": "3.7s",
+    "--cl": "-0.07s",
+    "--ct": "0.55s",
+    "--cr": "240deg",
+    "--cc": "#ff2e9a",
+  } as CSSProperties,
+  {
+    left: "63.8%",
+    width: "3.37%",
+    aspectRatio: "1.48",
+    "--cy": "7055%",
+    "--sx": "132%",
+    "--cd": "3.9s",
+    "--cl": "-2.46s",
+    "--ct": "0.38s",
+    "--cr": "120deg",
+    "--cc": "#3cc8e6",
+  } as CSSProperties,
+  {
+    left: "66.9%",
+    width: "1.57%",
+    aspectRatio: "0.28",
+    "--cy": "2865%",
+    "--sx": "-206%",
+    "--cd": "4.5s",
+    "--cl": "-0.53s",
+    "--ct": "0.49s",
+    "--cr": "195deg",
+    "--cc": "#f2c23a",
+  } as CSSProperties,
+  {
+    left: "72.0%",
+    width: "3.34%",
+    aspectRatio: "1.73",
+    "--cy": "8320%",
+    "--sx": "87%",
+    "--cd": "3.6s",
+    "--cl": "-1.8s",
+    "--ct": "0.68s",
+    "--cr": "210deg",
+    "--cc": "#8a4fd8",
+  } as CSSProperties,
+  {
+    left: "75.6%",
+    width: "3.62%",
+    aspectRatio: "1.61",
+    "--cy": "7144%",
+    "--sx": "-99%",
+    "--cd": "5s",
+    "--cl": "-3.59s",
+    "--ct": "0.46s",
+    "--cr": "15deg",
+    "--cc": "#f6f6f6",
+  } as CSSProperties,
+  {
+    left: "82.6%",
+    width: "4.0%",
+    aspectRatio: "1.63",
+    "--cy": "6546%",
+    "--sx": "104%",
+    "--cd": "3.5s",
+    "--cl": "-1.98s",
+    "--ct": "0.49s",
+    "--cr": "60deg",
+    "--cc": "#2f7de0",
+  } as CSSProperties,
+  {
+    left: "84.4%",
+    width: "1.59%",
+    aspectRatio: "0.28",
+    "--cy": "2829%",
+    "--sx": "-242%",
+    "--cd": "3.6s",
+    "--cl": "-0.22s",
+    "--ct": "0.73s",
+    "--cr": "315deg",
+    "--cc": "#f6f6f6",
+  } as CSSProperties,
+  {
+    left: "89.1%",
+    width: "4.39%",
+    aspectRatio: "1.55",
+    "--cy": "5672%",
+    "--sx": "-86%",
+    "--cd": "4.1s",
+    "--cl": "-0.33s",
+    "--ct": "0.74s",
+    "--cr": "195deg",
+    "--cc": "#ff2e9a",
+  } as CSSProperties,
+  {
+    left: "94.5%",
+    width: "3.27%",
+    aspectRatio: "1.53",
+    "--cy": "7516%",
+    "--sx": "-167%",
+    "--cd": "4.1s",
+    "--cl": "-2.96s",
+    "--ct": "0.39s",
+    "--cr": "225deg",
+    "--cc": "#2f7de0",
+  } as CSSProperties,
+];
+
+const ConfettiRain = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-confettis">
+    <PremiumArt card={card} />
+    {CONFETTIS.map((style, i) => (
+      <div key={i} className="tcg-vfx-confettis-c" style={style}>
+        <span
+          className={
+            i % 3 === 0 ? "tcg-vfx-confettis-p tcg-vfx-confettis-brille" : "tcg-vfx-confettis-p"
+          }
+        />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Neige qui tombe : trois plans de flocons (loin : petits et lents ; près : gros, flous et rapides) qui tombent et se
+ * balancent de côté ; nombre, taille et vitesses copiés d'une vraie vidéo (neige la nuit sur une ville, YouTube,
+ * chaîne Ambient Places, regardée et mesurée seulement). Carte immobile.
+ */
+const Snowfall = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-neige">
+    <div className="tcg-vfx-neige-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-neige-loin">
+      <i />
+    </div>
+    <div className="tcg-vfx-neige-milieu">
+      <i />
+    </div>
+    <div className="tcg-vfx-neige-pres">
+      <i />
+    </div>
+  </div>
+);
+
+/**
+ * Gerbe d'étincelles : un jet d'étincelles de meuleuse qui jaillit du coin bas gauche, traînées droites, dures et
+ * très rapides, et un point chaud qui crépite ; longueurs, éventail et vitesse copiés d'une vraie vidéo (meuleuse
+ * qui coupe une chaîne, Wikimedia Commons, regardée et mesurée seulement). Carte immobile.
+ */
+const ETINCELLES: CSSProperties[] = [
+  {
+    "--ea": "46.1",
+    "--el": "4.4%",
+    "--ex": "1102%",
+    "--ed": "0.57s",
+    "--ez": "-0.55s",
+  } as CSSProperties,
+  {
+    "--ea": "27.1",
+    "--el": "11.8%",
+    "--ex": "536%",
+    "--ed": "0.58s",
+    "--ez": "-0s",
+  } as CSSProperties,
+  {
+    "--ea": "34",
+    "--el": "1.5%",
+    "--ex": "3396%",
+    "--ed": "0.49s",
+    "--ez": "-0.07s",
+  } as CSSProperties,
+  {
+    "--ea": "32",
+    "--el": "3%",
+    "--ex": "2555%",
+    "--ed": "0.58s",
+    "--ez": "-0.05s",
+  } as CSSProperties,
+  {
+    "--ea": "46.6",
+    "--el": "4%",
+    "--ex": "1734%",
+    "--ed": "0.33s",
+    "--ez": "-0.2s",
+  } as CSSProperties,
+  {
+    "--ea": "54.2",
+    "--el": "1.6%",
+    "--ex": "5728%",
+    "--ed": "0.28s",
+    "--ez": "-0.26s",
+  } as CSSProperties,
+  {
+    "--ea": "36",
+    "--el": "2.6%",
+    "--ex": "3241%",
+    "--ed": "0.62s",
+    "--ez": "-0.59s",
+  } as CSSProperties,
+  {
+    "--ea": "31.1",
+    "--el": "10.1%",
+    "--ex": "520%",
+    "--ed": "0.6s",
+    "--ez": "-0.11s",
+  } as CSSProperties,
+  {
+    "--ea": "49.6",
+    "--el": "13.6%",
+    "--ex": "377%",
+    "--ed": "0.56s",
+    "--ez": "-0.38s",
+  } as CSSProperties,
+  {
+    "--ea": "51.5",
+    "--el": "4%",
+    "--ex": "2104%",
+    "--ed": "0.5s",
+    "--ez": "-0.03s",
+  } as CSSProperties,
+  {
+    "--ea": "43.4",
+    "--el": "3.2%",
+    "--ex": "2414%",
+    "--ed": "0.48s",
+    "--ez": "-0.11s",
+  } as CSSProperties,
+  {
+    "--ea": "42.2",
+    "--el": "15.5%",
+    "--ex": "331%",
+    "--ed": "0.38s",
+    "--ez": "-0.32s",
+  } as CSSProperties,
+  {
+    "--ea": "28.5",
+    "--el": "2%",
+    "--ex": "3266%",
+    "--ed": "0.61s",
+    "--ez": "-0.14s",
+  } as CSSProperties,
+  {
+    "--ea": "43",
+    "--el": "3.7%",
+    "--ex": "2643%",
+    "--ed": "0.4s",
+    "--ez": "-0.02s",
+  } as CSSProperties,
+  {
+    "--ea": "26.6",
+    "--el": "9.6%",
+    "--ex": "679%",
+    "--ed": "0.53s",
+    "--ez": "-0.05s",
+  } as CSSProperties,
+  {
+    "--ea": "40.6",
+    "--el": "3.5%",
+    "--ex": "1500%",
+    "--ed": "0.46s",
+    "--ez": "-0.12s",
+  } as CSSProperties,
+  {
+    "--ea": "37",
+    "--el": "13.9%",
+    "--ex": "405%",
+    "--ed": "0.32s",
+    "--ez": "-0.02s",
+  } as CSSProperties,
+  {
+    "--ea": "26.6",
+    "--el": "3.2%",
+    "--ex": "1941%",
+    "--ed": "0.59s",
+    "--ez": "-0.5s",
+  } as CSSProperties,
+  {
+    "--ea": "44.3",
+    "--el": "4%",
+    "--ex": "1148%",
+    "--ed": "0.5s",
+    "--ez": "-0.13s",
+  } as CSSProperties,
+  {
+    "--ea": "27.1",
+    "--el": "1.7%",
+    "--ex": "3017%",
+    "--ed": "0.44s",
+    "--ez": "-0.24s",
+  } as CSSProperties,
+  {
+    "--ea": "20.9",
+    "--el": "8.8%",
+    "--ex": "520%",
+    "--ed": "0.38s",
+    "--ez": "-0.2s",
+  } as CSSProperties,
+  {
+    "--ea": "35.3",
+    "--el": "3%",
+    "--ex": "2158%",
+    "--ed": "0.43s",
+    "--ez": "-0.12s",
+  } as CSSProperties,
+  {
+    "--ea": "43.1",
+    "--el": "4.5%",
+    "--ex": "1660%",
+    "--ed": "0.36s",
+    "--ez": "-0.26s",
+  } as CSSProperties,
+  {
+    "--ea": "49.2",
+    "--el": "2%",
+    "--ex": "3165%",
+    "--ed": "0.32s",
+    "--ez": "-0.03s",
+  } as CSSProperties,
+  {
+    "--ea": "34.9",
+    "--el": "2.6%",
+    "--ex": "1968%",
+    "--ed": "0.38s",
+    "--ez": "-0.33s",
+  } as CSSProperties,
+  {
+    "--ea": "41.4",
+    "--el": "2.2%",
+    "--ex": "2411%",
+    "--ed": "0.28s",
+    "--ez": "-0.21s",
+  } as CSSProperties,
+  {
+    "--ea": "24.2",
+    "--el": "4.4%",
+    "--ex": "1758%",
+    "--ed": "0.6s",
+    "--ez": "-0.11s",
+  } as CSSProperties,
+  {
+    "--ea": "28.5",
+    "--el": "3.8%",
+    "--ex": "2119%",
+    "--ed": "0.6s",
+    "--ez": "-0.15s",
+  } as CSSProperties,
+  {
+    "--ea": "22.8",
+    "--el": "3.4%",
+    "--ex": "2541%",
+    "--ed": "0.41s",
+    "--ez": "-0.01s",
+  } as CSSProperties,
+  {
+    "--ea": "19.1",
+    "--el": "15%",
+    "--ex": "495%",
+    "--ed": "0.34s",
+    "--ez": "-0.26s",
+  } as CSSProperties,
+  {
+    "--ea": "53.1",
+    "--el": "3.5%",
+    "--ex": "2026%",
+    "--ed": "0.51s",
+    "--ez": "-0.49s",
+  } as CSSProperties,
+  {
+    "--ea": "33.7",
+    "--el": "3.8%",
+    "--ex": "1974%",
+    "--ed": "0.32s",
+    "--ez": "-0.17s",
+  } as CSSProperties,
+  {
+    "--ea": "30",
+    "--el": "10.7%",
+    "--ex": "857%",
+    "--ed": "0.51s",
+    "--ez": "-0.1s",
+  } as CSSProperties,
+  {
+    "--ea": "43.4",
+    "--el": "11.6%",
+    "--ex": "656%",
+    "--ed": "0.41s",
+    "--ez": "-0.23s",
+  } as CSSProperties,
+  {
+    "--ea": "42.5",
+    "--el": "12.3%",
+    "--ex": "645%",
+    "--ed": "0.31s",
+    "--ez": "-0.01s",
+  } as CSSProperties,
+  {
+    "--ea": "34",
+    "--el": "12.4%",
+    "--ex": "661%",
+    "--ed": "0.43s",
+    "--ez": "-0.01s",
+  } as CSSProperties,
+];
+
+const SparkSpray = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-etincelles">
+    <PremiumArt card={card} />
+    {ETINCELLES.map((style, i) => (
+      <span key={i} className="tcg-vfx-etincelles-j" style={style}>
+        <i />
+      </span>
+    ))}
+    <div className="tcg-vfx-etincelles-c" />
+  </div>
+);
+
+/**
+ * Nuages de nuit : des nuages de nuit qui passent devant l'illustration, en deux plans (voiles gris éclairés au loin,
+ * bancs sombres devant), et la lumière qui baisse quand un banc s'épaissit ; allure, sens et écart de lumière copiés
+ * d'une vraie vidéo (pleine lune derrière des nuages, Wikimedia Commons, regardée et mesurée seulement). Carte immobile.
+ */
+const NightClouds = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-nuages">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-nuages-v" />
+    <div className="tcg-vfx-nuages-a" />
+    <div className="tcg-vfx-nuages-b" />
+  </div>
+);
+
+/**
+ * Mouches : cinq mouches qui tournent au milieu de l'illustration en lignes brisées, virages secs et brefs arrêts,
+ * ailes qui papillonnent. Création libre (aucune vidéo exploitable de mouche en vol trouvée) ; rien mesuré.
+ * Carte immobile.
+ */
+const MOUCHES: { s: CSSProperties; b: boolean }[] = [
+  {
+    s: {
+      "--mx": "44%",
+      "--my": "40%",
+      "--mt": "3.1s",
+      "--md": "-0.4s",
+      "--ms": "normal",
+    } as CSSProperties,
+    b: false,
+  },
+  {
+    s: {
+      "--mx": "55%",
+      "--my": "47%",
+      "--mt": "3.7s",
+      "--md": "-2.2s",
+      "--ms": "normal",
+    } as CSSProperties,
+    b: true,
+  },
+  {
+    s: {
+      "--mx": "49%",
+      "--my": "33%",
+      "--mt": "2.8s",
+      "--md": "-1.3s",
+      "--ms": "reverse",
+    } as CSSProperties,
+    b: true,
+  },
+  {
+    s: {
+      "--mx": "38%",
+      "--my": "50%",
+      "--mt": "4.2s",
+      "--md": "-3s",
+      "--ms": "reverse",
+    } as CSSProperties,
+    b: false,
+  },
+  {
+    s: {
+      "--mx": "60%",
+      "--my": "37%",
+      "--mt": "3.4s",
+      "--md": "-1.9s",
+      "--ms": "alternate",
+    } as CSSProperties,
+    b: false,
+  },
+];
+
+const BuzzingFlies = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-mouches">
+    <PremiumArt card={card} />
+    {MOUCHES.map(({ s, b }, i) => (
+      <span
+        key={i}
+        className={b ? "tcg-vfx-mouches-o tcg-vfx-mouches-b" : "tcg-vfx-mouches-o"}
+        style={s}
+      >
+        <i>
+          <b />
+        </i>
+      </span>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1732,6 +2532,15 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   brumesol: { render: GroundFog },
   sousleau: { render: UnderwaterLight },
   embruns: { render: SeaSpray },
+  averse: { render: Downpour },
+  cascade: { render: PixelWaterfall },
+  chenillard: { render: ChaserLights },
+  filante: { render: ShootingStars },
+  confettis: { render: ConfettiRain },
+  neige: { render: Snowfall },
+  etincelles: { render: SparkSpray },
+  nuages: { render: NightClouds },
+  mouches: { render: BuzzingFlies },
 };
 
 /**
@@ -1843,6 +2652,9 @@ export function VisualEffectLayer({
         card={card}
         full={full}
         {...(paced ? { paced } : null)}
+        {...(effectKey && EFFECT_QUANTITY[effectKey] && tuning?.quantite !== undefined
+          ? { quantite: tuning.quantite }
+          : null)}
         {...(effectKey && PLACED_EFFECTS[effectKey]
           ? { sources: effectSourcesFor(tuning, full) }
           : null)}

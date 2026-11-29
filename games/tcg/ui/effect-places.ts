@@ -50,6 +50,14 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   vapeur: "image",
   brumesol: "image",
   sousleau: "image",
+  cascade: "image",
+  chenillard: "image",
+  filante: "image",
+  confettis: "image",
+  neige: "image",
+  etincelles: "image",
+  nuages: "image",
+  mouches: "image",
   embruns: "image",
   glitch: "image",
   or: "image",
@@ -66,8 +74,10 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
  * Effets retirés (règle du 25/11/2026) : ils cachent le cadre de rareté, qui montre la rareté.
  * Ils ne se choisissent plus dans l'éditeur et ne s'affichent plus ; le réglage des cartes qui les
  * ont déjà reste enregistré (rien effacé). Halo, givre, orbite et néon restent permis.
+ * Embruns : refusé par l'utilisateur (choix du 29/11/2026) alors qu'il était déjà en ligne ;
+ * retiré de même, sans toucher à la base.
  */
-export const RETIRED_EFFECTS: readonly string[] = ["prisme", "flux"];
+export const RETIRED_EFFECTS: readonly string[] = ["prisme", "flux", "embruns"];
 
 /** L'effet est-il retiré (ni choisi ni affiché) ? */
 export function isRetiredEffect(effectKey: string): boolean {
@@ -84,10 +94,22 @@ export function canReverseEffect(effectKey: string): boolean {
 }
 
 /**
+ * Effets « art » étendus d'office à toute la carte normale (coche « Reverse » cochée par défaut,
+ * décochable) : l'averse doit couvrir toute la carte (demande du 29/11/2026).
+ */
+export const REVERSE_BY_DEFAULT: readonly string[] = ["averse"];
+
+/** Coche « Reverse » de l'effet sans réglage enregistré. */
+export function effectReverseDefault(effectKey: string): boolean {
+  return REVERSE_BY_DEFAULT.includes(effectKey);
+}
+
+/**
  * Place de l'effet en carte normale : illustration, toute la carte (coche « Reverse » d'un effet
  * qui le permet), par-dessus la bordure, ou l'image redessinée.
  */
 export function effectPlace(effectKey: string, tuning?: { reverse?: boolean }): EffectPlace {
   const place = EFFECT_PLACES[effectKey] ?? "art";
-  return place === "art" && tuning?.reverse === true ? "card" : place;
+  const reverse = tuning?.reverse ?? effectReverseDefault(effectKey);
+  return place === "art" && reverse ? "card" : place;
 }

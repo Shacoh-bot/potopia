@@ -269,6 +269,18 @@ describe("createCard", () => {
     await expect(
       updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { vitesse: 0 } } }),
     ).rejects.toThrow(ZodError);
+    // quantité (étoiles filantes) : gardée dans ses bornes ; refusée ailleurs ou hors bornes
+    expect(
+      (await updateCard(ADMIN, card.id, { ...BASE, effectTuning: { filante: { quantite: 9 } } }))
+        .effectTuning,
+    ).toEqual({ filante: { quantite: 9 } });
+    for (const bad of [{ filante: { quantite: 13 } }, { boum: { quantite: 3 } }] as Record<
+      string,
+      { quantite: number }
+    >[])
+      await expect(updateCard(ADMIN, card.id, { ...BASE, effectTuning: bad })).rejects.toThrow(
+        ZodError,
+      );
     // sources placées (vapeur, pet, rayon) : gardées par version ; refusées ailleurs ou hors bornes
     const sources = [
       { x: 20, y: 70, size: 1.5 },

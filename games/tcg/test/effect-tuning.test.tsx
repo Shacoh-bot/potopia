@@ -91,6 +91,93 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(pet).toContain("--sa:-168deg");
   });
 
+  it("cascade : une chute et son écume par défaut sur la cascade, une par source réglée", () => {
+    const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="cascade" card={CARD} />);
+    expect(count(seule, "tcg-vfx-cascade-chute")).toBe(1);
+    expect(count(seule, "tcg-vfx-cascade-ecume")).toBe(1);
+    expect(seule).toContain("--sx:78%;--sy:6%");
+    const deux = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="cascade"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 30, y: 10 },
+            { x: 70, y: 20, size: 0.5 },
+          ],
+        }}
+      />,
+    );
+    expect(count(deux, "tcg-vfx-cascade-chute")).toBe(2);
+    expect(count(deux, "tcg-vfx-cascade-ecume")).toBe(2);
+    expect(deux).toContain("--sx:70%;--sy:20%;--ss:0.5");
+  });
+
+  it("chenillard : une rangée de 12 ampoules par source, une sur quatre en phase", () => {
+    const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="chenillard" card={CARD} />);
+    expect(count(seule, "tcg-vfx-chenillard-ampoule")).toBe(12);
+    expect(seule).toContain("--sx:21%;--sy:20%");
+    expect(seule.split("--ad:-0.433s").length - 1).toBe(3);
+    const deux = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="chenillard"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 10, y: 20, angle: 0 },
+            { x: 50, y: 60, size: 0.5, angle: 90 },
+          ],
+        }}
+      />,
+    );
+    expect(count(deux, "tcg-vfx-chenillard-rang")).toBe(2);
+    expect(count(deux, "tcg-vfx-chenillard-ampoule")).toBe(24);
+    expect(deux).toContain("--sa:90deg");
+  });
+
+  it("filante : 4 traînées parallèles, à des instants différents", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="filante" card={CARD} />);
+    expect(count(html, "tcg-vfx-filante-trait")).toBe(4);
+    expect(html.split("--fd:").length - 1).toBe(4);
+    // passages répartis sur le cycle de 16 s (quantité par défaut : 4)
+    expect(new Set(html.match(/--fd:-[\d.]+s/g)).size).toBe(4);
+  });
+
+  it("confettis : 22 papiers de plusieurs couleurs, un sur trois brille", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="confettis" card={CARD} />);
+    expect(count(html, "tcg-vfx-confettis-c")).toBe(22);
+    expect(html.split("tcg-vfx-confettis-brille").length - 1).toBe(8);
+    expect(new Set(html.match(/--cc:#[0-9a-f]{6}/g)).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it("neige : trois plans de flocons sur l'illustration refroidie", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="neige" card={CARD} />);
+    expect(html.split("tcg-vfx-neige-art").length - 1).toBe(1);
+    for (const plan of ["loin", "milieu", "pres"]) {
+      expect(html.split(`tcg-vfx-neige-${plan}"`).length - 1).toBe(1);
+    }
+  });
+
+  it("etincelles : 36 traînées en éventail et le point chaud", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="etincelles" card={CARD} />);
+    expect(html.split("tcg-vfx-etincelles-j").length - 1).toBe(36);
+    expect(html.split("tcg-vfx-etincelles-c").length - 1).toBe(1);
+  });
+
+  it("nuages : deux plans de nuages et le voile qui baisse la lumière", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="nuages" card={CARD} />);
+    expect(html.split("tcg-vfx-nuages-a").length - 1).toBe(1);
+    expect(html.split("tcg-vfx-nuages-b").length - 1).toBe(1);
+    expect(html.split("tcg-vfx-nuages-v").length - 1).toBe(1);
+  });
+
+  it("mouches : 5 mouches, deux trajets", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="mouches" card={CARD} />);
+    expect(html.split("tcg-vfx-mouches-o").length - 1).toBe(5);
+    expect(html.split("tcg-vfx-mouches-b").length - 1).toBe(2);
+    expect(html.split("<i><b></b></i>").length - 1).toBe(5);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

@@ -283,6 +283,11 @@ export interface EffectTuning {
    * effets de cadre ou qui redessinent l'illustration.
    */
   reverse?: boolean;
+  /**
+   * Effets à quantité (`EFFECT_QUANTITY`) : nombre d'éléments (étoiles filantes…). Absente : la
+   * quantité par défaut de l'effet.
+   */
+  quantite?: number;
 }
 
 /**
@@ -300,6 +305,17 @@ export const EFFECT_TUNING_LIMITS = {
   force: { min: 0, max: 2, default: 1 },
   vitesse: { min: 0.25, max: 3, default: 1 },
 } as const;
+
+/**
+ * Effets dont on choisit la quantité (curseur « Quantité » de la fiche admin) : bornes et valeur
+ * par défaut (le rendu validé).
+ */
+export const EFFECT_QUANTITY: Readonly<
+  Record<string, { min: number; max: number; default: number }>
+> = {
+  // étoiles filantes : 4 par cycle de 16 s par défaut (une toutes les ~4 s, comme la vidéo)
+  filante: { min: 1, max: 12, default: 4 },
+};
 
 /** Bornes des sources d'un effet placé. */
 export const EFFECT_SOURCE_LIMITS = {
@@ -331,6 +347,10 @@ export const PLACED_EFFECTS: Readonly<
   // placées, un petit panache par source, sa base à l'origine (point de départ : bas, au milieu).
   fumeeblanche: { direction: false, defaults: [{ x: 50, y: 95 }] },
   fumeeverte: { direction: false, defaults: [{ x: 50, y: 95 }] },
+  // la chute de « L'eau est vraiment mal faite » (normale) ; la source est le haut de la chute
+  cascade: { direction: false, defaults: [{ x: 78, y: 6 }] },
+  // le bord du toit du manège des « Mains baladeuses de Garnetto » (normale), de gauche à droite
+  chenillard: { direction: true, defaults: [{ x: 21, y: 20, angle: 5 }] },
 };
 
 /**

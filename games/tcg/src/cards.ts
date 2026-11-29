@@ -8,6 +8,7 @@ import {
   EFFECT_TUNING_LIMITS,
   effectForceMax,
   PLACED_EFFECTS,
+  EFFECT_QUANTITY,
   type EffectTunings,
   CARD_IMAGE_TYPES,
   CARD_SOUND_TYPE,
@@ -241,6 +242,7 @@ const cardFields = z.object({
         sources: effectSourcesSchema.optional(),
         sourcesFull: effectSourcesSchema.optional(),
         reverse: z.boolean().optional(),
+        quantite: z.number().int().min(1).max(50).optional(),
       }),
       "Réglages des effets : objet attendu.",
     )
@@ -253,6 +255,16 @@ const cardFields = z.object({
             code: "custom",
             path: [key, "sources"],
             message: `Réglage de l'effet ${key} : cet effet ne se place pas sur l'illustration.`,
+          });
+        // Quantité : seulement pour les effets à quantité, dans leurs bornes.
+        const q = EFFECT_QUANTITY[key];
+        if (t.quantite !== undefined && (!q || t.quantite < q.min || t.quantite > q.max))
+          ctx.addIssue({
+            code: "custom",
+            path: [key, "quantite"],
+            message: q
+              ? `Réglage de l'effet ${key} : quantité de ${q.min} à ${q.max}.`
+              : `Réglage de l'effet ${key} : cet effet n'a pas de quantité.`,
           });
         if (t.force !== undefined && t.force > effectForceMax(key))
           ctx.addIssue({
