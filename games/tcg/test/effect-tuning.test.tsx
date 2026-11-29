@@ -156,6 +156,14 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(deux).toContain("--sa:90deg");
   });
 
+  it("filante : 4 traînées parallèles, à des instants différents", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="filante" card={CARD} />);
+    expect(count(html, "tcg-vfx-filante-trait")).toBe(4);
+    expect(html.split("--fd:").length - 1).toBe(4);
+    expect(html).toContain("--fd:-15.5s");
+    expect(html).toContain("--fd:-5s");
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

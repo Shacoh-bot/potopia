@@ -55,6 +55,7 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   averse: "image",
   cascade: "image",
   chenillard: "image",
+  filante: "image",
   embruns: "image",
   glitch: "image",
   or: "image",

@@ -6598,3 +6598,82 @@ body:has(.tcg-opening, .tcg-still)::before {
     opacity: 0.6;
   }
 }
+
+/* filante : des étoiles filantes, copiées d'une vraie vidéo (« Perseid Meteor Shower 2024 Highlights -
+   Real Time 4K », YouTube, chaîne Magic Carpet Media, https://www.youtube.com/watch?v=bAvQgPpsuuE :
+   regardée et mesurée seulement, rien repris). Relevé temps réel (scripts/mesure_filante.py : image
+   moins la médiane des voisines, traînées regroupées image par image, puis traînées regardées) : une
+   traînée droite et fine, plus vive vers la tête, visible 0,2 à 0,6 s (médiane ~0,4 s), longue de 4 à
+   10 % de la largeur de l'image ; toutes à peu près parallèles (même radiant : ~56° sous l'horizontale
+   vers la droite) ; une toutes les ~4 s en moyenne, à intervalles irréguliers. Ici : 4 traînées dans le
+   haut de l'illustration, chacune passe une fois par cycle de 16 s (0,4 s : la tête file, la queue
+   s'efface), aux instants 0,5 / 2,3 / 6,5 / 11 s. Seul écart : les traînées sont plus longues (15 à
+   20 % de la largeur) et plus épaisses, avec un halo, car la vidéo est un grand-angle et une traînée
+   de 5 % ne se lit pas sur une carte. Illustration, carte immobile. */
+.tcg-vfx-filante {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* une traînée : part de son point, tournée comme les vraies (parallèles) */
+.tcg-vfx-filante-m {
+  position: absolute;
+  height: max(1.5px, 0.8%);
+  transform-origin: 0 50%;
+  transform: rotate(56deg);
+}
+.tcg-vfx-filante-trait {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(200, 225, 255, 0) 0%,
+    rgba(215, 232, 255, 0.55) 60%,
+    rgba(255, 255, 255, 1) 100%
+  );
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: tcg-vfx-filante-passe 16s linear infinite;
+  animation-delay: var(--fd, 0s);
+}
+/* le halo autour de la traînée */
+.tcg-vfx-filante-trait::before {
+  content: "";
+  position: absolute;
+  inset: -250% 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(170, 205, 255, 0) 10%,
+    rgba(190, 215, 255, 0.28) 75%,
+    rgba(230, 240, 255, 0.5) 100%
+  );
+}
+/* 2,5 % de 16 s = 0,4 s : la tête file (la traînée s'allonge), puis la queue la rattrape et s'efface */
+@keyframes tcg-vfx-filante-passe {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0);
+  }
+  0.2% {
+    opacity: 1;
+  }
+  1.8% {
+    opacity: 1;
+    transform: translateX(0) scaleX(0.8);
+  }
+  2.5% {
+    opacity: 0;
+    transform: translateX(60%) scaleX(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(60%) scaleX(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-filante-trait {
+    animation: none;
+  }
+}

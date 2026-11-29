@@ -1818,6 +1818,29 @@ const ChaserLights = ({ card, sources }: EffectProps) => (
   </div>
 );
 
+/**
+ * Étoiles filantes : de brèves traînées droites et parallèles dans le haut du ciel, copiées d'une vraie
+ * vidéo (Perséides en temps réel, YouTube, chaîne Magic Carpet Media, regardée et mesurée seulement) :
+ * ~0,4 s chacune, une toutes les ~4 s en moyenne. Carte immobile.
+ */
+const METEORES: CSSProperties[] = [
+  { left: "6%", top: "5%", width: "18%", "--fd": "-15.5s" } as CSSProperties,
+  { left: "60%", top: "3%", width: "20%", "--fd": "-13.7s" } as CSSProperties,
+  { left: "12%", top: "24%", width: "15%", "--fd": "-9.5s" } as CSSProperties,
+  { left: "70%", top: "20%", width: "16%", "--fd": "-5s" } as CSSProperties,
+];
+
+const ShootingStars = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-filante">
+    <PremiumArt card={card} />
+    {METEORES.map((style, i) => (
+      <div key={i} className="tcg-vfx-filante-m" style={style}>
+        <span className="tcg-vfx-filante-trait" />
+      </div>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1881,6 +1904,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   averse: { render: Downpour },
   cascade: { render: PixelWaterfall },
   chenillard: { render: ChaserLights },
+  filante: { render: ShootingStars },
 };
 
 /**
