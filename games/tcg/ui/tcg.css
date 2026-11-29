@@ -7054,3 +7054,100 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* etincelles : une gerbe d'étincelles de meuleuse, copiée d'une vraie vidéo (« Angle Grinder cutting a steel chain -
+   Video », Wikimedia Commons, Pittigrilli, CC BY-SA 4.0 : regardée et mesurée seulement, rien repris : une
+   meuleuse qui coupe une chaîne, le jet d'étincelles part de la meule). Relevé (scripts/mesure_averse.py sur le jet,
+   traînées plus claires que la médiane dans le temps) : les étincelles sont des traînées droites (pas de courbe
+   visible sur leur parcours) ; longueur ~3,3 % de la hauteur en médiane, les plus vives ~16 % (p90) ; ~1 % de
+   large ; très vives (~82 niveaux sur 255 au-dessus du fond, jaune-blanc en tête, orange en queue) ; le jet
+   s'ouvre en éventail autour de sa direction. À 25 i/s, une traînée de 3 % = une étincelle qui file à ~1,5 fois la
+   hauteur par seconde. Ici : 36 étincelles qui jaillissent du coin bas gauche vers le haut à droite (35° ± 9°),
+   traînées de 1,4 à 4,5 % (un quart : 8 à 16 %), chacune traverse en 0,28 à 0,62 s et s'éteint ; un point
+   chaud qui crépite au départ. Différent de Braises (escarbilles lentes qui montent en flottant) : ici un jet
+   droit, dur et très rapide. Illustration, carte immobile. */
+.tcg-vfx-etincelles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-etincelles-j {
+  position: absolute;
+  left: 3%;
+  bottom: 5%;
+  width: 120%;
+  height: 0.7%;
+  transform-origin: 0 50%;
+  transform: rotate(calc(var(--ea) * -1deg));
+}
+.tcg-vfx-etincelles-j > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: var(--el);
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(255, 110, 20, 0),
+    rgba(255, 140, 40, 0.85) 55%,
+    rgba(255, 236, 170, 1) 88%,
+    #fff
+  );
+  opacity: 0;
+  animation: tcg-vfx-etincelles-file var(--ed) linear infinite;
+  animation-delay: var(--ez);
+}
+@keyframes tcg-vfx-etincelles-file {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  6% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--ex));
+  }
+}
+.tcg-vfx-etincelles-c {
+  position: absolute;
+  left: 3%;
+  bottom: 5%;
+  width: 16%;
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 230, 1),
+    rgba(255, 190, 90, 0.75) 35%,
+    rgba(255, 120, 30, 0.25) 65%,
+    transparent
+  );
+  animation: tcg-vfx-etincelles-crepite 0.36s steps(1) infinite;
+}
+@keyframes tcg-vfx-etincelles-crepite {
+  0% {
+    opacity: 1;
+  }
+  33% {
+    opacity: 0.7;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-etincelles-j > i,
+  .tcg-vfx-etincelles-c {
+    animation: none;
+  }
+}

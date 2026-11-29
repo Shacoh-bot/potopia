@@ -60,6 +60,7 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   flashs: "image",
   facettes: "image",
   neige: "image",
+  etincelles: "image",
   embruns: "image",
   glitch: "image",
   or: "image",

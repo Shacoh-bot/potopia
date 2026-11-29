@@ -2197,6 +2197,278 @@ const Snowfall = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Gerbe d'étincelles : un jet d'étincelles de meuleuse qui jaillit du coin bas gauche, traînées droites, dures et
+ * très rapides, et un point chaud qui crépite ; longueurs, éventail et vitesse copiés d'une vraie vidéo (meuleuse
+ * qui coupe une chaîne, Wikimedia Commons, regardée et mesurée seulement). Carte immobile.
+ */
+const ETINCELLES: CSSProperties[] = [
+  {
+    "--ea": "46.1",
+    "--el": "4.4%",
+    "--ex": "1102%",
+    "--ed": "0.57s",
+    "--ez": "-0.55s",
+  } as CSSProperties,
+  {
+    "--ea": "27.1",
+    "--el": "11.8%",
+    "--ex": "536%",
+    "--ed": "0.58s",
+    "--ez": "-0s",
+  } as CSSProperties,
+  {
+    "--ea": "34",
+    "--el": "1.5%",
+    "--ex": "3396%",
+    "--ed": "0.49s",
+    "--ez": "-0.07s",
+  } as CSSProperties,
+  {
+    "--ea": "32",
+    "--el": "3%",
+    "--ex": "2555%",
+    "--ed": "0.58s",
+    "--ez": "-0.05s",
+  } as CSSProperties,
+  {
+    "--ea": "46.6",
+    "--el": "4%",
+    "--ex": "1734%",
+    "--ed": "0.33s",
+    "--ez": "-0.2s",
+  } as CSSProperties,
+  {
+    "--ea": "54.2",
+    "--el": "1.6%",
+    "--ex": "5728%",
+    "--ed": "0.28s",
+    "--ez": "-0.26s",
+  } as CSSProperties,
+  {
+    "--ea": "36",
+    "--el": "2.6%",
+    "--ex": "3241%",
+    "--ed": "0.62s",
+    "--ez": "-0.59s",
+  } as CSSProperties,
+  {
+    "--ea": "31.1",
+    "--el": "10.1%",
+    "--ex": "520%",
+    "--ed": "0.6s",
+    "--ez": "-0.11s",
+  } as CSSProperties,
+  {
+    "--ea": "49.6",
+    "--el": "13.6%",
+    "--ex": "377%",
+    "--ed": "0.56s",
+    "--ez": "-0.38s",
+  } as CSSProperties,
+  {
+    "--ea": "51.5",
+    "--el": "4%",
+    "--ex": "2104%",
+    "--ed": "0.5s",
+    "--ez": "-0.03s",
+  } as CSSProperties,
+  {
+    "--ea": "43.4",
+    "--el": "3.2%",
+    "--ex": "2414%",
+    "--ed": "0.48s",
+    "--ez": "-0.11s",
+  } as CSSProperties,
+  {
+    "--ea": "42.2",
+    "--el": "15.5%",
+    "--ex": "331%",
+    "--ed": "0.38s",
+    "--ez": "-0.32s",
+  } as CSSProperties,
+  {
+    "--ea": "28.5",
+    "--el": "2%",
+    "--ex": "3266%",
+    "--ed": "0.61s",
+    "--ez": "-0.14s",
+  } as CSSProperties,
+  {
+    "--ea": "43",
+    "--el": "3.7%",
+    "--ex": "2643%",
+    "--ed": "0.4s",
+    "--ez": "-0.02s",
+  } as CSSProperties,
+  {
+    "--ea": "26.6",
+    "--el": "9.6%",
+    "--ex": "679%",
+    "--ed": "0.53s",
+    "--ez": "-0.05s",
+  } as CSSProperties,
+  {
+    "--ea": "40.6",
+    "--el": "3.5%",
+    "--ex": "1500%",
+    "--ed": "0.46s",
+    "--ez": "-0.12s",
+  } as CSSProperties,
+  {
+    "--ea": "37",
+    "--el": "13.9%",
+    "--ex": "405%",
+    "--ed": "0.32s",
+    "--ez": "-0.02s",
+  } as CSSProperties,
+  {
+    "--ea": "26.6",
+    "--el": "3.2%",
+    "--ex": "1941%",
+    "--ed": "0.59s",
+    "--ez": "-0.5s",
+  } as CSSProperties,
+  {
+    "--ea": "44.3",
+    "--el": "4%",
+    "--ex": "1148%",
+    "--ed": "0.5s",
+    "--ez": "-0.13s",
+  } as CSSProperties,
+  {
+    "--ea": "27.1",
+    "--el": "1.7%",
+    "--ex": "3017%",
+    "--ed": "0.44s",
+    "--ez": "-0.24s",
+  } as CSSProperties,
+  {
+    "--ea": "20.9",
+    "--el": "8.8%",
+    "--ex": "520%",
+    "--ed": "0.38s",
+    "--ez": "-0.2s",
+  } as CSSProperties,
+  {
+    "--ea": "35.3",
+    "--el": "3%",
+    "--ex": "2158%",
+    "--ed": "0.43s",
+    "--ez": "-0.12s",
+  } as CSSProperties,
+  {
+    "--ea": "43.1",
+    "--el": "4.5%",
+    "--ex": "1660%",
+    "--ed": "0.36s",
+    "--ez": "-0.26s",
+  } as CSSProperties,
+  {
+    "--ea": "49.2",
+    "--el": "2%",
+    "--ex": "3165%",
+    "--ed": "0.32s",
+    "--ez": "-0.03s",
+  } as CSSProperties,
+  {
+    "--ea": "34.9",
+    "--el": "2.6%",
+    "--ex": "1968%",
+    "--ed": "0.38s",
+    "--ez": "-0.33s",
+  } as CSSProperties,
+  {
+    "--ea": "41.4",
+    "--el": "2.2%",
+    "--ex": "2411%",
+    "--ed": "0.28s",
+    "--ez": "-0.21s",
+  } as CSSProperties,
+  {
+    "--ea": "24.2",
+    "--el": "4.4%",
+    "--ex": "1758%",
+    "--ed": "0.6s",
+    "--ez": "-0.11s",
+  } as CSSProperties,
+  {
+    "--ea": "28.5",
+    "--el": "3.8%",
+    "--ex": "2119%",
+    "--ed": "0.6s",
+    "--ez": "-0.15s",
+  } as CSSProperties,
+  {
+    "--ea": "22.8",
+    "--el": "3.4%",
+    "--ex": "2541%",
+    "--ed": "0.41s",
+    "--ez": "-0.01s",
+  } as CSSProperties,
+  {
+    "--ea": "19.1",
+    "--el": "15%",
+    "--ex": "495%",
+    "--ed": "0.34s",
+    "--ez": "-0.26s",
+  } as CSSProperties,
+  {
+    "--ea": "53.1",
+    "--el": "3.5%",
+    "--ex": "2026%",
+    "--ed": "0.51s",
+    "--ez": "-0.49s",
+  } as CSSProperties,
+  {
+    "--ea": "33.7",
+    "--el": "3.8%",
+    "--ex": "1974%",
+    "--ed": "0.32s",
+    "--ez": "-0.17s",
+  } as CSSProperties,
+  {
+    "--ea": "30",
+    "--el": "10.7%",
+    "--ex": "857%",
+    "--ed": "0.51s",
+    "--ez": "-0.1s",
+  } as CSSProperties,
+  {
+    "--ea": "43.4",
+    "--el": "11.6%",
+    "--ex": "656%",
+    "--ed": "0.41s",
+    "--ez": "-0.23s",
+  } as CSSProperties,
+  {
+    "--ea": "42.5",
+    "--el": "12.3%",
+    "--ex": "645%",
+    "--ed": "0.31s",
+    "--ez": "-0.01s",
+  } as CSSProperties,
+  {
+    "--ea": "34",
+    "--el": "12.4%",
+    "--ex": "661%",
+    "--ed": "0.43s",
+    "--ez": "-0.01s",
+  } as CSSProperties,
+];
+
+const SparkSpray = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-etincelles">
+    <PremiumArt card={card} />
+    {ETINCELLES.map((style, i) => (
+      <span key={i} className="tcg-vfx-etincelles-j" style={style}>
+        <i />
+      </span>
+    ))}
+    <div className="tcg-vfx-etincelles-c" />
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2265,6 +2537,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   flashs: { render: CameraFlashes },
   facettes: { render: DiscoBall },
   neige: { render: Snowfall },
+  etincelles: { render: SparkSpray },
 };
 
 /**

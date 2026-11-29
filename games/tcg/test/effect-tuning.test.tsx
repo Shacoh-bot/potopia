@@ -194,6 +194,12 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     }
   });
 
+  it("etincelles : 36 traînées en éventail et le point chaud", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="etincelles" card={CARD} />);
+    expect(html.split("tcg-vfx-etincelles-j").length - 1).toBe(36);
+    expect(html.split("tcg-vfx-etincelles-c").length - 1).toBe(1);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
