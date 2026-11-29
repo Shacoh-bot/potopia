@@ -70,6 +70,10 @@ export const PATCH_NOTES = parsePatchNotes([
     items: [
       {
         admin: true,
+        text: "Cartes : avec la parallaxe et un autre effet qui redessine l'illustration (cosmos, mirage…), toute l'image glisse désormais avec la parallaxe. Les traits lumineux restent collés à l'image au lieu de glisser seuls.",
+      },
+      {
+        admin: true,
         text: "Boîte à idées : nouvelle page « Auteurs ». Pour chaque auteur d'idées, un nom affiché à choisir, qui remplace son nom dans « idée de … » sur toutes les cartes. Champ vide : son nom d'origine revient. Rien n'est effacé.",
       },
       {

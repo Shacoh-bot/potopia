@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { type CardData, font } from "./cards";
 import { PremiumArt } from "./premium";
 import { ImageCost, ImagePower, SNAP_FINISH_LABELS, type SnapFinish } from "./snap";
@@ -828,9 +828,8 @@ export function FinalCard({
     visualEffects.filter(
       (k) => !isRetiredEffect(k) && effectPlace(k, card.effectTuning?.[k]) === place,
     );
-  // Les effets qui redessinent l'illustration passent sous ceux posés dessus.
+  // Les effets qui redessinent l'illustration (`imageEffects`) passent sous ceux posés dessus.
   const imageEffects = placed("image");
-  const artEffects = [...imageEffects, ...placed("art")];
   const cardEffects = placed("card");
   const frameEffects = placed("frame");
   const effects = (keys: string[]) =>
@@ -852,6 +851,12 @@ export function FinalCard({
     border: 0,
     position: "relative",
   };
+  // Parallaxe avec d'autres effets qui redessinent l'illustration (cosmos, mirage…) : toute
+  // l'illustration glisse avec elle (même calque `tcg-vfx-plx-back` que les points lumineux), sinon
+  // l'effet posé au-dessus montrait une image fixe et les traits semblaient glisser seuls.
+  const plx = visualEffects.includes("parallaxe");
+  const plxBack = (node: ReactNode) =>
+    plx ? <div className="tcg-vfx-plx-back">{node}</div> : node;
   const relief = windowRelief(STYLE);
   const glow = card.imageUrl && card.glowPoints?.length ? card.glowPoints : null;
   // Points lumineux sur une fenêtre donnée. Avec la parallaxe, ils suivent le même mouvement que
@@ -866,11 +871,7 @@ export function FinalCard({
         box={{ width, height }}
       />
     );
-    return visualEffects.includes("parallaxe") ? (
-      <div className="tcg-vfx-plx-back">{points}</div>
-    ) : (
-      points
-    );
+    return plxBack(points);
   };
 
   return (
@@ -882,11 +883,15 @@ export function FinalCard({
               (étape 5) : les fusions des effets (holo « color »…) ne lisent que l'illustration, pas
               toute la carte ; même image, l'illustration couvre la carte. */}
           {imageEffects.length > 0 ? (
-            <div style={{ ...fill, borderRadius: R, isolation: "isolate" }}>
-              <Art card={card} />
-              <div style={{ ...fill, borderRadius: R, overflow: "hidden" }}>
-                {effects(imageEffects)}
-              </div>
+            <div style={{ ...fill, borderRadius: R, isolation: "isolate", overflow: "hidden" }}>
+              {plxBack(
+                <>
+                  <Art card={card} />
+                  <div style={{ ...fill, borderRadius: R, overflow: "hidden" }}>
+                    {effects(imageEffects)}
+                  </div>
+                </>,
+              )}
             </div>
           ) : (
             <Art card={card} />
@@ -930,9 +935,14 @@ export function FinalCard({
               background: "#0b0d18",
             }}
           >
-            <PremiumArt card={card} />
+            {plxBack(
+              <>
+                <PremiumArt card={card} />
+                {effects(imageEffects)}
+              </>,
+            )}
             {/* Carte normale : les effets « art » ne couvrent que l'illustration. */}
-            {effects(artEffects)}
+            {effects(placed("art"))}
             {/* Points lumineux, accrochés à l'image (fenêtre du bandeau court seulement). */}
             {band === "court" && glowLayer(FINAL_ART.width, FINAL_ART.height)}
             {relief && <div aria-hidden style={{ ...fill, ...relief, borderRadius: "inherit" }} />}

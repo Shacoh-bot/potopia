@@ -1185,6 +1185,11 @@ body:has(.tcg-opening, .tcg-still)::before {
   transform: scale(1.14)
     translate(calc((var(--mx, 50%) - 50%) * -0.07), calc((var(--my, 35%) - 35%) * -0.07));
 }
+/* Illustration déjà portée par la parallaxe (v5 : tout le groupe de l'image glisse ensemble) : le
+   calque de l'effet lui-même ne glisse pas une 2e fois. */
+.tcg-vfx-plx-back .tcg-vfx-plx-back {
+  transform: none;
+}
 .tcg-vfx-plx-front {
   inset: -12%;
   background:
