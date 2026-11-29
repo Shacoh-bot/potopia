@@ -7232,3 +7232,148 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* virevoltant : une boule d'herbe sèche qui traverse le bas de l'illustration en roulant, copiée d'une vraie vidéo
+   (« Tumbleweed kz02 », Wikimedia Commons, Krzysztof Ziarnek, Kenraiz, CC BY-SA 4.0 : regardée et mesurée seulement,
+   rien repris : un virevoltant poussé par le vent dans un désert, caméra qui le suit). Relevé
+   (scripts/mesure_virevoltant.py : défilement du sol sous lui, image par image) : il roule de gauche à droite à ~1,3
+   fois son diamètre par seconde en moyenne, en accélérant sous la rafale (de ~0,5 à ~1,8 diamètre/s en 3 s) ; il
+   tourne sur lui-même en roulant ; il fait de petits bonds (~15 à 30 % de sa taille au-dessus de son ombre) ; une
+   boule claire et ajourée de brins emmêlés, beige à brun. Ici : une boule de 46 brins emmêlés (22 % de la largeur),
+   qui traverse en 5,6 s en accélérant (comme la rafale), tourne de 840° (roulement sans glisser : 2,3 tours pour 7,3
+   diamètres), fait deux bonds (20 et 30 % de sa taille) au-dessus de son ombre qui rétrécit, puis la scène reste vide
+   jusqu'au passage suivant (cycle 9 s). Différent de Poussière (grains qui flottent) et de Vent (traits qui
+   filent) : ici un seul objet qui roule et rebondit. Illustration, carte immobile. */
+.tcg-vfx-virevoltant {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-virevoltant-x {
+  position: absolute;
+  left: 0;
+  bottom: 3%;
+  width: 100%;
+  height: 0;
+  transform: translateX(-30%);
+  animation: tcg-vfx-virevoltant-x 9s linear infinite;
+}
+@keyframes tcg-vfx-virevoltant-x {
+  0% {
+    transform: translateX(-30%);
+  }
+  15% {
+    transform: translateX(-2%);
+  }
+  30% {
+    transform: translateX(30%);
+  }
+  45% {
+    transform: translateX(72%);
+  }
+  62%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+.tcg-vfx-virevoltant-c {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 22%;
+  aspect-ratio: 1;
+}
+.tcg-vfx-virevoltant-o {
+  position: absolute;
+  left: 8%;
+  bottom: -7%;
+  width: 84%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(30, 18, 8, 0.5), rgba(30, 18, 8, 0));
+  animation: tcg-vfx-virevoltant-o 9s linear infinite;
+}
+@keyframes tcg-vfx-virevoltant-o {
+  0%,
+  22%,
+  30%,
+  44%,
+  54%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  26% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  49% {
+    transform: scale(0.7);
+    opacity: 0.45;
+  }
+}
+.tcg-vfx-virevoltant-y {
+  position: absolute;
+  inset: 0;
+  animation: tcg-vfx-virevoltant-y 9s linear infinite;
+}
+@keyframes tcg-vfx-virevoltant-y {
+  0%,
+  22%,
+  30%,
+  44%,
+  54%,
+  100% {
+    transform: translateY(0);
+  }
+  24%,
+  28% {
+    transform: translateY(-15%);
+  }
+  26% {
+    transform: translateY(-20%);
+  }
+  46.5%,
+  51.5% {
+    transform: translateY(-22%);
+  }
+  49% {
+    transform: translateY(-30%);
+  }
+}
+.tcg-vfx-virevoltant-r {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke-linecap='round'><path d='M55.1 42.2C18.3 77.9 79.5 25.6 63.4 14.0' stroke='%23c9a66b' stroke-width='1.5'/><path d='M40.9 73.6C51.7 24.9 25.6 23.9 75.1 62.7' stroke='%23b08a4f' stroke-width='1.6'/><path d='M82.3 45.0C47.4 42.2 51.2 61.0 49.2 42.5' stroke='%237a5a30' stroke-width='1.6'/><path d='M42.8 91.7C75.6 26.7 43.1 76.3 84.5 55.4' stroke='%23dcc08a' stroke-width='1.2'/><path d='M84.0 62.2C23.3 70.2 19.3 34.1 85.4 71.6' stroke='%23c9a66b' stroke-width='1.0'/><path d='M61.3 20.0C13.5 59.1 40.5 42.8 14.9 44.3' stroke='%23b08a4f' stroke-width='1.1'/><path d='M83.8 66.8C51.9 81.6 91.5 63.6 64.5 58.5' stroke='%237a5a30' stroke-width='1.8'/><path d='M14.5 33.0C87.5 67.8 43.5 85.5 83.3 74.6' stroke='%23dcc08a' stroke-width='1.6'/><path d='M19.2 37.5C65.7 35.2 66.4 22.5 79.5 20.5' stroke='%23c9a66b' stroke-width='1.7'/><path d='M74.5 39.8C17.4 27.0 83.9 50.7 59.2 30.1' stroke='%23b08a4f' stroke-width='1.5'/><path d='M63.8 11.3C16.4 76.0 70.3 69.1 18.4 76.8' stroke='%237a5a30' stroke-width='1.9'/><path d='M74.2 51.8C24.9 35.0 31.4 12.8 87.7 43.2' stroke='%23dcc08a' stroke-width='2.0'/><path d='M57.5 76.5C78.1 33.4 23.2 30.7 24.1 55.1' stroke='%23c9a66b' stroke-width='1.4'/><path d='M66.6 21.8C22.4 19.8 36.8 71.6 42.5 18.7' stroke='%23b08a4f' stroke-width='2.1'/><path d='M18.5 72.6C60.5 89.4 42.9 33.6 57.8 24.8' stroke='%237a5a30' stroke-width='1.9'/><path d='M62.3 91.8C29.7 42.7 8.8 36.9 13.9 50.6' stroke='%23dcc08a' stroke-width='1.5'/><path d='M10.4 45.1C43.3 24.5 85.7 25.2 46.1 93.7' stroke='%23c9a66b' stroke-width='0.9'/><path d='M47.0 73.3C11.1 68.5 43.3 53.6 32.7 67.3' stroke='%23b08a4f' stroke-width='1.7'/><path d='M88.6 38.3C28.8 38.3 85.8 39.3 57.1 90.7' stroke='%237a5a30' stroke-width='1.0'/><path d='M42.0 51.9C62.5 75.0 48.5 65.9 64.7 25.4' stroke='%23dcc08a' stroke-width='2.0'/><path d='M39.2 11.1C35.5 36.1 55.4 91.0 61.2 71.3' stroke='%23c9a66b' stroke-width='1.2'/><path d='M40.2 79.7C28.1 54.9 26.5 81.2 9.3 47.1' stroke='%23b08a4f' stroke-width='1.4'/><path d='M65.0 70.0C87.8 72.4 42.7 64.2 61.3 18.0' stroke='%237a5a30' stroke-width='1.1'/><path d='M34.6 80.8C42.5 41.8 58.1 10.1 67.2 80.1' stroke='%23dcc08a' stroke-width='1.9'/><path d='M62.1 79.8C58.6 24.2 92.0 39.6 72.6 72.1' stroke='%23c9a66b' stroke-width='1.6'/><path d='M17.1 31.4C31.2 48.7 84.5 31.5 84.5 75.8' stroke='%23b08a4f' stroke-width='1.5'/><path d='M58.0 35.2C66.2 69.3 28.8 45.7 34.2 56.9' stroke='%237a5a30' stroke-width='1.5'/><path d='M25.2 40.7C72.3 37.6 17.9 70.8 35.5 80.7' stroke='%23dcc08a' stroke-width='1.8'/><path d='M16.3 46.4C68.5 76.2 11.1 53.3 81.1 36.8' stroke='%23c9a66b' stroke-width='1.5'/><path d='M31.8 38.2C69.8 47.6 85.2 44.5 25.6 19.3' stroke='%23b08a4f' stroke-width='1.2'/><path d='M15.6 38.9C50.4 83.5 6.6 54.9 20.0 30.5' stroke='%237a5a30' stroke-width='1.3'/><path d='M39.3 33.3C59.9 90.1 89.5 49.1 11.6 36.7' stroke='%23dcc08a' stroke-width='1.1'/><path d='M35.5 32.9C58.7 38.9 59.8 62.2 25.6 74.3' stroke='%23c9a66b' stroke-width='1.5'/><path d='M53.3 56.5C41.1 82.9 20.9 76.8 59.0 83.5' stroke='%23b08a4f' stroke-width='2.0'/><path d='M55.3 53.8C39.9 20.8 43.9 24.8 39.1 71.3' stroke='%237a5a30' stroke-width='1.6'/><path d='M45.6 69.8C37.1 73.7 58.1 81.3 59.5 11.1' stroke='%23dcc08a' stroke-width='1.4'/><path d='M29.6 41.2C47.4 48.7 44.8 6.3 49.2 16.2' stroke='%23c9a66b' stroke-width='1.0'/><path d='M77.7 23.3C66.1 68.7 41.8 21.7 59.7 33.4' stroke='%23b08a4f' stroke-width='1.6'/><path d='M81.3 41.1C47.8 43.9 48.1 92.1 85.4 71.9' stroke='%237a5a30' stroke-width='1.7'/><path d='M80.0 76.9C19.1 45.8 49.1 87.9 13.5 25.6' stroke='%23dcc08a' stroke-width='1.7'/><path d='M21.2 46.7C42.9 59.9 12.9 48.7 58.5 86.2' stroke='%23c9a66b' stroke-width='1.7'/><path d='M71.7 71.5C33.4 87.4 58.1 76.6 65.2 12.7' stroke='%23b08a4f' stroke-width='1.2'/><path d='M81.1 72.3C80.5 45.5 30.1 43.8 56.9 59.6' stroke='%237a5a30' stroke-width='1.0'/><path d='M89.1 44.8C27.9 57.6 47.8 9.8 61.4 52.9' stroke='%23dcc08a' stroke-width='1.7'/><path d='M85.1 26.6C30.3 55.4 60.4 54.2 34.0 46.0' stroke='%23c9a66b' stroke-width='1.1'/><path d='M43.1 57.9C78.2 43.0 55.7 17.8 28.6 69.1' stroke='%23b08a4f' stroke-width='1.4'/></g></svg>")
+    center / 100% 100% no-repeat;
+  animation: tcg-vfx-virevoltant-r 9s linear infinite;
+}
+@keyframes tcg-vfx-virevoltant-r {
+  0% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(147deg);
+  }
+  30% {
+    transform: rotate(315deg);
+  }
+  45% {
+    transform: rotate(535deg);
+  }
+  62%,
+  100% {
+    transform: rotate(840deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-virevoltant-x,
+  .tcg-vfx-virevoltant-o,
+  .tcg-vfx-virevoltant-y,
+  .tcg-vfx-virevoltant-r {
+    animation: none;
+  }
+  .tcg-vfx-virevoltant-x {
+    transform: translateX(8%);
+  }
+}

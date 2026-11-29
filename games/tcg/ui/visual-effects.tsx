@@ -2483,6 +2483,26 @@ const NightClouds = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Virevoltant : une boule d'herbe sèche qui traverse le bas de l'illustration en roulant, poussée par le vent, avec
+ * deux bonds au-dessus de son ombre, puis la scène reste vide jusqu'au passage suivant ; vitesse (en diamètres par
+ * seconde), accélération, roulement et bonds copiés d'une vraie vidéo (virevoltant dans un désert, Wikimedia Commons,
+ * regardée et mesurée seulement). Carte immobile.
+ */
+const Tumbleweed = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-virevoltant">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-virevoltant-x">
+      <div className="tcg-vfx-virevoltant-c">
+        <div className="tcg-vfx-virevoltant-o" />
+        <div className="tcg-vfx-virevoltant-y">
+          <div className="tcg-vfx-virevoltant-r" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2553,6 +2573,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   neige: { render: Snowfall },
   etincelles: { render: SparkSpray },
   nuages: { render: NightClouds },
+  virevoltant: { render: Tumbleweed },
 };
 
 /**
