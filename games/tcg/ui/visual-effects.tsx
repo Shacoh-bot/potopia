@@ -1745,6 +1745,23 @@ const Fireflies = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Averse : la pluie qui tombe dans la scène, copiée d'une vraie vidéo (pluie sous un réverbère,
+ * caméra fixe, YouTube, chaîne SleepDroid Studios Sleep Sounds, regardée et mesurée seulement).
+ * Traînées claires penchées de 21°, sur deux plans de profondeur (loin : fines et lentes ; près :
+ * longues et rapides), et un léger voile gris-bleu. Carte immobile.
+ */
+const Downpour = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-averse">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-averse-voile" />
+    <div className="tcg-vfx-averse-pente">
+      <div className="tcg-vfx-averse-plan tcg-vfx-averse-loin" />
+      <div className="tcg-vfx-averse-plan tcg-vfx-averse-pres" />
+    </div>
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1805,6 +1822,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   embruns: { render: SeaSpray },
   lanterne: { render: SwingingLantern },
   lucioles: { render: Fireflies },
+  averse: { render: Downpour },
 };
 
 /**
