@@ -1365,36 +1365,6 @@ const PoliceLights = ({ card }: EffectProps) => (
 );
 
 /**
- * Vieux tableau : l'illustration devenue une vieille toile de musée, copiée de détails de vrais tableaux
- * du XVIIIe (Wikimedia Commons, regardés seulement) : vernis jauni, craquelure fine surtout horizontale
- * (trait sombre et liseré clair), bords encrassés, reflet de la lampe. Matière fixe. Carte immobile.
- */
-const OldPainting = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-tableau">
-    <div className="tcg-vfx-tableau-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-tableau-vernis" />
-    <div className="tcg-vfx-tableau-craquelure" />
-  </div>
-);
-
-/**
- * Reflets du couchant : le soleil couchant qui scintille sur la mer, copié d'une vraie vidéo (« Sun
- * glitter on Brofjorden », Wikimedia Commons, regardée et mesurée seulement) : nappe de petits reflets
- * dorés rangés le long des rides, qui changent toutes les 1 à 2 images (planche de 16 vues, 25 i/s),
- * en chemin qui s'évase sous un soleil placé à droite ; lumière chaude fixe. Carte immobile.
- */
-const SunsetGlitter = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-couchant">
-    <div className="tcg-vfx-couchant-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-couchant-reflets" />
-  </div>
-);
-
-/**
  * Feux d'artifice : un vrai feu d'artifice tiré au-dessus de la scène, copié de vraies vidéos
  * (Nagaoka et un ralenti, YouTube ; lumière sur la scène d'après une vidéo de Wikimedia Commons ;
  * regardées et mesurées seulement). Quatre gerbes (rose, dorée, rouge, argent) : la fusée monte,
@@ -1440,36 +1410,6 @@ const SoapBubbles = ({ card }: EffectProps) => (
         </i>
       </div>
     ))}
-  </div>
-);
-
-/**
- * Vieille BD : l'illustration imprimée comme un vieil illustré, copiée d'un vrai scan brut de 1946
- * (« Koko and Kola #1 », archive.org, domaine public, regardé et mesuré seulement). Couleurs passées,
- * papier crème entre des points de trame à 45°, bords bruns. Rien ne bouge.
- */
-const OldComic = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-vbd">
-    <div className="tcg-vfx-vbd-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-vbd-trame" />
-    <div className="tcg-vfx-vbd-papier" />
-  </div>
-);
-
-/**
- * Tapisserie : l'illustration brodée en laine sur lin, copiée d'une vraie photo rapprochée de la
- * Tapisserie de Bayeux (« Stitching Detail of Harold », Wikimedia Commons, regardée et mesurée seulement).
- * Couleurs matées, brins de laine obliques et fils de couchure en travers, voile de lin. Rien ne bouge.
- */
-const Tapestry = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-tapis">
-    <div className="tcg-vfx-tapis-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-tapis-brins" />
-    <div className="tcg-vfx-tapis-lin" />
   </div>
 );
 
@@ -1683,22 +1623,6 @@ const SeaSpray = ({ card }: EffectProps) => (
 );
 
 /**
- * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
- * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
- * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
- * les scintillements d'une image (planche pré-calculée) et le bruit fin du tube (tuile qui saute) ;
- * l'oculaire rond au bord sombre est fixe. La carte ne bouge pas.
- */
-const NightVision = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-vision">
-    <div className="tcg-vfx-vision-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-vision-scint" />
-  </div>
-);
-
-/**
  * Pluie sur vitre : l'illustration vue derrière une vitre mouillée, copiée d'une vraie vidéo de
  * gouttes sur une fenêtre (Las Palmas, CC0 ; scripts/pluie-vitre-sprite.mjs). Perles rondes fixes ;
  * par-dessus, à 15 i/s, les coulées qui descendent en zigzag et leur traînée qui s'efface (planche
@@ -1725,23 +1649,6 @@ const Surveillance = ({ card }: EffectProps) => (
       <PremiumArt card={card} />
     </div>
     <div className="tcg-vfx-cctv-heure" />
-  </div>
-);
-
-/**
- * Télé cathodique : l'illustration sur l'écran bombé d'un vieux téléviseur, copiée d'une vraie vidéo
- * filmée devant un poste (Wikimedia Commons, « Crt television »). Écran aux coins arrondis et bords
- * sombres, reflet de fenêtre sur la vitre, image un peu terne et douce (fixes) ; neige qui saute à
- * 25 i/s (tuile, transform par paliers) ; « VCR 1 » vert affiché à l'écran par moments (opacité par
- * paliers). La carte ne bouge pas.
- */
-const CrtTelevision = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-crt">
-    <div className="tcg-vfx-crt-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-crt-neige" />
-    <div className="tcg-vfx-crt-osd">VCR 1</div>
   </div>
 );
 
@@ -1804,10 +1711,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vent: { render: Wind },
   vieuxfilm: { render: oldFilm("couleur") },
   vieuxfilmsepia: { render: oldFilm("sepia") },
-  televiseur: { render: CrtTelevision },
   surveillance: { render: Surveillance },
   pluievitre: { render: RainOnGlass },
-  visionnocturne: { render: NightVision },
   filmnoir: { render: FilmNoir },
   orage: { render: Storm },
   faisceaux: { render: LightRays },
@@ -1816,12 +1721,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   vhsusee: { render: VhsWorn },
   boum: { render: PartyLights },
   gyrophare: { render: PoliceLights },
-  vieuxtableau: { render: OldPainting },
-  couchant: { render: SunsetGlitter },
   feuxartifice: { render: FireworksLight },
   bulles: { render: SoapBubbles },
-  vieillebd: { render: OldComic },
-  tapisserie: { render: Tapestry },
   phare: { render: LighthouseBeam },
   etoiles: { render: TwinklingStars },
   neonpanne: { render: NeonFailure },
@@ -1853,15 +1754,11 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "vieuxfilmsepia",
   // ambiance : grain (transform) et planches avancées par `background-position`
   "filmnoir",
-  "visionnocturne",
   "pluievitre",
   "surveillance",
-  "televiseur",
   // planche de la bande du bas avancée par `background-position`, copie floue en fusion
   "vhs",
   "vhsusee",
-  // planche des reflets avancée par `background-position`
-  "couchant",
   // planche des étoiles avancée par `background-position`
   "etoiles",
   // planche de la poussière avancée par `background-position`
