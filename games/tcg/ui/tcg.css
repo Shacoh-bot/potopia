@@ -7576,3 +7576,124 @@ body:has(.tcg-opening, .tcg-still)::before {
     opacity: 1;
   }
 }
+
+/* flammes : une rangée de langues de feu qui dansent au bas de l'illustration, copiées d'une vraie vidéo
+   (« Campfire Video 1 », Wikimedia Commons, Virginia State Parks, CC BY 2.0 : regardée et mesurée seulement, rien
+   repris : un feu de camp filmé de nuit, caméra fixe). Relevé (330 images à 30 i/s, pixels très clairs) : la
+   hauteur de la flamme bat surtout à 1,2 Hz (aussi 1,3 et 2 Hz), elle va de -12 à +22 % autour de sa médiane et
+   saute de ~6 % d'une image à l'autre ; 1 à 4 pointes à la fois ; le cœur est presque blanc (251, 244, 226), les
+   bords orange (223, 147, 92) ; des bouts de flamme se détachent du haut et s'éteignent en montant. Ici : 11
+   langues côte à côte au bas de l'image (12 à 30 % de la hauteur), chacune qui s'étire, se tasse et penche à son
+   rythme (0,58 à 0,85 s), un bout qui se détache de sa pointe à chaque battement, et une lueur orange au ras du
+   bas qui vacille. Différent de Lueur de feu (lumière qui vacille, sans flammes), de Gerbe d'étincelles et de
+   Braises (points qui volent) : ici les flammes elles-mêmes. Illustration, carte immobile. */
+.tcg-vfx-flammes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-flammes-lueur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(
+    to top,
+    rgba(255, 120, 30, 0.6),
+    rgba(255, 90, 20, 0.22) 45%,
+    transparent
+  );
+  animation: tcg-vfx-flammes-lueur 0.83s linear infinite;
+}
+.tcg-vfx-flammes-l {
+  position: absolute;
+  left: var(--fx);
+  bottom: -3%;
+  width: var(--fw);
+  height: var(--fh);
+  margin-left: calc(var(--fw) / -2);
+}
+.tcg-vfx-flammes-l > i,
+.tcg-vfx-flammes-l > b {
+  position: absolute;
+  border-radius: 50% 50% 50% 50% / 78% 78% 22% 22%;
+  background: radial-gradient(
+    ellipse 50% 62% at 50% 78%,
+    rgba(255, 250, 236, 0.97) 0 22%,
+    rgba(255, 214, 120, 0.92) 40%,
+    rgba(240, 140, 60, 0.82) 62%,
+    rgba(215, 70, 20, 0) 100%
+  );
+}
+.tcg-vfx-flammes-l > i {
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: tcg-vfx-flammes-danse var(--fc) linear infinite;
+  animation-delay: calc(var(--fz) * -1);
+}
+.tcg-vfx-flammes-l > b {
+  left: 34%;
+  width: 32%;
+  top: -6%;
+  height: 34%;
+  opacity: 0;
+  animation: tcg-vfx-flammes-bout var(--fc) linear infinite;
+  animation-delay: calc(var(--fz) * -1);
+}
+@keyframes tcg-vfx-flammes-danse {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  18% {
+    transform: scale(0.93, 1.16) skewX(-5deg);
+  }
+  36% {
+    transform: scale(1.05, 0.9) skewX(3deg);
+  }
+  55% {
+    transform: scale(0.94, 1.2) skewX(-2deg);
+  }
+  74% {
+    transform: scale(1.04, 0.88) skewX(5deg);
+  }
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+}
+@keyframes tcg-vfx-flammes-bout {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(40%) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-150%) scale(0.35);
+  }
+}
+@keyframes tcg-vfx-flammes-lueur {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-flammes-lueur,
+  .tcg-vfx-flammes-l > i,
+  .tcg-vfx-flammes-l > b {
+    animation: none;
+  }
+}

@@ -2675,6 +2675,105 @@ const StageLasers = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Flammes : une rangée de langues de feu qui dansent au bas de l'illustration (elles s'étirent, se tassent et
+ * penchent, chacune à son rythme), un bout de flamme qui se détache de chaque pointe, une lueur orange qui vacille
+ * au ras du bas ; rythme, écart de hauteur et couleurs copiés d'une vraie vidéo (feu de camp, Wikimedia Commons,
+ * regardée et mesurée seulement). Carte immobile.
+ */
+const FLAMMES: CSSProperties[] = [
+  {
+    "--fx": "-2.8%",
+    "--fw": "19.1%",
+    "--fh": "17.1%",
+    "--fc": "0.72s",
+    "--fz": "0.67s",
+  } as CSSProperties,
+  {
+    "--fx": "4.6%",
+    "--fw": "20.1%",
+    "--fh": "23%",
+    "--fc": "0.59s",
+    "--fz": "0.35s",
+  } as CSSProperties,
+  {
+    "--fx": "19%",
+    "--fw": "15.1%",
+    "--fh": "13.5%",
+    "--fc": "0.66s",
+    "--fz": "0.52s",
+  } as CSSProperties,
+  {
+    "--fx": "28.5%",
+    "--fw": "20%",
+    "--fh": "24.1%",
+    "--fc": "0.8s",
+    "--fz": "0s",
+  } as CSSProperties,
+  {
+    "--fx": "37.7%",
+    "--fw": "14.2%",
+    "--fh": "16.6%",
+    "--fc": "0.59s",
+    "--fz": "0.2s",
+  } as CSSProperties,
+  {
+    "--fx": "49%",
+    "--fw": "15.5%",
+    "--fh": "22.1%",
+    "--fc": "0.63s",
+    "--fz": "0.62s",
+  } as CSSProperties,
+  {
+    "--fx": "63%",
+    "--fw": "20.7%",
+    "--fh": "14%",
+    "--fc": "0.6s",
+    "--fz": "0.1s",
+  } as CSSProperties,
+  {
+    "--fx": "70.9%",
+    "--fw": "16.8%",
+    "--fh": "21.3%",
+    "--fc": "0.74s",
+    "--fz": "0.46s",
+  } as CSSProperties,
+  {
+    "--fx": "82.2%",
+    "--fw": "20.6%",
+    "--fh": "15.5%",
+    "--fc": "0.69s",
+    "--fz": "0.24s",
+  } as CSSProperties,
+  {
+    "--fx": "92%",
+    "--fw": "18.2%",
+    "--fh": "22.9%",
+    "--fc": "0.64s",
+    "--fz": "0.02s",
+  } as CSSProperties,
+  {
+    "--fx": "105.6%",
+    "--fw": "20.7%",
+    "--fh": "15.1%",
+    "--fc": "0.62s",
+    "--fz": "0.62s",
+  } as CSSProperties,
+];
+
+const FlameTongues = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-flammes">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-flammes-lueur" />
+    {FLAMMES.map((style, i) => (
+      <span key={i} className="tcg-vfx-flammes-l" style={style}>
+        <i />
+        <b />
+      </span>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2748,6 +2847,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   virevoltant: { render: Tumbleweed },
   flaques: { render: PuddleRipples },
   lasers: { render: StageLasers },
+  flammes: { render: FlameTongues },
 };
 
 /**

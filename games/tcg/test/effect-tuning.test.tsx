@@ -227,6 +227,13 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("--la:").length - 1).toBe(24);
   });
 
+  it("flammes : 11 langues de feu, un bout qui se détache chacune, une lueur", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="flammes" card={CARD} />);
+    expect(html.split('tcg-vfx-flammes-l"').length - 1).toBe(11);
+    expect(html.split("<i></i><b></b>").length - 1).toBe(11);
+    expect(html.split("tcg-vfx-flammes-lueur").length - 1).toBe(1);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
