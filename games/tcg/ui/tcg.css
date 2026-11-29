@@ -5289,56 +5289,60 @@ body:has(.tcg-opening, .tcg-still)::before {
   }
 }
 
-/* etoiles : des étoiles qui scintillent, copiées d'une vraie vidéo (« Sirius twinkling in colors »,
-   YouTube, chaîne Theo Wellington : regardée et mesurée seulement, rien repris). Ce qu'on y voit, à
-   30 i/s : l'éclat de l'étoile change à chaque image (0,57 à 1,52 fois l'éclat moyen, presque aucune
-   suite d'une image à l'autre) et sa couleur saute sans cesse : bleu 34 %, vert 26 %, blanc 25 %,
-   rouge 15 %, chaque couleur ne durant que 1 à 2 images. Ici : 10 étoiles dans les deux coins du
-   haut (là où les full art de Shacoh muchacho et de Don Papa ont leur ciel), éclat et couleur tirés
-   image par image avec ces mesures (les faibles moins colorées), petite croix sur les plus fortes ;
-   planche de 50 vues à 25 i/s, 2 coins sur 2 rangées. La carte ne bouge pas. */
+/* etoiles (refaites le 29/11) : des étoiles qui apparaissent, scintillent deux fois et
+   disparaissent, puis renaissent ailleurs (place tirée en JS à la fin de chaque cycle, étoile
+   éteinte) sur toute la zone. Chaque étoile : un cœur et une croix de lumière peints une fois
+   (dégradés fixes) ; seuls opacité et transformation bougent, rien à repeindre. Cycles de 2,4 à
+   4,2 s décalés : jamais deux étoiles ensemble au même rythme. La carte ne bouge pas. */
 .tcg-vfx-etoiles {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-.tcg-vfx-etoiles-g,
-.tcg-vfx-etoiles-d {
+.tcg-vfx-etoile {
   position: absolute;
-  top: 0;
-  width: 30%;
-  height: 32%;
-  background: url("/tcg/etoiles-scintillement.png") 0 0 / 5000% 200% no-repeat;
-  animation: tcg-vfx-etoiles-g 2s steps(50, jump-none) infinite;
+  width: var(--t, 9%);
+  aspect-ratio: 1;
+  margin: calc(var(--t, 9%) / -2) 0 0 calc(var(--t, 9%) / -2);
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff 0 5%, var(--c, #fff) 9%, transparent 26%),
+    radial-gradient(50% 3.5% at 50% 50%, var(--c, #fff), transparent),
+    radial-gradient(3.5% 50% at 50% 50%, var(--c, #fff), transparent);
+  animation: tcg-vfx-etoile var(--d, 3s) ease-in-out var(--r, 0s) infinite;
 }
-.tcg-vfx-etoiles-g {
-  left: 0;
-}
-.tcg-vfx-etoiles-d {
-  right: 0;
-  background-position: 0 100%;
-  animation-name: tcg-vfx-etoiles-d;
-}
-@keyframes tcg-vfx-etoiles-g {
+@keyframes tcg-vfx-etoile {
   0% {
-    background-position: 0 0;
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
   }
+  12% {
+    opacity: 1;
+    transform: scale(1) rotate(18deg);
+  }
+  20% {
+    opacity: 0.45;
+    transform: scale(0.7) rotate(26deg);
+  }
+  29% {
+    opacity: 1;
+    transform: scale(1.08) rotate(34deg);
+  }
+  38% {
+    opacity: 0.5;
+    transform: scale(0.75) rotate(42deg);
+  }
+  48%,
   100% {
-    background-position: 100% 0;
-  }
-}
-@keyframes tcg-vfx-etoiles-d {
-  0% {
-    background-position: 0 100%;
-  }
-  100% {
-    background-position: 100% 100%;
+    opacity: 0;
+    transform: scale(0.2) rotate(52deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tcg-vfx-etoiles-g,
-  .tcg-vfx-etoiles-d {
+  .tcg-vfx-etoile {
     animation: none;
+    opacity: 0.8;
   }
 }
 

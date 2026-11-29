@@ -15,6 +15,15 @@ export {
   type ExportedIdea,
   type Idea,
 } from "./admin";
+export {
+  AUTHOR_ALIAS_MAX,
+  authorAliasInput,
+  getAuthorAliases,
+  listIdeaAuthors,
+  setAuthorAlias,
+  UnknownIdeaAuthorError,
+  type IdeaAuthor,
+} from "./aliases";
 export { InvalidImageError, UploadRateLimitError } from "./errors";
 export {
   getShowcaseIdea,

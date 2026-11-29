@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type AnimationEvent,
   type ComponentType,
   createContext,
   type CSSProperties,
@@ -1441,19 +1442,87 @@ const LighthouseBeam = ({ card }: EffectProps) => (
   </div>
 );
 
+/** Étoiles qui scintillent : grille de cases où elles naissent (colonnes × rangées), nombre, teintes. */
+const STAR_COLS = 5;
+const STAR_ROWS = 6;
+const STAR_COUNT = 12;
+const STAR_TINTS = ["#ffffff", "#cfe0ff", "#fff0c4", "#d6ffe8", "#ffd6e6"];
+
+/** Place une étoile dans une case libre de la grille, à un point tiré au hasard dans la case. */
+function placeStar(el: HTMLElement, cell: number, rand: () => number): void {
+  const col = cell % STAR_COLS;
+  const row = Math.floor(cell / STAR_COLS);
+  el.style.left = `${((col + 0.15 + rand() * 0.7) / STAR_COLS) * 100}%`;
+  el.style.top = `${((row + 0.15 + rand() * 0.7) / STAR_ROWS) * 100}%`;
+  el.style.setProperty("--c", STAR_TINTS[Math.floor(rand() * STAR_TINTS.length)] ?? "#fff");
+  el.style.setProperty("--t", `${6 + rand() * 7}%`);
+}
+
 /**
- * Étoiles qui scintillent : copiées d'une vraie vidéo (« Sirius twinkling in colors », YouTube,
- * chaîne Theo Wellington, regardée et mesurée seulement). Dix étoiles dans les coins du haut dont
- * l'éclat et la couleur (bleu, vert, blanc, rouge) changent à chaque image comme mesuré ; planche
- * de 50 vues à 25 i/s. Carte immobile.
+ * Case où renaît une étoile : une case de la grille qu'aucune étoile n'occupe (la sienne comprise),
+ * tirée au hasard ; les étoiles passent ainsi partout, jamais deux fois de suite au même endroit.
  */
-const TwinklingStars = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-etoiles">
-    <PremiumArt card={card} />
-    <div className="tcg-vfx-etoiles-g" />
-    <div className="tcg-vfx-etoiles-d" />
-  </div>
-);
+export function nextStarCell(taken: readonly number[], rand: () => number): number {
+  const used = new Set(taken);
+  const free = Array.from({ length: STAR_COLS * STAR_ROWS }, (_, c) => c).filter(
+    (c) => !used.has(c),
+  );
+  return free[Math.floor(rand() * free.length)] ?? 0;
+}
+
+/**
+ * Étoiles qui scintillent (refaites le 29/11) : 12 étoiles apparaissent, scintillent deux fois, puis
+ * disparaissent ; chacune renaît AILLEURS, dans une case libre d'une grille 5 × 6 qui couvre toute
+ * la zone (l'illustration en carte normale, toute la carte en full art ou avec « Reverse » : effet
+ * « art », posé sur l'illustration sans la redessiner), si bien
+ * qu'aucune boucle fixe ne se voit. Léger : seuls opacité et transformation sont animés (rien à
+ * repeindre) ; une étoile ne change de place qu'à la fin de son cycle, éteinte
+ * (`animationiteration`, ~4 fois par seconde pour toutes). Première place tirée d'une suite fixe
+ * (même rendu serveur et client). Carte immobile.
+ */
+const TwinklingStars = ({ card }: EffectProps) => {
+  const cells = useRef<number[]>([]);
+  const first = seeded(card.title.length * 97 + 7);
+  const order = Array.from({ length: STAR_COLS * STAR_ROWS }, (_, i) => i).sort(
+    () => first() - 0.5,
+  );
+  const starts = order.slice(0, STAR_COUNT);
+  const rebirth = (event: AnimationEvent<HTMLDivElement>) => {
+    const el = event.target as HTMLElement;
+    const i = Number(el.dataset.i);
+    if (!Number.isInteger(i)) return;
+    if (cells.current.length === 0) cells.current = [...starts];
+    const cell = nextStarCell(cells.current, Math.random);
+    cells.current[i] = cell;
+    placeStar(el, cell, Math.random);
+  };
+  return (
+    <div className="tcg-vfx-etoiles" onAnimationIteration={rebirth}>
+      {starts.map((cell, i) => {
+        const col = cell % STAR_COLS;
+        const row = Math.floor(cell / STAR_COLS);
+        const r = first();
+        return (
+          <i
+            key={i}
+            data-i={i}
+            className="tcg-vfx-etoile"
+            style={
+              {
+                left: `${((col + 0.15 + r * 0.7) / STAR_COLS) * 100}%`,
+                top: `${((row + 0.15 + first() * 0.7) / STAR_ROWS) * 100}%`,
+                "--c": STAR_TINTS[i % STAR_TINTS.length],
+                "--t": `${6 + first() * 7}%`,
+                "--d": `${(2.4 + first() * 1.8).toFixed(2)}s`,
+                "--r": `${(-first() * 4).toFixed(2)}s`,
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </div>
+  );
+};
 
 /**
  * Néon en panne : copié d'une vraie vidéo (« Vintage Style Flickering Neon », YouTube, chaîne Top

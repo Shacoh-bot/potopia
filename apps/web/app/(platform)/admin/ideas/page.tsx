@@ -64,14 +64,22 @@ export default async function AdminIdeasPage({
     <Card
       title="Boîte à idées"
       action={
-        // Téléchargement de fichier : un vrai <a>, pas <Link> (pas de navigation côté client).
-        <a
-          href="/api/admin/ideas/export"
-          download
-          className={buttonClasses({ variant: "secondary", size: "sm" })}
-        >
-          Exporter (JSON)
-        </a>
+        <div className="flex gap-2">
+          <Link
+            href="/admin/ideas/auteurs"
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
+          >
+            Auteurs
+          </Link>
+          {/* Téléchargement de fichier : un vrai <a>, pas <Link> (pas de navigation côté client). */}
+          <a
+            href="/api/admin/ideas/export"
+            download
+            className={buttonClasses({ variant: "secondary", size: "sm" })}
+          >
+            Exporter (JSON)
+          </a>
+        </div>
       }
     >
       <nav className="mb-3 flex flex-wrap gap-2 text-sm" aria-label="Onglets des idées">

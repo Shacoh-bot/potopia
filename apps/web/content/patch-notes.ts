@@ -70,6 +70,14 @@ export const PATCH_NOTES = parsePatchNotes([
     items: [
       {
         admin: true,
+        text: "Boîte à idées : nouvelle page « Auteurs ». Pour chaque auteur d'idées, un nom affiché à choisir, qui remplace son nom dans « idée de … » sur toutes les cartes. Champ vide : son nom d'origine revient. Rien n'est effacé.",
+      },
+      {
+        admin: true,
+        text: "Effet « Étoiles qui scintillent » refait : des étoiles apparaissent, scintillent et disparaissent, puis renaissent ailleurs, partout sur l'illustration (ou toute la carte en full art et avec Reverse). Les cartes qui ont déjà cet effet changent d'aspect.",
+      },
+      {
+        admin: true,
         text: "Fiche d'une carte : cocher ou décocher un effet ne décale plus rien sur la page. Les réglages des effets cochés sont dans un cadre de taille fixe, qui défile tout seul jusqu'à l'effet qu'on vient de cocher.",
       },
       {
