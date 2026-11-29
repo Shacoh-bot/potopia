@@ -6781,3 +6781,109 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* flashs : des flashs d'appareils photo qui crépitent dans la foule, copiés d'une vraie vidéo (« Paparazzi
+   flashes », YouTube, chaîne Adrian Pruteanu, https://www.youtube.com/watch?v=8disaQwktk0 : regardée et
+   mesurée seulement, rien repris : un mur de photographes sur un tapis rouge). Relevé (scripts/mesure_flashs.py :
+   image moins la médiane des voisines, taches blanches saturées qui apparaissent) : ~8 éclairs par seconde
+   pour une trentaine de photographes ; un éclair dure une seule image (33 ms) dans 62 % des cas, deux images
+   dans 15 % ; la tache blanche fait ~2,7 % de la hauteur de l'image (jusqu'à ~7 % avec le halo ; un flash tout proche fait un halo blanc-mauve de 25 à 30 %) ; les
+   éclairs arrivent groupés (presque tous à moins de 0,15 s d'un autre) ; pendant une salve toute l'image
+   s'éclaire (~22 niveaux sur 255 en médiane, jusqu'à ~77 quand le flash est proche). Ici : 14 éclairs dans le bas de l'illustration (la foule),
+   en 4 salves sur un cycle de 5 s, dont deux tout proches (grand halo) ; chacun : une image pleine puis une image qui s'éteint ; l'image entière
+   s'éclaire un instant à chaque salve. Différent de Gyrophare (lumière tournante colorée) et d'Éclair
+   (un seul coup sur toute la carte) : ici des points blancs, nombreux et très brefs. Illustration, carte
+   immobile. */
+.tcg-vfx-flashs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-flashs-f {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 1) 28%,
+    rgba(240, 232, 255, 0.75) 38%,
+    rgba(225, 210, 255, 0.25) 62%,
+    transparent
+  );
+  opacity: 0;
+  animation: tcg-vfx-flashs-eclair 5s linear infinite;
+  animation-delay: var(--fd, 0s);
+}
+/* 0,66 % de 5 s = une image (33 ms) pleine, puis une image à moitié, puis plus rien */
+@keyframes tcg-vfx-flashs-eclair {
+  0% {
+    opacity: 1;
+  }
+  0.66% {
+    opacity: 1;
+  }
+  0.67% {
+    opacity: 0.45;
+  }
+  1.33% {
+    opacity: 0.45;
+  }
+  1.34% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* toute l'image s'éclaire un instant à chaque salve (0,4 / 1,9 / 2,1 / 3,6 s) */
+.tcg-vfx-flashs-voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(240, 244, 255, 1);
+  opacity: 0;
+  animation: tcg-vfx-flashs-voile 5s linear infinite;
+}
+@keyframes tcg-vfx-flashs-voile {
+  0%,
+  7.99% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.22;
+  }
+  9.5% {
+    opacity: 0;
+  }
+  37.99% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.12;
+  }
+  42.5% {
+    opacity: 0.12;
+  }
+  43.5% {
+    opacity: 0;
+  }
+  71.99% {
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.25;
+  }
+  74% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-flashs-f,
+  .tcg-vfx-flashs-voile {
+    animation: none;
+  }
+}

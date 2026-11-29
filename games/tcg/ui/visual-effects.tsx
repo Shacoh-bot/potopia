@@ -2128,6 +2128,38 @@ const ConfettiRain = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Flashs photo : des éclairs blancs d'une image ou deux qui crépitent dans la foule, par salves, et
+ * l'image qui s'éclaire un instant ; durées, tailles et salves copiées d'une vraie vidéo (mur de
+ * photographes, YouTube, chaîne Adrian Pruteanu, regardée et mesurée seulement). Carte immobile.
+ */
+const FLASHS: CSSProperties[] = [
+  { left: "18%", top: "70%", width: "30%", "--fd": "0.4s" } as CSSProperties,
+  { left: "63%", top: "62%", width: "7%", "--fd": "0.433s" } as CSSProperties,
+  { left: "82%", top: "78%", width: "9%", "--fd": "0.466s" } as CSSProperties,
+  { left: "40%", top: "84%", width: "6%", "--fd": "0.499s" } as CSSProperties,
+  { left: "30%", top: "66%", width: "7%", "--fd": "1.9s" } as CSSProperties,
+  { left: "72%", top: "74%", width: "8%", "--fd": "1.933s" } as CSSProperties,
+  { left: "8%", top: "82%", width: "6%", "--fd": "1.966s" } as CSSProperties,
+  { left: "52%", top: "72%", width: "8%", "--fd": "2.1s" } as CSSProperties,
+  { left: "90%", top: "64%", width: "6%", "--fd": "2.133s" } as CSSProperties,
+  { left: "12%", top: "62%", width: "7%", "--fd": "3.6s" } as CSSProperties,
+  { left: "46%", top: "64%", width: "6%", "--fd": "3.633s" } as CSSProperties,
+  { left: "60%", top: "86%", width: "9%", "--fd": "3.666s" } as CSSProperties,
+  { left: "78%", top: "66%", width: "26%", "--fd": "3.699s" } as CSSProperties,
+  { left: "26%", top: "80%", width: "8%", "--fd": "3.732s" } as CSSProperties,
+];
+
+const CameraFlashes = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-flashs">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-flashs-voile" />
+    {FLASHS.map((style, i) => (
+      <span key={i} className="tcg-vfx-flashs-f" style={style} />
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2193,6 +2225,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   chenillard: { render: ChaserLights },
   filante: { render: ShootingStars },
   confettis: { render: ConfettiRain },
+  flashs: { render: CameraFlashes },
 };
 
 /**

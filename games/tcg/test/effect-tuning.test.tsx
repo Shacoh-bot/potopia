@@ -171,6 +171,14 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(new Set(html.match(/--cc:#[0-9a-f]{6}/g)).size).toBeGreaterThanOrEqual(6);
   });
 
+  it("flashs : 14 éclairs en 4 salves, et le voile de la salve", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="flashs" card={CARD} />);
+    expect(count(html, "tcg-vfx-flashs-f")).toBe(14);
+    expect(count(html, "tcg-vfx-flashs-voile")).toBe(1);
+    expect(html).toContain("--fd:0.4s");
+    expect(html).toContain("--fd:3.6s");
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
