@@ -6284,3 +6284,79 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* lucioles : vraies lucioles d'un soir d'été, copiées d'une vraie vidéo (« 4k stock footage -
+   fireflies and lightning bugs - real time footage », YouTube, chaîne Radim Schreiber,
+   https://www.youtube.com/watch?v=eIb-_t58vbg : regardée et mesurée seulement, rien repris).
+   Relevé sur deux plans fixes (570 images à 30 i/s, scripts/mesure_lucioles.py) : des points
+   jaune-vert minuscules (~1 % de la largeur) s'allument d'un coup et s'éteignent en ~0,13 s
+   (jusqu'à 0,4-0,6 s pour les plus longs), 3 à 7 éclairs par seconde dans toute l'image ; pendant
+   l'éclair, la luciole bouge à peine (0,4 à 1 % de la largeur) : elle se déplace dans le noir et
+   se rallume ailleurs. Ici : 14 lucioles qui errent lentement (dérive de 9 à 17 s) et ne se voient
+   que pendant leur éclair (une toutes les 2,6 à 5,2 s chacune, ~4 éclairs par seconde sur la
+   carte) ; point un peu plus gros que mesuré pour se voir sur une carte ; illustration, carte
+   immobile. */
+.tcg-vfx-lucioles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* une luciole : point lumineux (6 % de la largeur avec son halo) qui erre (translate, en % de sa
+   taille) et ne se voit que pendant son éclair (opacité) */
+.tcg-vfx-lucioles-feu {
+  position: absolute;
+  width: 6%;
+  aspect-ratio: 1;
+  margin: -3% 0 0 -3%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(250, 255, 190, 1),
+    rgba(220, 255, 90, 0.9) 22%,
+    rgba(170, 240, 60, 0.4) 50%,
+    transparent
+  );
+  opacity: 0;
+  animation:
+    tcg-vfx-lucioles-erre 13s ease-in-out infinite alternate,
+    tcg-vfx-lucioles-eclair 4s linear infinite;
+}
+@keyframes tcg-vfx-lucioles-erre {
+  0% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(var(--lx1), var(--ly1));
+  }
+  70% {
+    transform: translate(var(--lx2), var(--ly2));
+  }
+  100% {
+    transform: translate(var(--lx3), var(--ly3));
+  }
+}
+/* allumée d'un coup, éteinte en ~0,13 s au-dessus du seuil (queue jusqu'à ~0,35 s), puis noir */
+@keyframes tcg-vfx-lucioles-eclair {
+  0%,
+  86% {
+    opacity: 0;
+  }
+  87.2% {
+    opacity: 1;
+  }
+  89.5% {
+    opacity: 0.75;
+  }
+  92% {
+    opacity: 0.25;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-lucioles-feu {
+    animation: none;
+  }
+}

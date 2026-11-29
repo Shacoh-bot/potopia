@@ -1695,6 +1695,56 @@ const SwingingLantern = ({ card, sources }: EffectProps) => (
   </div>
 );
 
+/** Lucioles : position, errance, rythme et taille de chacune, tirés une fois pour toutes. */
+const FIREFLIES = (() => {
+  const rnd = seeded(29);
+  const pas = () => `${Math.round((rnd() - 0.5) * 440)}%`; // ±11 % de la carte
+  return Array.from({ length: 14 }, () => ({
+    left: 6 + rnd() * 88,
+    top: 28 + rnd() * 66,
+    wander: 9 + rnd() * 8,
+    period: 2.6 + rnd() * 2.6,
+    delay: -rnd() * 5.2,
+    scale: 0.7 + rnd() * 0.6,
+    path: {
+      "--lx1": pas(),
+      "--ly1": pas(),
+      "--lx2": pas(),
+      "--ly2": pas(),
+      "--lx3": pas(),
+      "--ly3": pas(),
+    },
+  }));
+})();
+
+/**
+ * Lucioles : copiées d'une vraie vidéo (lucioles d'un soir d'été filmées en temps réel, YouTube,
+ * chaîne Radim Schreiber, regardée et mesurée seulement). Des points jaune-vert s'allument d'un coup
+ * et s'éteignent en ~0,13 s, chacun toutes les 2,6 à 5,2 s ; entre deux éclairs, la luciole erre
+ * dans le noir et se rallume ailleurs. Carte immobile.
+ */
+const Fireflies = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-lucioles">
+    <PremiumArt card={card} />
+    {FIREFLIES.map((f, i) => (
+      <div
+        key={i}
+        className="tcg-vfx-lucioles-feu"
+        style={
+          {
+            left: `${f.left}%`,
+            top: `${f.top}%`,
+            scale: `${f.scale}`,
+            animationDuration: `${f.wander}s, ${f.period}s`,
+            animationDelay: `${f.delay * 2}s, ${f.delay}s`,
+            ...f.path,
+          } as CSSProperties
+        }
+      />
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1754,6 +1804,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   sousleau: { render: UnderwaterLight },
   embruns: { render: SeaSpray },
   lanterne: { render: SwingingLantern },
+  lucioles: { render: Fireflies },
 };
 
 /**
