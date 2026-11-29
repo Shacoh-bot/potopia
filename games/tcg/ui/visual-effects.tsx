@@ -2848,6 +2848,81 @@ const BatsFlight = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Mouches : cinq mouches qui tournent au milieu de l'illustration en lignes brisées, virages secs et brefs arrêts,
+ * ailes qui papillonnent. Création libre (aucune vidéo exploitable de mouche en vol trouvée) ; rien mesuré.
+ * Carte immobile.
+ */
+const MOUCHES: { s: CSSProperties; b: boolean }[] = [
+  {
+    s: {
+      "--mx": "44%",
+      "--my": "40%",
+      "--mt": "3.1s",
+      "--md": "-0.4s",
+      "--ms": "normal",
+    } as CSSProperties,
+    b: false,
+  },
+  {
+    s: {
+      "--mx": "55%",
+      "--my": "47%",
+      "--mt": "3.7s",
+      "--md": "-2.2s",
+      "--ms": "normal",
+    } as CSSProperties,
+    b: true,
+  },
+  {
+    s: {
+      "--mx": "49%",
+      "--my": "33%",
+      "--mt": "2.8s",
+      "--md": "-1.3s",
+      "--ms": "reverse",
+    } as CSSProperties,
+    b: true,
+  },
+  {
+    s: {
+      "--mx": "38%",
+      "--my": "50%",
+      "--mt": "4.2s",
+      "--md": "-3s",
+      "--ms": "reverse",
+    } as CSSProperties,
+    b: false,
+  },
+  {
+    s: {
+      "--mx": "60%",
+      "--my": "37%",
+      "--mt": "3.4s",
+      "--md": "-1.9s",
+      "--ms": "alternate",
+    } as CSSProperties,
+    b: false,
+  },
+];
+
+const BuzzingFlies = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-mouches">
+    <PremiumArt card={card} />
+    {MOUCHES.map(({ s, b }, i) => (
+      <span
+        key={i}
+        className={b ? "tcg-vfx-mouches-o tcg-vfx-mouches-b" : "tcg-vfx-mouches-o"}
+        style={s}
+      >
+        <i>
+          <b />
+        </i>
+      </span>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2924,6 +2999,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   flammes: { render: FlameTongues },
   mouettes: { render: GullsFlight },
   chauvesouris: { render: BatsFlight },
+  mouches: { render: BuzzingFlies },
 };
 
 /**

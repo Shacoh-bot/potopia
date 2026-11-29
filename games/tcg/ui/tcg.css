@@ -7888,3 +7888,122 @@ body:has(.tcg-opening, .tcg-still)::before {
     transform: translateX(40%);
   }
 }
+
+/* mouches : cinq mouches qui tournent au milieu de l'illustration. Création libre : aucune vidéo exploitable de
+   mouche en vol trouvée (Wikimedia Commons, deux recherches : mouches posées ou piégées seulement) ; rien mesuré.
+   Ce qu'on a voulu montrer : le vol d'une mouche autour de quelque chose qui sent, en lignes brisées, avec des
+   virages secs et de brefs arrêts sur place, ailes floues. Ici : 5 mouches (corps sombre ~2 % de la largeur,
+   ailes claires qui papillonnent toutes les 0,05 s) qui tournent dans un carré d'environ un quart de l'image
+   autour du centre, chacune sur un trajet de 8 à 10 segments en 2,8 à 4,2 s, avec deux arrêts. Différent de
+   Lucioles (points lumineux lents) et de Chauves-souris (traversent le ciel) : ici un petit essaim qui tourne sur
+   place. Illustration, carte immobile. */
+.tcg-vfx-mouches {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-mouches-o {
+  position: absolute;
+  inset: 0;
+  animation: tcg-vfx-mouches-a var(--mt) linear infinite;
+  animation-delay: var(--md);
+  animation-direction: var(--ms);
+}
+.tcg-vfx-mouches-o.tcg-vfx-mouches-b {
+  animation-name: tcg-vfx-mouches-b;
+}
+.tcg-vfx-mouches-o > i {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: 2.4%;
+  aspect-ratio: 20 / 16;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cellipse cx='10' cy='9' rx='3.2' ry='4.6' fill='%23171712'/%3E%3Ccircle cx='10' cy='4' r='2.4' fill='%23241510'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+.tcg-vfx-mouches-o > i > b {
+  position: absolute;
+  inset: -10% -40% 20%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cellipse cx='5' cy='7' rx='5' ry='2.6' transform='rotate(-25 5 7)' fill='%23dfe8ef' fill-opacity='.75' stroke='%23303a40' stroke-width='.5'/%3E%3Cellipse cx='15' cy='7' rx='5' ry='2.6' transform='rotate(25 15 7)' fill='%23dfe8ef' fill-opacity='.75' stroke='%23303a40' stroke-width='.5'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  animation: tcg-vfx-mouches-aile 0.1s steps(1) infinite;
+}
+@keyframes tcg-vfx-mouches-a {
+  0% {
+    transform: translate(0, 0);
+  }
+  9% {
+    transform: translate(9%, -6%);
+  }
+  17% {
+    transform: translate(4%, 5%);
+  }
+  25%,
+  33% {
+    transform: translate(-7%, 2%);
+  }
+  41% {
+    transform: translate(-3%, -9%);
+  }
+  52% {
+    transform: translate(8%, -3%);
+  }
+  61%,
+  68% {
+    transform: translate(11%, 7%);
+  }
+  79% {
+    transform: translate(-2%, 9%);
+  }
+  90% {
+    transform: translate(-9%, -2%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes tcg-vfx-mouches-b {
+  0% {
+    transform: translate(0, 0);
+  }
+  11% {
+    transform: translate(-8%, 4%);
+  }
+  20%,
+  29% {
+    transform: translate(-3%, -7%);
+  }
+  38% {
+    transform: translate(7%, -4%);
+  }
+  47% {
+    transform: translate(2%, 8%);
+  }
+  58% {
+    transform: translate(-10%, 6%);
+  }
+  70%,
+  77% {
+    transform: translate(-5%, -3%);
+  }
+  88% {
+    transform: translate(9%, 3%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes tcg-vfx-mouches-aile {
+  0% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-mouches-o,
+  .tcg-vfx-mouches-o > i > b {
+    animation: none;
+  }
+}

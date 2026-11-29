@@ -246,6 +246,13 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("tcg-vfx-chauvesouris-2").length - 1).toBe(3);
   });
 
+  it("mouches : 5 mouches, deux trajets", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="mouches" card={CARD} />);
+    expect(html.split("tcg-vfx-mouches-o").length - 1).toBe(5);
+    expect(html.split("tcg-vfx-mouches-b").length - 1).toBe(2);
+    expect(html.split("<i><b></b></i>").length - 1).toBe(5);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
