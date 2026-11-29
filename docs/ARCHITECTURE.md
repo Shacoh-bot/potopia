@@ -241,6 +241,11 @@ passe d'une partie à l'autre sans rechargement.
   d'un effet du catalogue et ses réglages.
 - `TcgVisualEffect` (`visual_effects`) : key (clé primaire, `holo`), name (affiché dans la fiche),
   createdAt. Catalogue des effets visuels, rempli par migration ; le rendu est dans le code.
+  Réglages par carte (`effect_tuning`, JSON validé par zod) : force, vitesse, sources des effets
+  placés, coche « Reverse », et `quantite` pour les effets à quantité (`EFFECT_QUANTITY` :
+  étoiles filantes, 1 à 12). Un effet refusé déjà en ligne se retire par `RETIRED_EFFECTS`
+  (`effect-places.ts` : ni choisi ni affiché, base intacte) ; l'averse couvre toute la carte
+  normale par défaut (`REVERSE_BY_DEFAULT`).
 - `TcgCardVisualEffect` (`card_visual_effects`) : cardId, version (`normal` ou `fullart`, enum
   `TcgCardLayout`), effectKey, position (ordre des calques, 0 en dessous). Clé primaire
   `(card_id, version, effect_key)`, index sur `effect_key`, suppression en cascade des deux côtés.

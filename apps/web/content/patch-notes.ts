@@ -65,9 +65,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-11-29",
-    title: "Cartes : effets d'ambiance réglables, 43 sons de victoire",
+    title: "Cartes : effets d'ambiance réglables, 78 sons de victoire",
     publicTitle: "Petites retouches",
     items: [
+      {
+        admin: true,
+        text: "9 nouveaux effets d'ambiance au choix : Neige, Nuages de nuit, Gerbe d'étincelles, Confettis, Mouches, Cascade en pixels, Chenillard (placé, plusieurs), Étoiles filantes (quantité réglable) et Averse (toute la carte). Aucune carte ne reçoit d'effet d'office. 35 sons de victoire en plus (113).",
+      },
       {
         admin: true,
         text: "23 nouveaux effets d'ambiance au choix dans la fiche d'une carte, dont Vieux film, Film noir, VHS, Orage, Phare, Feux d'artifice, Néon en panne, Brume au sol et Lumière sous l'eau. La carte ne bouge pas ; aucune carte ne reçoit d'effet d'office.",

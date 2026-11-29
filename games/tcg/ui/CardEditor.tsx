@@ -12,6 +12,7 @@ import {
   useTransition,
 } from "react";
 import {
+  EFFECT_QUANTITY,
   EFFECT_TUNING_LIMITS,
   type EffectSource,
   effectSourcesFor,
@@ -54,7 +55,7 @@ import { ImageFramer } from "./ImageFramer";
 import { pastedImage, sendCardImages, sizeWarning, toCardImages } from "./toCardWebp";
 import { FINAL_ART } from "./v5";
 import { VISUAL_EFFECTS } from "./visual-effects";
-import { canReverseEffect, isRetiredEffect } from "./effect-places";
+import { canReverseEffect, effectReverseDefault, isRetiredEffect } from "./effect-places";
 
 /** Onglets de la colonne à droite de la carte. */
 const SIDE_TABS = [
@@ -472,11 +473,27 @@ export function CardEditor({
     });
   }
 
-  /** Coche « Reverse » d'un effet (carte normale) ; décochée, le réglage est retiré. */
+  /**
+   * Coche « Reverse » d'un effet (carte normale) ; revenue à sa valeur par défaut (décochée, ou
+   * cochée pour un effet étendu d'office), le réglage est retiré.
+   */
   function setReverse(key: string, on: boolean) {
     setTuning((all) => {
       const { reverse: _old, ...rest } = all[key] ?? {};
-      const next: EffectTuning = on ? { ...rest, reverse: true } : rest;
+      const next: EffectTuning = on === effectReverseDefault(key) ? rest : { ...rest, reverse: on };
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
+  /** Curseur « Quantité » d'un effet à quantité ; revenue à la valeur par défaut, retirée. */
+  function setQuantite(key: string, value: number) {
+    setTuning((all) => {
+      const { quantite: _old, ...rest } = all[key] ?? {};
+      const next: EffectTuning =
+        value === EFFECT_QUANTITY[key]?.default ? rest : { ...rest, quantite: value };
       const others = Object.entries(all).filter(([k]) => k !== key);
       return Object.fromEntries(
         Object.keys(next).length ? [...others, [key, next] as const] : others,
@@ -516,6 +533,24 @@ export function CardEditor({
         <span className="text-text text-sm">{name}</span>
         {slider("force", "Force")}
         {slider("vitesse", "Vitesse")}
+        {EFFECT_QUANTITY[key] && (
+          <label className="text-muted flex items-center gap-2 text-xs">
+            <span className="w-12 shrink-0">Quantité</span>
+            <input
+              type="range"
+              min={EFFECT_QUANTITY[key].min}
+              max={EFFECT_QUANTITY[key].max}
+              step={1}
+              value={tuning[key]?.quantite ?? EFFECT_QUANTITY[key].default}
+              aria-label={`Quantité : ${name}`}
+              className="w-28"
+              onChange={(e) => setQuantite(key, Number(e.target.value))}
+            />
+            <span className="w-10 text-right tabular-nums">
+              {tuning[key]?.quantite ?? EFFECT_QUANTITY[key].default}
+            </span>
+          </label>
+        )}
         {layout !== "fullart" && canReverseEffect(key) && (
           <label
             className="text-muted flex items-center gap-2 text-xs"
@@ -523,7 +558,7 @@ export function CardEditor({
           >
             <input
               type="checkbox"
-              checked={tuning[key]?.reverse === true}
+              checked={tuning[key]?.reverse ?? effectReverseDefault(key)}
               aria-label={`Reverse : ${name}`}
               onChange={(e) => setReverse(key, e.target.checked)}
             />

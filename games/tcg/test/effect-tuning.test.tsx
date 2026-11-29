@@ -91,27 +91,6 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(pet).toContain("--sa:-168deg");
   });
 
-  it("lanterne : une lanterne par défaut en haut au milieu, une par source réglée", () => {
-    const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="lanterne" card={CARD} />);
-    expect(count(seule, "tcg-vfx-lanterne-attache")).toBe(1);
-    expect(seule).toContain("--sx:50%;--sy:3%");
-    const deux = renderToStaticMarkup(
-      <VisualEffectLayer
-        effectKey="lanterne"
-        card={CARD}
-        tuning={{
-          sources: [
-            { x: 25, y: 6 },
-            { x: 70, y: 4, size: 0.6 },
-          ],
-        }}
-      />,
-    );
-    expect(count(deux, "tcg-vfx-lanterne-attache")).toBe(2);
-    expect(count(deux, "tcg-vfx-lanterne-pendule")).toBe(2);
-    expect(deux).toContain("--sx:70%;--sy:4%;--ss:0.6");
-  });
-
   it("cascade : une chute et son écume par défaut sur la cascade, une par source réglée", () => {
     const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="cascade" card={CARD} />);
     expect(count(seule, "tcg-vfx-cascade-chute")).toBe(1);
@@ -160,8 +139,8 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     const html = renderToStaticMarkup(<VisualEffectLayer effectKey="filante" card={CARD} />);
     expect(count(html, "tcg-vfx-filante-trait")).toBe(4);
     expect(html.split("--fd:").length - 1).toBe(4);
-    expect(html).toContain("--fd:-15.5s");
-    expect(html).toContain("--fd:-5s");
+    // passages répartis sur le cycle de 16 s (quantité par défaut : 4)
+    expect(new Set(html.match(/--fd:-[\d.]+s/g)).size).toBe(4);
   });
 
   it("confettis : 22 papiers de plusieurs couleurs, un sur trois brille", () => {
@@ -169,21 +148,6 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(count(html, "tcg-vfx-confettis-c")).toBe(22);
     expect(html.split("tcg-vfx-confettis-brille").length - 1).toBe(8);
     expect(new Set(html.match(/--cc:#[0-9a-f]{6}/g)).size).toBeGreaterThanOrEqual(6);
-  });
-
-  it("flashs : 14 éclairs en 4 salves, et le voile de la salve", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="flashs" card={CARD} />);
-    expect(count(html, "tcg-vfx-flashs-f")).toBe(14);
-    expect(count(html, "tcg-vfx-flashs-voile")).toBe(1);
-    expect(html).toContain("--fd:0.4s");
-    expect(html).toContain("--fd:3.6s");
-  });
-
-  it("facettes : l'illustration assombrie et deux semis de reflets qui glissent", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="facettes" card={CARD} />);
-    expect(html.split("tcg-vfx-facettes-art").length - 1).toBe(1);
-    expect(html.split('tcg-vfx-facettes-a"').length - 1).toBe(1);
-    expect(html.split('tcg-vfx-facettes-b"').length - 1).toBe(1);
   });
 
   it("neige : trois plans de flocons sur l'illustration refroidie", () => {
@@ -205,45 +169,6 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("tcg-vfx-nuages-a").length - 1).toBe(1);
     expect(html.split("tcg-vfx-nuages-b").length - 1).toBe(1);
     expect(html.split("tcg-vfx-nuages-v").length - 1).toBe(1);
-  });
-
-  it("virevoltant : une boule qui roule, son ombre", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="virevoltant" card={CARD} />);
-    expect(html.split("tcg-vfx-virevoltant-r").length - 1).toBe(1);
-    expect(html.split("tcg-vfx-virevoltant-o").length - 1).toBe(1);
-    expect(html.split("tcg-vfx-virevoltant-x").length - 1).toBe(1);
-  });
-
-  it("flaques : 16 points de chute, deux ronds et un éclat chacun", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="flaques" card={CARD} />);
-    expect(html.split("tcg-vfx-flaques-g").length - 1).toBe(16);
-    expect(html.split("<i></i><b></b><u></u>").length - 1).toBe(16);
-  });
-
-  it("lasers : deux projecteurs, deux couleurs, 6 rayons chacun", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="lasers" card={CARD} />);
-    expect(html.split("tcg-vfx-lasers-f").length - 1).toBe(2);
-    expect(html.split("tcg-vfx-lasers-c").length - 1).toBe(4);
-    expect(html.split("--la:").length - 1).toBe(24);
-  });
-
-  it("flammes : 11 langues de feu, un bout qui se détache chacune, une lueur", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="flammes" card={CARD} />);
-    expect(html.split('tcg-vfx-flammes-l"').length - 1).toBe(11);
-    expect(html.split("<i></i><b></b>").length - 1).toBe(11);
-    expect(html.split("tcg-vfx-flammes-lueur").length - 1).toBe(1);
-  });
-
-  it("mouettes : 4 mouettes, dans les deux sens", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="mouettes" card={CARD} />);
-    expect(html.split("tcg-vfx-mouettes-o").length - 1).toBe(4);
-    expect(html.split("--ms:reverse").length - 1).toBe(2);
-  });
-
-  it("chauvesouris : 6 chauves-souris, dans les deux sens", () => {
-    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="chauvesouris" card={CARD} />);
-    expect(html.split("tcg-vfx-chauvesouris-o").length - 1).toBe(6);
-    expect(html.split("tcg-vfx-chauvesouris-2").length - 1).toBe(3);
   });
 
   it("mouches : 5 mouches, deux trajets", () => {

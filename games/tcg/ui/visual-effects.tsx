@@ -20,6 +20,7 @@ import {
   effectForceMax,
   effectSourcesFor,
   PLACED_EFFECTS,
+  EFFECT_QUANTITY,
 } from "../src/card-rules";
 import { faction, PremiumArt as BaseArt } from "./premium";
 import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
@@ -84,6 +85,8 @@ type EffectProps = {
   paced?: boolean;
   /** Effets placés (`PLACED_EFFECTS`) : sources réglées sur la carte ; absentes : par défaut. */
   sources?: EffectSource[] | null;
+  /** Effets à quantité (`EFFECT_QUANTITY`) : quantité réglée ; absente : celle par défaut. */
+  quantite?: number;
 };
 
 /**
@@ -1676,88 +1679,19 @@ const oldFilm = (dosage: "couleur" | "sepia") =>
   };
 
 /**
- * Lanterne qui se balance : copiée d'une vraie vidéo (lustre filmé à caméra fixe pendant un séisme,
- * YouTube, chaîne Newsflare, regardée et mesurée seulement). Pendule de 2,62 s, ±8,5° autour du point
- * d'attache, avec une lente dérive : la lumière chaude et la pénombre autour tournent ensemble. Placée
- * (fiche admin) : une lanterne par source, accrochée à son origine, à sa taille. Carte immobile.
- */
-const SwingingLantern = ({ card, sources }: EffectProps) => (
-  <div className="tcg-vfx-lanterne">
-    <PremiumArt card={card} />
-    {(sources ?? defaultSources("lanterne")).map((src, i) => (
-      <div key={i} className="tcg-vfx-lanterne-attache" style={sourceStyle(src, -i * 0.9)}>
-        <div className="tcg-vfx-lanterne-pendule">
-          <div className="tcg-vfx-lanterne-ombre" />
-          <div className="tcg-vfx-lanterne-lumiere" />
-          <div className="tcg-vfx-lanterne-foyer" />
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
-/** Lucioles : position, errance, rythme et taille de chacune, tirés une fois pour toutes. */
-const FIREFLIES = (() => {
-  const rnd = seeded(29);
-  const pas = () => `${Math.round((rnd() - 0.5) * 440)}%`; // ±11 % de la carte
-  return Array.from({ length: 14 }, () => ({
-    left: 6 + rnd() * 88,
-    top: 28 + rnd() * 66,
-    wander: 9 + rnd() * 8,
-    period: 2.6 + rnd() * 2.6,
-    delay: -rnd() * 5.2,
-    scale: 0.7 + rnd() * 0.6,
-    path: {
-      "--lx1": pas(),
-      "--ly1": pas(),
-      "--lx2": pas(),
-      "--ly2": pas(),
-      "--lx3": pas(),
-      "--ly3": pas(),
-    },
-  }));
-})();
-
-/**
- * Lucioles : copiées d'une vraie vidéo (lucioles d'un soir d'été filmées en temps réel, YouTube,
- * chaîne Radim Schreiber, regardée et mesurée seulement). Des points jaune-vert s'allument d'un coup
- * et s'éteignent en ~0,13 s, chacun toutes les 2,6 à 5,2 s ; entre deux éclairs, la luciole erre
- * dans le noir et se rallume ailleurs. Carte immobile.
- */
-const Fireflies = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-lucioles">
-    <PremiumArt card={card} />
-    {FIREFLIES.map((f, i) => (
-      <div
-        key={i}
-        className="tcg-vfx-lucioles-feu"
-        style={
-          {
-            left: `${f.left}%`,
-            top: `${f.top}%`,
-            scale: `${f.scale}`,
-            animationDuration: `${f.wander}s, ${f.period}s`,
-            animationDelay: `${f.delay * 2}s, ${f.delay}s`,
-            ...f.path,
-          } as CSSProperties
-        }
-      />
-    ))}
-  </div>
-);
-
-/**
  * Averse : la pluie qui tombe dans la scène, copiée d'une vraie vidéo (pluie sous un réverbère,
  * caméra fixe, YouTube, chaîne SleepDroid Studios Sleep Sounds, regardée et mesurée seulement).
  * Traînées claires penchées de 21°, sur deux plans de profondeur (loin : fines et lentes ; près :
- * longues et rapides), et un léger voile gris-bleu. Carte immobile.
+ * longues et rapides), et un léger voile gris-bleu. Retouche du 29/11 : trois plans de traînées plus
+ * fines et plus nombreuses, sur toute la carte (coche « Reverse » cochée par défaut en carte
+ * normale ; l'illustration n'est plus redessinée). Carte immobile.
  */
-const Downpour = ({ card }: EffectProps) => (
+const Downpour = () => (
   <div className="tcg-vfx-averse">
-    <PremiumArt card={card} />
     <div className="tcg-vfx-averse-voile" />
     <div className="tcg-vfx-averse-pente">
       <div className="tcg-vfx-averse-plan tcg-vfx-averse-loin" />
+      <div className="tcg-vfx-averse-plan tcg-vfx-averse-mi" />
       <div className="tcg-vfx-averse-plan tcg-vfx-averse-pres" />
     </div>
   </div>
@@ -1819,27 +1753,56 @@ const ChaserLights = ({ card, sources }: EffectProps) => (
 );
 
 /**
- * Étoiles filantes : de brèves traînées droites et parallèles dans le haut du ciel, copiées d'une vraie
- * vidéo (Perséides en temps réel, YouTube, chaîne Magic Carpet Media, regardée et mesurée seulement) :
- * ~0,4 s chacune, une toutes les ~4 s en moyenne. Carte immobile.
+ * Étoiles filantes : de brèves traînées droites et parallèles, copiées d'une vraie vidéo (Perséides
+ * en temps réel, YouTube, chaîne Magic Carpet Media, regardée et mesurée seulement) : ~0,4 s
+ * chacune. Partout sur l'illustration (toute la carte en full art). Quantité réglable (fiche admin,
+ * `EFFECT_QUANTITY` : 1 à 12 par cycle de 16 s, 4 par défaut : une toutes les ~4 s comme la
+ * vidéo), vitesse générale par le curseur Vitesse. Carte immobile.
  */
-const METEORES: CSSProperties[] = [
-  { left: "6%", top: "5%", width: "18%", "--fd": "-15.5s" } as CSSProperties,
-  { left: "60%", top: "3%", width: "20%", "--fd": "-13.7s" } as CSSProperties,
-  { left: "12%", top: "24%", width: "15%", "--fd": "-9.5s" } as CSSProperties,
-  { left: "70%", top: "20%", width: "16%", "--fd": "-5s" } as CSSProperties,
+/** 12 points de départ semés sur toute la surface (la traînée file vers le bas droit, à 56°). */
+const METEORES: readonly { left: number; top: number; width: number; j: number }[] = [
+  { left: 8, top: 6, width: 18, j: 0.1 },
+  { left: 58, top: 30, width: 16, j: -0.2 },
+  { left: 22, top: 62, width: 17, j: 0.15 },
+  { left: 66, top: 4, width: 20, j: -0.1 },
+  { left: 40, top: 16, width: 15, j: 0.2 },
+  { left: 4, top: 40, width: 16, j: -0.15 },
+  { left: 72, top: 52, width: 15, j: 0.05 },
+  { left: 34, top: 44, width: 18, j: -0.05 },
+  { left: 52, top: 70, width: 14, j: 0.12 },
+  { left: 14, top: 22, width: 15, j: -0.18 },
+  { left: 80, top: 20, width: 14, j: 0.08 },
+  { left: 6, top: 76, width: 15, j: -0.08 },
 ];
 
-const ShootingStars = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-filante">
-    <PremiumArt card={card} />
-    {METEORES.map((style, i) => (
-      <div key={i} className="tcg-vfx-filante-m" style={style}>
-        <span className="tcg-vfx-filante-trait" />
-      </div>
-    ))}
-  </div>
-);
+const ShootingStars = ({ card, quantite }: EffectProps) => {
+  const n = Math.max(
+    1,
+    Math.min(METEORES.length, quantite ?? EFFECT_QUANTITY.filante?.default ?? 4),
+  );
+  return (
+    <div className="tcg-vfx-filante">
+      <PremiumArt card={card} />
+      {METEORES.slice(0, n).map((m, i) => (
+        <div
+          key={i}
+          className="tcg-vfx-filante-m"
+          style={
+            {
+              left: `${m.left}%`,
+              top: `${m.top}%`,
+              width: `${m.width}%`,
+              // passages répartis sur le cycle de 16 s, un peu irréguliers
+              "--fd": `${(-((i + 0.5 + m.j) * 16) / n).toFixed(2)}s`,
+            } as CSSProperties
+          }
+        >
+          <span className="tcg-vfx-filante-trait" />
+        </div>
+      ))}
+    </div>
+  );
+};
 
 /**
  * Confettis : des papiers de couleur qui tombent en culbutant (face, tranche, revers) et en se
@@ -2125,53 +2088,6 @@ const ConfettiRain = ({ card }: EffectProps) => (
         />
       </div>
     ))}
-  </div>
-);
-
-/**
- * Flashs photo : des éclairs blancs d'une image ou deux qui crépitent dans la foule, par salves, et
- * l'image qui s'éclaire un instant ; durées, tailles et salves copiées d'une vraie vidéo (mur de
- * photographes, YouTube, chaîne Adrian Pruteanu, regardée et mesurée seulement). Carte immobile.
- */
-const FLASHS: CSSProperties[] = [
-  { left: "18%", top: "70%", width: "30%", "--fd": "0.4s" } as CSSProperties,
-  { left: "63%", top: "62%", width: "7%", "--fd": "0.433s" } as CSSProperties,
-  { left: "82%", top: "78%", width: "9%", "--fd": "0.466s" } as CSSProperties,
-  { left: "40%", top: "84%", width: "6%", "--fd": "0.499s" } as CSSProperties,
-  { left: "30%", top: "66%", width: "7%", "--fd": "1.9s" } as CSSProperties,
-  { left: "72%", top: "74%", width: "8%", "--fd": "1.933s" } as CSSProperties,
-  { left: "8%", top: "82%", width: "6%", "--fd": "1.966s" } as CSSProperties,
-  { left: "52%", top: "72%", width: "8%", "--fd": "2.1s" } as CSSProperties,
-  { left: "90%", top: "64%", width: "6%", "--fd": "2.133s" } as CSSProperties,
-  { left: "12%", top: "62%", width: "7%", "--fd": "3.6s" } as CSSProperties,
-  { left: "46%", top: "64%", width: "6%", "--fd": "3.633s" } as CSSProperties,
-  { left: "60%", top: "86%", width: "9%", "--fd": "3.666s" } as CSSProperties,
-  { left: "78%", top: "66%", width: "26%", "--fd": "3.699s" } as CSSProperties,
-  { left: "26%", top: "80%", width: "8%", "--fd": "3.732s" } as CSSProperties,
-];
-
-const CameraFlashes = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-flashs">
-    <PremiumArt card={card} />
-    <div className="tcg-vfx-flashs-voile" />
-    {FLASHS.map((style, i) => (
-      <span key={i} className="tcg-vfx-flashs-f" style={style} />
-    ))}
-  </div>
-);
-
-/**
- * Boule à facettes : l'illustration assombrie et ~125 petits reflets blancs qui glissent d'un bloc, lentement, vers
- * la droite, dont 30 qui scintillent ; nombre, taille et vitesse copiés d'une vraie vidéo (boule à facettes sous un
- * plafond noir, YouTube, chaîne HQ Husky, regardée et mesurée seulement). Carte immobile.
- */
-const DiscoBall = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-facettes">
-    <div className="tcg-vfx-facettes-art">
-      <PremiumArt card={card} />
-    </div>
-    <div className="tcg-vfx-facettes-a" />
-    <div className="tcg-vfx-facettes-b" />
   </div>
 );
 
@@ -2484,365 +2400,6 @@ const NightClouds = ({ card }: EffectProps) => (
 );
 
 /**
- * Virevoltant : une boule d'herbe sèche qui traverse le bas de l'illustration en roulant, poussée par le vent, avec
- * deux bonds au-dessus de son ombre, puis la scène reste vide jusqu'au passage suivant ; vitesse (en diamètres par
- * seconde), accélération, roulement et bonds copiés d'une vraie vidéo (virevoltant dans un désert, Wikimedia Commons,
- * regardée et mesurée seulement). Carte immobile.
- */
-const Tumbleweed = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-virevoltant">
-    <PremiumArt card={card} />
-    <div className="tcg-vfx-virevoltant-x">
-      <div className="tcg-vfx-virevoltant-c">
-        <div className="tcg-vfx-virevoltant-o" />
-        <div className="tcg-vfx-virevoltant-y">
-          <div className="tcg-vfx-virevoltant-r" />
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-/**
- * Ronds dans les flaques : des gouttes de pluie qui tombent sur le sol mouillé du bas de l'illustration et y font
- * deux ronds qui s'élargissent en s'effaçant, vus en biais, chaque point de chute à son rythme ; vitesse
- * d'élargissement, taille, aplatissement et éclat copiés d'une vraie vidéo (pluie sur une flaque, Wikimedia Commons,
- * regardée et mesurée seulement). Carte immobile.
- */
-const FLAQUES: CSSProperties[] = [
-  {
-    "--fx": "24.5%",
-    "--fy": "79.2%",
-    "--fd": "16%",
-    "--fc": "1s",
-    "--fz": "-0.71s",
-  } as CSSProperties,
-  {
-    "--fx": "62.6%",
-    "--fy": "80.2%",
-    "--fd": "42.5%",
-    "--fc": "2.42s",
-    "--fz": "-1.97s",
-  } as CSSProperties,
-  {
-    "--fx": "10.1%",
-    "--fy": "76.9%",
-    "--fd": "49.9%",
-    "--fc": "2.83s",
-    "--fz": "-0.17s",
-  } as CSSProperties,
-  {
-    "--fx": "63.5%",
-    "--fy": "80%",
-    "--fd": "28.7%",
-    "--fc": "1.63s",
-    "--fz": "-2.12s",
-  } as CSSProperties,
-  {
-    "--fx": "50.3%",
-    "--fy": "74.4%",
-    "--fd": "27.7%",
-    "--fc": "1.57s",
-    "--fz": "-2.99s",
-  } as CSSProperties,
-  {
-    "--fx": "41.7%",
-    "--fy": "69.7%",
-    "--fd": "28%",
-    "--fc": "1.58s",
-    "--fz": "-1.13s",
-  } as CSSProperties,
-  {
-    "--fx": "9.5%",
-    "--fy": "90.8%",
-    "--fd": "13.2%",
-    "--fc": "1s",
-    "--fz": "-1.48s",
-  } as CSSProperties,
-  {
-    "--fx": "71.8%",
-    "--fy": "73.5%",
-    "--fd": "31.8%",
-    "--fc": "1.82s",
-    "--fz": "-2.62s",
-  } as CSSProperties,
-  {
-    "--fx": "92.4%",
-    "--fy": "87.9%",
-    "--fd": "32.7%",
-    "--fc": "1.85s",
-    "--fz": "-1.96s",
-  } as CSSProperties,
-  {
-    "--fx": "65.4%",
-    "--fy": "94.1%",
-    "--fd": "30.5%",
-    "--fc": "1.73s",
-    "--fz": "-0.28s",
-  } as CSSProperties,
-  {
-    "--fx": "45.1%",
-    "--fy": "78.4%",
-    "--fd": "42.9%",
-    "--fc": "2.43s",
-    "--fz": "-1.51s",
-  } as CSSProperties,
-  {
-    "--fx": "70.2%",
-    "--fy": "69.4%",
-    "--fd": "23.4%",
-    "--fc": "1.33s",
-    "--fz": "-2.23s",
-  } as CSSProperties,
-  {
-    "--fx": "88.1%",
-    "--fy": "94.4%",
-    "--fd": "11.6%",
-    "--fc": "1s",
-    "--fz": "-1.3s",
-  } as CSSProperties,
-  {
-    "--fx": "11.4%",
-    "--fy": "93.6%",
-    "--fd": "32%",
-    "--fc": "1.82s",
-    "--fz": "-1.56s",
-  } as CSSProperties,
-  {
-    "--fx": "87.4%",
-    "--fy": "79.5%",
-    "--fd": "10.8%",
-    "--fc": "1s",
-    "--fz": "-0.99s",
-  } as CSSProperties,
-  {
-    "--fx": "67.5%",
-    "--fy": "73.3%",
-    "--fd": "21.8%",
-    "--fc": "1.23s",
-    "--fz": "-1.86s",
-  } as CSSProperties,
-];
-
-const PuddleRipples = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-flaques">
-    <PremiumArt card={card} />
-    {FLAQUES.map((style, i) => (
-      <span key={i} className="tcg-vfx-flaques-g" style={style}>
-        <i />
-        <b />
-        <u />
-      </span>
-    ))}
-  </div>
-);
-
-/**
- * Lasers de scène : deux éventails de fins rayons laser qui partent du bas de l'illustration (à gauche, et à
- * droite en miroir), balaient d'un bloc vers le haut puis redescendent, et changent de couleur d'un coup ; vitesse
- * de balayage, ouverture de l'éventail et rythme des couleurs copiés d'une vraie vidéo (spectacle laser, Wikimedia
- * Commons, regardée et mesurée seulement). Carte immobile.
- */
-const LASERS_SOURCES: CSSProperties[] = [
-  { "--ld": "0s" } as CSSProperties,
-  { "--ld": "-1.1s" } as CSSProperties,
-];
-const LASERS_COULEURS: CSSProperties[] = [
-  { "--lr": "255, 50, 200", "--lc": "0s" } as CSSProperties,
-  { "--lr": "125, 80, 255", "--lc": "-1.6s" } as CSSProperties,
-];
-
-const StageLasers = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-lasers">
-    <PremiumArt card={card} />
-    {LASERS_SOURCES.map((source, s) => (
-      <div key={s} className="tcg-vfx-lasers-m">
-        <div className="tcg-vfx-lasers-f" style={source}>
-          {LASERS_COULEURS.map((couleur, c) => (
-            <div key={c} className="tcg-vfx-lasers-c" style={couleur}>
-              <i style={{ "--la": "-2deg" } as CSSProperties} />
-              <i style={{ "--la": "-7deg" } as CSSProperties} />
-              <i style={{ "--la": "-12deg" } as CSSProperties} />
-              <i style={{ "--la": "-17deg" } as CSSProperties} />
-              <i style={{ "--la": "-22deg" } as CSSProperties} />
-              <i style={{ "--la": "-27deg" } as CSSProperties} />
-            </div>
-          ))}
-        </div>
-        <u />
-      </div>
-    ))}
-  </div>
-);
-
-/**
- * Flammes : une rangée de langues de feu qui dansent au bas de l'illustration (elles s'étirent, se tassent et
- * penchent, chacune à son rythme), un bout de flamme qui se détache de chaque pointe, une lueur orange qui vacille
- * au ras du bas ; rythme, écart de hauteur et couleurs copiés d'une vraie vidéo (feu de camp, Wikimedia Commons,
- * regardée et mesurée seulement). Carte immobile.
- */
-const FLAMMES: CSSProperties[] = [
-  {
-    "--fx": "-2.8%",
-    "--fw": "19.1%",
-    "--fh": "28.8%",
-    "--fc": "0.72s",
-    "--fz": "0.67s",
-  } as CSSProperties,
-  {
-    "--fx": "4.6%",
-    "--fw": "20.1%",
-    "--fh": "37.4%",
-    "--fc": "0.59s",
-    "--fz": "0.35s",
-  } as CSSProperties,
-  {
-    "--fx": "19%",
-    "--fw": "15.1%",
-    "--fh": "23.9%",
-    "--fc": "0.66s",
-    "--fz": "0.52s",
-  } as CSSProperties,
-  {
-    "--fx": "28.5%",
-    "--fw": "20%",
-    "--fh": "38.7%",
-    "--fc": "0.8s",
-    "--fz": "0s",
-  } as CSSProperties,
-  {
-    "--fx": "37.7%",
-    "--fw": "14.2%",
-    "--fh": "28.1%",
-    "--fc": "0.59s",
-    "--fz": "0.2s",
-  } as CSSProperties,
-  {
-    "--fx": "49%",
-    "--fw": "15.5%",
-    "--fh": "36.3%",
-    "--fc": "0.63s",
-    "--fz": "0.62s",
-  } as CSSProperties,
-  {
-    "--fx": "63%",
-    "--fw": "20.7%",
-    "--fh": "24.7%",
-    "--fc": "0.6s",
-    "--fz": "0.1s",
-  } as CSSProperties,
-  {
-    "--fx": "70.9%",
-    "--fw": "16.8%",
-    "--fh": "35.2%",
-    "--fc": "0.74s",
-    "--fz": "0.46s",
-  } as CSSProperties,
-  {
-    "--fx": "82.2%",
-    "--fw": "20.6%",
-    "--fh": "26.7%",
-    "--fc": "0.69s",
-    "--fz": "0.24s",
-  } as CSSProperties,
-  {
-    "--fx": "92%",
-    "--fw": "18.2%",
-    "--fh": "37.3%",
-    "--fc": "0.64s",
-    "--fz": "0.02s",
-  } as CSSProperties,
-  {
-    "--fx": "105.6%",
-    "--fw": "20.7%",
-    "--fh": "26.1%",
-    "--fc": "0.62s",
-    "--fz": "0.62s",
-  } as CSSProperties,
-];
-
-const FlameTongues = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-flammes">
-    <PremiumArt card={card} />
-    <div className="tcg-vfx-flammes-lueur" />
-    {FLAMMES.map((style, i) => (
-      <span key={i} className="tcg-vfx-flammes-l" style={style}>
-        <i />
-        <b />
-      </span>
-    ))}
-  </div>
-);
-
-/**
- * Mouettes : quelques mouettes qui planent en traversant le haut de l'illustration (deux vers la droite, deux vers
- * la gauche), ailes en « M » qui fléchissent et oiseau qui se penche lentement ; balancement, silhouette et
- * couleurs copiés d'une vraie vidéo (mouette en vol, Wikimedia Commons, regardée et mesurée seulement), vitesse
- * de traversée choisie (la caméra suivait l'oiseau). Carte immobile.
- */
-const MOUETTES: CSSProperties[] = [
-  { "--my": "9%", "--mw": "18%", "--mt": "12s", "--md": "-3s", "--ms": "normal" } as CSSProperties,
-  { "--my": "19%", "--mw": "12%", "--mt": "15s", "--md": "-9s", "--ms": "normal" } as CSSProperties,
-  {
-    "--my": "5%",
-    "--mw": "8.5%",
-    "--mt": "18s",
-    "--md": "-13s",
-    "--ms": "reverse",
-  } as CSSProperties,
-  {
-    "--my": "26%",
-    "--mw": "6.5%",
-    "--mt": "14s",
-    "--md": "-6s",
-    "--ms": "reverse",
-  } as CSSProperties,
-];
-
-const GullsFlight = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-mouettes">
-    <PremiumArt card={card} />
-    {MOUETTES.map((style, i) => (
-      <span key={i} className="tcg-vfx-mouettes-o" style={style}>
-        <i />
-      </span>
-    ))}
-  </div>
-);
-
-/**
- * Chauves-souris : des silhouettes noires qui traversent le haut de l'illustration d'un vol en zigzag (trois vers
- * la droite, trois vers la gauche), ailes qui battent vite, puis une pause hors du cadre ; vol brisé et silhouettes
- * copiés d'une vraie vidéo (chauves-souris dans un tunnel, Wikimedia Commons, regardée et mesurée seulement).
- * Carte immobile.
- */
-const CHAUVES_SOURIS: { s: CSSProperties; v: number }[] = [
-  { s: { "--by": "6%", "--bw": "16%", "--bt": "4.2s", "--bd": "-0.6s" } as CSSProperties, v: 1 },
-  { s: { "--by": "16%", "--bw": "11%", "--bt": "5.1s", "--bd": "-2.9s" } as CSSProperties, v: 2 },
-  { s: { "--by": "3%", "--bw": "8%", "--bt": "4.6s", "--bd": "-3.4s" } as CSSProperties, v: 1 },
-  { s: { "--by": "22%", "--bw": "9%", "--bt": "5.6s", "--bd": "-0.4s" } as CSSProperties, v: 2 },
-  { s: { "--by": "11%", "--bw": "6.5%", "--bt": "4.9s", "--bd": "-1.8s" } as CSSProperties, v: 1 },
-  { s: { "--by": "28%", "--bw": "12%", "--bt": "6.2s", "--bd": "-4.6s" } as CSSProperties, v: 2 },
-];
-
-const BatsFlight = ({ card }: EffectProps) => (
-  <div className="tcg-vfx-chauvesouris">
-    <PremiumArt card={card} />
-    {CHAUVES_SOURIS.map(({ s, v }, i) => (
-      <span
-        key={i}
-        className={
-          v === 2 ? "tcg-vfx-chauvesouris-o tcg-vfx-chauvesouris-2" : "tcg-vfx-chauvesouris-o"
-        }
-        style={s}
-      >
-        <i />
-      </span>
-    ))}
-  </div>
-);
-
-/**
  * Mouches : cinq mouches qui tournent au milieu de l'illustration en lignes brisées, virages secs et brefs arrêts,
  * ailes qui papillonnent. Création libre (aucune vidéo exploitable de mouche en vol trouvée) ; rien mesuré.
  * Carte immobile.
@@ -2975,24 +2532,14 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   brumesol: { render: GroundFog },
   sousleau: { render: UnderwaterLight },
   embruns: { render: SeaSpray },
-  lanterne: { render: SwingingLantern },
-  lucioles: { render: Fireflies },
   averse: { render: Downpour },
   cascade: { render: PixelWaterfall },
   chenillard: { render: ChaserLights },
   filante: { render: ShootingStars },
   confettis: { render: ConfettiRain },
-  flashs: { render: CameraFlashes },
-  facettes: { render: DiscoBall },
   neige: { render: Snowfall },
   etincelles: { render: SparkSpray },
   nuages: { render: NightClouds },
-  virevoltant: { render: Tumbleweed },
-  flaques: { render: PuddleRipples },
-  lasers: { render: StageLasers },
-  flammes: { render: FlameTongues },
-  mouettes: { render: GullsFlight },
-  chauvesouris: { render: BatsFlight },
   mouches: { render: BuzzingFlies },
 };
 
@@ -3105,6 +2652,9 @@ export function VisualEffectLayer({
         card={card}
         full={full}
         {...(paced ? { paced } : null)}
+        {...(effectKey && EFFECT_QUANTITY[effectKey] && tuning?.quantite !== undefined
+          ? { quantite: tuning.quantite }
+          : null)}
         {...(effectKey && PLACED_EFFECTS[effectKey]
           ? { sources: effectSourcesFor(tuning, full) }
           : null)}
