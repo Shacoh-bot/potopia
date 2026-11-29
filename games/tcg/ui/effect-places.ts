@@ -54,6 +54,7 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   poussiere: "image",
   nuagepet: "image",
   vapeur: "image",
+  brumesol: "image",
   glitch: "image",
   or: "image",
   aquarelle: "image",

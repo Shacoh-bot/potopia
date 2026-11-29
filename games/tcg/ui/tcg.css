@@ -6228,3 +6228,76 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* brumesol : brume basse qui roule au ras du sol, copiée d'une vraie vidéo (« chauvet Cumulus low
+   laying fog machine for outdoor Halloween setup », YouTube, chaîne RetroFighter69,
+   https://www.youtube.com/watch?v=xagehBn_Cpw : regardée et mesurée seulement, rien repris). Relevé
+   sur 157 images à 10 i/s : la nappe reste collée au sol et ne dérive pas (décalage net nul par
+   rapport au décor) ; elle roule sur place en volutes (forte variation dans la bande, écart-type 40
+   sur 255) ; bord haut doux et ondulé (rampe sur ~30 % de son épaisseur), la plus dense aux deux
+   tiers de sa hauteur, un peu moins au ras du sol ; blanc froid. Ici : deux nappes (texture raccord
+   gauche/droite) qui glissent lentement en sens contraires (pas de dérive nette), une respiration
+   lente de la hauteur du bord ; bas de l'illustration, carte immobile. */
+.tcg-vfx-brumesol {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-brumesol-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  transform-origin: 50% 100%;
+  animation: tcg-vfx-brumesol-souffle 7s ease-in-out infinite alternate;
+}
+.tcg-vfx-brumesol-a,
+.tcg-vfx-brumesol-b {
+  position: absolute;
+  left: 0;
+  bottom: -6%;
+  width: 200%;
+  height: 106%;
+  background: url("/tcg/brumesol-nappe.png") 0 100% / 50% 100% repeat-x;
+  animation: tcg-vfx-brumesol-roule 46s linear infinite;
+}
+.tcg-vfx-brumesol-b {
+  bottom: -14%;
+  height: 92%;
+  opacity: 0.75;
+  transform: scaleX(-1);
+  animation-name: tcg-vfx-brumesol-roule2;
+  animation-duration: 63s;
+}
+@keyframes tcg-vfx-brumesol-souffle {
+  0% {
+    transform: scaleY(0.88);
+  }
+  100% {
+    transform: scaleY(1.08);
+  }
+}
+@keyframes tcg-vfx-brumesol-roule {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes tcg-vfx-brumesol-roule2 {
+  0% {
+    transform: scaleX(-1) translateX(0);
+  }
+  100% {
+    transform: scaleX(-1) translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-brumesol-zone,
+  .tcg-vfx-brumesol-a,
+  .tcg-vfx-brumesol-b {
+    animation: none;
+  }
+}

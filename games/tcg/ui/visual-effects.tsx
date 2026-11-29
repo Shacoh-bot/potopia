@@ -1591,6 +1591,22 @@ const KitchenSteam = ({ card, sources }: EffectProps) => (
 );
 
 /**
+ * Brume au sol : copiée d'une vraie vidéo (machine à brume basse, YouTube, chaîne RetroFighter69,
+ * regardée et mesurée seulement). Une nappe blanche colle au bas de l'illustration et roule sur
+ * place (deux couches en sens contraires, pas de dérive nette), bord haut doux qui respire. Carte
+ * immobile.
+ */
+const GroundFog = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-brumesol">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-brumesol-zone">
+      <div className="tcg-vfx-brumesol-b" />
+      <div className="tcg-vfx-brumesol-a" />
+    </div>
+  </div>
+);
+
+/**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
  * Image teintée une fois (vert pâle, douce, lumières qui bavent : filtre fixe) ; par-dessus, à 24 i/s,
@@ -1736,6 +1752,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   poussiere: { render: SunbeamDust },
   nuagepet: { render: FartCloud },
   vapeur: { render: KitchenSteam },
+  brumesol: { render: GroundFog },
 };
 
 /**
