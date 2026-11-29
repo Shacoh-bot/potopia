@@ -844,7 +844,7 @@ const smoke = (rgb: string) => {
             {PLUME.map((p, j) => (
               <div
                 key={j}
-                className="tcg-vfx-puff"
+                className="tcg-vfx-plume-puff"
                 style={
                   {
                     left: `calc(${p.x}px * var(--ss))`,

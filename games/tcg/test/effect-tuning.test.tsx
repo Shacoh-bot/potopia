@@ -150,7 +150,8 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
       );
       expect(count(placee, "tcg-vfx-smoke-src")).toBe(2);
       expect(count(placee, "tcg-vfx-smoke-base")).toBe(2);
-      expect(count(placee, "tcg-vfx-puff")).toBe(12);
+      expect(count(placee, "tcg-vfx-plume-puff")).toBe(12);
+      expect(count(placee, "tcg-vfx-puff")).toBe(0);
       expect(placee).toContain("--sx:20%;--sy:70%;--ss:0.5");
       expect(placee).toContain("--sx:80%;--sy:40%;--ss:1");
     }

@@ -1840,7 +1840,7 @@ body:has(.tcg-opening, .tcg-still)::before {
 }
 /* Fumée placée (fiche admin) : un petit panache par source, ancré à l'origine (--sx, --sy), à sa
    taille (--ss) ; fond et bouffées reprennent les classes du rendu d'origine (aucune fusion de plus),
-   plus petits, et les bouffées montent moins haut (tcg-vfx-plume). */
+   plus petits, et les bouffées montent moins haut (tcg-vfx-plume-puff). */
 .tcg-vfx-smoke-src {
   position: absolute;
   left: var(--sx);
@@ -1855,28 +1855,41 @@ body:has(.tcg-opening, .tcg-still)::before {
   width: calc(120px * var(--ss));
   height: calc(48px * var(--ss));
 }
-.tcg-vfx-smoke-src .tcg-vfx-puff {
-  bottom: auto;
+/* Bouffées du panache (`tcg-vfx-plume-puff`, pas `tcg-vfx-puff`) : sans fusion « screen » (ajoutée
+   comme de la lumière, une fumée claire disparaissait sur une illustration claire ; un panache est
+   petit, il doit se voir), donc aucune fusion de plus. Figées : à mi-hauteur, à demi transparentes. */
+.tcg-vfx-plume-puff {
+  position: absolute;
   top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  margin-left: calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--smoke) / 0.6),
+    rgb(var(--smoke) / 0.25) 45%,
+    transparent 70%
+  );
+  filter: blur(6px);
+  opacity: 0.45;
   transform: translate(var(--dx-mid), calc(-110px * var(--ss))) scale(1.4);
-  animation-name: tcg-vfx-plume;
+  animation: tcg-vfx-plume 7s ease-out infinite;
 }
+/* Panache : la bouffée est déjà grosse quand elle est la plus dense (28 %), puis s'étale et
+   s'efface en montant d'environ 150 px (240 px : elle sortait de l'illustration encore pâle). */
 @keyframes tcg-vfx-plume {
   0% {
-    transform: translate(0, 0) scale(0.5);
+    transform: translate(0, 0) scale(0.6);
     opacity: 0;
   }
-  15% {
-    opacity: 0.8;
+  28% {
+    transform: translate(calc(var(--dx) * 0.3), calc(-40px * var(--ss))) scale(1.2);
+    opacity: 0.95;
   }
   100% {
-    transform: translate(var(--dx), calc(-240px * var(--ss))) scale(2.2);
+    transform: translate(var(--dx), calc(-150px * var(--ss))) scale(2.2);
     opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tcg-vfx-smoke-src .tcg-vfx-puff {
-    animation: none;
   }
 }
 @keyframes tcg-vfx-puff {
@@ -2589,7 +2602,8 @@ body:has(.tcg-opening, .tcg-still)::before {
   .tcg-vfx-mote,
   .tcg-vfx-frost-c,
   .tcg-vfx-mist,
-  .tcg-vfx-puff {
+  .tcg-vfx-puff,
+  .tcg-vfx-plume-puff {
     animation: none;
   }
 }
