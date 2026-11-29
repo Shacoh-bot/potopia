@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Input } from "@app/ui";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { type AliasState, saveAuthorAliasAction } from "./actions";
 
 /** Champ « nom affiché » d'un auteur : vide = son nom d'origine. */
@@ -16,13 +16,16 @@ export function AliasForm({
   displayName: string | null;
   max: number;
 }) {
+  // Champ contrôlé : React remet un formulaire à zéro après son action ; le nom tapé doit rester.
+  const [value, setValue] = useState(displayName ?? "");
   const [state, action, pending] = useActionState<AliasState, FormData>(saveAuthorAliasAction, {});
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="userId" value={userId} />
       <Input
         name="displayName"
-        defaultValue={displayName ?? ""}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
         placeholder={originalName}
         maxLength={max}
         aria-label={`Nom affiché de ${originalName}`}
