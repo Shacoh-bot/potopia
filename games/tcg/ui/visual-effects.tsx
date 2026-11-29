@@ -1606,6 +1606,82 @@ const GroundFog = ({ card }: EffectProps) => (
   </div>
 );
 
+/** Particules de Lumière sous l'eau : tirées une fois pour toutes. */
+const UNDERWATER_MOTES = (() => {
+  const rnd = seeded(77);
+  return Array.from({ length: 16 }, () => ({
+    left: 4 + rnd() * 92,
+    top: 12 + rnd() * 80,
+    duration: 9 + rnd() * 7,
+    delay: -rnd() * 16,
+    scale: 0.6 + rnd() * 0.8,
+  }));
+})();
+
+/**
+ * Lumière sous l'eau : copiée d'une vraie vidéo (rais de soleil sous l'eau, YouTube, chaîne Dustin
+ * Herlich, regardée et mesurée seulement). Une gerbe de rais fins tombe d'un point au-dessus du
+ * centre, pivote doucement et s'allume par endroits ; la surface brille en haut ; l'eau est plus
+ * claire en haut, plus foncée en bas ; des particules flottent. Carte immobile.
+ */
+const UnderwaterLight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-sousleau">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-sousleau-eau" />
+    <div className="tcg-vfx-sousleau-rais" />
+    <div className="tcg-vfx-sousleau-rais tcg-vfx-sousleau-rais-2" />
+    <div className="tcg-vfx-sousleau-surface" />
+    <div className="tcg-vfx-sousleau-surface tcg-vfx-sousleau-surface-2" />
+    {UNDERWATER_MOTES.map((m, i) => (
+      <div
+        key={i}
+        className="tcg-vfx-sousleau-grain"
+        style={{
+          left: `${m.left}%`,
+          top: `${m.top}%`,
+          scale: `${m.scale}`,
+          animationDuration: `${m.duration}s`,
+          animationDelay: `${m.delay}s`,
+        }}
+      />
+    ))}
+  </div>
+);
+
+/** Gerbes des Embruns : point d'impact, taille, sens et décalage dans le cycle de 10 s. */
+const SPRAY_BURSTS = [
+  { left: 14, width: 34, delay: 0, flip: false },
+  { left: 52, width: 24, delay: -6.7, flip: true },
+  { left: 72, width: 28, delay: -3.3, flip: false },
+];
+
+/**
+ * Embruns : copiés d'une vraie vidéo (vagues qui se brisent sur des rochers, YouTube, chaîne Slow
+ * Ocean Flow, regardée et mesurée seulement). Au bas de l'illustration, une gerbe d'écume jaillit
+ * toutes les ~3 s d'un des trois points d'impact, s'évase, reste suspendue, dérive et s'efface.
+ * Carte immobile.
+ */
+const SeaSpray = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-embruns">
+    <PremiumArt card={card} />
+    {SPRAY_BURSTS.map((b, i) => (
+      <div
+        key={i}
+        style={{ position: "absolute", inset: 0, transform: b.flip ? "scaleX(-1)" : undefined }}
+      >
+        <div
+          className="tcg-vfx-embruns-gerbe"
+          style={{
+            left: `${b.flip ? 100 - b.left - b.width : b.left}%`,
+            width: `${b.width}%`,
+            animationDelay: `${b.delay}s`,
+          }}
+        />
+      </div>
+    ))}
+  </div>
+);
+
 /**
  * Vision nocturne : l'illustration vue à travers un intensificateur de lumière, copiée d'une vraie
  * vue à travers des jumelles de vision nocturne (FBI, domaine public ; scripts/vision-nocturne-sprite.mjs).
@@ -1753,6 +1829,8 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   nuagepet: { render: FartCloud },
   vapeur: { render: KitchenSteam },
   brumesol: { render: GroundFog },
+  sousleau: { render: UnderwaterLight },
+  embruns: { render: SeaSpray },
 };
 
 /**

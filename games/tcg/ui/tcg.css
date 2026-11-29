@@ -6301,3 +6301,182 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* sousleau : lumière sous l'eau, copiée d'une vraie vidéo (« The Sun's Rays Underwater », YouTube,
+   chaîne Dustin Herlich, https://www.youtube.com/watch?v=clD9YiV_plA : regardée et mesurée seulement,
+   rien repris). Relevé sur 241 images (30 i/s, scripts/mesure_sousleau.py) : une gerbe de rais fins
+   (~1,6 % de la largeur à mi-hauteur) part d'un point au-dessus du centre ; ils changent lentement
+   (scintillement dominant ~0,4 Hz) et glissent peu ; contraste faible (~7 %) ; le haut de l'eau est
+   2,3 fois plus clair que le bas ; en haut, la surface brille en petits éclats ; des particules
+   flottent. Ici : deux gerbes qui pivotent doucement autour du point haut et s'allument tour à tour
+   (fondu 2,6 s), reflets de surface qui glissent, voile bleu clair en haut et foncé en bas,
+   particules qui dérivent ; illustration, carte immobile. */
+.tcg-vfx-sousleau {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-sousleau-eau {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(170, 236, 255, 0.24),
+    rgba(60, 170, 220, 0.06) 45%,
+    rgba(0, 45, 95, 0.22)
+  );
+}
+.tcg-vfx-sousleau-rais {
+  position: absolute;
+  left: -15%;
+  top: 0;
+  width: 130%;
+  height: 100%;
+  background: url("/tcg/sousleau-rais-2.png") 0 0 / 100% 100% no-repeat;
+  transform-origin: 50% -30%;
+  animation:
+    tcg-vfx-sousleau-pivot 9s ease-in-out infinite alternate,
+    tcg-vfx-sousleau-luit 2.6s ease-in-out infinite alternate;
+}
+.tcg-vfx-sousleau-rais-2 {
+  background-image: url("/tcg/sousleau-rais-1.png");
+  animation-duration: 6.8s, 2.6s;
+  animation-delay:
+    -3s,
+    -2.6s;
+  animation-direction: alternate-reverse, alternate;
+}
+.tcg-vfx-sousleau-surface {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 13%;
+  background: url("/tcg/sousleau-surface.png") 0 0 / 50% 100% repeat-x;
+  animation:
+    tcg-vfx-sousleau-glisse 14s linear infinite,
+    tcg-vfx-sousleau-luit 1.3s ease-in-out infinite alternate;
+}
+.tcg-vfx-sousleau-surface-2 {
+  height: 9%;
+  transform: scaleX(-1);
+  animation-name: tcg-vfx-sousleau-glisse2, tcg-vfx-sousleau-luit;
+  animation-duration: 19s, 1.7s;
+}
+.tcg-vfx-sousleau-grain {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(235, 252, 255, 0.85);
+  animation: tcg-vfx-sousleau-flotte 12s ease-in-out infinite;
+}
+@keyframes tcg-vfx-sousleau-pivot {
+  0% {
+    transform: rotate(-2.2deg);
+  }
+  100% {
+    transform: rotate(2.2deg);
+  }
+}
+@keyframes tcg-vfx-sousleau-luit {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes tcg-vfx-sousleau-glisse {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes tcg-vfx-sousleau-glisse2 {
+  0% {
+    transform: scaleX(-1) translateX(0);
+  }
+  100% {
+    transform: scaleX(-1) translateX(-50%);
+  }
+}
+@keyframes tcg-vfx-sousleau-flotte {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(14px, -26px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-sousleau-rais,
+  .tcg-vfx-sousleau-surface,
+  .tcg-vfx-sousleau-grain {
+    animation: none;
+  }
+}
+
+/* embruns : gerbes d'écume des vagues qui se brisent, copiées d'une vraie vidéo (« 4K Close-Up Rough
+   Seas ASMR | Intense Ocean Waves Crashing on Rocks - Guernsey », YouTube, chaîne Slow Ocean Flow,
+   https://www.youtube.com/watch?v=_wP9eRvt6uM : regardée et mesurée seulement, rien repris). Relevé
+   sur 900 images (30 i/s, de 2:00 à 2:30, scripts/mesure_embruns.py, écart au fond médian de chaque
+   pixel) : une grosse gerbe toutes les 10 à 12 s (11,7 puis 10,3 s), de petites entre deux ; elle
+   jaillit en colonne serrée (pleine hauteur en 0,6 à 1,3 s), s'évase en panache, reste suspendue puis
+   dérive de côté et s'efface en ~2 s ; blanc d'écume. Ici : trois points d'impact au bas de
+   l'illustration, cycle 10 s décalé (une gerbe toutes les ~3,3 s, une grosse, deux plus petites) ;
+   illustration, carte immobile. */
+.tcg-vfx-embruns {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-embruns-gerbe {
+  position: absolute;
+  bottom: 2%;
+  aspect-ratio: 220 / 360;
+  background: url("/tcg/embruns-gerbe.png") 50% 100% / 100% 100% no-repeat;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: tcg-vfx-embruns-jaillit 10s ease-out infinite;
+}
+@keyframes tcg-vfx-embruns-jaillit {
+  0% {
+    transform: translate(0, 0) scale(0.55, 0.08);
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+  }
+  8% {
+    transform: translate(0, 0) scale(1, 1);
+    opacity: 1;
+  }
+  15% {
+    transform: translate(6%, -3%) scale(1.12, 1.02);
+    opacity: 0.8;
+  }
+  29% {
+    transform: translate(16%, -6%) scale(1.3, 1);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(16%, -6%) scale(1.3, 1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-embruns-gerbe {
+    animation: none;
+  }
+}
