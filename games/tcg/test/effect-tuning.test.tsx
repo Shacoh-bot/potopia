@@ -179,6 +179,13 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html).toContain("--fd:3.6s");
   });
 
+  it("facettes : l'illustration assombrie et deux semis de reflets qui glissent", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="facettes" card={CARD} />);
+    expect(html.split("tcg-vfx-facettes-art").length - 1).toBe(1);
+    expect(html.split('tcg-vfx-facettes-a"').length - 1).toBe(1);
+    expect(html.split('tcg-vfx-facettes-b"').length - 1).toBe(1);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

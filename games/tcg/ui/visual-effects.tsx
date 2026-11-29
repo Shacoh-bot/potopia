@@ -2160,6 +2160,21 @@ const CameraFlashes = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Boule à facettes : l'illustration assombrie et ~125 petits reflets blancs qui glissent d'un bloc, lentement, vers
+ * la droite, dont 30 qui scintillent ; nombre, taille et vitesse copiés d'une vraie vidéo (boule à facettes sous un
+ * plafond noir, YouTube, chaîne HQ Husky, regardée et mesurée seulement). Carte immobile.
+ */
+const DiscoBall = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-facettes">
+    <div className="tcg-vfx-facettes-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-facettes-a" />
+    <div className="tcg-vfx-facettes-b" />
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2226,6 +2241,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   filante: { render: ShootingStars },
   confettis: { render: ConfettiRain },
   flashs: { render: CameraFlashes },
+  facettes: { render: DiscoBall },
 };
 
 /**
