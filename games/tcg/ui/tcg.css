@@ -7377,3 +7377,85 @@ body:has(.tcg-opening, .tcg-still)::before {
     transform: translateX(8%);
   }
 }
+
+/* flaques : des gouttes de pluie qui font des ronds dans les flaques du bas de l'illustration, copiées d'une vraie
+   vidéo (« Capillary waves from rain drops - Kanagawa - 2026 June 20 », Wikimedia Commons, Nesnad, CC BY 4.0 :
+   regardée et mesurée seulement, rien repris : la pluie sur une flaque de trottoir, caméra fixe, vue en biais).
+   Relevé (une goutte suivie image par image, 1/10 s) : chaque goutte fait 2 à 4 ronds serrés qui s'élargissent
+   ensemble à ~13 % de la hauteur par seconde ; vus en biais, ce sont des ellipses aplaties (~0,5) ; les petits ronds
+   s'effacent vers 4 à 8 % de rayon, les grosses gouttes vont jusqu'à ~20 % en ~1,5 s ; un éclat clair au point
+   d'impact ; une dizaine d'impacts à la fois sur le cadre ; ronds clairs (ciel reflété) bordés de sombre. Ici : 16
+   points de chute dans le bas de l'image (de 68 à 96 % de la hauteur), chacun : un éclat, puis deux ronds (l'un
+   0,15 s après l'autre) qui s'élargissent à la même vitesse jusqu'à 4-14 % de la hauteur (un sur cinq : 15-20 %) en
+   s'effaçant, puis une pause, chaque point à son rythme. Différent d'Averse (traînées qui tombent) et de Pluie sur
+   vitre (gouttes sur le verre) : ici des ronds au sol, vus en biais. Illustration, carte immobile. */
+.tcg-vfx-flaques {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-flaques-g {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  width: var(--fd);
+  aspect-ratio: 2.1;
+  margin-left: calc(var(--fd) / -2);
+  margin-top: calc(var(--fd) / -4.2);
+}
+.tcg-vfx-flaques-g > i,
+.tcg-vfx-flaques-g > b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(225, 235, 245, 0.75);
+  box-shadow: 0 1.5px 0 rgba(10, 14, 22, 0.35);
+  opacity: 0;
+  animation: tcg-vfx-flaques-rond var(--fc) linear infinite;
+  animation-delay: var(--fz);
+}
+.tcg-vfx-flaques-g > b {
+  inset: 18%;
+  animation-delay: calc(var(--fz) + 0.15s);
+}
+.tcg-vfx-flaques-g > u {
+  position: absolute;
+  left: 46%;
+  top: 40%;
+  width: 8%;
+  height: 20%;
+  border-radius: 50%;
+  background: rgba(240, 246, 255, 0.9);
+  opacity: 0;
+  animation: tcg-vfx-flaques-eclat var(--fc) steps(1) infinite;
+  animation-delay: var(--fz);
+}
+@keyframes tcg-vfx-flaques-rond {
+  0% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+  3% {
+    opacity: 0.95;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes tcg-vfx-flaques-eclat {
+  0% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-flaques-g > i,
+  .tcg-vfx-flaques-g > b,
+  .tcg-vfx-flaques-g > u {
+    animation: none;
+  }
+}

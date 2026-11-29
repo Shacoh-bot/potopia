@@ -2503,6 +2503,140 @@ const Tumbleweed = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Ronds dans les flaques : des gouttes de pluie qui tombent sur le sol mouillé du bas de l'illustration et y font
+ * deux ronds qui s'élargissent en s'effaçant, vus en biais, chaque point de chute à son rythme ; vitesse
+ * d'élargissement, taille, aplatissement et éclat copiés d'une vraie vidéo (pluie sur une flaque, Wikimedia Commons,
+ * regardée et mesurée seulement). Carte immobile.
+ */
+const FLAQUES: CSSProperties[] = [
+  {
+    "--fx": "24.5%",
+    "--fy": "79.2%",
+    "--fd": "16%",
+    "--fc": "1s",
+    "--fz": "-0.71s",
+  } as CSSProperties,
+  {
+    "--fx": "62.6%",
+    "--fy": "80.2%",
+    "--fd": "42.5%",
+    "--fc": "2.42s",
+    "--fz": "-1.97s",
+  } as CSSProperties,
+  {
+    "--fx": "10.1%",
+    "--fy": "76.9%",
+    "--fd": "49.9%",
+    "--fc": "2.83s",
+    "--fz": "-0.17s",
+  } as CSSProperties,
+  {
+    "--fx": "63.5%",
+    "--fy": "80%",
+    "--fd": "28.7%",
+    "--fc": "1.63s",
+    "--fz": "-2.12s",
+  } as CSSProperties,
+  {
+    "--fx": "50.3%",
+    "--fy": "74.4%",
+    "--fd": "27.7%",
+    "--fc": "1.57s",
+    "--fz": "-2.99s",
+  } as CSSProperties,
+  {
+    "--fx": "41.7%",
+    "--fy": "69.7%",
+    "--fd": "28%",
+    "--fc": "1.58s",
+    "--fz": "-1.13s",
+  } as CSSProperties,
+  {
+    "--fx": "9.5%",
+    "--fy": "90.8%",
+    "--fd": "13.2%",
+    "--fc": "1s",
+    "--fz": "-1.48s",
+  } as CSSProperties,
+  {
+    "--fx": "71.8%",
+    "--fy": "73.5%",
+    "--fd": "31.8%",
+    "--fc": "1.82s",
+    "--fz": "-2.62s",
+  } as CSSProperties,
+  {
+    "--fx": "92.4%",
+    "--fy": "87.9%",
+    "--fd": "32.7%",
+    "--fc": "1.85s",
+    "--fz": "-1.96s",
+  } as CSSProperties,
+  {
+    "--fx": "65.4%",
+    "--fy": "94.1%",
+    "--fd": "30.5%",
+    "--fc": "1.73s",
+    "--fz": "-0.28s",
+  } as CSSProperties,
+  {
+    "--fx": "45.1%",
+    "--fy": "78.4%",
+    "--fd": "42.9%",
+    "--fc": "2.43s",
+    "--fz": "-1.51s",
+  } as CSSProperties,
+  {
+    "--fx": "70.2%",
+    "--fy": "69.4%",
+    "--fd": "23.4%",
+    "--fc": "1.33s",
+    "--fz": "-2.23s",
+  } as CSSProperties,
+  {
+    "--fx": "88.1%",
+    "--fy": "94.4%",
+    "--fd": "11.6%",
+    "--fc": "1s",
+    "--fz": "-1.3s",
+  } as CSSProperties,
+  {
+    "--fx": "11.4%",
+    "--fy": "93.6%",
+    "--fd": "32%",
+    "--fc": "1.82s",
+    "--fz": "-1.56s",
+  } as CSSProperties,
+  {
+    "--fx": "87.4%",
+    "--fy": "79.5%",
+    "--fd": "10.8%",
+    "--fc": "1s",
+    "--fz": "-0.99s",
+  } as CSSProperties,
+  {
+    "--fx": "67.5%",
+    "--fy": "73.3%",
+    "--fd": "21.8%",
+    "--fc": "1.23s",
+    "--fz": "-1.86s",
+  } as CSSProperties,
+];
+
+const PuddleRipples = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-flaques">
+    <PremiumArt card={card} />
+    {FLAQUES.map((style, i) => (
+      <span key={i} className="tcg-vfx-flaques-g" style={style}>
+        <i />
+        <b />
+        <u />
+      </span>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2574,6 +2708,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   etincelles: { render: SparkSpray },
   nuages: { render: NightClouds },
   virevoltant: { render: Tumbleweed },
+  flaques: { render: PuddleRipples },
 };
 
 /**

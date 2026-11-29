@@ -214,6 +214,12 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("tcg-vfx-virevoltant-x").length - 1).toBe(1);
   });
 
+  it("flaques : 16 points de chute, deux ronds et un éclat chacun", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="flaques" card={CARD} />);
+    expect(html.split("tcg-vfx-flaques-g").length - 1).toBe(16);
+    expect(html.split("<i></i><b></b><u></u>").length - 1).toBe(16);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
