@@ -4,6 +4,11 @@ import { deleteObject, headObject, presignPut } from "@app/storage";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  EFFECT_SOURCE_LIMITS,
+  EFFECT_TUNING_LIMITS,
+  effectForceMax,
+  PLACED_EFFECTS,
+  type EffectTunings,
   CARD_IMAGE_TYPES,
   CARD_SOUND_TYPE,
   CARD_LAYOUTS,
@@ -121,6 +126,27 @@ const frameSchemaFull = frameSchemaFrom(FRAME_ZOOM.fullMin);
 
 /** Point lumineux (`GlowPoint`). */
 const percent = z.coerce.number().min(0).max(100);
+
+/** Sources d'un effet placé (`EffectSource`), au plus `EFFECT_SOURCE_LIMITS.count`. */
+const effectSourcesSchema = z
+  .array(
+    z.object({
+      x: z.number().min(0).max(100),
+      y: z.number().min(0).max(100),
+      size: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.size.min)
+        .max(EFFECT_SOURCE_LIMITS.size.max)
+        .optional(),
+      angle: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.angle.min)
+        .max(EFFECT_SOURCE_LIMITS.angle.max)
+        .optional(),
+    }),
+    "Sources d'un effet : liste attendue.",
+  )
+  .max(EFFECT_SOURCE_LIMITS.count, `Sources d'un effet : ${EFFECT_SOURCE_LIMITS.count} au plus.`);
 const glowPointSchema = z
   .object({
     kind: z.enum(GLOW_KINDS, "Lumière : type inconnu.").optional(),
@@ -196,6 +222,47 @@ const cardFields = z.object({
     .array(glowPointSchema, "Lumières (full art) : liste attendue.")
     .max(GLOW_LIMITS.points, `Lumières (full art) : ${GLOW_LIMITS.points} au plus.`)
     .optional(),
+  // Réglages des effets visuels (curseurs force et vitesse), par clé d'effet. Absent : ceux
+  // enregistrés ne changent pas ; null ou objet vide : aucun (chaque effet garde son rendu).
+  effectTuning: z
+    .record(
+      z.string().max(60),
+      z.object({
+        force: z
+          .number()
+          .min(EFFECT_TUNING_LIMITS.force.min)
+          .max(EFFECT_TUNING_LIMITS.force.max)
+          .optional(),
+        vitesse: z
+          .number()
+          .min(EFFECT_TUNING_LIMITS.vitesse.min)
+          .max(EFFECT_TUNING_LIMITS.vitesse.max)
+          .optional(),
+        sources: effectSourcesSchema.optional(),
+        sourcesFull: effectSourcesSchema.optional(),
+        reverse: z.boolean().optional(),
+      }),
+      "Réglages des effets : objet attendu.",
+    )
+    // Force au-delà de 100 % : seulement pour les effets qui savent l'intensifier.
+    .superRefine((all, ctx) => {
+      for (const [key, t] of Object.entries(all ?? {})) {
+        // Sources : seulement pour les effets qu'on place sur l'illustration.
+        if ((t.sources?.length || t.sourcesFull?.length) && !PLACED_EFFECTS[key])
+          ctx.addIssue({
+            code: "custom",
+            path: [key, "sources"],
+            message: `Réglage de l'effet ${key} : cet effet ne se place pas sur l'illustration.`,
+          });
+        if (t.force !== undefined && t.force > effectForceMax(key))
+          ctx.addIssue({
+            code: "custom",
+            path: [key, "force"],
+            message: `Réglage de l'effet ${key} : force 100 % au plus (cet effet ne s'intensifie pas).`,
+          });
+      }
+    })
+    .nullish(),
   // Mise en page affichée. Absent : celle enregistrée ne change pas ; à la création, normale (full
   // art pour une variante).
   layout: z.enum(CARD_LAYOUTS, "Mise en page inconnue.").optional(),
@@ -225,6 +292,12 @@ function parseCard(input: CardInput) {
     // JSON null en base : Prisma attend DbNull.
     imageFrame: fields.imageFrame ?? Prisma.DbNull,
     // undefined : Prisma laisse la colonne telle quelle
+    effectTuning:
+      fields.effectTuning === undefined
+        ? undefined
+        : fields.effectTuning && Object.keys(fields.effectTuning).length
+          ? fields.effectTuning
+          : Prisma.DbNull,
     imageFrameFull:
       fields.imageFrameFull === undefined ? undefined : (fields.imageFrameFull ?? Prisma.DbNull),
   };
@@ -271,6 +344,7 @@ type CardRow = Omit<
   | "layout"
   | "glowPoints"
   | "glowPointsFull"
+  | "effectTuning"
   | "imageFrame"
   | "imageFrameFull"
   | "visualEffectKeys"
@@ -282,6 +356,7 @@ type CardRow = Omit<
   layout: string;
   glowPoints: unknown;
   glowPointsFull: unknown;
+  effectTuning: unknown;
   visualEffects: { effectKey: string; version: string }[];
   effectParams: unknown;
   imageFrame: unknown;
@@ -302,6 +377,7 @@ export function toCard(row: CardRow): Card {
     prepStage: row.prepStage as CardPrepStage,
     glowPoints: (row.glowPoints as GlowPoint[] | null) ?? [],
     glowPointsFull: (row.glowPointsFull as GlowPoint[] | null) ?? [],
+    effectTuning: (row.effectTuning as EffectTunings | null) ?? {},
     effectParams: (row.effectParams as EffectParams | null) ?? null,
     imageFrame: (row.imageFrame as ImageFrame | null) ?? null,
     imageFrameFull: (row.imageFrameFull as ImageFrame | null) ?? null,
@@ -596,6 +672,7 @@ export async function updateCard(
           ...resolveVersions(fields, current, current.layout),
           glowPoints: fields.glowPoints,
           glowPointsFull: fields.glowPointsFull,
+          effectTuning: fields.effectTuning,
           visualEffects,
         },
         include: withSet,
@@ -616,6 +693,7 @@ export async function updateCard(
         ...resolveVersions(fields, current, current.layout),
         glowPoints: fields.glowPoints,
         glowPointsFull: fields.glowPointsFull,
+        effectTuning: fields.effectTuning,
         visualEffects,
       },
       include: withSet,

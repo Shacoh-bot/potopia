@@ -12,6 +12,13 @@ import {
   useTransition,
 } from "react";
 import {
+  EFFECT_TUNING_LIMITS,
+  type EffectSource,
+  effectSourcesFor,
+  PLACED_EFFECTS,
+  effectForceMax,
+  type EffectTuning,
+  type EffectTunings,
   ALT_ART_CHANCE,
   CARD_LAYOUTS,
   CARD_LIMITS,
@@ -41,12 +48,13 @@ import { SNAP_CARDS } from "../src/snap-cards";
 import { CardFlip } from "./CardFlip";
 import { EffectPicker } from "./EffectPicker";
 import { GameCard, GameCardDefs } from "./GameCard";
+import { EffectSourcesControls, EffectSourcesOverlay } from "./EffectSourcesEditor";
 import { GlowPointsEditor } from "./GlowPointsEditor";
 import { ImageFramer } from "./ImageFramer";
 import { pastedImage, sendCardImages, sizeWarning, toCardImages } from "./toCardWebp";
 import { FINAL_ART } from "./v5";
 import { VISUAL_EFFECTS } from "./visual-effects";
-import { isRetiredEffect } from "./effect-places";
+import { canReverseEffect, isRetiredEffect } from "./effect-places";
 
 /** Onglets de la colonne à droite de la carte. */
 const SIDE_TABS = [
@@ -227,6 +235,12 @@ export function CardEditor({
     normal: card?.glowPoints ?? [],
     fullart: card ? glowPointsFor(card, "fullart") : [],
   }));
+  // Réglages des effets visuels (curseurs force et vitesse) par clé d'effet, communs aux deux
+  // versions ; un effet laissé au rendu par défaut n'a pas d'entrée.
+  const [tuning, setTuning] = useState<EffectTunings>(() => card?.effectTuning ?? {});
+  // Effet placé dont on place les sources sur l'aperçu (calque de placement), ou aucun.
+  const [placing, setPlacing] = useState<string | null>(null);
+  const previewArea = useRef<HTMLDivElement>(null);
   const [frames, setFrames] = useState<Record<Layout, ImageFrame>>(() => ({
     normal: frameFor(card ?? {}, "normal") ?? DEFAULT_FRAME,
     fullart: frameFor(card ?? {}, "fullart") ?? DEFAULT_FRAME,
@@ -298,10 +312,11 @@ export function CardEditor({
       imageFrameFull: frames.fullart,
       glowPoints: glow.normal,
       glowPointsFull: glow.fullart,
+      effectTuning: tuning,
       // pour la mention AA de l'aperçu (`isAltArt`, selon `ALT_ART_NEEDS_NORMAL`)
       hasNormal: versions.normal,
     }),
-    [fields, cost, power, shownText, card, sets, setId, setSizes, frames, glow, versions],
+    [fields, cost, power, shownText, card, sets, setId, setSizes, frames, glow, versions, tuning],
   );
 
   function set<K extends keyof Fields>(key: K, value: Fields[K]) {
@@ -338,6 +353,7 @@ export function CardEditor({
         imageFrameFull: images.fullart ? frames.fullart : null,
         glowPoints: glow.normal,
         glowPointsFull: glow.fullart,
+        effectTuning: tuning,
         hasNormal: versions.normal,
         hasFullArt: versions.fullart,
         // version montrée par défaut (planches) : la normale si elle existe
@@ -424,6 +440,121 @@ export function CardEditor({
     set(effectsField, [...otherEffects]);
     setGlow((g) => ({ ...g, [layout]: g[otherLayout].map((p) => ({ ...p })) }));
   }
+
+  /** Règle un curseur d'un effet ; revenu à sa valeur par défaut, le réglage est retiré. */
+  function tune(key: string, name: keyof typeof EFFECT_TUNING_LIMITS, value: number | null) {
+    setTuning((all) => {
+      const off = value === null || value === EFFECT_TUNING_LIMITS[name].default;
+      const next: EffectTuning = Object.fromEntries(
+        Object.entries({ ...all[key], [name]: value }).filter(([k]) => k !== name || !off),
+      );
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
+  /**
+   * Sources d'un effet placé sur la version montrée (`sources`, ou `sourcesFull` pour la full
+   * art) ; null : retour à celles par défaut (la full art reprend alors celles de la normale).
+   */
+  function setSources(key: string, list: EffectSource[] | null) {
+    const field = layout === "fullart" ? "sourcesFull" : "sources";
+    setTuning((all) => {
+      // le champ de cette version retiré, puis remis s'il y a une liste
+      const { [field]: _old, ...rest } = all[key] ?? {};
+      const next: EffectTuning = list ? { ...rest, [field]: list } : rest;
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
+  /** Coche « Reverse » d'un effet (carte normale) ; décochée, le réglage est retiré. */
+  function setReverse(key: string, on: boolean) {
+    setTuning((all) => {
+      const { reverse: _old, ...rest } = all[key] ?? {};
+      const next: EffectTuning = on ? { ...rest, reverse: true } : rest;
+      const others = Object.entries(all).filter(([k]) => k !== key);
+      return Object.fromEntries(
+        Object.keys(next).length ? [...others, [key, next] as const] : others,
+      );
+    });
+  }
+
+  /** Sources montrées d'un effet placé : réglées sur cette version, sinon celles par défaut. */
+  const shownSources = (key: string): readonly EffectSource[] =>
+    effectSourcesFor(tuning[key], layout === "fullart") ?? PLACED_EFFECTS[key]?.defaults ?? [];
+
+  /** Curseurs d'un effet coché : force et vitesse, aperçu en direct sur la carte. */
+  const tuningRow = (key: string) => {
+    const name = catalogEffects.find((v) => v.key === key)?.name ?? key;
+    const slider = (field: keyof typeof EFFECT_TUNING_LIMITS, label: string) => {
+      const lim = EFFECT_TUNING_LIMITS[field];
+      const value = tuning[key]?.[field] ?? lim.default;
+      return (
+        <label className="text-muted flex items-center gap-2 text-xs">
+          <span className="w-12 shrink-0">{label}</span>
+          <input
+            type="range"
+            min={lim.min}
+            max={field === "force" ? effectForceMax(key) : lim.max}
+            step={0.05}
+            value={value}
+            aria-label={`${label} : ${name}`}
+            className="w-28"
+            onChange={(e) => tune(key, field, Number(e.target.value))}
+          />
+          <span className="w-10 text-right tabular-nums">{Math.round(value * 100)} %</span>
+        </label>
+      );
+    };
+    return (
+      <div key={key} data-effect-tuning={key} className="flex flex-col gap-0.5">
+        <span className="text-text text-sm">{name}</span>
+        {slider("force", "Force")}
+        {slider("vitesse", "Vitesse")}
+        {layout !== "fullart" && canReverseEffect(key) && (
+          <label
+            className="text-muted flex items-center gap-2 text-xs"
+            title="Cochée : l'effet couvre toute la carte normale, ligne du type et texte compris. Décochée : l'illustration seule."
+          >
+            <input
+              type="checkbox"
+              checked={tuning[key]?.reverse === true}
+              aria-label={`Reverse : ${name}`}
+              onChange={(e) => setReverse(key, e.target.checked)}
+            />
+            Reverse (toute la carte, type et texte compris)
+          </label>
+        )}
+        {PLACED_EFFECTS[key] && (
+          <EffectSourcesControls
+            effectKey={key}
+            name={name}
+            sources={shownSources(key)}
+            custom={!!effectSourcesFor(tuning[key], layout === "fullart")}
+            placing={placing === key}
+            onPlacing={(on) => setPlacing(on ? key : null)}
+            onChange={(list) => setSources(key, list)}
+          />
+        )}
+        {tuning[key] && (
+          <button
+            type="button"
+            className="text-accent self-start text-xs underline"
+            onClick={() =>
+              setTuning((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)))
+            }
+          >
+            Rendu par défaut
+          </button>
+        )}
+      </div>
+    );
+  };
 
   /** Une case d'effet visuel (de la version montrée). */
   const effectRow = (v: VisualEffect) => {
@@ -732,15 +863,26 @@ export function CardEditor({
         >
           <div className="flex shrink-0 flex-col items-center gap-3">
             <GameCardDefs />
-            <CardFlip button>
-              <GameCard
-                card={preview}
-                imageUrl={image}
-                layout={layout}
-                setSize={setSize}
-                author={author}
-              />
-            </CardFlip>
+            {/* Aperçu ; un effet placé en cours de réglage y pose son calque de placement. */}
+            <div ref={previewArea} className="relative">
+              <CardFlip button>
+                <GameCard
+                  card={preview}
+                  imageUrl={image}
+                  layout={layout}
+                  setSize={setSize}
+                  author={author}
+                />
+              </CardFlip>
+              {placing && shownEffects.includes(placing) && PLACED_EFFECTS[placing] && (
+                <EffectSourcesOverlay
+                  area={previewArea}
+                  effectKey={placing}
+                  sources={shownSources(placing)}
+                  onChange={(list) => setSources(placing, list)}
+                />
+              )}
+            </div>
             {/* Les deux versions de la carte : chacune active ou non, avec son illustration et
                 son cadrage (réglés à droite pour la version choisie ici). */}
             <div
@@ -951,6 +1093,23 @@ export function CardEditor({
             style={{ gridTemplateRows: `repeat(${belowRows}, auto)` }}
           >
             {below.map(effectRow)}
+          </div>
+        )}
+        {shownEffects.length > 0 && (
+          <div
+            role="group"
+            aria-labelledby="tcg-effect-tuning"
+            className="flex flex-wrap gap-x-6 gap-y-2 lg:w-0 lg:min-w-full xl:col-span-2"
+          >
+            <p id="tcg-effect-tuning" className="text-text w-full text-sm font-medium">
+              Réglages des effets cochés
+            </p>
+            <p className="text-muted w-full text-xs">
+              Force : part de l&apos;effet sur la carte (100 % = rendu validé). Vitesse : celle de
+              ses animations (sans effet sur un effet fixe). Communs aux deux versions ; sans
+              réglage, l&apos;effet garde son rendu par défaut.
+            </p>
+            {shownEffects.filter((k) => VISUAL_EFFECTS[k]).map(tuningRow)}
           </div>
         )}
       </div>

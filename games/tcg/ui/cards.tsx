@@ -1,4 +1,4 @@
-import type { GlowPoint, ImageFrame } from "../src/card-rules";
+import type { EffectTunings, GlowPoint, ImageFrame } from "../src/card-rules";
 import { Children, type CSSProperties, Fragment, isValidElement, type ReactNode } from "react";
 import { Zoomable } from "./Zoomable";
 import { SharpImage } from "./SharpImage";
@@ -32,6 +32,8 @@ export type CardData = {
   imageFrame?: ImageFrame | null;
   /** Points lumineux sur l'illustration (cartes du jeu). */
   glowPoints?: GlowPoint[];
+  /** Réglages des effets visuels par clé (cartes du jeu) ; absent : rendu par défaut. */
+  effectTuning?: EffectTunings;
   /** Version Alt Art (full art) d'une carte du jeu : mention « AA » en pied de carte. */
   altArt?: boolean;
 };

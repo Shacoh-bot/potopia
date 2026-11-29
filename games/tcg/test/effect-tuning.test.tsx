@@ -1,0 +1,171 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { CardData } from "../ui/cards";
+import { effectForceMax } from "../src/card-rules";
+import { VisualEffectLayer } from "../ui/visual-effects";
+
+const CARD: CardData = {
+  title: "Essai",
+  tag: "Essai",
+  effect: "",
+  flavor: null,
+  imageUrl: null,
+  rarity: "common",
+  cost: 1,
+  power: 1,
+};
+
+/** Balise d'ouverture de la couche d'effet (`.tcg-vfx`). */
+const layer = (html: string) => /<div[^>]*class="tcg-vfx"[^>]*>/.exec(html)?.[0] ?? "";
+
+describe("réglages des effets visuels (curseurs de la fiche admin)", () => {
+  it("sans réglage, la couche d'effet est rendue exactement comme avant (aucun style ajouté)", () => {
+    const sans = renderToStaticMarkup(<VisualEffectLayer effectKey="boum" card={CARD} />);
+    const vide = renderToStaticMarkup(
+      <VisualEffectLayer effectKey="boum" card={CARD} tuning={{}} />,
+    );
+    expect(layer(sans)).not.toContain("style=");
+    expect(vide).toBe(sans);
+    // la vitesse seule passe par les animations (navigateur), pas par le rendu
+    expect(
+      renderToStaticMarkup(
+        <VisualEffectLayer effectKey="boum" card={CARD} tuning={{ vitesse: 2 }} />,
+      ),
+    ).toBe(sans);
+  });
+
+  it("la force règle l'opacité de la couche d'effet, posée sur la carte sans lui", () => {
+    const html = renderToStaticMarkup(
+      <VisualEffectLayer effectKey="feuxartifice" card={CARD} tuning={{ force: 0.4 }} />,
+    );
+    expect(layer(html)).toContain('style="opacity:0.4"');
+  });
+
+  it("au-delà de 100 %, une copie de l'effet sans l'illustration repasse ses calques", () => {
+    const art = { ...CARD, imageUrl: "/essai.webp" };
+    const html = renderToStaticMarkup(
+      <VisualEffectLayer effectKey="feuxartifice" card={art} tuning={{ force: 1.5 }} />,
+    );
+    const layers = html.match(/<div[^>]*class="tcg-vfx"[^>]*>/g) ?? [];
+    expect(layers).toHaveLength(2);
+    // l'effet lui-même reste à son rendu validé ; la copie est posée dessus à force - 1
+    expect(layers[0]).not.toContain("style=");
+    expect(layers[1]).toContain("data-boost");
+    expect(layers[1]).toContain('style="opacity:0.5"');
+    // l'illustration n'est redessinée qu'une fois (pas dans la copie)
+    expect(html.split("/essai.webp").length - 1).toBe(
+      renderToStaticMarkup(<VisualEffectLayer effectKey="feuxartifice" card={art} />).split(
+        "/essai.webp",
+      ).length - 1,
+    );
+  });
+
+  it("un effet plafonné à 100 % (fusion de couleurs) ne s'intensifie pas", () => {
+    const sans = renderToStaticMarkup(<VisualEffectLayer effectKey="holo" card={CARD} />);
+    expect(effectForceMax("holo")).toBe(1);
+    expect(effectForceMax("feuxartifice")).toBe(2);
+    expect(
+      renderToStaticMarkup(
+        <VisualEffectLayer effectKey="holo" card={CARD} tuning={{ force: 1.8 }} />,
+      ),
+    ).toBe(sans);
+  });
+});
+
+describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)", () => {
+  const count = (html: string, cls: string) => html.split(`class="${cls}"`).length - 1;
+
+  it("sans sources réglées : le rendu par défaut (vapeur : ses deux colonnes d'origine)", () => {
+    const sans = renderToStaticMarkup(<VisualEffectLayer effectKey="vapeur" card={CARD} />);
+    expect(count(sans, "tcg-vfx-vapeur-g")).toBe(1);
+    expect(count(sans, "tcg-vfx-vapeur-d")).toBe(1);
+    expect(sans).not.toContain("tcg-vfx-vapeur-source");
+    expect(
+      renderToStaticMarkup(
+        <VisualEffectLayer effectKey="vapeur" card={CARD} tuning={{ sources: [] }} />,
+      ),
+    ).toBe(sans);
+    // pet et rayon : une source par défaut
+    const pet = renderToStaticMarkup(<VisualEffectLayer effectKey="nuagepet" card={CARD} />);
+    expect(count(pet, "tcg-vfx-nuagepet-gaz")).toBe(1);
+    expect(pet).toContain("--sa:-168deg");
+  });
+
+  it("une source par réglage, à son origine, sa taille et sa direction", () => {
+    const html = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="poussiere"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 10, y: 20, angle: 45, size: 2 },
+            { x: 90, y: 5 },
+          ],
+        }}
+      />,
+    );
+    expect(count(html, "tcg-vfx-poussiere-faisceau")).toBe(2);
+    expect(html).toContain("--sx:10%;--sy:20%;--ss:2;--sa:45deg");
+    const vapeur = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="vapeur"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 30, y: 60 },
+            { x: 50, y: 60 },
+            { x: 70, y: 60 },
+          ],
+        }}
+      />,
+    );
+    expect(count(vapeur, "tcg-vfx-vapeur-source")).toBe(3);
+    expect(vapeur).not.toContain("tcg-vfx-vapeur-g");
+  });
+
+  it("fumées blanche et verte : sans réglage, rendu d'origine inchangé ; placées, un panache par source", () => {
+    for (const key of ["fumeeblanche", "fumeeverte"]) {
+      const sans = renderToStaticMarkup(<VisualEffectLayer effectKey={key} card={CARD} />);
+      // rendu d'origine : le fond de fumée et les 9 bouffées sur toute la largeur, aucune source
+      expect(count(sans, "tcg-vfx-smoke-base")).toBe(1);
+      expect(count(sans, "tcg-vfx-puff")).toBe(9);
+      expect(sans).not.toContain("tcg-vfx-smoke-src");
+      expect(sans).not.toContain("var(--ss)");
+      expect(
+        renderToStaticMarkup(
+          <VisualEffectLayer effectKey={key} card={CARD} tuning={{ sources: [] }} />,
+        ),
+      ).toBe(sans);
+      const placee = renderToStaticMarkup(
+        <VisualEffectLayer
+          effectKey={key}
+          card={CARD}
+          tuning={{
+            sources: [
+              { x: 20, y: 70, size: 0.5 },
+              { x: 80, y: 40 },
+            ],
+          }}
+        />,
+      );
+      expect(count(placee, "tcg-vfx-smoke-src")).toBe(2);
+      expect(count(placee, "tcg-vfx-smoke-base")).toBe(2);
+      expect(count(placee, "tcg-vfx-plume-puff")).toBe(12);
+      expect(count(placee, "tcg-vfx-puff")).toBe(0);
+      expect(placee).toContain("--sx:20%;--sy:70%;--ss:0.5");
+      expect(placee).toContain("--sx:80%;--sy:40%;--ss:1");
+    }
+  });
+
+  it("la full art reprend les sources de la normale, sauf les siennes", () => {
+    const normal = [{ x: 10, y: 10, angle: 0 }];
+    const full = [{ x: 70, y: 80, angle: 90 }];
+    const render = (tuning: object, fullArt: boolean) =>
+      renderToStaticMarkup(
+        <VisualEffectLayer effectKey="nuagepet" card={CARD} full={fullArt} tuning={tuning} />,
+      );
+    expect(render({ sources: normal }, true)).toContain("--sx:10%");
+    expect(render({ sources: normal, sourcesFull: full }, true)).toContain("--sx:70%");
+    expect(render({ sources: normal, sourcesFull: full }, false)).toContain("--sx:10%");
+  });
+});

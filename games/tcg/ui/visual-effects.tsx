@@ -1,11 +1,43 @@
 "use client";
 
-import { type ComponentType, type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import {
+  type ComponentType,
+  createContext,
+  type CSSProperties,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { energyLayerUrl } from "./energy-layer";
 import { watchFrozenSvg } from "./offscreen-pause";
 import type { CardData } from "./cards";
-import { faction, PremiumArt } from "./premium";
-import { ExtraArt, type ExtraStyle } from "./snap-styles";
+import {
+  type EffectSource,
+  type EffectTuning,
+  effectForceMax,
+  effectSourcesFor,
+  PLACED_EFFECTS,
+} from "../src/card-rules";
+import { faction, PremiumArt as BaseArt } from "./premium";
+import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
+
+/**
+ * Copie d'intensification (force réglée au-delà de 100 %, voir `EFFECT_FORCE_CAPPED`) : l'effet
+ * y est rendu SANS l'illustration redessinée, pour ne repasser que ses calques.
+ */
+const BoostCopy = createContext(false);
+
+/** Illustration redessinée par un effet ; absente de la copie d'intensification. */
+function PremiumArt(props: Parameters<typeof BaseArt>[0]) {
+  return useContext(BoostCopy) ? null : <BaseArt {...props} />;
+}
+
+/** Illustration au style complet ; absente de la copie d'intensification. */
+function ExtraArt(props: Parameters<typeof BaseExtraArt>[0]) {
+  return useContext(BoostCopy) ? null : <BaseExtraArt {...props} />;
+}
 
 /*
  * Effets visuels des cartes : le rendu (CSS de tcg.css, section « Effets visuels », et JS ici) de
@@ -49,7 +81,28 @@ type EffectProps = {
    * énergie) ne changent que 2 fois par seconde (`calcMode="discrete"`) au lieu de chaque image.
    */
   paced?: boolean;
+  /** Effets placés (`PLACED_EFFECTS`) : sources réglées sur la carte ; absentes : par défaut. */
+  sources?: EffectSource[] | null;
 };
+
+/**
+ * Variables CSS d'une source d'effet placé : origine (`--sx`, `--sy`, en % de la fenêtre),
+ * taille (`--ss`), direction (`--sa`) et décalage de ses animations (`--sd`, en s : les sources
+ * d'une même carte ne sont pas en phase).
+ */
+function sourceStyle(s: EffectSource, delay: number): CSSProperties {
+  return {
+    "--sx": `${s.x}%`,
+    "--sy": `${s.y}%`,
+    "--ss": s.size ?? 1,
+    "--sa": `${s.angle ?? 0}deg`,
+    "--sd": `${delay}s`,
+  } as CSSProperties;
+}
+
+/** Sources par défaut d'un effet placé (le rendu sans réglage). */
+const defaultSources = (key: string): readonly EffectSource[] =>
+  PLACED_EFFECTS[key]?.defaults ?? [];
 
 /** Boucle `values` d'une animation SVG (étapes séparées par « ; ») tirée en `n` paliers égaux. */
 export function pacedValues(values: string, n: number): string {
@@ -760,30 +813,73 @@ const PUFFS = (() => {
 })();
 
 /**
+ * Panache d'une fumée placée : 6 bouffées (graine fixe), un peu plus petites et montant moins haut
+ * que celles du fond ; `x`, `size`, `dx` en px, multipliés par la taille de la source (`--ss`).
+ */
+const PLUME = (() => {
+  const rnd = seeded(41);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  return Array.from({ length: 6 }, (_, i) => ({
+    x: r1((rnd() - 0.5) * 30),
+    size: r1(60 + rnd() * 40),
+    dx: r1((rnd() - 0.5) * 60),
+    duration: r1(5 + rnd() * 2),
+    delay: r1(-(i / 6) * 6 - rnd() * 0.5),
+  }));
+})();
+
+/**
  * Fumée d'une couleur (« r g b ») : un fond de fumée au pied de la carte, et des bouffées floues
- * qui montent, grossissent, dérivent sur le côté et s'estompent. Figée ou mouvement réduit : les
- * bouffées restent posées à mi-hauteur.
+ * qui montent, grossissent, dérivent sur le côté et s'estompent. Placée (fiche admin, sources
+ * réglées) : un petit panache par source, sa base à l'origine, à sa taille ; sans réglage, le rendu
+ * d'origine à l'identique. Figée ou mouvement réduit : les bouffées restent posées à mi-hauteur.
  */
 const smoke = (rgb: string) => {
-  const Smoke = () => (
+  const Smoke = ({ sources }: EffectProps) => (
     <div className="tcg-vfx-smoke" style={{ "--smoke": rgb } as CSSProperties}>
-      <div className="tcg-vfx-smoke-base" />
-      {PUFFS.map((p, i) => (
-        <div
-          key={i}
-          className="tcg-vfx-puff"
-          style={
-            {
-              left: `${p.left}%`,
-              "--s": `${p.size}px`,
-              "--dx": `${p.dx}px`,
-              "--dx-mid": `${p.dx / 2}px`,
-              animationDuration: `${p.duration}s`,
-              animationDelay: `${p.delay}s`,
-            } as CSSProperties
-          }
-        />
-      ))}
+      {sources ? (
+        sources.map((src, i) => (
+          <div key={i} className="tcg-vfx-smoke-src" style={sourceStyle(src, -i * 1.9)}>
+            <div className="tcg-vfx-smoke-base" />
+            {PLUME.map((p, j) => (
+              <div
+                key={j}
+                className="tcg-vfx-plume-puff"
+                style={
+                  {
+                    left: `calc(${p.x}px * var(--ss))`,
+                    "--s": `calc(${p.size}px * var(--ss))`,
+                    "--dx": `calc(${p.dx}px * var(--ss))`,
+                    "--dx-mid": `calc(${p.dx / 2}px * var(--ss))`,
+                    animationDuration: `${p.duration}s`,
+                    animationDelay: `calc(${p.delay}s + var(--sd))`,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+        ))
+      ) : (
+        <>
+          <div className="tcg-vfx-smoke-base" />
+          {PUFFS.map((p, i) => (
+            <div
+              key={i}
+              className="tcg-vfx-puff"
+              style={
+                {
+                  left: `${p.left}%`,
+                  "--s": `${p.size}px`,
+                  "--dx": `${p.dx}px`,
+                  "--dx-mid": `${p.dx / 2}px`,
+                  animationDuration: `${p.duration}s`,
+                  animationDelay: `${p.delay}s`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </>
+      )}
     </div>
   );
   return Smoke;
@@ -1118,6 +1214,466 @@ const Wind = ({ full }: EffectProps) => (
   </div>
 );
 
+/**
+ * Film noir : l'illustration filmée comme un polar des années 1940, copiée d'une vraie bande-annonce
+ * (Criss Cross, 1949, domaine public, archive.org `CrissCrossTrailer`). Ce qu'on y voit et que
+ * reprend l'effet : noir et blanc très contrasté (noirs bouchés, blancs francs), lumière dure venue
+ * d'un côté, l'ombre d'un treillis en losanges jetée sur le décor, grain fin de pellicule 35 mm à
+ * 24 i/s. Tout est fixe sauf le grain (transform par paliers) ; la carte ne bouge pas.
+ */
+const FilmNoir = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-noir">
+    <div className="tcg-vfx-noir-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-noir-treillis" />
+    <div className="tcg-vfx-noir-grain" />
+  </div>
+);
+
+/**
+ * Orage : nuit d'orage copiée d'une vraie vidéo (« Lightning Storm in Rolla », Wikimedia Commons,
+ * regardée et mesurée seulement). Éclairs cachés dans les nuages : le ciel vire d'un coup au
+ * bleu-violet, plus fort en haut ; l'opacité du dégradé suit image par image la luminosité mesurée
+ * de 3 éclairs. Illustration assombrie une fois (filtre fixe). La carte ne bouge pas.
+ */
+const Storm = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-orage">
+    <div className="tcg-vfx-orage-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-orage-eclair" />
+  </div>
+);
+
+/**
+ * Faisceaux de lumière : faisceaux doux qui tombent en biais d'un coin haut, copiés d'une vraie vidéo
+ * (« Crepuscular Rays through Fig Tree and House », Wikimedia Commons, regardée et mesurée
+ * seulement) ; éclat qui respire de ~7 % (opacité), léger glissement (transform). Carte immobile.
+ */
+const LightRays = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-faisceaux">
+    <div className="tcg-vfx-faisceaux-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-faisceaux-lumiere" />
+  </div>
+);
+
+/**
+ * Lueur de feu : l'illustration éclairée par un feu tout proche, copiée d'une vraie vidéo (« Campfire
+ * at night », Wikimedia Commons, regardée et mesurée seulement). Lueur orangée venue du bas dont
+ * l'opacité suit, à 15 i/s, la luminosité relevée sur les pierres éclairées. Carte immobile.
+ */
+const Firelight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-feu">
+    <div className="tcg-vfx-feu-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-feu-lueur" />
+  </div>
+);
+
+/**
+ * VHS : l'illustration vue comme un enregistrement de caméscope VHS, copiée d'une vraie capture VHS-C
+ * (archive.org `bautizo-2001.-vhs-c`, regardée seulement). Image molle, couleurs qui bavent vers la
+ * droite (copie floue décalée en transparence, fixe), bande déchirée en bas (planche
+ * pré-calculée scripts hors dépôt, 30 vues à 30 i/s), bande verdâtre fugace en haut, date du
+ * caméscope. La carte ne bouge pas.
+ */
+const Vhs = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vhs">
+    <div className="tcg-vfx-vhs-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bave">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bruit" />
+    <div className="tcg-vfx-vhs-haut" />
+    <div className="tcg-vfx-vhs-bas" />
+    <div className="tcg-vfx-vhs-date" />
+  </div>
+);
+
+/**
+ * VHS usée : la VHS (même base) sur une cassette abîmée, copiée de vraies cassettes usées lues sur un
+ * téléviseur (archive.org, regardées seulement) : tirets de perte blancs-violets qui changent à chaque
+ * image (planche, 30 i/s) et barre de défilement au bord déchiré qui descend l'image en ~1 s (transform
+ * par paliers, 3 textures alternées en opacité). Pas de date (cassette du commerce). Carte immobile.
+ */
+const VhsWorn = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-vhs">
+    <div className="tcg-vfx-vhs-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bave">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-vhs-bruit" />
+    <div className="tcg-vfx-vhsu-env">
+      <div className="tcg-vfx-vhsu-points" />
+    </div>
+    <div className="tcg-vfx-vhsu-barre">
+      <i />
+      <i />
+      <i />
+    </div>
+    <div className="tcg-vfx-vhs-bas" />
+  </div>
+);
+
+/**
+ * Lumières de boum : lumières de soirée en faisceaux, copiées d'une vraie vidéo (« Moving Heads and
+ * Haze », YouTube, regardée et mesurée seulement). Quatre lyres au plafond balaient la salle sombre de
+ * faisceaux larges visibles dans la fumée, leurs couleurs changent d'un coup ; une boule à facettes
+ * sème des points blancs qui tournent ; éclat blanc quand un faisceau passe face à nous. Carte immobile.
+ */
+const PartyLights = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-boum">
+    <div className="tcg-vfx-boum-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-boum-points" />
+    {[1, 2, 3, 4].map((n) => (
+      <div key={n} className={`tcg-vfx-boum-tete tcg-vfx-boum-t${n}`}>
+        <i />
+        <i />
+        <b />
+      </div>
+    ))}
+    <div className="tcg-vfx-boum-boule" />
+    <div className="tcg-vfx-boum-eclat" />
+  </div>
+);
+
+/**
+ * Gyrophare : l'illustration éclairée de nuit par la rampe à LED d'une voiture de police toute proche,
+ * copiée d'une vraie vidéo (« Jones Bouldevard and Coppper Crest Dr. Car Accident », Wikimedia Commons,
+ * regardée et mesurée seulement). Lueur rouge d'un côté, bleue de l'autre, dont l'opacité suit image
+ * par image le rouge et le bleu relevés (double éclat rouge puis éclat bleu, cycles de 0,4 s). Carte
+ * immobile.
+ */
+const PoliceLights = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-gyro">
+    <div className="tcg-vfx-gyro-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-gyro-rouge" />
+    <div className="tcg-vfx-gyro-bleu" />
+  </div>
+);
+
+/**
+ * Feux d'artifice : un vrai feu d'artifice tiré au-dessus de la scène, copié de vraies vidéos
+ * (Nagaoka et un ralenti, YouTube ; lumière sur la scène d'après une vidéo de Wikimedia Commons ;
+ * regardées et mesurées seulement). Quatre gerbes (rose, dorée, rouge, argent) : la fusée monte,
+ * éclair, la gerbe s'ouvre en traînées aux pointes blanches, tient, puis ses étoiles changent de
+ * couleur et retombent en s'éteignant ; chaque gerbe éclaire la scène de sa couleur. Carte immobile.
+ */
+const FireworksLight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-feux">
+    <div className="tcg-vfx-feux-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-feux-g1" />
+    <div className="tcg-vfx-feux-g2" />
+    <div className="tcg-vfx-feux-g3" />
+    <div className="tcg-vfx-feux-g4" />
+    <div className="tcg-vfx-feux-crep" />
+    {[1, 2, 3, 4].map((n) => (
+      <div key={n} className={`tcg-vfx-feux-pose tcg-vfx-feux-p${n}`}>
+        <div className="tcg-vfx-feux-fusee" />
+        <div className="tcg-vfx-feux-coeur" />
+        <div className="tcg-vfx-feux-gerbe" />
+        <div className="tcg-vfx-feux-etoiles" />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Bulles de savon : des bulles qui montent devant l'illustration, copiées de deux vraies vidéos
+ * (« Blowing bubbles » et « Bubbles, Saxon Garden Warsaw », Wikimedia Commons, regardées et mesurées
+ * seulement). Intérieur transparent voilé de blanc en bas, bord fin irisé qui tourne, reflet blanc en haut ;
+ * 8 bulles de tailles diverses montent en dérivant, 2 éclatent en chemin. Carte immobile.
+ */
+const SoapBubbles = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-bulles">
+    <div className="tcg-vfx-bulles-art">
+      <PremiumArt card={card} />
+    </div>
+    {Array.from({ length: 8 }, (_, i) => (
+      <div key={i} className={`tcg-vfx-bulles-voie tcg-vfx-bulles-v${i + 1}`}>
+        <i>
+          <b />
+        </i>
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Phare : le faisceau tournant d'un phare dans l'air de la nuit, copié d'une vraie vidéo (« Portland
+ * Bill Lighthouse and foghorn at night », YouTube, chaîne Oliver Mills, regardée et mesurée
+ * seulement). Deux faisceaux opposés partent du feu, raccourcissent en tournant (perspective),
+ * s'éclaircissent en venant vers la caméra, puis éclat en étoile au feu. Un tour en 8 s. Placé sur
+ * le feu de la full art de Don Papa ; un voile de nuit fixe éteint en partie les faisceaux peints.
+ * Carte immobile.
+ */
+const LighthouseBeam = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-phare">
+    <div className="tcg-vfx-phare-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-phare-voile" />
+    <div className="tcg-vfx-phare-axe-g">
+      <div className="tcg-vfx-phare-g" />
+    </div>
+    <div className="tcg-vfx-phare-axe-d">
+      <div className="tcg-vfx-phare-d" />
+    </div>
+    <div className="tcg-vfx-phare-eclat" />
+  </div>
+);
+
+/**
+ * Étoiles qui scintillent : copiées d'une vraie vidéo (« Sirius twinkling in colors », YouTube,
+ * chaîne Theo Wellington, regardée et mesurée seulement). Dix étoiles dans les coins du haut dont
+ * l'éclat et la couleur (bleu, vert, blanc, rouge) changent à chaque image comme mesuré ; planche
+ * de 50 vues à 25 i/s. Carte immobile.
+ */
+const TwinklingStars = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-etoiles">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-etoiles-g" />
+    <div className="tcg-vfx-etoiles-d" />
+  </div>
+);
+
+/**
+ * Néon en panne : copié d'une vraie vidéo (« Vintage Style Flickering Neon », YouTube, chaîne Top
+ * Line Sign Co., regardée et mesurée seulement). La lumière de la scène suit, image par image, la
+ * lueur relevée autour d'un tube qui grésille, s'éteint puis repart ; boucle de 8 s. Carte immobile.
+ */
+const NeonFailure = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-neonpanne">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-neonpanne-lueur" />
+    <div className="tcg-vfx-neonpanne-voile" />
+  </div>
+);
+
+/**
+ * Nuage de pet : un jet de gaz vert qui sort d'un point, s'enroule en tourbillons, s'étire, se
+ * déchire en filets et se dissipe, au rythme d'une vraie bouffée expirée filmée (YouTube, chaîne
+ * Stock City, regardée image par image et mesurée seulement) ; planche de 73 vues tirée d'une
+ * simulation de gaz. Une bouffée toutes les 8 s par source ; chaque source a son origine, sa
+ * direction et sa taille (fiche admin). Carte immobile.
+ */
+const FartCloud = ({ card, sources }: EffectProps) => (
+  <div className="tcg-vfx-nuagepet">
+    <PremiumArt card={card} />
+    {(sources ?? defaultSources("nuagepet")).map((src, i) => (
+      <div key={i} className="tcg-vfx-nuagepet-gaz" style={sourceStyle(src, -i * 2.7)} />
+    ))}
+  </div>
+);
+
+/**
+ * Poussière dans un rayon de soleil : copiée d'une vraie vidéo (« House Dust in morning sun ray »,
+ * YouTube, chaîne Lasiejach, regardée et mesurée seulement). Des grains semés dans un rayon (du haut
+ * droit vers le bas gauche, ou placé sur la carte) dérivent et scintillent comme relevé ; planche de
+ * 48 vues qui boucle sans saut (scintillement périodique sur les 2 s). Carte immobile.
+ */
+const SunbeamDust = ({ card, sources }: EffectProps) => (
+  <div className="tcg-vfx-poussiere">
+    <PremiumArt card={card} />
+    {(sources ?? defaultSources("poussiere")).map((src, i) => (
+      <div key={i} className="tcg-vfx-poussiere-faisceau" style={sourceStyle(src, -i * 0.7)}>
+        <div className="tcg-vfx-poussiere-rayon" />
+        <div className="tcg-vfx-poussiere-grains" />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Vapeur de cuisine : copiée d'une vraie vidéo (« Steam Rises From the Cup », YouTube, chaîne Only
+ * Videohive Video, regardée et mesurée seulement). Deux colonnes de filaments montent à ~9 % de la
+ * hauteur par seconde, pâles au départ, nettes au milieu, effacées en haut, avec un lent balancement.
+ * Placée (fiche admin) : une colonne par source, à son origine et à sa taille. Carte immobile.
+ */
+const KitchenSteam = ({ card, sources }: EffectProps) => (
+  <div className="tcg-vfx-vapeur">
+    <PremiumArt card={card} />
+    {sources ? (
+      // Sources placées (fiche admin) : une colonne par source, sa base à l'origine.
+      sources.map((src, i) => (
+        <div key={i} className="tcg-vfx-vapeur-source" style={sourceStyle(src, -i * 3.1)}>
+          <div className="tcg-vfx-vapeur-fil" />
+          <div className="tcg-vfx-vapeur-fil2" />
+        </div>
+      ))
+    ) : (
+      <>
+        <div className="tcg-vfx-vapeur-g">
+          <div className="tcg-vfx-vapeur-fil" />
+          <div className="tcg-vfx-vapeur-fil2" />
+        </div>
+        <div className="tcg-vfx-vapeur-d">
+          <div className="tcg-vfx-vapeur-fil" />
+          <div className="tcg-vfx-vapeur-fil2" />
+        </div>
+      </>
+    )}
+  </div>
+);
+
+/**
+ * Brume au sol : copiée d'une vraie vidéo (machine à brume basse, YouTube, chaîne RetroFighter69,
+ * regardée et mesurée seulement). Une nappe blanche colle au bas de l'illustration et roule sur
+ * place (deux couches en sens contraires, pas de dérive nette), bord haut doux qui respire. Carte
+ * immobile.
+ */
+const GroundFog = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-brumesol">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-brumesol-zone">
+      <div className="tcg-vfx-brumesol-b" />
+      <div className="tcg-vfx-brumesol-a" />
+    </div>
+  </div>
+);
+
+/** Particules de Lumière sous l'eau : tirées une fois pour toutes. */
+const UNDERWATER_MOTES = (() => {
+  const rnd = seeded(77);
+  return Array.from({ length: 16 }, () => ({
+    left: 4 + rnd() * 92,
+    top: 12 + rnd() * 80,
+    duration: 9 + rnd() * 7,
+    delay: -rnd() * 16,
+    scale: 0.6 + rnd() * 0.8,
+  }));
+})();
+
+/**
+ * Lumière sous l'eau : copiée d'une vraie vidéo (rais de soleil sous l'eau, YouTube, chaîne Dustin
+ * Herlich, regardée et mesurée seulement). Une gerbe de rais fins tombe d'un point au-dessus du
+ * centre, pivote doucement et s'allume par endroits ; la surface brille en haut ; l'eau est plus
+ * claire en haut, plus foncée en bas ; des particules flottent. Carte immobile.
+ */
+const UnderwaterLight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-sousleau">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-sousleau-eau" />
+    <div className="tcg-vfx-sousleau-rais" />
+    <div className="tcg-vfx-sousleau-rais tcg-vfx-sousleau-rais-2" />
+    <div className="tcg-vfx-sousleau-surface" />
+    <div className="tcg-vfx-sousleau-surface tcg-vfx-sousleau-surface-2" />
+    {UNDERWATER_MOTES.map((m, i) => (
+      <div
+        key={i}
+        className="tcg-vfx-sousleau-grain"
+        style={{
+          left: `${m.left}%`,
+          top: `${m.top}%`,
+          scale: `${m.scale}`,
+          animationDuration: `${m.duration}s`,
+          animationDelay: `${m.delay}s`,
+        }}
+      />
+    ))}
+  </div>
+);
+
+/** Gerbes des Embruns : point d'impact, taille, sens et décalage dans le cycle de 10 s. */
+const SPRAY_BURSTS = [
+  { left: 14, width: 34, delay: 0, flip: false },
+  { left: 52, width: 24, delay: -6.7, flip: true },
+  { left: 72, width: 28, delay: -3.3, flip: false },
+];
+
+/**
+ * Embruns : copiés d'une vraie vidéo (vagues qui se brisent sur des rochers, YouTube, chaîne Slow
+ * Ocean Flow, regardée et mesurée seulement). Au bas de l'illustration, une gerbe d'écume jaillit
+ * toutes les ~3 s d'un des trois points d'impact, s'évase, reste suspendue, dérive et s'efface.
+ * Carte immobile.
+ */
+const SeaSpray = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-embruns">
+    <PremiumArt card={card} />
+    {SPRAY_BURSTS.map((b, i) => (
+      <div
+        key={i}
+        style={{ position: "absolute", inset: 0, transform: b.flip ? "scaleX(-1)" : undefined }}
+      >
+        <div
+          className="tcg-vfx-embruns-gerbe"
+          style={{
+            left: `${b.flip ? 100 - b.left - b.width : b.left}%`,
+            width: `${b.width}%`,
+            animationDelay: `${b.delay}s`,
+          }}
+        />
+      </div>
+    ))}
+  </div>
+);
+
+/**
+ * Pluie sur vitre : l'illustration vue derrière une vitre mouillée, copiée d'une vraie vidéo de
+ * gouttes sur une fenêtre (Las Palmas, CC0 ; scripts/pluie-vitre-sprite.mjs). Perles rondes fixes ;
+ * par-dessus, à 15 i/s, les coulées qui descendent en zigzag et leur traînée qui s'efface (planche
+ * pré-calculée). L'illustration est un peu assombrie (filtre fixe). La carte ne bouge pas.
+ */
+const RainOnGlass = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-pluie">
+    <div className="tcg-vfx-pluie-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-pluie-coulees" />
+  </div>
+);
+
+/**
+ * Caméra de surveillance : l'illustration vue sur l'écran d'une caméra de surveillance, copiée d'une
+ * vraie vidéo (supérette de Sydney, domaine public ; scripts/surveillance-sprite.mjs). Couleurs un
+ * peu lavées (filtre fixe) ; horodatage en haut à gauche qui avance d'une seconde par seconde
+ * (planche de 60 vues, paliers) ; nom de la caméra fixe en bas à droite. La carte ne bouge pas.
+ */
+const Surveillance = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-cctv">
+    <div className="tcg-vfx-cctv-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-cctv-heure" />
+  </div>
+);
+
+/**
+ * Vieux film : l'illustration projetée comme un film muet des années 1910-1920, copiée d'une vraie
+ * projection (The Phantom of the Opera, 1925, domaine public ; scripts/vieux-film-sprite.mjs).
+ * L'illustration est teintée une fois (filtre fixe) ; par-dessus, à la cadence d'époque (18 i/s) :
+ * une planche pré-calculée de 40 vues (rayures verticales, poussières et poils d'une image), le
+ * grain qui saute, le papillotement du projecteur (opacité seule) et la vignette fixe. La carte, le
+ * cadre et le texte ne bougent pas ; l'image ne sautille pas. Deux dosages : `couleur` (image
+ * gardée en couleur, vieillie) et `sepia` (vrai noir et blanc viré au sépia).
+ */
+const oldFilm = (dosage: "couleur" | "sepia") =>
+  function OldFilm({ card }: EffectProps) {
+    return (
+      <div className="tcg-vfx-film" data-dosage={dosage}>
+        <div className="tcg-vfx-film-art">
+          <PremiumArt card={card} />
+        </div>
+        <div className="tcg-vfx-film-rayures" />
+        <div className="tcg-vfx-film-flicker" />
+      </div>
+    );
+  };
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1153,6 +1709,29 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   feuilles: { render: falling("leaf") },
   ombres: { render: Shadows },
   vent: { render: Wind },
+  vieuxfilm: { render: oldFilm("couleur") },
+  vieuxfilmsepia: { render: oldFilm("sepia") },
+  surveillance: { render: Surveillance },
+  pluievitre: { render: RainOnGlass },
+  filmnoir: { render: FilmNoir },
+  orage: { render: Storm },
+  faisceaux: { render: LightRays },
+  lueurfeu: { render: Firelight },
+  vhs: { render: Vhs },
+  vhsusee: { render: VhsWorn },
+  boum: { render: PartyLights },
+  gyrophare: { render: PoliceLights },
+  feuxartifice: { render: FireworksLight },
+  bulles: { render: SoapBubbles },
+  phare: { render: LighthouseBeam },
+  etoiles: { render: TwinklingStars },
+  neonpanne: { render: NeonFailure },
+  poussiere: { render: SunbeamDust },
+  nuagepet: { render: FartCloud },
+  vapeur: { render: KitchenSteam },
+  brumesol: { render: GroundFog },
+  sousleau: { render: UnderwaterLight },
+  embruns: { render: SeaSpray },
 };
 
 /**
@@ -1170,6 +1749,22 @@ export const EFFETS_LOURDS: ReadonlySet<string> = new Set([
   "mirage",
   "vitrail",
   "energie",
+  // planche du vieux film avancée par `background-position` (tcg-vfx-film-rayures)
+  "vieuxfilm",
+  "vieuxfilmsepia",
+  // ambiance : grain (transform) et planches avancées par `background-position`
+  "filmnoir",
+  "pluievitre",
+  "surveillance",
+  // planche de la bande du bas avancée par `background-position`, copie floue en fusion
+  "vhs",
+  "vhsusee",
+  // planche des étoiles avancée par `background-position`
+  "etoiles",
+  // planche de la poussière avancée par `background-position`
+  "poussiere",
+  // planche du gaz du pet avancée par `background-position`
+  "nuagepet",
 ]);
 
 /** L'effet visuel d'une carte ; rien si la clé est vide ou que son rendu n'est pas (encore) codé. */
@@ -1178,9 +1773,12 @@ export function VisualEffectLayer({
   card,
   full = false,
   paced,
+  tuning,
 }: {
   effectKey: string | null | undefined;
   card: CardData;
+  /** Réglages de la carte pour cet effet (curseurs de la fiche admin) ; absents : rendu par défaut. */
+  tuning?: EffectTuning;
   /** Full art (sinon carte normale). */
   full?: boolean;
   /** Filtres animés par paliers (banc d'essai, étape 7) ; absent : chaque image. */
@@ -1189,20 +1787,73 @@ export function VisualEffectLayer({
   const def = effectKey ? VISUAL_EFFECTS[effectKey] : undefined;
   const lourd = !!effectKey && EFFETS_LOURDS.has(effectKey);
   const ref = useRef<HTMLDivElement>(null);
+  const boostRef = useRef<HTMLDivElement>(null);
+  const force = tuning?.force;
+  // Force au-delà de 100 % (effets non plafonnés, `effectForceMax`) : copie sans illustration.
+  const boost =
+    force !== undefined && force > 1 ? Math.min(force, effectForceMax(effectKey ?? "")) - 1 : 0;
   // Animations SVG (SMIL) des effets lourds : tcg.css ne peut pas les arrêter (voir EFFETS_LOURDS).
-  useEffect(() => (lourd && ref.current && watchFrozenSvg(ref.current)) || undefined, [lourd]);
+  useEffect(() => {
+    if (!lourd) return;
+    const stops = [ref.current, boostRef.current].flatMap((el) => (el ? [watchFrozenSvg(el)] : []));
+    return () => stops.forEach((stop) => stop?.());
+  }, [lourd, boost > 0]);
+  const vitesse = tuning?.vitesse;
+  // Vitesse réglée : toutes les animations CSS de l'effet d'un coup (`playbackRate`), y compris
+  // celles qui (re)démarrent plus tard. Sans réglage : rien n'est touché.
+  useEffect(() => {
+    const els = [ref.current, boostRef.current].filter((el) => el !== null);
+    if (vitesse === undefined || typeof els[0]?.getAnimations !== "function") return;
+    const apply = () => {
+      for (const el of els)
+        for (const a of el.getAnimations({ subtree: true })) a.playbackRate = vitesse;
+    };
+    apply();
+    for (const el of els) el.addEventListener("animationstart", apply);
+    return () => {
+      for (const el of els) {
+        el.removeEventListener("animationstart", apply);
+        for (const a of el.getAnimations({ subtree: true })) a.playbackRate = 1;
+      }
+    };
+  }, [vitesse, effectKey, boost > 0]);
   if (!def) return null;
   const Effect = def.render;
-  return (
+  const layer = (copy: boolean) => (
     <div
-      ref={ref}
+      ref={copy ? boostRef : ref}
       className="tcg-vfx"
       aria-hidden
       data-effect={effectKey}
       data-lourd={lourd ? "" : undefined}
+      data-boost={copy ? "" : undefined}
+      // Force réglée : sous 100 %, l'effet en partie transparent sur la carte sans lui ; au-delà, la
+      // copie sans illustration à l'opacité `force - 1`. Sans réglage, rien.
+      style={
+        copy
+          ? { opacity: boost }
+          : force === undefined || force >= 1
+            ? undefined
+            : { opacity: force }
+      }
     >
       {/* Animé ; sur une planche, en pause au repos (image fixe) : voir l'en-tête. */}
-      <Effect still={false} card={card} full={full} {...(paced ? { paced } : null)} />
+      <Effect
+        still={false}
+        card={card}
+        full={full}
+        {...(paced ? { paced } : null)}
+        {...(effectKey && PLACED_EFFECTS[effectKey]
+          ? { sources: effectSourcesFor(tuning, full) }
+          : null)}
+      />
     </div>
+  );
+  if (!boost) return layer(false);
+  return (
+    <>
+      {layer(false)}
+      <BoostCopy.Provider value>{layer(true)}</BoostCopy.Provider>
+    </>
   );
 }

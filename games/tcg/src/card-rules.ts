@@ -261,6 +261,126 @@ export function visualEffectsFor(
  * Points lumineux d'une version. Sans liste propre à la full art (carte fictive, vieux appel), la
  * full art reprend ceux de la normale.
  */
+/**
+ * Réglages d'un effet visuel sur une carte (curseurs de la fiche admin) : `force` (0 à 1 : part de
+ * l'effet posée sur la carte sans lui ; 1 à 2 : effet intensifié, voir `EFFECT_FORCE_CAPPED`) et
+ * `vitesse` (multiplie la vitesse de ses animations).
+ * Absents : le rendu par défaut de l'effet, inchangé.
+ */
+export interface EffectTuning {
+  force?: number;
+  vitesse?: number;
+  /**
+   * Effets placés (`PLACED_EFFECTS`) : leurs sources sur la version normale (une fumée, un
+   * nuage, un rayon chacune). Absentes ou vides : les sources par défaut de l'effet.
+   */
+  sources?: EffectSource[];
+  /** Sources sur la full art ; absentes : celles de la normale. */
+  sourcesFull?: EffectSource[];
+  /**
+   * Coche « Reverse » (carte normale seulement) : l'effet, posé d'office sur l'illustration seule,
+   * couvre toute la carte, ligne du type et texte compris. Sans effet en full art, ni pour les
+   * effets de cadre ou qui redessinent l'illustration.
+   */
+  reverse?: boolean;
+}
+
+/**
+ * Une source d'un effet placé : son point d'origine en % de la fenêtre de l'illustration (`x`
+ * vers la droite, `y` vers le bas), sa taille (1 : celle du rendu par défaut) et, pour un effet
+ * orienté, sa direction en degrés (0 : vers la droite, 90 : vers le bas).
+ */
+export type EffectSource = { x: number; y: number; size?: number; angle?: number };
+
+/** Réglages par clé d'effet visuel ; un effet sans réglage n'a pas d'entrée. */
+export type EffectTunings = Record<string, EffectTuning>;
+
+/** Bornes des curseurs ; `default` : le rendu validé de l'effet (aucun réglage enregistré). */
+export const EFFECT_TUNING_LIMITS = {
+  force: { min: 0, max: 2, default: 1 },
+  vitesse: { min: 0.25, max: 3, default: 1 },
+} as const;
+
+/** Bornes des sources d'un effet placé. */
+export const EFFECT_SOURCE_LIMITS = {
+  count: 6,
+  size: { min: 0.3, max: 3, default: 1 },
+  angle: { min: -180, max: 180 },
+} as const;
+
+/**
+ * Effets qu'on place sur l'illustration (fiche admin : nombre de sources, et pour chacune
+ * origine, taille, direction si `direction`). `defaults` : les sources du rendu par défaut.
+ */
+export const PLACED_EFFECTS: Readonly<
+  Record<string, { direction: boolean; defaults: readonly EffectSource[] }>
+> = {
+  // deux colonnes de vapeur, à la base de chacune
+  vapeur: {
+    direction: false,
+    defaults: [
+      { x: 37, y: 54 },
+      { x: 63, y: 56 },
+    ],
+  },
+  // le gaz sort à droite du milieu et file vers la gauche en montant un peu
+  nuagepet: { direction: true, defaults: [{ x: 60, y: 56, angle: -168 }] },
+  // le rayon entre en haut à droite et descend vers le bas gauche
+  poussiere: { direction: true, defaults: [{ x: 86, y: 2, angle: 122 }] },
+  // Fumées (anciens effets) : sans réglage, fond de fumée + 9 bouffées sur toute la largeur ;
+  // placées, un petit panache par source, sa base à l'origine (point de départ : bas, au milieu).
+  fumeeblanche: { direction: false, defaults: [{ x: 50, y: 95 }] },
+  fumeeverte: { direction: false, defaults: [{ x: 50, y: 95 }] },
+};
+
+/**
+ * Sources réglées d'un effet placé pour une version (la full art reprend celles de la normale
+ * sans les siennes) ; null : aucun réglage, l'effet garde son rendu par défaut.
+ */
+export function effectSourcesFor(
+  tuning: EffectTuning | undefined,
+  full: boolean,
+): EffectSource[] | null {
+  const list = full ? (tuning?.sourcesFull ?? tuning?.sources) : tuning?.sources;
+  return list?.length ? list : null;
+}
+
+/**
+ * Effets dont la force plafonne à 1 (100 %, le rendu validé). Au-delà de 1, la force pose une
+ * copie de l'effet SANS l'illustration redessinée, à l'opacité `force - 1`, sur l'effet : ses
+ * calques (lueurs, grain, pluie, faisceaux…) sont repassés une fois de plus. Ça ne marche pas pour :
+ * - les effets en fusion de couleurs (`mix-blend-mode`) : la copie translucide est un groupe
+ *   isolé, la fusion s'y ferait sur du vide (couleurs fausses au lieu d'un effet plus fort) ;
+ * - les effets qui SONT l'illustration redessinée (style complet, papier opaque, relief) : sans
+ *   l'illustration, la copie n'a presque rien à repasser.
+ */
+export const EFFECT_FORCE_CAPPED: ReadonlySet<string> = new Set([
+  // fusion de couleurs
+  "holo",
+  "eclair",
+  "vitrail",
+  "energie",
+  "metal",
+  "mirage",
+  "fumeeverte",
+  "fumeeblanche",
+  "braises",
+  "caustiques",
+  "rayons",
+  "aquarelle",
+  "cosmos",
+  // illustration redessinée seulement
+  "lenticulaire",
+  "glitch",
+  "or",
+  "parallaxe",
+]);
+
+/** Force maximale du curseur d'un effet : 2 (200 %), ou 1 pour ceux de `EFFECT_FORCE_CAPPED`. */
+export function effectForceMax(key: string): number {
+  return EFFECT_FORCE_CAPPED.has(key) ? 1 : EFFECT_TUNING_LIMITS.force.max;
+}
+
 export function glowPointsFor(
   card: { glowPoints?: GlowPoint[]; glowPointsFull?: GlowPoint[] },
   version: CardLayout,
@@ -413,6 +533,8 @@ export type Card = {
   glowPoints: GlowPoint[];
   /** Points lumineux de la version full art, réglés à part de ceux de la normale. */
   glowPointsFull: GlowPoint[];
+  /** Réglages des effets visuels par clé (curseurs de la fiche admin) ; absent ou vide : aucun. */
+  effectTuning?: EffectTunings;
   ideaId: string | null;
   baseCardId: string | null;
   /** Carte dont celle-ci est le doublon (choisie au passage au « Doublon ») ; null : aucune. */

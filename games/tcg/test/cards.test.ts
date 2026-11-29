@@ -232,6 +232,76 @@ describe("createCard", () => {
     expect(shown.layout).toBe("normal");
   });
 
+  it("garde les réglages des effets (curseurs) ; sans réglage, aucun ; hors bornes : refusé", async () => {
+    // carte sans réglage : rien d'enregistré, chaque effet garde son rendu par défaut
+    const card = await createCard(ADMIN, { ...BASE, setId });
+    expect(card.effectTuning).toEqual({});
+    const tuned = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuning: { boum: { force: 0.6, vitesse: 1.5 }, orage: { vitesse: 0.5 } },
+    });
+    expect(tuned.effectTuning).toEqual({
+      boum: { force: 0.6, vitesse: 1.5 },
+      orage: { vitesse: 0.5 },
+    });
+    // absent (mise à jour en masse) : les réglages restent ; objet vide : retirés
+    expect((await updateCard(ADMIN, card.id, { ...BASE })).effectTuning).toEqual(
+      tuned.effectTuning,
+    );
+    expect((await updateCard(ADMIN, card.id, { ...BASE, effectTuning: {} })).effectTuning).toEqual(
+      {},
+    );
+    // force au-delà de 100 % : jusqu'à 200 % pour un effet qui s'intensifie, 100 % au plus sinon
+    expect(
+      (await updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { force: 1.8 } } }))
+        .effectTuning,
+    ).toEqual({ boum: { force: 1.8 } });
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { force: 2.5 } } }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { holo: { force: 1.2 } } }),
+    ).rejects.toThrow(ZodError);
+    expect(
+      (await updateCard(ADMIN, card.id, { ...BASE, effectTuning: { holo: { force: 1 } } }))
+        .effectTuning,
+    ).toEqual({ holo: { force: 1 } });
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { vitesse: 0 } } }),
+    ).rejects.toThrow(ZodError);
+    // sources placées (vapeur, pet, rayon) : gardées par version ; refusées ailleurs ou hors bornes
+    const sources = [
+      { x: 20, y: 70, size: 1.5 },
+      { x: 80, y: 65 },
+    ];
+    const placed = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuning: {
+        vapeur: { sources },
+        nuagepet: { sourcesFull: [{ x: 50, y: 50, angle: -90, size: 0.5 }] },
+      },
+    });
+    expect(placed.effectTuning).toEqual({
+      vapeur: { sources },
+      nuagepet: { sourcesFull: [{ x: 50, y: 50, angle: -90, size: 0.5 }] },
+    });
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { sources } } }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, {
+        ...BASE,
+        effectTuning: { vapeur: { sources: [{ x: 120, y: 50 }] } },
+      }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      updateCard(ADMIN, card.id, {
+        ...BASE,
+        effectTuning: { vapeur: { sources: Array.from({ length: 7 }, () => ({ x: 1, y: 1 })) } },
+      }),
+    ).rejects.toThrow(ZodError);
+  });
+
   it("règle les points lumineux à part pour la normale et la full art (retrait, déplacement)", async () => {
     const a = { x: 40, y: 30, size: 6, color: "#7cff6b", speed: 0 };
     const b = { x: 60, y: 30, size: 6, color: "#ff2d7a", speed: 4 };

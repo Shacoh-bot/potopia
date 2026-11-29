@@ -821,10 +821,13 @@ export function FinalCard({
   const full = layout === "fullart";
   // Taille du texte d'effet qui fait tout tenir (jamais coupé).
   const fit = effectTextSize(card.effect, card.flavor);
-  // Carte normale : chaque effet à sa place (`effectPlace`) : illustration, carte, ou bordure.
-  // Effets retirés (ils cachent le cadre de rareté) : plus affichés, réglage gardé.
+  // Carte normale : chaque effet à sa place (`effectPlace`) : illustration, carte (coche
+  // « Reverse »), ou bordure. Effets retirés (ils cachent le cadre de rareté) : plus affichés,
+  // réglage gardé.
   const placed = (place: string) =>
-    visualEffects.filter((k) => !isRetiredEffect(k) && effectPlace(k) === place);
+    visualEffects.filter(
+      (k) => !isRetiredEffect(k) && effectPlace(k, card.effectTuning?.[k]) === place,
+    );
   // Les effets qui redessinent l'illustration passent sous ceux posés dessus.
   const imageEffects = placed("image");
   const artEffects = [...imageEffects, ...placed("art")];
@@ -832,7 +835,14 @@ export function FinalCard({
   const frameEffects = placed("frame");
   const effects = (keys: string[]) =>
     keys.map((k) => (
-      <VisualEffectLayer key={k} effectKey={k} card={card} full={full} paced={pacedEffects} />
+      <VisualEffectLayer
+        key={k}
+        effectKey={k}
+        card={card}
+        full={full}
+        paced={pacedEffects}
+        tuning={card.effectTuning?.[k]}
+      />
     ));
   // La bordure grise des encadrés laisse la place au filet doré (`PanelTrim`), posé à
   // l'intérieur : l'encadré de l'effet rogne ce qui dépasse.
@@ -942,14 +952,6 @@ export function FinalCard({
             )}
           </div>
         </>
-      )}
-
-      {/* Carte normale, effets de toute la carte (éclair) : sur toute la carte mais sous le bandeau
-          du titre, la bordure et les encadrés (profondeur 5, sous leurs 10 et 30). */}
-      {!full && cardEffects.length > 0 && (
-        <Layer z={5} style={{ ...fill, borderRadius: R, pointerEvents: "none" }}>
-          {effects(cardEffects)}
-        </Layer>
       )}
 
       {/* `tcg-strate-*` : repères des strates, que le banc d'essai admin peut masquer une à une. */}
@@ -1067,6 +1069,14 @@ export function FinalCard({
           )}
         </div>
       </Layer>
+
+      {/* Carte normale, effets « Reverse » (coche de la fiche) : sur toute la carte, encadrés compris
+          (ligne du type et texte), sous le coût et la puissance, comme en full art. */}
+      {!full && cardEffects.length > 0 && (
+        <Layer z={60} style={{ ...fill, borderRadius: R, pointerEvents: "none" }}>
+          {effects(cardEffects)}
+        </Layer>
+      )}
 
       {/* Full art : les effets visuels couvrent toute la carte, encadrés compris, sous le coût et la
           puissance. En carte normale, il est plus haut, sous les encadrés : dans la fenêtre

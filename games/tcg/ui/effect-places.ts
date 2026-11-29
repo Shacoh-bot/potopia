@@ -7,22 +7,50 @@
 
 /**
  * - `art` (par défaut) : sur l'illustration seule ;
- * - `card` : sur toute la carte, sous le bandeau du titre, la bordure et les encadrés ;
+ * - `card` : sur toute la carte, encadrés compris (ligne du type et texte), sous le coût et la
+ *   puissance, comme en full art : seulement un effet « art » dont la coche « Reverse » est
+ *   cochée (`EffectTuning.reverse`) ;
  * - `frame` : sur toute la carte, au-dessus de la bordure mais sous les encadrés (effets de cadre) ;
  * - `image` : l'effet redessine l'illustration, posé juste sur elle, sous tout le reste.
  */
 export type EffectPlace = "art" | "card" | "frame" | "image";
 
-/** Place des effets qui ne vont pas sur l'illustration seule, par clé du catalogue. */
+/**
+ * Place des effets qui ne vont pas sur l'illustration seule, par clé du catalogue. Règle du
+ * 29/11/2026 : en carte normale, un effet qu'on active d'une simple coche ne couvre que
+ * l'illustration (éclair, aurore, particules, brumes, fumées… compris) ; la coche « Reverse » de
+ * la fiche l'étend à toute la carte.
+ */
 const EFFECT_PLACES: Record<string, EffectPlace> = {
-  eclair: "card",
   orbite: "frame",
   prisme: "frame",
   flux: "frame",
   halo: "frame",
   neon: "frame",
-  aurore: "card",
   lenticulaire: "image",
+  vieuxfilm: "image",
+  vieuxfilmsepia: "image",
+  surveillance: "image",
+  pluievitre: "image",
+  filmnoir: "image",
+  orage: "image",
+  faisceaux: "image",
+  lueurfeu: "image",
+  vhs: "image",
+  vhsusee: "image",
+  boum: "image",
+  gyrophare: "image",
+  feuxartifice: "image",
+  bulles: "image",
+  phare: "image",
+  etoiles: "image",
+  neonpanne: "image",
+  poussiere: "image",
+  nuagepet: "image",
+  vapeur: "image",
+  brumesol: "image",
+  sousleau: "image",
+  embruns: "image",
   glitch: "image",
   or: "image",
   aquarelle: "image",
@@ -30,19 +58,8 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   vitrail: "image",
   energie: "image",
   parallaxe: "image",
-  lampe: "card",
-  donnees: "card",
-  particules: "card",
   mirage: "image",
   givre: "frame",
-  brume: "card",
-  fumeeverte: "card",
-  fumeeblanche: "card",
-  braises: "card",
-  rayons: "card",
-  petales: "card",
-  feuilles: "card",
-  ombres: "card",
 };
 
 /**
@@ -57,7 +74,20 @@ export function isRetiredEffect(effectKey: string): boolean {
   return RETIRED_EFFECTS.includes(effectKey);
 }
 
-/** Place de l'effet : illustration, toute la carte, par-dessus la bordure, ou l'image redessinée. */
-export function effectPlace(effectKey: string): EffectPlace {
-  return EFFECT_PLACES[effectKey] ?? "art";
+/**
+ * L'effet peut-il s'étendre à toute la carte normale (coche « Reverse ») ? Oui pour ceux posés
+ * sur l'illustration ; non pour ceux de cadre et ceux qui redessinent l'illustration (étendus,
+ * ils poseraient l'illustration sur toute la carte).
+ */
+export function canReverseEffect(effectKey: string): boolean {
+  return (EFFECT_PLACES[effectKey] ?? "art") === "art";
+}
+
+/**
+ * Place de l'effet en carte normale : illustration, toute la carte (coche « Reverse » d'un effet
+ * qui le permet), par-dessus la bordure, ou l'image redessinée.
+ */
+export function effectPlace(effectKey: string, tuning?: { reverse?: boolean }): EffectPlace {
+  const place = EFFECT_PLACES[effectKey] ?? "art";
+  return place === "art" && tuning?.reverse === true ? "card" : place;
 }
