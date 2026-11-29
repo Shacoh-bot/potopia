@@ -6677,3 +6677,107 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* confettis : des papiers de couleur qui tombent en culbutant, d'après une vraie vidéo (« Eröffnung
+   CSD-Parade Köln 2013 - Countdown und Konfettiwerfer », Wikimedia Commons,
+   https://commons.wikimedia.org/wiki/File:Er%C3%B6ffnung_CSD-Parade_K%C3%B6ln_2013_-_Countdown_und_Konfettiwerfer.webm :
+   regardée et mesurée seulement, rien repris). Relevé devant le ciel (scripts/mesure_confettis.py : écart
+   à la couleur du ciel, morceaux regroupés, image par image) : surtout du rose et du violet, puis rouge,
+   or, cyan, quelques blancs ; de petits rectangles (côté ~1 % de la hauteur de l'image, 2,5 à 3 % les
+   plus proches) et des bandes fines ; chaque papier change d'aspect d'une image à l'autre (il tourne sur
+   lui-même, sa tranche puis sa face, avec des reflets) et tombe en se balançant. La vidéo est filmée au
+   coeur de la gerbe (morceaux proches très rapides, mouvements trop mêlés pour un suivi un par un) :
+   ici une pluie continue plus calme, celle des morceaux lointains (~3 à 5 s pour traverser l'illustration),
+   trajets et culbutes créés sur cette base. Écarts voulus : papiers plus grands (3 à 4,5 % de la
+   largeur) et couleurs plus variées (moins de rose), sinon ils disparaissent dans une illustration rose. Différent de Pétales (pétales souples qui dérivent) et de Feux
+   d'artifice (gerbes de lumière) : ici des papiers plats qui battent. Illustration, carte immobile. */
+.tcg-vfx-confettis {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* un papier : tombe en se balançant (translate en % de sa propre taille) */
+.tcg-vfx-confettis-c {
+  position: absolute;
+  top: -4%;
+  animation: tcg-vfx-confettis-tombe var(--cd, 4s) linear infinite;
+  animation-delay: var(--cl, 0s);
+}
+@keyframes tcg-vfx-confettis-tombe {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(var(--sx), calc(var(--cy) * 0.25));
+  }
+  50% {
+    transform: translate(0, calc(var(--cy) * 0.5));
+  }
+  75% {
+    transform: translate(calc(var(--sx) * -1), calc(var(--cy) * 0.75));
+  }
+  100% {
+    transform: translate(0, var(--cy));
+  }
+}
+/* la culbute : face, tranche, revers, tranche (scale négatif = le revers) */
+.tcg-vfx-confettis-p {
+  position: absolute;
+  inset: 0;
+  border-radius: 8%;
+  background: var(--cc);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(40, 10, 40, 0.35);
+  animation: tcg-vfx-confettis-culbute var(--ct, 0.5s) linear infinite;
+  animation-delay: var(--cl, 0s);
+}
+@keyframes tcg-vfx-confettis-culbute {
+  0% {
+    transform: rotate(var(--cr)) scale(1, 1);
+  }
+  30% {
+    transform: rotate(calc(var(--cr) + 70deg)) scale(0.75, 0.12);
+  }
+  55% {
+    transform: rotate(calc(var(--cr) + 150deg)) scale(1, -0.9);
+  }
+  80% {
+    transform: rotate(calc(var(--cr) + 230deg)) scale(0.45, -0.25);
+  }
+  100% {
+    transform: rotate(calc(var(--cr) + 360deg)) scale(1, 1);
+  }
+}
+/* un papier sur trois brille quand il est à plat face à la lumière */
+.tcg-vfx-confettis-brille::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 70%);
+  opacity: 0;
+  animation: tcg-vfx-confettis-reflet var(--ct, 0.5s) linear infinite;
+  animation-delay: var(--cl, 0s);
+}
+@keyframes tcg-vfx-confettis-reflet {
+  0% {
+    opacity: 0.85;
+  }
+  12% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-confettis-c,
+  .tcg-vfx-confettis-p,
+  .tcg-vfx-confettis-brille::after {
+    animation: none;
+  }
+}

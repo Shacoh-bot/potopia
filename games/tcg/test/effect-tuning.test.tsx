@@ -164,6 +164,13 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html).toContain("--fd:-5s");
   });
 
+  it("confettis : 22 papiers de plusieurs couleurs, un sur trois brille", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="confettis" card={CARD} />);
+    expect(count(html, "tcg-vfx-confettis-c")).toBe(22);
+    expect(html.split("tcg-vfx-confettis-brille").length - 1).toBe(8);
+    expect(new Set(html.match(/--cc:#[0-9a-f]{6}/g)).size).toBeGreaterThanOrEqual(6);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
