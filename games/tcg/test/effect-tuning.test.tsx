@@ -240,6 +240,12 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("--ms:reverse").length - 1).toBe(2);
   });
 
+  it("chauvesouris : 6 chauves-souris, dans les deux sens", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="chauvesouris" card={CARD} />);
+    expect(html.split("tcg-vfx-chauvesouris-o").length - 1).toBe(6);
+    expect(html.split("tcg-vfx-chauvesouris-2").length - 1).toBe(3);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

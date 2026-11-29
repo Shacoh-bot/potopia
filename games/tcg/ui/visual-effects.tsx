@@ -2816,6 +2816,38 @@ const GullsFlight = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Chauves-souris : des silhouettes noires qui traversent le haut de l'illustration d'un vol en zigzag (trois vers
+ * la droite, trois vers la gauche), ailes qui battent vite, puis une pause hors du cadre ; vol brisé et silhouettes
+ * copiés d'une vraie vidéo (chauves-souris dans un tunnel, Wikimedia Commons, regardée et mesurée seulement).
+ * Carte immobile.
+ */
+const CHAUVES_SOURIS: { s: CSSProperties; v: number }[] = [
+  { s: { "--by": "6%", "--bw": "9%", "--bt": "4.2s", "--bd": "-0.6s" } as CSSProperties, v: 1 },
+  { s: { "--by": "16%", "--bw": "6%", "--bt": "5.1s", "--bd": "-2.9s" } as CSSProperties, v: 2 },
+  { s: { "--by": "3%", "--bw": "4.5%", "--bt": "4.6s", "--bd": "-3.4s" } as CSSProperties, v: 1 },
+  { s: { "--by": "22%", "--bw": "5%", "--bt": "5.6s", "--bd": "-0.4s" } as CSSProperties, v: 2 },
+  { s: { "--by": "11%", "--bw": "3.5%", "--bt": "4.9s", "--bd": "-1.8s" } as CSSProperties, v: 1 },
+  { s: { "--by": "28%", "--bw": "7%", "--bt": "6.2s", "--bd": "-4.6s" } as CSSProperties, v: 2 },
+];
+
+const BatsFlight = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-chauvesouris">
+    <PremiumArt card={card} />
+    {CHAUVES_SOURIS.map(({ s, v }, i) => (
+      <span
+        key={i}
+        className={
+          v === 2 ? "tcg-vfx-chauvesouris-o tcg-vfx-chauvesouris-2" : "tcg-vfx-chauvesouris-o"
+        }
+        style={s}
+      >
+        <i />
+      </span>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2891,6 +2923,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   lasers: { render: StageLasers },
   flammes: { render: FlameTongues },
   mouettes: { render: GullsFlight },
+  chauvesouris: { render: BatsFlight },
 };
 
 /**
