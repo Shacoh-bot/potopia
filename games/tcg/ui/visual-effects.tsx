@@ -2469,6 +2469,20 @@ const SparkSpray = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Nuages de nuit : des nuages de nuit qui passent devant l'illustration, en deux plans (voiles gris éclairés au loin,
+ * bancs sombres devant), et la lumière qui baisse quand un banc s'épaissit ; allure, sens et écart de lumière copiés
+ * d'une vraie vidéo (pleine lune derrière des nuages, Wikimedia Commons, regardée et mesurée seulement). Carte immobile.
+ */
+const NightClouds = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-nuages">
+    <PremiumArt card={card} />
+    <div className="tcg-vfx-nuages-v" />
+    <div className="tcg-vfx-nuages-a" />
+    <div className="tcg-vfx-nuages-b" />
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2538,6 +2552,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   facettes: { render: DiscoBall },
   neige: { render: Snowfall },
   etincelles: { render: SparkSpray },
+  nuages: { render: NightClouds },
 };
 
 /**

@@ -7151,3 +7151,84 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* nuages : des nuages de nuit qui passent devant l'illustration, copiés d'une vraie vidéo (« Clouds over full moon
+   at night (Free HD stock video) », Wikimedia Commons, Johann Mynhardt, CC BY 3.0 : regardée et mesurée seulement,
+   rien repris : une pleine lune derrière des nuages, en accéléré). Relevé (scripts/mesure_lune.py et appariement de
+   blocs entre images) : des voiles déchirés, étirés à l'horizontale, qui filent tous du même côté (vers la droite,
+   ~6 px sur 180 par image, soit ~80 % de la hauteur par seconde : c'est un accéléré) ; deux sortes : des bancs sombres
+   presque opaques (fond 3/255) et des voiles gris éclairés par la lune (~34/255) ; la lumière autour de la lune passe
+   de 35 à 116 (× 3) selon le banc qui passe devant. Ici : deux plans de nuages (bruit fractal étiré à l'horizontale,
+   rendu une fois, puis seulement glissé) dans le haut de l'image, fondus vers le bas ; le plan clair lointain fait une
+   largeur en 17 s, le plan sombre proche en 9 s (≈ 8 fois plus lent que l'accéléré : à sa vitesse la carte
+   s'agite), et un voile sombre qui baisse la lumière jusqu'à 30 % quand le banc s'épaissit. Différent de Brume qui
+   dérive (voile clair et doux au ras de l'image) et de Brume au sol (en bas) : ici des bancs de nuages sombres, en
+   haut, qui passent devant la lumière. Illustration, carte immobile. */
+.tcg-vfx-nuages {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-nuages-a,
+.tcg-vfx-nuages-b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 72%;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  animation: tcg-vfx-nuages-file 17s linear infinite;
+}
+.tcg-vfx-nuages-a {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><defs><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.009 0.026' numOctaves='4' seed='23' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.68 0 0 0 0 0.71 0 0 0 0 0.78 2.3 0 0 0 -1.15'/></filter><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='%23fff'/><stop offset='0.4' stop-color='%23fff' stop-opacity='.55'/><stop offset='1' stop-color='%23fff' stop-opacity='0'/></linearGradient><mask id='m'><rect width='400' height='300' fill='url(%23g)'/></mask></defs><rect width='400' height='300' filter='url(%23f)' mask='url(%23m)'/></svg>");
+  opacity: 0.6;
+}
+.tcg-vfx-nuages-b {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><defs><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.018' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.07 0 0 0 0 0.1 2.7 0 0 0 -1.2'/></filter><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='%23fff'/><stop offset='0.5' stop-color='%23fff' stop-opacity='.55'/><stop offset='1' stop-color='%23fff' stop-opacity='0'/></linearGradient><mask id='m'><rect width='400' height='300' fill='url(%23g)'/></mask></defs><rect width='400' height='300' filter='url(%23f)' mask='url(%23m)'/></svg>");
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+@keyframes tcg-vfx-nuages-file {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.tcg-vfx-nuages-v {
+  position: absolute;
+  inset: 0;
+  background: rgb(4, 6, 14);
+  opacity: 0;
+  animation: tcg-vfx-nuages-ombre 9s linear infinite;
+  animation-delay: -3s;
+}
+@keyframes tcg-vfx-nuages-ombre {
+  0% {
+    opacity: 0.04;
+  }
+  22% {
+    opacity: 0.3;
+  }
+  38% {
+    opacity: 0.1;
+  }
+  61% {
+    opacity: 0.24;
+  }
+  80% {
+    opacity: 0.02;
+  }
+  100% {
+    opacity: 0.04;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-nuages-a,
+  .tcg-vfx-nuages-b,
+  .tcg-vfx-nuages-v {
+    animation: none;
+  }
+}

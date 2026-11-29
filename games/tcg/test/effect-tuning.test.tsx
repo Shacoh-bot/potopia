@@ -200,6 +200,13 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("tcg-vfx-etincelles-c").length - 1).toBe(1);
   });
 
+  it("nuages : deux plans de nuages et le voile qui baisse la lumière", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="nuages" card={CARD} />);
+    expect(html.split("tcg-vfx-nuages-a").length - 1).toBe(1);
+    expect(html.split("tcg-vfx-nuages-b").length - 1).toBe(1);
+    expect(html.split("tcg-vfx-nuages-v").length - 1).toBe(1);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer
