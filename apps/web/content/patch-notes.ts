@@ -70,6 +70,10 @@ export const PATCH_NOTES = parsePatchNotes([
     items: [
       {
         admin: true,
+        text: "Fiche d'une carte : cocher ou décocher un effet ne décale plus rien sur la page. Les réglages des effets cochés sont dans un cadre de taille fixe, qui défile tout seul jusqu'à l'effet qu'on vient de cocher.",
+      },
+      {
+        admin: true,
         text: "9 nouveaux effets d'ambiance au choix : Neige, Nuages de nuit, Gerbe d'étincelles, Confettis, Mouches, Cascade en pixels, Chenillard (placé, plusieurs), Étoiles filantes (quantité réglable) et Averse (toute la carte). Aucune carte ne reçoit d'effet d'office. 37 sons de victoire en plus (115).",
       },
       {
