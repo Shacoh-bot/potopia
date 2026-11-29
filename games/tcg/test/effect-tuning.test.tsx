@@ -186,6 +186,14 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split('tcg-vfx-facettes-b"').length - 1).toBe(1);
   });
 
+  it("neige : trois plans de flocons sur l'illustration refroidie", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="neige" card={CARD} />);
+    expect(html.split("tcg-vfx-neige-art").length - 1).toBe(1);
+    for (const plan of ["loin", "milieu", "pres"]) {
+      expect(html.split(`tcg-vfx-neige-${plan}"`).length - 1).toBe(1);
+    }
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

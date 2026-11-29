@@ -2175,6 +2175,28 @@ const DiscoBall = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Neige qui tombe : trois plans de flocons (loin : petits et lents ; près : gros, flous et rapides) qui tombent et se
+ * balancent de côté ; nombre, taille et vitesses copiés d'une vraie vidéo (neige la nuit sur une ville, YouTube,
+ * chaîne Ambient Places, regardée et mesurée seulement). Carte immobile.
+ */
+const Snowfall = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-neige">
+    <div className="tcg-vfx-neige-art">
+      <PremiumArt card={card} />
+    </div>
+    <div className="tcg-vfx-neige-loin">
+      <i />
+    </div>
+    <div className="tcg-vfx-neige-milieu">
+      <i />
+    </div>
+    <div className="tcg-vfx-neige-pres">
+      <i />
+    </div>
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2242,6 +2264,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   confettis: { render: ConfettiRain },
   flashs: { render: CameraFlashes },
   facettes: { render: DiscoBall },
+  neige: { render: Snowfall },
 };
 
 /**
