@@ -7459,3 +7459,120 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* lasers : deux éventails de fins rayons laser qui partent du bas de l'illustration, copiés d'une vraie vidéo
+   (« 1. Light Mowe Festival - Łódź 2015 - Laser show », Wikimedia Commons, Stevenlodz, CC BY-SA 4.0 : regardée et
+   mesurée seulement, rien repris : un spectacle laser en plein air, de nuit, dans la fumée). Relevé (planches à
+   12,5 i/s) : un projecteur posé bas envoie un éventail de 5 à 8 rayons très fins, ouvert de ~25° ; l'éventail
+   balaie d'un bloc de l'horizontale à ~35-40° vers le haut en ~0,6 s (~60°/s), s'arrête, redescend ; la couleur
+   (magenta, violet-bleu) change d'un coup, en moins de 0,2 s, toutes les 1,5 à 3 s ; les rayons sont plus forts
+   près du projecteur et se perdent au loin ; une lueur de fumée colorée suit l'éventail. Ici : deux projecteurs en
+   bas (gauche, et droite en miroir, décalés), 6 rayons chacun, en deux couleurs qui alternent toutes les 1,6 s.
+   Différent de Lumières de boum (cônes larges ~20-25° tombant du plafond) et de Faisceaux de lumière (larges et
+   immobiles) : ici des traits fins partis du bas, en éventail. Illustration, carte immobile. */
+.tcg-vfx-lasers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tcg-vfx-lasers-m {
+  position: absolute;
+  inset: 0;
+}
+.tcg-vfx-lasers-m + .tcg-vfx-lasers-m {
+  transform: scaleX(-1);
+}
+.tcg-vfx-lasers-f {
+  position: absolute;
+  inset: 0;
+  transform-origin: 6% 86%;
+  animation: tcg-vfx-lasers-balai 3.2s linear infinite;
+  animation-delay: var(--ld);
+}
+.tcg-vfx-lasers-c {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: tcg-vfx-lasers-couleur 3.2s steps(1) infinite;
+  animation-delay: var(--lc);
+  background: conic-gradient(
+    from 58deg at 6% 86%,
+    transparent 0deg,
+    rgba(var(--lr), 0.16) 6deg,
+    rgba(var(--lr), 0.1) 22deg,
+    transparent 34deg
+  );
+}
+.tcg-vfx-lasers-c > i {
+  position: absolute;
+  left: 6%;
+  top: 86%;
+  width: 135%;
+  height: 5px;
+  margin-top: -2.5px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--la));
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(var(--lr), 0.45) 30%,
+    rgba(255, 240, 252, 0.95) 45%,
+    rgba(255, 240, 252, 0.95) 55%,
+    rgba(var(--lr), 0.45) 70%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(90deg, #000 15%, rgba(0, 0, 0, 0.55) 55%, transparent 95%);
+  mask-image: linear-gradient(90deg, #000 15%, rgba(0, 0, 0, 0.55) 55%, transparent 95%);
+}
+.tcg-vfx-lasers-m > u {
+  position: absolute;
+  left: 6%;
+  top: 86%;
+  width: 7%;
+  aspect-ratio: 1;
+  margin: -3.5% 0 0 -3.5%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 245, 252, 0.95) 0 14%,
+    rgba(255, 70, 200, 0.45) 34%,
+    transparent 70%
+  );
+}
+@keyframes tcg-vfx-lasers-balai {
+  0% {
+    transform: rotate(4deg);
+  }
+  20% {
+    transform: rotate(-36deg);
+  }
+  45% {
+    transform: rotate(-36deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  74% {
+    transform: rotate(-18deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes tcg-vfx-lasers-couleur {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-lasers-f,
+  .tcg-vfx-lasers-c {
+    animation: none;
+  }
+  .tcg-vfx-lasers-c:first-child {
+    opacity: 1;
+  }
+}

@@ -64,6 +64,7 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   nuages: "image",
   virevoltant: "image",
   flaques: "image",
+  lasers: "image",
   embruns: "image",
   glitch: "image",
   or: "image",

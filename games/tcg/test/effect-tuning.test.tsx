@@ -220,6 +220,13 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(html.split("<i></i><b></b><u></u>").length - 1).toBe(16);
   });
 
+  it("lasers : deux projecteurs, deux couleurs, 6 rayons chacun", () => {
+    const html = renderToStaticMarkup(<VisualEffectLayer effectKey="lasers" card={CARD} />);
+    expect(html.split("tcg-vfx-lasers-f").length - 1).toBe(2);
+    expect(html.split("tcg-vfx-lasers-c").length - 1).toBe(4);
+    expect(html.split("--la:").length - 1).toBe(24);
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

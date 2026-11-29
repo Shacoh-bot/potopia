@@ -2637,6 +2637,44 @@ const PuddleRipples = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Lasers de scène : deux éventails de fins rayons laser qui partent du bas de l'illustration (à gauche, et à
+ * droite en miroir), balaient d'un bloc vers le haut puis redescendent, et changent de couleur d'un coup ; vitesse
+ * de balayage, ouverture de l'éventail et rythme des couleurs copiés d'une vraie vidéo (spectacle laser, Wikimedia
+ * Commons, regardée et mesurée seulement). Carte immobile.
+ */
+const LASERS_SOURCES: CSSProperties[] = [
+  { "--ld": "0s" } as CSSProperties,
+  { "--ld": "-1.1s" } as CSSProperties,
+];
+const LASERS_COULEURS: CSSProperties[] = [
+  { "--lr": "255, 50, 200", "--lc": "0s" } as CSSProperties,
+  { "--lr": "125, 80, 255", "--lc": "-1.6s" } as CSSProperties,
+];
+
+const StageLasers = ({ card }: EffectProps) => (
+  <div className="tcg-vfx-lasers">
+    <PremiumArt card={card} />
+    {LASERS_SOURCES.map((source, s) => (
+      <div key={s} className="tcg-vfx-lasers-m">
+        <div className="tcg-vfx-lasers-f" style={source}>
+          {LASERS_COULEURS.map((couleur, c) => (
+            <div key={c} className="tcg-vfx-lasers-c" style={couleur}>
+              <i style={{ "--la": "-2deg" } as CSSProperties} />
+              <i style={{ "--la": "-7deg" } as CSSProperties} />
+              <i style={{ "--la": "-12deg" } as CSSProperties} />
+              <i style={{ "--la": "-17deg" } as CSSProperties} />
+              <i style={{ "--la": "-22deg" } as CSSProperties} />
+              <i style={{ "--la": "-27deg" } as CSSProperties} />
+            </div>
+          ))}
+        </div>
+        <u />
+      </div>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -2709,6 +2747,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   nuages: { render: NightClouds },
   virevoltant: { render: Tumbleweed },
   flaques: { render: PuddleRipples },
+  lasers: { render: StageLasers },
 };
 
 /**
