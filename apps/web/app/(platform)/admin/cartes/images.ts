@@ -1,5 +1,5 @@
 import { getUsersByIds } from "@app/core";
-import { getIdeaAuthorIds, listIdeaImageUrls } from "@app/ideas";
+import { getAuthorAliases, getIdeaAuthorIds, listIdeaImageUrls } from "@app/ideas";
 import { presignGetStable } from "@app/storage";
 import {
   type Card,
@@ -48,14 +48,22 @@ async function cardImageUrls(
   );
 }
 
-/** Nom de l'auteur de l'idée de chaque carte (par id de carte), pour « idée de … ». */
+/**
+ * Nom de l'auteur de l'idée de chaque carte (par id de carte), pour « idée de … » : le nom affiché
+ * choisi par un admin, sinon son nom d'origine.
+ */
 async function cardAuthors(admin: Admin, cards: Card[]): Promise<Map<string, string>> {
   const ideaAuthors = await getIdeaAuthorIds(
     admin,
     cards.flatMap((c) => (c.ideaId ? [c.ideaId] : [])),
   );
-  const users = await getUsersByIds([...new Set(ideaAuthors.values())]);
-  const names = new Map(users.map((u) => [u.id, u.name]));
+  const authorIds = [...new Set(ideaAuthors.values())];
+  // Le nom affiché choisi par un admin (/admin/ideas/auteurs) remplace le nom d'origine.
+  const [users, aliases] = await Promise.all([
+    getUsersByIds(authorIds),
+    getAuthorAliases(admin, authorIds),
+  ]);
+  const names = new Map(users.map((u) => [u.id, aliases.get(u.id) ?? u.name]));
   return new Map(
     cards.flatMap((c) => {
       const name = c.ideaId && names.get(ideaAuthors.get(c.ideaId) ?? "");

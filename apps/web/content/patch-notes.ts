@@ -70,6 +70,22 @@ export const PATCH_NOTES = parsePatchNotes([
     items: [
       {
         admin: true,
+        text: "Cartes : avec la parallaxe et un autre effet qui redessine l'illustration (cosmos, mirage…), toute l'image glisse désormais avec la parallaxe. Les traits lumineux restent collés à l'image au lieu de glisser seuls.",
+      },
+      {
+        admin: true,
+        text: "Boîte à idées : nouvelle page « Auteurs ». Pour chaque auteur d'idées, un nom affiché à choisir, qui remplace son nom dans « idée de … » sur toutes les cartes. Champ vide : son nom d'origine revient. Rien n'est effacé.",
+      },
+      {
+        admin: true,
+        text: "Effet « Étoiles qui scintillent » refait : des étoiles apparaissent, scintillent et disparaissent, puis renaissent ailleurs, partout sur l'illustration (ou toute la carte en full art et avec Reverse). Les cartes qui ont déjà cet effet changent d'aspect.",
+      },
+      {
+        admin: true,
+        text: "Fiche d'une carte : cocher ou décocher un effet ne décale plus rien sur la page. Les réglages des effets cochés sont dans un cadre de taille fixe, qui défile tout seul jusqu'à l'effet qu'on vient de cocher.",
+      },
+      {
+        admin: true,
         text: "9 nouveaux effets d'ambiance au choix : Neige, Nuages de nuit, Gerbe d'étincelles, Confettis, Mouches, Cascade en pixels, Chenillard (placé, plusieurs), Étoiles filantes (quantité réglable) et Averse (toute la carte). Aucune carte ne reçoit d'effet d'office. 37 sons de victoire en plus (115).",
       },
       {

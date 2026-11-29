@@ -67,6 +67,11 @@ type SideTab = (typeof SIDE_TABS)[number]["id"];
 /** Colonnes d'effets visuels : largeur (12.5rem) et écart (gap-x-3), en px. */
 const EFFECT_COLUMN = 200;
 const EFFECT_GAP = 12;
+/**
+ * Hauteur fixe du bloc des réglages des effets cochés (il défile en dedans) : cocher un effet ne
+ * doit rien décaler sur la fiche (test effets-admin-sans-decalage).
+ */
+export const TUNING_BOX_HEIGHT = "h-72";
 
 /**
  * Version de la carte (normale ou Alt Art en full art) : celle qu'on voit dans l'aperçu et dont on
@@ -251,6 +256,17 @@ export function CardEditor({
   // le reste dessous sur plusieurs colonnes. Le nombre se mesure sur la hauteur de la carte.
   const cardArea = useRef<HTMLDivElement>(null);
   const effectsHead = useRef<HTMLDivElement>(null);
+  // Bloc des réglages (hauteur fixe) ; un effet qu'on vient de cocher y est montré en le faisant
+  // défiler, lui seul, sans toucher au défilement de la page.
+  const tuningBox = useRef<HTMLDivElement>(null);
+  const lastChecked = useRef<string | null>(null);
+  useEffect(() => {
+    const box = tuningBox.current;
+    const key = lastChecked.current;
+    lastChecked.current = null;
+    const row = key ? box?.querySelector<HTMLElement>(`[data-effect-tuning="${key}"]`) : null;
+    if (box && row) box.scrollTop = Math.max(0, row.offsetTop - 8);
+  });
   const [beside, setBeside] = useState(0);
   const [sideTab, setSideTab] = useState<SideTab>("image");
   // Colonnes qui tiendraient sur la largeur, sous la carte (pour le nombre de lignes du bas).
@@ -432,6 +448,8 @@ export function CardEditor({
     shownEffects.length === otherEffects.length &&
     shownEffects.every((k, i) => k === otherEffects[i]);
   const sameGlow = JSON.stringify(glow[layout]) === JSON.stringify(glow[otherLayout]);
+  // Effets réglables cochés, montrés dans le bloc des réglages (hauteur fixe).
+  const tunedEffects = shownEffects.filter((k) => VISUAL_EFFECTS[k]);
 
   /**
    * « Reprendre ceux de l'autre version » : seul geste qui recopie, effets visuels et points
@@ -604,12 +622,13 @@ export function CardEditor({
           type="checkbox"
           className="mt-0.5 shrink-0"
           checked={rank >= 0}
-          onChange={(e) =>
+          onChange={(e) => {
+            lastChecked.current = e.target.checked ? v.key : null;
             set(
               effectsField,
               e.target.checked ? [...shownEffects, v.key] : shownEffects.filter((k) => k !== v.key),
-            )
-          }
+            );
+          }}
         />
         {v.name}
         {!VISUAL_EFFECTS[v.key] && (
@@ -1130,23 +1149,35 @@ export function CardEditor({
             {below.map(effectRow)}
           </div>
         )}
-        {shownEffects.length > 0 && (
+        {/* Réglages à place fixe (demande du 24/11, revenue le 29/11) : toujours affichés, d'une
+            hauteur fixe qui défile en dedans. Cocher ou décocher un effet, en haut comme en bas
+            de la liste, ne change ni la hauteur de la page ni la place d'aucun élément. */}
+        <div
+          role="group"
+          aria-labelledby="tcg-effect-tuning"
+          data-effect-tuning-panel
+          className="flex flex-col gap-1 lg:w-0 lg:min-w-full xl:col-span-2"
+        >
+          <p id="tcg-effect-tuning" className="text-text text-sm font-medium">
+            Réglages des effets cochés
+          </p>
+          <p className="text-muted text-xs">
+            Force : part de l&apos;effet sur la carte (100 % = rendu validé). Vitesse : celle de ses
+            animations (sans effet sur un effet fixe). Communs aux deux versions ; sans réglage,
+            l&apos;effet garde son rendu par défaut.
+          </p>
           <div
-            role="group"
-            aria-labelledby="tcg-effect-tuning"
-            className="flex flex-wrap gap-x-6 gap-y-2 lg:w-0 lg:min-w-full xl:col-span-2"
+            ref={tuningBox}
+            data-effect-tuning-box
+            className={`border-border relative flex flex-wrap content-start gap-x-6 gap-y-2 overflow-y-auto rounded-md border p-2 ${TUNING_BOX_HEIGHT}`}
+            style={{ overflowAnchor: "none" }}
           >
-            <p id="tcg-effect-tuning" className="text-text w-full text-sm font-medium">
-              Réglages des effets cochés
-            </p>
-            <p className="text-muted w-full text-xs">
-              Force : part de l&apos;effet sur la carte (100 % = rendu validé). Vitesse : celle de
-              ses animations (sans effet sur un effet fixe). Communs aux deux versions ; sans
-              réglage, l&apos;effet garde son rendu par défaut.
-            </p>
-            {shownEffects.filter((k) => VISUAL_EFFECTS[k]).map(tuningRow)}
+            {tunedEffects.length === 0 && (
+              <p className="text-muted text-xs">Coche un effet : ses réglages viennent ici.</p>
+            )}
+            {tunedEffects.map(tuningRow)}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

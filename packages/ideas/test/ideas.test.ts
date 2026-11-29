@@ -11,7 +11,11 @@ import {
   getShowcaseImageUrl,
   SHOWCASE_IDEA_ID,
   InvalidImageError,
+  getAuthorAliases,
   getIdeaAuthorIds,
+  listIdeaAuthors,
+  setAuthorAlias,
+  UnknownIdeaAuthorError,
   getIdeaLabels,
   IdeaDuplicateError,
   listDuplicateCandidates,
@@ -419,5 +423,49 @@ describe("idée « Doublon de… »", () => {
     // Supprimer l'origine libère ses doublons (ON DELETE SET NULL).
     await db.idea.delete({ where: { id: c } });
     expect((await getIdea(ADMIN, a))?.duplicateOfId).toBeNull();
+  });
+});
+
+describe("nom affiché des auteurs d'idées", () => {
+  it("liste les auteurs enregistrés avec leur nombre d'idées (admin seulement)", async () => {
+    await submitIdea(MEMBER.id, idea(1));
+    await submitIdea(MEMBER.id, idea(2));
+    await submitIdea(OTHER.id, idea(3));
+    expect(await listIdeaAuthors(ADMIN)).toEqual([
+      { userId: MEMBER.id, ideaCount: 2, displayName: null },
+      { userId: OTHER.id, ideaCount: 1, displayName: null },
+    ]);
+    await expect(listIdeaAuthors(MEMBER)).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("remplace le nom, puis revient au nom d'origine quand on vide, sans rien effacer", async () => {
+    await submitIdea(MEMBER.id, idea(1));
+    await setAuthorAlias(ADMIN, { userId: MEMBER.id, displayName: "  Auteur A  " });
+    expect(await getAuthorAliases(ADMIN, [MEMBER.id, OTHER.id])).toEqual(
+      new Map([[MEMBER.id, "Auteur A"]]),
+    );
+    expect((await listIdeaAuthors(ADMIN))[0]?.displayName).toBe("Auteur A");
+
+    await setAuthorAlias(ADMIN, { userId: MEMBER.id, displayName: "   " });
+    expect((await getAuthorAliases(ADMIN, [MEMBER.id])).size).toBe(0);
+    // La ligne reste (ajout seul), le nom d'origine et les idées sont intacts.
+    expect(await db.ideaAuthorAlias.count()).toBe(1);
+    expect((await db.user.findUnique({ where: { id: MEMBER.id } }))?.name).toBe(MEMBER.id);
+    expect((await listIdeas(ADMIN)).items).toHaveLength(1);
+  });
+
+  it("refuse un non-admin, un nom trop long et un utilisateur sans idée", async () => {
+    await submitIdea(MEMBER.id, idea(1));
+    await expect(
+      setAuthorAlias(MEMBER, { userId: MEMBER.id, displayName: "Moi" }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(getAuthorAliases(MEMBER, [MEMBER.id])).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      setAuthorAlias(ADMIN, { userId: MEMBER.id, displayName: "x".repeat(41) }),
+    ).rejects.toThrow();
+    await expect(
+      setAuthorAlias(ADMIN, { userId: OTHER.id, displayName: "Auteur B" }),
+    ).rejects.toBeInstanceOf(UnknownIdeaAuthorError);
+    expect(await db.ideaAuthorAlias.count()).toBe(0);
   });
 });

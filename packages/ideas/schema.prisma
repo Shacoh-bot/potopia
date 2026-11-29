@@ -51,3 +51,14 @@ model IdeaUpload {
   @@map("idea_uploads")
   @@schema("ideas")
 }
+
+// Nom affiché d'un auteur d'idées, choisi par un admin : remplace son nom dans « idée de … » sur les
+// cartes. `userId` référence core.users sans relation ; `displayName` null : son nom d'origine.
+model IdeaAuthorAlias {
+  userId      String   @id @map("user_id")
+  displayName String?  @map("display_name")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("author_aliases")
+  @@schema("ideas")
+}
