@@ -112,6 +112,28 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(deux).toContain("--sx:70%;--sy:4%;--ss:0.6");
   });
 
+  it("cascade : une chute et son écume par défaut sur la cascade, une par source réglée", () => {
+    const seule = renderToStaticMarkup(<VisualEffectLayer effectKey="cascade" card={CARD} />);
+    expect(count(seule, "tcg-vfx-cascade-chute")).toBe(1);
+    expect(count(seule, "tcg-vfx-cascade-ecume")).toBe(1);
+    expect(seule).toContain("--sx:78%;--sy:6%");
+    const deux = renderToStaticMarkup(
+      <VisualEffectLayer
+        effectKey="cascade"
+        card={CARD}
+        tuning={{
+          sources: [
+            { x: 30, y: 10 },
+            { x: 70, y: 20, size: 0.5 },
+          ],
+        }}
+      />,
+    );
+    expect(count(deux, "tcg-vfx-cascade-chute")).toBe(2);
+    expect(count(deux, "tcg-vfx-cascade-ecume")).toBe(2);
+    expect(deux).toContain("--sx:70%;--sy:20%;--ss:0.5");
+  });
+
   it("une source par réglage, à son origine, sa taille et sa direction", () => {
     const html = renderToStaticMarkup(
       <VisualEffectLayer

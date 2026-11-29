@@ -4,6 +4,7 @@ import {
   type ComponentType,
   createContext,
   type CSSProperties,
+  Fragment,
   useContext,
   useEffect,
   useId,
@@ -1762,6 +1763,33 @@ const Downpour = ({ card }: EffectProps) => (
   </div>
 );
 
+/**
+ * Cascade en pixels : l'eau d'une cascade qui tombe bloc par bloc, pour les illustrations en
+ * pixels, copiée d'une vraie vidéo (petite cascade, caméra fixe, YouTube, chaîne Serghei Starus,
+ * regardée et mesurée seulement). Effet placé : une chute par source (fiche admin), accrochée par
+ * le haut, à sa taille, avec l'écume qui bouillonne à son pied. Carte immobile.
+ */
+/** Sans réglage, en full art : la chute de « L'eau est vraiment mal faite » (full art), plus petite. */
+const CASCADE_FULL: readonly EffectSource[] = [{ x: 83, y: 14, size: 0.65 }];
+const PixelWaterfall = ({ card, full, sources }: EffectProps) => (
+  <div className="tcg-vfx-cascade">
+    <PremiumArt card={card} />
+    {(sources ?? (full ? CASCADE_FULL : defaultSources("cascade"))).map((src, i) => (
+      <Fragment key={i}>
+        <div className="tcg-vfx-cascade-chute" style={sourceStyle(src, -i * 0.37)}>
+          <div className="tcg-vfx-cascade-eau" />
+          <div className="tcg-vfx-cascade-reflets" />
+        </div>
+        <div className="tcg-vfx-cascade-ecume" style={sourceStyle(src, 0)}>
+          <div />
+          <div />
+          <div />
+        </div>
+      </Fragment>
+    ))}
+  </div>
+);
+
 /** Rendu de chaque effet, par clé du catalogue. */
 export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   holo: { render: Holo },
@@ -1823,6 +1851,7 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   lanterne: { render: SwingingLantern },
   lucioles: { render: Fireflies },
   averse: { render: Downpour },
+  cascade: { render: PixelWaterfall },
 };
 
 /**

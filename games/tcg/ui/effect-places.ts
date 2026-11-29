@@ -53,6 +53,7 @@ const EFFECT_PLACES: Record<string, EffectPlace> = {
   lanterne: "image",
   lucioles: "image",
   averse: "image",
+  cascade: "image",
   embruns: "image",
   glitch: "image",
   or: "image",

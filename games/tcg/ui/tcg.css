@@ -6419,3 +6419,102 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* cascade : l'eau d'une cascade qui tombe, bloc par bloc (pour les illustrations en pixels),
+   copiée d'une vraie vidéo (« Static close up video of very small waterfall », YouTube, chaîne
+   Serghei Starus, https://www.youtube.com/watch?v=CEVV_Ixw4v8 : regardée et mesurée seulement,
+   rien repris). Relevé caméra fixe, 100 images à 29,97 i/s (scripts/mesure_cascade.py) : les
+   motifs de l'eau descendent de ~66 px par image (médiane) pour ~250 px de chute, soit une
+   traversée en ~0,13 s (chute libre d'une trentaine de centimètres) ; les filets restent en place
+   à la lèvre (motif encore corrélé à 0,2 après 8 images) ; l'écume du bas se renouvelle en 2 à 4
+   images (corrélation 0,31 puis 0,10) et scintille 6 fois plus que la lèvre. Ici : un rideau de
+   blocs (couleurs relevées sur l'illustration) qui descend d'un bloc à la fois, réglé pour une
+   chute de ~3 m (0,8 s pour traverser), des reflets blancs un peu plus rapides et une écume de
+   blocs qui change tous les 0,1 s au pied ; la source est le haut de la chute (fiche admin :
+   position, taille). Illustration, carte immobile. */
+.tcg-vfx-cascade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* le rideau : 30 % de large, 50 % de haut à la taille 1, accroché par le milieu de son haut */
+.tcg-vfx-cascade-chute {
+  position: absolute;
+  left: calc(var(--sx, 78%) - 15% * var(--ss, 1));
+  top: var(--sy, 6%);
+  width: calc(30% * var(--ss, 1));
+  height: calc(50% * var(--ss, 1));
+  overflow: hidden;
+  opacity: 0.82;
+}
+/* deux tuiles l'une sur l'autre qui descendent d'une tuile, une ligne de blocs à chaque pas */
+.tcg-vfx-cascade-eau,
+.tcg-vfx-cascade-reflets {
+  position: absolute;
+  left: 0;
+  top: -100%;
+  width: 100%;
+  height: 200%;
+  background-size: 100% 50%;
+  animation: tcg-vfx-cascade-tombe 0.8s steps(13) infinite;
+  animation-delay: var(--sd, 0s);
+}
+.tcg-vfx-cascade-eau {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 13' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%239fe6f5' fill-opacity='0.55'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%239fe6f5' fill-opacity='0.55'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%239fe6f5' fill-opacity='0.55'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%239fe6f5' fill-opacity='0.55'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='0' y='10' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='0' y='11' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='0' y='12' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='8' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='11' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='12' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='2' y='8' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='10' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='11' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='12' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='8' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='3' y='9' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='10' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='11' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='12' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='8' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='9' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='10' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='11' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='12' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%232fa9cf'/%3E%3Crect x='5' y='8' width='1' height='1' fill='%232fa9cf'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%232fa9cf'/%3E%3Crect x='5' y='10' width='1' height='1' fill='%232fa9cf'/%3E%3Crect x='5' y='11' width='1' height='1' fill='%232fa9cf'/%3E%3Crect x='5' y='12' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%235fcde6'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='12' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='8' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='11' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='12' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='8' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='2' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='3' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='4' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='5' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='6' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='7' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='8' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='10' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='11' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='12' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='8' y='0' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='8' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='8' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='8' y='3' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='9' y='0' width='1' height='1' fill='%231f86b0' fill-opacity='0.55'/%3E%3Crect x='9' y='1' width='1' height='1' fill='%231f86b0' fill-opacity='0.55'/%3E%3Crect x='9' y='2' width='1' height='1' fill='%231f86b0' fill-opacity='0.55'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%231f86b0' fill-opacity='0.55'/%3E%3Crect x='9' y='4' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='5' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='6' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='8' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='9' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='10' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='11' width='1' height='1' fill='%235fcde6' fill-opacity='0.55'/%3E%3Crect x='9' y='12' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='9' y='0' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='9' y='1' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='9' y='2' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%232fa9cf' fill-opacity='0.55'/%3E%3C/svg%3E");
+}
+.tcg-vfx-cascade-reflets {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 13' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Crect x='4' y='10' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='8' y='6' width='1' height='1' fill='%23ffffff'/%3E%3C/svg%3E");
+  animation-duration: 0.6s;
+}
+@keyframes tcg-vfx-cascade-tombe {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(50%);
+  }
+}
+/* l'écume au pied : trois motifs de blocs montrés tour à tour (0,1 s chacun) */
+.tcg-vfx-cascade-ecume {
+  position: absolute;
+  left: calc(var(--sx, 78%) - 20% * var(--ss, 1));
+  top: calc(var(--sy, 6%) + 50% * var(--ss, 1) - 4% * var(--ss, 1));
+  width: calc(40% * var(--ss, 1));
+  height: calc(9% * var(--ss, 1));
+}
+.tcg-vfx-cascade-ecume > div {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  opacity: 0;
+  animation: tcg-vfx-cascade-bouillon 0.3s steps(1) infinite;
+}
+.tcg-vfx-cascade-ecume > div:nth-child(1) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='8' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='10' y='0' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='10' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3C/svg%3E");
+}
+.tcg-vfx-cascade-ecume > div:nth-child(2) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Crect x='0' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='8' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='10' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='10' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='10' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='11' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='11' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='11' y='2' width='1' height='1' fill='%23ffffff'/%3E%3C/svg%3E");
+  animation-delay: -0.1s;
+}
+.tcg-vfx-cascade-ecume > div:nth-child(3) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Crect x='0' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='9' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3Crect x='10' y='0' width='1' height='1' fill='%23d9f6ff'/%3E%3Crect x='10' y='2' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='11' y='0' width='1' height='1' fill='%239fe6f5'/%3E%3C/svg%3E");
+  animation-delay: -0.2s;
+}
+@keyframes tcg-vfx-cascade-bouillon {
+  0% {
+    opacity: 0.9;
+  }
+  33.3% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-vfx-cascade-eau,
+  .tcg-vfx-cascade-reflets,
+  .tcg-vfx-cascade-ecume > div {
+    animation: none;
+  }
+  .tcg-vfx-cascade-ecume > div:nth-child(1) {
+    opacity: 0.9;
+  }
+}

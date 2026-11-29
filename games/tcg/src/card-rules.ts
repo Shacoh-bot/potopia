@@ -333,6 +333,8 @@ export const PLACED_EFFECTS: Readonly<
   fumeeverte: { direction: false, defaults: [{ x: 50, y: 95 }] },
   // la lanterne pend en haut au milieu ; la source est son point d'attache
   lanterne: { direction: false, defaults: [{ x: 50, y: 3 }] },
+  // la chute de « L'eau est vraiment mal faite » (normale) ; la source est le haut de la chute
+  cascade: { direction: false, defaults: [{ x: 78, y: 6 }] },
 };
 
 /**
