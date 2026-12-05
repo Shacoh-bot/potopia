@@ -71,6 +71,10 @@ export const PATCH_NOTES = parsePatchNotes([
       "Onde de « ZA WARUDO » et éclairs du Haki plus fluides, au même rendu.",
       "Nouveau réglage « Effets visuels » (Paramètres) : Auto allège les décors si l'appareil peine, ou Allégés / Complets au choix.",
       {
+        text: "Boosters : une carte qui n'existe qu'en full art sort 10 fois moins souvent que les autres cartes de sa rareté, comme l'Alt Art d'une carte à deux versions. Les chances de rareté ne changent pas.",
+        admin: true,
+      },
+      {
         text: "Fiche carte : les réglages des effets (force, vitesse, quantité, placement) se règlent maintenant à part pour la normale et pour l'Alt Art. Au départ, chaque version garde ses réglages actuels.",
         admin: true,
       },
