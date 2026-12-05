@@ -1,4 +1,11 @@
-import { type Card, frameFor, glowPointsFor, isAltArt, visualEffectsFor } from "../src/card-rules";
+import {
+  type Card,
+  effectTuningFor,
+  frameFor,
+  glowPointsFor,
+  isAltArt,
+  visualEffectsFor,
+} from "../src/card-rules";
 import { serialLabel } from "./card-fit";
 import type { CardData } from "./cards";
 import { PremiumDefs } from "./premium";
@@ -28,6 +35,8 @@ export type GameCardFields = Pick<
   glowPointsFull?: Card["glowPointsFull"];
   /** Réglages des effets visuels par clé (curseurs de la fiche admin) ; absents : rendu par défaut. */
   effectTuning?: Card["effectTuning"];
+  /** Réglages des effets de la full art ; absents : ceux de la normale (`effectTuningFor`). */
+  effectTuningFull?: Card["effectTuningFull"];
   /** Effets visuels de la normale (clés du catalogue), le premier en dessous ; absent : aucun. */
   visualEffectKeys?: string[];
   /** Effets visuels de la full art ; absent : ceux de la normale (`visualEffectsFor`). */
@@ -117,7 +126,7 @@ export function GameCard({
     imageUrlLarge: card.imageUrlLarge,
     imageFrame: frameFor(card, layout),
     glowPoints: glowPointsFor(card, layout),
-    effectTuning: card.effectTuning,
+    effectTuning: effectTuningFor(card, layout),
     altArt: isAltArt(card, layout),
     author: author ?? card.author ?? undefined,
     // « S1 1/100 » ; hors set (réserve) : « S? », sans numéro.

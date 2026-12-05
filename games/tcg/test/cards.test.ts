@@ -314,6 +314,41 @@ describe("createCard", () => {
     ).rejects.toThrow(ZodError);
   });
 
+  it("règle les effets à part pour la normale et la full art (force de l'une sans l'autre)", async () => {
+    // à la création, la full art part d'une copie des réglages de la normale
+    const card = await createCard(ADMIN, {
+      ...BASE,
+      setId,
+      effectTuning: { boum: { force: 0.6 } },
+    });
+    expect(card.effectTuningFull).toEqual({ boum: { force: 0.6 } });
+    // force de la normale changée : la full art ne bouge pas
+    const normal = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuning: { boum: { force: 1.5 } },
+    });
+    expect(normal.effectTuning).toEqual({ boum: { force: 1.5 } });
+    expect(normal.effectTuningFull).toEqual({ boum: { force: 0.6 } });
+    // et inversement : la full art seule
+    const full = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuningFull: { boum: { force: 0.2, vitesse: 2 } },
+    });
+    expect(full.effectTuning).toEqual({ boum: { force: 1.5 } });
+    expect(full.effectTuningFull).toEqual({ boum: { force: 0.2, vitesse: 2 } });
+    // absent : rien ne change ; vide : plus aucun réglage en full art, la normale garde les siens
+    expect((await updateCard(ADMIN, card.id, { ...BASE })).effectTuningFull).toEqual(
+      full.effectTuningFull,
+    );
+    const cleared = await updateCard(ADMIN, card.id, { ...BASE, effectTuningFull: {} });
+    expect(cleared.effectTuningFull).toEqual({});
+    expect(cleared.effectTuning).toEqual({ boum: { force: 1.5 } });
+    // mêmes bornes que la normale
+    await expect(
+      updateCard(ADMIN, card.id, { ...BASE, effectTuningFull: { holo: { force: 1.2 } } }),
+    ).rejects.toThrow(ZodError);
+  });
+
   it("règle les points lumineux à part pour la normale et la full art (retrait, déplacement)", async () => {
     const a = { x: 40, y: 30, size: 6, color: "#7cff6b", speed: 0 };
     const b = { x: 60, y: 30, size: 6, color: "#ff2d7a", speed: 4 };

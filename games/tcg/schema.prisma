@@ -106,6 +106,8 @@ model TcgCard {
   // Réglages des effets visuels par clé d'effet (JSON : { force, vitesse }, curseurs de la fiche
   // admin) ; null : aucun, chaque effet garde son rendu par défaut.
   effectTuning      Json?         @map("effect_tuning")
+  // Réglages des effets de la full art, à part de ceux de la normale (même JSON) ; null : aucun.
+  effectTuningFull  Json?         @map("effect_tuning_full")
   // Mise en page choisie pour afficher la carte (normale ou full art).
   layout            TcgCardLayout @default(normal)
   // Versions qui existent pour la carte (au moins une) : chacune se tire et se collectionne à part.

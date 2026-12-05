@@ -176,6 +176,60 @@ const effectKeysField = (label: string) =>
     .optional()
     .transform((v) => (v === undefined ? undefined : [...new Set(v)]));
 
+/**
+ * Réglages des effets visuels d'une version (curseurs force et vitesse, sources, Reverse,
+ * quantité), par clé d'effet.
+ */
+const effectTuningSchema = z
+  .record(
+    z.string().max(60),
+    z.object({
+      force: z
+        .number()
+        .min(EFFECT_TUNING_LIMITS.force.min)
+        .max(EFFECT_TUNING_LIMITS.force.max)
+        .optional(),
+      vitesse: z
+        .number()
+        .min(EFFECT_TUNING_LIMITS.vitesse.min)
+        .max(EFFECT_TUNING_LIMITS.vitesse.max)
+        .optional(),
+      sources: effectSourcesSchema.optional(),
+      sourcesFull: effectSourcesSchema.optional(),
+      reverse: z.boolean().optional(),
+      quantite: z.number().int().min(1).max(50).optional(),
+    }),
+    "Réglages des effets : objet attendu.",
+  )
+  // Force au-delà de 100 % : seulement pour les effets qui savent l'intensifier.
+  .superRefine((all, ctx) => {
+    for (const [key, t] of Object.entries(all ?? {})) {
+      // Sources : seulement pour les effets qu'on place sur l'illustration.
+      if ((t.sources?.length || t.sourcesFull?.length) && !PLACED_EFFECTS[key])
+        ctx.addIssue({
+          code: "custom",
+          path: [key, "sources"],
+          message: `Réglage de l'effet ${key} : cet effet ne se place pas sur l'illustration.`,
+        });
+      // Quantité : seulement pour les effets à quantité, dans leurs bornes.
+      const q = EFFECT_QUANTITY[key];
+      if (t.quantite !== undefined && (!q || t.quantite < q.min || t.quantite > q.max))
+        ctx.addIssue({
+          code: "custom",
+          path: [key, "quantite"],
+          message: q
+            ? `Réglage de l'effet ${key} : quantité de ${q.min} à ${q.max}.`
+            : `Réglage de l'effet ${key} : cet effet n'a pas de quantité.`,
+        });
+      if (t.force !== undefined && t.force > effectForceMax(key))
+        ctx.addIssue({
+          code: "custom",
+          path: [key, "force"],
+          message: `Réglage de l'effet ${key} : force 100 % au plus (cet effet ne s'intensifie pas).`,
+        });
+    }
+  });
+
 const cardFields = z.object({
   name: z
     .string()
@@ -223,58 +277,12 @@ const cardFields = z.object({
     .array(glowPointSchema, "Lumières (full art) : liste attendue.")
     .max(GLOW_LIMITS.points, `Lumières (full art) : ${GLOW_LIMITS.points} au plus.`)
     .optional(),
-  // Réglages des effets visuels (curseurs force et vitesse), par clé d'effet. Absent : ceux
-  // enregistrés ne changent pas ; null ou objet vide : aucun (chaque effet garde son rendu).
-  effectTuning: z
-    .record(
-      z.string().max(60),
-      z.object({
-        force: z
-          .number()
-          .min(EFFECT_TUNING_LIMITS.force.min)
-          .max(EFFECT_TUNING_LIMITS.force.max)
-          .optional(),
-        vitesse: z
-          .number()
-          .min(EFFECT_TUNING_LIMITS.vitesse.min)
-          .max(EFFECT_TUNING_LIMITS.vitesse.max)
-          .optional(),
-        sources: effectSourcesSchema.optional(),
-        sourcesFull: effectSourcesSchema.optional(),
-        reverse: z.boolean().optional(),
-        quantite: z.number().int().min(1).max(50).optional(),
-      }),
-      "Réglages des effets : objet attendu.",
-    )
-    // Force au-delà de 100 % : seulement pour les effets qui savent l'intensifier.
-    .superRefine((all, ctx) => {
-      for (const [key, t] of Object.entries(all ?? {})) {
-        // Sources : seulement pour les effets qu'on place sur l'illustration.
-        if ((t.sources?.length || t.sourcesFull?.length) && !PLACED_EFFECTS[key])
-          ctx.addIssue({
-            code: "custom",
-            path: [key, "sources"],
-            message: `Réglage de l'effet ${key} : cet effet ne se place pas sur l'illustration.`,
-          });
-        // Quantité : seulement pour les effets à quantité, dans leurs bornes.
-        const q = EFFECT_QUANTITY[key];
-        if (t.quantite !== undefined && (!q || t.quantite < q.min || t.quantite > q.max))
-          ctx.addIssue({
-            code: "custom",
-            path: [key, "quantite"],
-            message: q
-              ? `Réglage de l'effet ${key} : quantité de ${q.min} à ${q.max}.`
-              : `Réglage de l'effet ${key} : cet effet n'a pas de quantité.`,
-          });
-        if (t.force !== undefined && t.force > effectForceMax(key))
-          ctx.addIssue({
-            code: "custom",
-            path: [key, "force"],
-            message: `Réglage de l'effet ${key} : force 100 % au plus (cet effet ne s'intensifie pas).`,
-          });
-      }
-    })
-    .nullish(),
+  // Réglages des effets visuels de la normale, par clé d'effet. Absent : ceux enregistrés ne
+  // changent pas ; null ou objet vide : aucun (chaque effet garde son rendu).
+  effectTuning: effectTuningSchema.nullish(),
+  // Réglages des effets de la full art, à part de ceux de la normale. Absent : ceux enregistrés ne
+  // changent pas (à la création : une copie de ceux de la normale) ; null ou vide : aucun.
+  effectTuningFull: effectTuningSchema.nullish(),
   // Mise en page affichée. Absent : celle enregistrée ne change pas ; à la création, normale (full
   // art pour une variante).
   layout: z.enum(CARD_LAYOUTS, "Mise en page inconnue.").optional(),
@@ -304,15 +312,17 @@ function parseCard(input: CardInput) {
     // JSON null en base : Prisma attend DbNull.
     imageFrame: fields.imageFrame ?? Prisma.DbNull,
     // undefined : Prisma laisse la colonne telle quelle
-    effectTuning:
-      fields.effectTuning === undefined
-        ? undefined
-        : fields.effectTuning && Object.keys(fields.effectTuning).length
-          ? fields.effectTuning
-          : Prisma.DbNull,
+    effectTuning: dbTuning(fields.effectTuning),
+    effectTuningFull: dbTuning(fields.effectTuningFull),
     imageFrameFull:
       fields.imageFrameFull === undefined ? undefined : (fields.imageFrameFull ?? Prisma.DbNull),
   };
+}
+
+/** Réglages pour la base : undefined (inchangés), objet, ou DbNull (aucun). */
+function dbTuning<T extends object>(t: T | null | undefined) {
+  if (t === undefined) return undefined;
+  return t && Object.keys(t).length ? t : Prisma.DbNull;
 }
 
 /**
@@ -357,6 +367,7 @@ type CardRow = Omit<
   | "glowPoints"
   | "glowPointsFull"
   | "effectTuning"
+  | "effectTuningFull"
   | "imageFrame"
   | "imageFrameFull"
   | "visualEffectKeys"
@@ -369,6 +380,7 @@ type CardRow = Omit<
   glowPoints: unknown;
   glowPointsFull: unknown;
   effectTuning: unknown;
+  effectTuningFull: unknown;
   visualEffects: { effectKey: string; version: string }[];
   effectParams: unknown;
   imageFrame: unknown;
@@ -390,6 +402,7 @@ export function toCard(row: CardRow): Card {
     glowPoints: (row.glowPoints as GlowPoint[] | null) ?? [],
     glowPointsFull: (row.glowPointsFull as GlowPoint[] | null) ?? [],
     effectTuning: (row.effectTuning as EffectTunings | null) ?? {},
+    effectTuningFull: (row.effectTuningFull as EffectTunings | null) ?? {},
     effectParams: (row.effectParams as EffectParams | null) ?? null,
     imageFrame: (row.imageFrame as ImageFrame | null) ?? null,
     imageFrameFull: (row.imageFrameFull as ImageFrame | null) ?? null,
@@ -643,6 +656,7 @@ export async function createCard(
         ideaId: ideaId ?? null,
         baseCardId: base?.id ?? null,
         glowPointsFull: fields.glowPointsFull ?? fields.glowPoints,
+        effectTuningFull: fields.effectTuningFull ?? fields.effectTuning,
         visualEffects: effectRows(visualEffectKeys, visualEffectKeysFull),
       },
       include: withSet,
@@ -685,6 +699,7 @@ export async function updateCard(
           glowPoints: fields.glowPoints,
           glowPointsFull: fields.glowPointsFull,
           effectTuning: fields.effectTuning,
+          effectTuningFull: fields.effectTuningFull,
           visualEffects,
         },
         include: withSet,
@@ -706,6 +721,7 @@ export async function updateCard(
         glowPoints: fields.glowPoints,
         glowPointsFull: fields.glowPointsFull,
         effectTuning: fields.effectTuning,
+        effectTuningFull: fields.effectTuningFull,
         visualEffects,
       },
       include: withSet,
@@ -1210,6 +1226,7 @@ export async function importCards(
           setId,
           number: number === null ? null : number++,
           glowPointsFull: card.glowPointsFull ?? card.glowPoints,
+          effectTuningFull: card.effectTuningFull ?? card.effectTuning,
           visualEffects: effectRows(visualEffectKeys, visualEffectKeysFull),
         },
       });

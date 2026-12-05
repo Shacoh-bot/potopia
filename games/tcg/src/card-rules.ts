@@ -409,6 +409,17 @@ export function glowPointsFor(
   return version === "fullart" ? (card.glowPointsFull ?? normal) : normal;
 }
 
+/**
+ * Réglages des effets d'une version : chacune a les siens (`effectTuningFull` pour la full art,
+ * sans repli sur la normale dès qu'il est donné).
+ */
+export function effectTuningFor(
+  card: { effectTuning?: EffectTunings; effectTuningFull?: EffectTunings },
+  version: CardLayout,
+): EffectTunings | undefined {
+  return version === "fullart" ? (card.effectTuningFull ?? card.effectTuning) : card.effectTuning;
+}
+
 /** Clé de l'illustration d'une version : la full art reprend celle de la normale sans la sienne. */
 export function imageKeyFor(
   card: { imageKey: string | null; imageKeyFull?: string | null },
@@ -555,6 +566,8 @@ export type Card = {
   glowPointsFull: GlowPoint[];
   /** Réglages des effets visuels par clé (curseurs de la fiche admin) ; absent ou vide : aucun. */
   effectTuning?: EffectTunings;
+  /** Réglages des effets de la full art, à part de ceux de la normale ; absent ou vide : aucun. */
+  effectTuningFull?: EffectTunings;
   ideaId: string | null;
   baseCardId: string | null;
   /** Carte dont celle-ci est le doublon (choisie au passage au « Doublon ») ; null : aucune. */
