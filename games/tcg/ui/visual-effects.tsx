@@ -1628,7 +1628,7 @@ const TwinklingStars = ({ card }: EffectProps) => {
  */
 const NeonFailure = ({ card }: EffectProps) => (
   <div className="tcg-vfx-neonpanne">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     <div className="tcg-vfx-neonpanne-lueur" />
     <div className="tcg-vfx-neonpanne-voile" />
   </div>
@@ -1708,7 +1708,7 @@ const KitchenSteam = ({ card, sources }: EffectProps) => (
  */
 const GroundFog = ({ card }: EffectProps) => (
   <div className="tcg-vfx-brumesol">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     <div className="tcg-vfx-brumesol-zone">
       <div className="tcg-vfx-brumesol-b" />
       <div className="tcg-vfx-brumesol-a" />
@@ -1736,7 +1736,7 @@ const UNDERWATER_MOTES = (() => {
  */
 const UnderwaterLight = ({ card }: EffectProps) => (
   <div className="tcg-vfx-sousleau">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     <div className="tcg-vfx-sousleau-eau" />
     <div className="tcg-vfx-sousleau-rais" />
     <div className="tcg-vfx-sousleau-rais tcg-vfx-sousleau-rais-2" />
@@ -1773,7 +1773,7 @@ const SPRAY_BURSTS = [
  */
 const SeaSpray = ({ card }: EffectProps) => (
   <div className="tcg-vfx-embruns">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {SPRAY_BURSTS.map((b, i) => (
       <div
         key={i}
@@ -1948,7 +1948,7 @@ const ShootingStars = ({ card, quantite }: EffectProps) => {
   );
   return (
     <div className="tcg-vfx-filante">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
       {METEORES.slice(0, n).map((m, i) => (
         <div
           key={i}
@@ -2244,7 +2244,7 @@ const CONFETTIS: CSSProperties[] = [
 
 const ConfettiRain = ({ card }: EffectProps) => (
   <div className="tcg-vfx-confettis">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {CONFETTIS.map((style, i) => (
       <div key={i} className="tcg-vfx-confettis-c" style={style}>
         <span
@@ -2575,7 +2575,7 @@ const SparkSpray = ({ card, sources }: EffectProps) => (
  */
 const NightClouds = ({ card }: EffectProps) => (
   <div className="tcg-vfx-nuages">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     <div className="tcg-vfx-nuages-v" />
     <div className="tcg-vfx-nuages-a" />
     <div className="tcg-vfx-nuages-b" />

@@ -86,5 +86,10 @@ de nuit : l'effet n'a pas de point de départ ; leur force, vitesse (et quantit�
 
 Deux effets placés cochés ensemble (étincelles et poussière…) se voient tous les deux : celui du
 dessus ne redessine pas l'illustration quand un effet placé en dessous l'a déjà fait
-(`artDrawnBelow`). Avec un effet NON placé qui redessine l'illustration (nuages, VHS…), le dernier
-coché la recouvre encore.
+(`artDrawnBelow`). Depuis le 05/12, c'est vrai de tous les effets qui redessinent l'illustration
+(`effect-layering.ts`) : ceux qui la transforment (`ART_TRANSFORMEE` : VHS, vieux film, or, cosmos,
+mirage, orage, neige…) passent dessous, ceux qui posent une scène (`SCENE_ART` : nuages de nuit,
+faisceaux, brume au sol, étoiles filantes, confettis, sous l'eau, néon en panne et tous les effets
+placés) dessus, sans leur copie de l'illustration, quel que soit l'ordre des coches
+(`test/effets-superposition.test.tsx`). Limite : deux effets qui transforment l'illustration
+(VHS + vieux film, or + cosmos…) ne se mélangent pas, celui coché en dernier cache l'autre.
