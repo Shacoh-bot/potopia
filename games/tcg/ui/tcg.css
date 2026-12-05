@@ -1206,21 +1206,20 @@ body:has(.tcg-opening, .tcg-still)::before {
 
 /* vitrail : la lumière traverse le verre. `-lit` est l'illustration plus claire et plus saturée,
    rognée en rond autour du « soleil » : un masque deux fois plus grand que la carte, dont le
-   centre tombe en (100% - position) ; il dérive au repos et suit le pointeur au survol. Le masque
-   se déplace par `translate` (compositeur) et l'image `-art` dedans, du déplacement inverse :
-   elle reste en place, seul le rond bouge (même image que l'ancien `mask-position`). Les
-   plombs, noirs, restent noirs même éclaircis. `-bloom` fait rayonner les couleurs du verre
-   (copie floutée en `screen`, qui respire) ; `-glint` : éclats en étoile, tour à tour. */
+   centre tombe en (100% - position) ; il dérive au repos et suit le pointeur au survol. Seul le
+   masque bouge (`mask-position`) : l'image `-art` reste immobile. Ne pas revenir à un masque
+   déplacé par `translate` et l'image par le déplacement inverse (refonte, 27/11) : deux animations
+   opposées que Firefox désynchronise quand la page est chargée, la copie éclairée sautait de
+   quelques pixels (« tremblements », 05/12 ; test/vitrail-immobile.test.ts). Les plombs, noirs,
+   restent noirs même éclaircis. `-bloom` fait rayonner les couleurs du verre (copie floutée en
+   `screen`, qui respire) ; `-glint` : éclats en étoile, tour à tour. */
 .tcg-vfx-vitrail-bloom {
   position: absolute;
   inset: 0;
 }
 .tcg-vfx-vitrail-lit {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 200%;
-  height: 200%;
+  inset: 0;
   -webkit-mask-image: radial-gradient(
     circle closest-side,
     #000 0,
@@ -1228,28 +1227,21 @@ body:has(.tcg-opening, .tcg-still)::before {
     transparent 48%
   );
   mask-image: radial-gradient(circle closest-side, #000 0, rgb(0 0 0 / 0.55) 22%, transparent 48%);
+  -webkit-mask-size: 200% 200%;
+  mask-size: 200% 200%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   animation: tcg-vitrail-sun 14s ease-in-out infinite;
 }
 .tcg-vfx-vitrail-art {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 50%;
-  height: 50%;
+  inset: 0;
   filter: brightness(1.5) saturate(1.55) contrast(1.06);
-  animation: tcg-vitrail-sun-art 14s ease-in-out infinite;
 }
-/* Ancien mask-position p : masque en -p × la carte (translate -p/2 de sa taille, 2 × la carte),
-   image en +p × la carte. */
 .tcg-tilt[data-active] .tcg-vfx-vitrail-lit {
   animation: none;
-  translate: calc((var(--mx, 50%) - 100%) / 2) calc((var(--my, 35%) - 100%) / 2);
-}
-.tcg-tilt[data-active] .tcg-vfx-vitrail-art {
-  animation: none;
-  translate: calc(100% - var(--mx, 50%)) calc(100% - var(--my, 35%));
+  -webkit-mask-position: calc(100% - var(--mx, 50%)) calc(100% - var(--my, 35%));
+  mask-position: calc(100% - var(--mx, 50%)) calc(100% - var(--my, 35%));
 }
 .tcg-vfx-vitrail-bloom {
   filter: blur(7px) brightness(1.25) saturate(1.9);
@@ -1275,29 +1267,20 @@ body:has(.tcg-opening, .tcg-still)::before {
   opacity: 0;
   animation: tcg-vitrail-glint 6s ease-in-out infinite;
 }
-/* Soleil aux positions 30 % 75 %, 75 % 60 %, 50 % 30 % (ancien mask-position). */
+/* Soleil aux positions 30 % 75 %, 75 % 60 %, 50 % 30 %. */
 @keyframes tcg-vitrail-sun {
   0%,
   100% {
-    translate: -15% -37.5%;
+    -webkit-mask-position: 30% 75%;
+    mask-position: 30% 75%;
   }
   33% {
-    translate: -37.5% -30%;
+    -webkit-mask-position: 75% 60%;
+    mask-position: 75% 60%;
   }
   66% {
-    translate: -25% -15%;
-  }
-}
-@keyframes tcg-vitrail-sun-art {
-  0%,
-  100% {
-    translate: 30% 75%;
-  }
-  33% {
-    translate: 75% 60%;
-  }
-  66% {
-    translate: 50% 30%;
+    -webkit-mask-position: 50% 30%;
+    mask-position: 50% 30%;
   }
 }
 @keyframes tcg-vitrail-breathe {
@@ -1321,16 +1304,13 @@ body:has(.tcg-opening, .tcg-still)::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .tcg-vfx-vitrail-lit,
-  .tcg-vfx-vitrail-art,
   .tcg-vfx-vitrail-bloom,
   .tcg-vfx-vitrail-glint {
     animation: none;
   }
   .tcg-vfx-vitrail-lit {
-    translate: -25% -30%;
-  }
-  .tcg-vfx-vitrail-art {
-    translate: 50% 60%;
+    -webkit-mask-position: 50% 60%;
+    mask-position: 50% 60%;
   }
 }
 

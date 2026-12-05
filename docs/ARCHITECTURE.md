@@ -1216,7 +1216,9 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   `StainedGlass`, pensé pour une illustration déjà en vitrail) : un « soleil » derrière la carte
   éclaire les morceaux de verre autour de lui (copie de l'illustration plus claire et saturée,
   masque rond deux fois plus grand que la carte dont le centre tombe en `100% - --mx`/`--my` ;
-  les plombs, noirs, le restent) ; il dérive au repos et suit le pointeur au survol ; une copie
+  les plombs, noirs, le restent) ; il dérive au repos et suit le pointeur au survol (seul le
+  masque bouge, par `mask-position` : masque et image en `translate` opposés se désynchronisaient
+  dans Firefox, la carte « tremblait », 05/12) ; une copie
   floutée en `screen` fait rayonner les couleurs (elle respire) et des éclats en étoile
   s'allument tour à tour (graine fixe). Mouvement réduit : soleil fixe, pas d'éclats.
   `energie` (« Énergie vivante », place `image`, migration `tcg_visual_effects_energie`,
