@@ -755,6 +755,10 @@ html.jojo-rushing * {
   image-rendering: pixelated;
   filter: drop-shadow(0 0 14px color-mix(in oklab, #7a4cff 75%, transparent));
 }
+/* PC faible (fx-light, perf E5) : Stands sans halo flou, recalculé à chaque image de la planche */
+html.fx-light .jojo-fx-sprite {
+  filter: none;
+}
 /* Star Platinum : 24 images de 148 × 124, dessiné frappant vers la gauche ; ses poings arrivent
    sur la souris */
 .jojo-fx-star {
@@ -1077,6 +1081,9 @@ html.jojo-rushing * {
   position: absolute;
   overflow: hidden;
   will-change: transform, opacity;
+  /* Perf (E4) : chaque éclat a sa taille fixée (jojoDamage.ts) ; sa copie de la case est mise en
+     page et dessinée à part, sans faire recalculer le reste de la page quand les éclats naissent */
+  contain: strict;
 }
 /* copies allégées : rien qui se recalcule ou se redessine pendant la chute (ombres floues, filtres,
    animations, transitions du contenu) */
@@ -1821,20 +1828,30 @@ html.jojo-rushing * {
 }
 
 /* « ZA WARUDO » (ZaWarudo, thème JoJo) : onde qui inverse les couleurs, puis temps arrêté. */
+/* Perf (E6, 05/12) : l'onde est un disque de 80vmax de rayon centré sur l'écran, qui grandit et
+   rétrécit par transform (travail de la carte graphique) ; avant, un clip-path animé obligeait à
+   redessiner l'écran entier à chaque image. Même cercle, mêmes durées, mêmes courbes. */
+.za-layer {
+  overflow: hidden;
+}
 .za-wave {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  border-radius: 50%;
   backdrop-filter: invert(1) hue-rotate(180deg) saturate(1.6);
-  clip-path: circle(0 at 50% 50%);
+  transform: translate(-50%, -50%) scale(0);
   animation: za-wave 0.95s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
 }
 
 @keyframes za-wave {
   55% {
-    clip-path: circle(80vmax at 50% 50%);
+    transform: translate(-50%, -50%) scale(1);
   }
   100% {
-    clip-path: circle(0 at 50% 50%);
+    transform: translate(-50%, -50%) scale(0);
   }
 }
 
@@ -1845,10 +1862,10 @@ html.jojo-rushing * {
 
 @keyframes za-wave-out {
   0% {
-    clip-path: circle(80vmax at 50% 50%);
+    transform: translate(-50%, -50%) scale(1);
   }
   100% {
-    clip-path: circle(0 at 50% 50%);
+    transform: translate(-50%, -50%) scale(0);
   }
 }
 

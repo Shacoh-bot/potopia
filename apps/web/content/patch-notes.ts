@@ -65,9 +65,11 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-05",
-    title: "Thème RGB plus fluide",
+    title: "Effets plus fluides",
     items: [
       "Thème RGB plus fluide (jusqu'à un tiers d'images en plus par seconde, beaucoup moins d'à-coups) et halo de la boule de musique plus léger, au même rendu.",
+      "Onde de « ZA WARUDO » et éclairs du Haki plus fluides, au même rendu.",
+      "Nouveau réglage « Effets visuels » (Paramètres) : Auto allège les décors si l'appareil peine, ou Allégés / Complets au choix.",
     ],
   },
   {

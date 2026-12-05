@@ -20,6 +20,7 @@ import {
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { Don } from "@/components/Don";
+import { FxLight } from "@/components/FxLight";
 import { NextNavigation } from "@/components/NextNavigation";
 import { ApothicaireFx } from "@/components/ApothicaireFx";
 import { ApothicaireOpening } from "@/components/ApothicaireOpening";
@@ -80,6 +81,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <JojoDecor />
         <OnePieceDecor />
         <ApothicaireDecor />
+        {/* PC faible : effets allégés (classe fx-light, mesure au démarrage ou réglage) */}
+        <FxLight />
         {/* liens des packages branchés sur Next : pas de rechargement entre deux pages */}
         <NextNavigation>{children}</NextNavigation>
         {/* défaite dans un jeu : arrêt sur image façon JoJo (toBeContinued() de @app/ui) */}

@@ -1605,6 +1605,9 @@
     width: 100%;
     height: 100%;
     animation: op-haki-bolt 0.9s steps(1, end) forwards;
+    /* Perf (E6) : les éclairs flous sont dessinés une fois sur leur couche ; leur crépitement ne
+       change que l'opacité de la couche, sans refaire le flou */
+    will-change: opacity;
   }
   .op-haki-glow {
     fill: none;
@@ -2034,6 +2037,26 @@
     opacity: 0;
     transform: translate3d(var(--ember-drift, 20px), -100vh, 0) scale(0.4);
   }
+}
+
+/* PC faible (perf E5) : classe fx-light posée par FxLight (mesure au démarrage, ou réglage
+   « Effets visuels » des Paramètres). Les décors restent, les effets les plus coûteux s'espacent ou
+   s'arrêtent : teinte RGB changée 2 fois/s au lieu de 10 (chaque changement recalcule toute la
+   page), bordures arc-en-ciel fixes, liquide et bulles du watercooling immobiles (les ventilateurs
+   tournent toujours : ils ne coûtent presque rien), éclairs du Haki sans flou. */
+html.fx-light[data-theme="rgb"] {
+  animation-timing-function: steps(24);
+}
+html.fx-light .theme-frame,
+html.fx-light .rgb-coolant,
+html.fx-light .rgb-wave {
+  animation: none;
+}
+html.fx-light .rgb-bubble {
+  display: none;
+}
+html.fx-light .op-haki-glow {
+  filter: none;
 }
 
 /* Moins d'animations si l'appareil le demande : tout s'arrête, rien ne disparaît. */
