@@ -342,7 +342,7 @@ et remet la collection de test à zéro. Seules les cartes rangées dans le set 
 Le prochain paquet est tiré d'avance (recharger la page ne le change pas) : ses illustrations sont
 préchargées avant le clic.
 
-Chaque carte a deux versions, chacune activable dans sa fiche (boutons sous l'aperçu, case « active », illustration et cadrage propres) : la normale et l'**Alt Art** (« AA », en full art). Quand une carte tirée a les deux, elle sort en Alt Art à 10 % (`ALT_ART_CHANCE`, `games/tcg/src/card-rules.ts`), avec le son de révélation de la SSR ; le Potodex compte les deux versions à part. Toute carte en full art est une Alt Art (badge AA, son de la SSR), même une carte qui n'existe qu'en full art.
+Chaque carte a deux versions, chacune activable dans sa fiche (boutons sous l'aperçu, case « active », illustration et cadrage propres) : la normale et l'**Alt Art** (« AA », en full art). Quand une carte tirée a les deux, elle sort en Alt Art à 10 % (`ALT_ART_CHANCE`, `games/tcg/src/card-rules.ts`), avec le son de révélation de la SSR. Une carte qui n'existe qu'en full art sort moins souvent que les autres cartes de sa rareté : elle pèse `ALT_ART_CHANCE` (10 %) au lieu de 1, donc sa full art est aussi rare que l'Alt Art d'une carte à deux versions ; changer `ALT_ART_CHANCE` change les deux (taux et garanties de rareté inchangés) ; le Potodex compte les deux versions à part. Toute carte en full art est une Alt Art (badge AA, son de la SSR), même une carte qui n'existe qu'en full art.
 
 ### Mettre à jour la mascotte
 

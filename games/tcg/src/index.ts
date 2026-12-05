@@ -85,6 +85,7 @@ export {
   CARD_VERSION_LABELS,
   cardVersions,
   drawVersion,
+  drawWeight,
   imageKeyFor,
   revealSoundKeyFor,
   CARD_SOUND_TYPE,

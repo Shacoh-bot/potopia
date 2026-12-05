@@ -1412,6 +1412,13 @@ module `games/tcg`, `src/boosters.ts`). Décidé le 2026-11-13 :
   (`ALT_ART_CHANCE`, choix de l'utilisateur du 2026-11-15), sinon en normale ; une carte à une seule
   version sort dans celle-ci (`drawVersion`). Tirée après la rareté, la version ne change ni les
   taux ni les garanties (vérifié par test : mêmes cartes qu'un tirage sans versions).
+  **Carte qui n'existe qu'en full art** (décision de l'utilisateur du 2026-12-05) : dans sa
+  rareté, elle pèse `ALT_ART_CHANCE` au lieu de 1 (`drawWeight`, `pickCard`) et sort toujours en
+  full art ; sa full art n'est donc pas plus facile à avoir que l'Alt Art d'une carte à deux
+  versions. Poids CALCULÉ depuis `ALT_ART_CHANCE` (une seule constante pour les deux). Un seul
+  `rnd()` par carte : raretés, taux annoncés et garanties inchangés. Rareté faite de seules cartes
+  full art : tirage normal (poids total nul : poids égaux). `poolKey` inclut `ALT_ART_CHANCE` :
+  la changer fait retirer les paquets tirés d'avance.
 - **Paquet tiré d'avance** (demande de l'utilisateur du 2026-11-18 : tout est prêt avant le clic) :
   le prochain paquet de chaque joueur, par set et type de paquet (test ou normal), est tiré par la
   même fonction, aux mêmes chances et garanties, et rangé dans `pending_boosters`. `peekBooster` le
