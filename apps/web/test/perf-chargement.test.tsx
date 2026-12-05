@@ -98,6 +98,20 @@ it("les fichiers publics des cartes, auras, poses, Spyro et avatars ont un cache
   expect(sources).toContain("/pose/:file(");
 });
 
+it("les fichiers publics mis en cache ne passent pas par le proxy (pas de redirection gardée en cache)", async () => {
+  const { config } = await import("../proxy");
+  const matched = (path: string) => config.matcher.some((m) => new RegExp(`^${m}$`).test(path));
+  for (const f of [
+    "/pose/akira-guitar.webp",
+    "/tcg/aura/epic.webm",
+    "/spyro/a.png",
+    "/audio/spin2.mp3",
+  ]) {
+    expect(matched(f)).toBe(false);
+  }
+  for (const page of ["/pose", "/admin", "/"]) expect(matched(page)).toBe(true);
+});
+
 it("aucun préchargement d'effet sur la page de connexion", async () => {
   const { guestPage } = await import("@app/ui");
   history.replaceState(null, "", "/login");
