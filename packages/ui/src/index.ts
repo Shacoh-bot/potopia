@@ -15,7 +15,7 @@ export { Input, Label, Select, Textarea } from "./fields";
 export { Modal, Sheet } from "./Modal";
 export { OnePieceDecor } from "./OnePieceDecor";
 export { AppLink, NavigationProvider, useNavigate, type LinkComponent } from "./navigation";
-export { imagesReady, preloadImages } from "./preload";
+export { guestPage, imagesReady, preloadImages, saveData, whenIdle } from "./preload";
 export { RgbFans } from "./RgbFans";
 export {
   MAO_MAO_EVENT,

@@ -33,3 +33,31 @@ export function imagesReady(srcs: readonly string[]): boolean {
     return img !== undefined && img.complete && img.naturalWidth > 0;
   });
 }
+
+/**
+ * Lance `fn` quand le navigateur ne fait rien (au plus tard après `timeoutMs`) : la page s'affiche
+ * d'abord, les téléchargements d'avance passent ensuite (perf P4, 05/12). Renvoie l'annulation.
+ */
+export function whenIdle(fn: () => void, timeoutMs = 2000): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(fn, { timeout: timeoutMs });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(fn, 200); // Safari : pas de requestIdleCallback
+  return () => window.clearTimeout(id);
+}
+
+/** Mode « économie de données » ou réseau très lent : aucun téléchargement d'avance facultatif. */
+export function saveData(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const c = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
+}
+
+/** Pages sans membre (connexion, refus) : aucun effet n'y peut partir, rien à précharger (P9). */
+export function guestPage(): boolean {
+  return typeof location !== "undefined" && /^\/(login|refused)(\/|$)/.test(location.pathname);
+}

@@ -65,8 +65,9 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-05",
-    title: "Effets plus fluides",
+    title: "Site plus rapide, effets plus fluides",
     items: [
+      "Site plus rapide : plus d'attente à la 1re visite du jour, pages préchargées au survol d'un lien, écran de chargement dès le clic, images et vidéos gardées en cache, musiques deux fois plus légères (même son, même volume).",
       "Thème RGB plus fluide (jusqu'à un tiers d'images en plus par seconde, beaucoup moins d'à-coups) et halo de la boule de musique plus léger, au même rendu.",
       "Onde de « ZA WARUDO » et éclairs du Haki plus fluides, au même rendu.",
       "Nouveau réglage « Effets visuels » (Paramètres) : Auto allège les décors si l'appareil peine, ou Allégés / Complets au choix.",

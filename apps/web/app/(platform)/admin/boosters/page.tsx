@@ -15,7 +15,7 @@ import {
 import { warmUpLooks } from "@app/tcg/ui";
 import { buttonClasses, Card, cx, EmptyState } from "@app/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { HoverLink as Link } from "@/components/HoverLink";
 import { getCurrentAdmin } from "@/lib/session";
 import { designFonts } from "../../cartes/fonts";
 import { BoosterOpener } from "./BoosterOpener";

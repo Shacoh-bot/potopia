@@ -36,28 +36,34 @@ import "./globals.css";
 // Cinzel et Orbitron sont des polices variables : sans `weight`, un seul fichier couvre toutes les
 // graisses. Avec une liste de graisses, Google renvoie le même fichier pour chacune et le build
 // Turbopack échoue (« next/font/google queries have exactly one entry »).
+// Perf P7 (05/12) : seule Cinzel (thème par défaut) est préchargée. Les autres restent déclarées,
+// mais le navigateur ne télécharge leur fichier que lorsqu'un thème (ou un effet) s'en sert.
 const display = Cinzel({ subsets: ["latin"], variable: "--font-display-face" });
-const gaming = Orbitron({ subsets: ["latin"], variable: "--font-gaming-face" });
+const gaming = Orbitron({ subsets: ["latin"], variable: "--font-gaming-face", preload: false });
 const jojo = Anton({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-jojo-face",
+  preload: false,
 });
 const onePiece = Luckiest_Guy({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-onepiece-face",
+  preload: false,
 });
 // Zen Old Mincho : un mincho élégant, comme les titres de l'anime, pour le thème Apothicaire.
 const apothicaire = Zen_Old_Mincho({
   subsets: ["latin"],
   weight: ["700"],
   variable: "--font-apothicaire-face",
+  preload: false,
 });
 const wanted = Abril_Fatface({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-wanted-face",
+  preload: false,
 });
 
 export const metadata: Metadata = {
