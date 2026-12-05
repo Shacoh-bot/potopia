@@ -38,10 +38,7 @@ export function Tilt({
     const el = ref.current;
     const e = last.current;
     if (!el || !e) return;
-    // En double résolution (retour à plat pas fini), la boîte est réduite de moitié : on mesure
-    // son contenu, à la taille de la carte (tilt-net.ts).
-    const box = ("net" in el.dataset && el.firstElementChild) || el;
-    const r = (rect.current ??= box.getBoundingClientRect());
+    const r = (rect.current ??= el.getBoundingClientRect());
     clearTimeout(settle.current);
     enterNet(el, getComputedStyle(el).transform);
     // Bornés : une carte vue de profil (en plein retournement) est très étroite à l'écran, et

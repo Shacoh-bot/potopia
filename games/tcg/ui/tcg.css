@@ -23,15 +23,19 @@
   will-change: transform;
 }
 /* Survol net (`data-net`, ui/tilt-net.ts) : incliné en 3D, le calque est rastérisé à 1 pixel par
-   pixel CSS, flou sur un écran à 125-150 %. Le contenu, agrandi deux fois (`zoom`), est réduit de
-   moitié dans la transformation : même géométrie (rotation autour du centre de la boîte figée),
-   rastérisé deux fois plus fin. `!important` : jamais de contenu agrandi sans sa réduction (planche
+   pixel CSS, flou sur un écran à 125-150 %. Boîte et contenu doublés (`zoom` ; marges négatives
+   posées par tilt-net.ts), réduits de moitié dans la transformation : même géométrie (rotation
+   autour du centre de la carte, 25 % de la boîte doublée), rastérisé deux fois plus fin. `!important` : jamais de contenu agrandi sans sa réduction (planche
    figée qui perd le survol pendant le retour à plat, par ex.) ; n'est posé que si la carte
    s'incline vraiment (ni mouvement réduit, ni banc « sans inclinaison »). */
 .tcg-tilt[data-net] {
+  /* En ligne : sa marge négative du bas ne traverse pas le parent (fusion des marges d'un bloc), le
+     parent garde la hauteur de la carte. Dans un parent flex ou grille, redevient un bloc. */
+  display: inline-block;
+  vertical-align: top;
   transform-origin: 0 0 !important;
-  transform: translate(50%, 50%) perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))
-    translate(-50%, -50%) scale(0.5) !important;
+  transform: translate(25%, 25%) perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))
+    translate(-25%, -25%) scale(0.5) !important;
 }
 .tcg-tilt[data-net] > * {
   zoom: 2;

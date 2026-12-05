@@ -24,6 +24,7 @@ function faux(): NetElement & { props: Map<string, string>; journal: string[] } 
         props.set(k, v ?? "");
         journal.push(`${k}=${v}`);
       },
+      getPropertyValue: (k: string) => props.get(k) ?? "",
       removeProperty: (k: string) => {
         props.delete(k);
         journal.push(`-${k}`);
@@ -36,23 +37,31 @@ function faux(): NetElement & { props: Map<string, string>; journal: string[] } 
 describe("survol net : double résolution pendant l'inclinaison", () => {
   it("le contenu est agrandi deux fois et réduit de moitié dans l'inclinaison", () => {
     expect(regle(".tcg-tilt[data-net] > *")).toMatch(/zoom: 2;/);
+    // Marge négative du bas d'un bloc : fusionnée avec celle du parent, qui doublait de hauteur.
+    expect(regle(".tcg-tilt[data-net]")).toMatch(
+      /display: inline-block;[\s\S]*vertical-align: top;/,
+    );
     const t = regle(".tcg-tilt[data-net]").replace(/\s+/g, " ");
     expect(t).toMatch(/transform-origin: 0 0 !important/);
     // Même géométrie que `.tcg-tilt` : rotation autour du centre de la boîte, perspective 1000px.
     expect(t).toMatch(
-      /translate\(50%, 50%\) perspective\(1000px\) rotateX\(var\(--rx\)\) rotateY\(var\(--ry\)\) translate\(-50%, -50%\) scale\(0\.5\) !important/,
+      /translate\(25%, 25%\) perspective\(1000px\) rotateX\(var\(--rx\)\) rotateY\(var\(--ry\)\) translate\(-25%, -25%\) scale\(0\.5\) !important/,
     );
     expect(regle(".tcg-tilt").replace(/\s+/g, " ")).toMatch(
       /transform: perspective\(1000px\) rotateX\(var\(--rx\)\) rotateY\(var\(--ry\)\)/,
     );
   });
 
-  it("à l'entrée : boîte figée à sa taille (la page ne bouge pas), bascule sans transition", () => {
+  it("à l'entrée : boîte doublée (réduite de moitié, elle recouvre la carte), même place dans la page, bascule sans transition", () => {
     const el = faux();
+    el.props.set("border-radius", "18px");
     enterNet(el, "matrix(1, 0, 0, 1, 0, 0)");
     expect("net" in el.dataset).toBe(true);
-    expect(el.props.get("width")).toBe("300px");
-    expect(el.props.get("height")).toBe("420px");
+    expect(el.props.get("width")).toBe("600px");
+    expect(el.props.get("height")).toBe("840px");
+    expect(el.props.get("margin-right")).toBe("-300px");
+    expect(el.props.get("margin-bottom")).toBe("-420px");
+    expect(el.props.get("border-radius")).toBe("calc(18px * 2)");
     expect(el.props.has("transition")).toBe(false);
     expect(el.journal.indexOf("transition=none")).toBeLessThan(el.journal.indexOf("-transition"));
   });
@@ -69,6 +78,15 @@ describe("survol net : double résolution pendant l'inclinaison", () => {
     enterNet(el, "matrix(1, 0, 0, 1, 0, 0)");
     exitNet(el);
     expect("net" in el.dataset).toBe(false);
-    expect(el.props.size).toBe(0);
+    expect("netRadius" in el.dataset).toBe(false);
+    expect([...el.props.keys()]).toEqual([]);
+  });
+
+  it("à la sortie : arrondi d'origine rendu", () => {
+    const el = faux();
+    el.props.set("border-radius", "18px");
+    enterNet(el, "matrix(1, 0, 0, 1, 0, 0)");
+    exitNet(el);
+    expect([...el.props.entries()]).toEqual([["border-radius", "18px"]]);
   });
 });
