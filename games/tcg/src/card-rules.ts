@@ -150,18 +150,36 @@ export const CARD_VERSION_LABELS: Record<CardLayout, string> = {
 /**
  * Chance (sur 1) qu'une carte tirée qui a ses deux versions sorte en Alt Art (choix de
  * l'utilisateur, 15/11). Tirée après la rareté : ne change ni les taux ni les garanties.
+ *
+ * Règle AUSSI le poids des cartes qui n'existent qu'en full art (`drawWeight`, décision de
+ * l'utilisateur du 2026-12-05) : changer ce pourcentage change les deux à la fois. Ne jamais
+ * écrire ce nombre ailleurs.
  */
 export const ALT_ART_CHANCE = 0.1;
 
 /**
- * Version obtenue d'une carte tirée : l'Alt Art à `ALT_ART_CHANCE` si la carte a ses deux
- * versions, sinon sa seule version active (`rnd` dans [0, 1[).
+ * Poids d'une carte au tirage parmi les cartes de sa rareté (les autres pèsent 1) : une carte qui
+ * n'existe qu'en full art pèse `altArtChance` (par défaut `ALT_ART_CHANCE`), pour que sa full art
+ * ne soit pas plus facile à avoir que l'Alt Art d'une carte à deux versions (2026-12-05). Ne
+ * touche que le choix de la carte dans sa rareté : taux et garanties inchangés.
+ */
+export function drawWeight(
+  card: { hasNormal?: boolean; hasFullArt?: boolean },
+  altArtChance: number = ALT_ART_CHANCE,
+): number {
+  return card.hasNormal === false && card.hasFullArt !== false ? altArtChance : 1;
+}
+
+/**
+ * Version obtenue d'une carte tirée : l'Alt Art à `altArtChance` (par défaut `ALT_ART_CHANCE`)
+ * si la carte a ses deux versions, sinon sa seule version active (`rnd` dans [0, 1[).
  */
 export function drawVersion(
   card: { hasNormal: boolean; hasFullArt: boolean },
   rnd: () => number = Math.random,
+  altArtChance: number = ALT_ART_CHANCE,
 ): CardLayout {
-  if (card.hasNormal && card.hasFullArt) return rnd() < ALT_ART_CHANCE ? "fullart" : "normal";
+  if (card.hasNormal && card.hasFullArt) return rnd() < altArtChance ? "fullart" : "normal";
   return card.hasFullArt ? "fullart" : "normal";
 }
 

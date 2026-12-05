@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { db, type DbTx, withTx } from "@app/db";
 import { z } from "zod";
 import {
+  ALT_ART_CHANCE,
   CARD_LAYOUTS,
   CARD_RARITIES,
   type Card,
@@ -10,6 +11,7 @@ import {
   type CardSet,
   cardVersions,
   drawVersion,
+  drawWeight,
   isAltArt,
   isDuplicateNote,
 } from "./card-rules";
@@ -160,8 +162,34 @@ export function simulateChance(
   };
 }
 
-/** Carte candidate au tirage : son id et sa rareté. */
-type PoolCard = { id: string; rarity: CardRarityId };
+/**
+ * Carte candidate au tirage : son id, sa rareté et, si connues, ses versions (une carte qui
+ * n'existe qu'en full art pèse moins dans sa rareté, voir `drawWeight`).
+ */
+type PoolCard = { id: string; rarity: CardRarityId; hasNormal?: boolean; hasFullArt?: boolean };
+
+/**
+ * Choisit une carte parmi celles de la rareté tirée, au poids `drawWeight` (1, ou `altArtChance`
+ * pour une carte qui n'existe qu'en full art). Un seul `rnd()` par carte, comme avant : les
+ * raretés tirées (taux, garanties) ne changent pas. Poids total nul (chance à 0 et rareté faite
+ * de seules cartes full art) : tirage à poids égaux, jamais de rareté vide.
+ */
+function pickCard<T extends PoolCard>(
+  choices: readonly T[],
+  rnd: () => number,
+  altArtChance: number,
+): T | undefined {
+  const weights = choices.map((c) => drawWeight(c, altArtChance));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  const roll = rnd();
+  if (!(total > 0)) return choices[Math.floor(roll * choices.length)];
+  let left = roll * total;
+  for (const [i, card] of choices.entries()) {
+    left -= weights[i] ?? 1;
+    if (left < 0) return card;
+  }
+  return choices.at(-1);
+}
 
 /** Tire une rareté selon les poids de l'emplacement (`rnd` dans [0, 1[). */
 function pickRarity(weights: SlotWeights, rnd: () => number): CardRarityId {
@@ -179,7 +207,7 @@ function pickRarity(weights: SlotWeights, rnd: () => number): CardRarityId {
  * Cartes d'une rareté, ou, si le set n'en a aucune, de la rareté juste en dessous (puis encore en
  * dessous) ; à défaut, de la plus proche au-dessus.
  */
-function candidates(pool: PoolCard[], rarity: CardRarityId): PoolCard[] {
+function candidates<T extends PoolCard>(pool: T[], rarity: CardRarityId): T[] {
   const rank = CARD_RARITIES.indexOf(rarity);
   const order = [...CARD_RARITIES.slice(0, rank + 1).reverse(), ...CARD_RARITIES.slice(rank + 1)];
   for (const r of order) {
@@ -203,11 +231,15 @@ export const TEST_PACK_RARITIES: readonly CardRarityId[] = [
  * pour essayer les ouvertures, sons et effets de chaque rareté. Une rareté absente du set prend la
  * plus proche (comme un paquet normal). Jamais pour les joueurs.
  */
-export function drawTestBooster(pool: PoolCard[], rnd: () => number = Math.random): PoolCard[] {
+export function drawTestBooster<T extends PoolCard>(
+  pool: T[],
+  rnd: () => number = Math.random,
+  altArtChance: number = ALT_ART_CHANCE,
+): T[] {
   if (pool.length === 0) throw new CardInputError("Ce set n'a aucune carte à tirer.");
   return TEST_PACK_RARITIES.map((rarity) => {
     const choices = candidates(pool, rarity);
-    const card = choices[Math.floor(rnd() * choices.length)];
+    const card = pickCard(choices, rnd, altArtChance);
     if (!card) throw new CardInputError("Ce set n'a aucune carte à tirer.");
     return card;
   });
@@ -216,19 +248,20 @@ export function drawTestBooster(pool: PoolCard[], rnd: () => number = Math.rando
 /**
  * Tire les 5 cartes d'un paquet parmi `pool` (doublons possibles, dans un paquet comme d'un paquet
  * à l'autre). `forced` : garantie appliquée à la carte chance (SR ou mieux, ou SSR). Fonction
- * pure, testable avec un `rnd` déterministe.
+ * pure, testable avec un `rnd` déterministe. `altArtChance` : pour les tests seulement (par défaut
+ * `ALT_ART_CHANCE`, poids des cartes qui n'existent qu'en full art).
  */
-export function drawBooster(
-  pool: PoolCard[],
-  { forced = null }: { forced?: Forced } = {},
+export function drawBooster<T extends PoolCard>(
+  pool: T[],
+  { forced = null, altArtChance = ALT_ART_CHANCE }: { forced?: Forced; altArtChance?: number } = {},
   rnd: () => number = Math.random,
-): PoolCard[] {
+): T[] {
   if (pool.length === 0) throw new CardInputError("Ce set n'a aucune carte à tirer.");
   return BOOSTER_SLOTS.map((weights, i) => {
     const chance = i === BOOSTER_SLOTS.length - 1;
     const rarity = chance ? drawChance(forced, rnd, weights) : pickRarity(weights, rnd);
     const choices = candidates(pool, rarity);
-    const card = choices[Math.floor(rnd() * choices.length)];
+    const card = pickCard(choices, rnd, altArtChance);
     if (!card) throw new CardInputError("Ce set n'a aucune carte à tirer.");
     return card;
   });
@@ -334,6 +367,8 @@ async function loadPool(tx: DbTx, setId: string, test = false): Promise<PoolEntr
  */
 export function poolKey(pool: readonly PoolEntry[], forced: Forced | "test"): string {
   const hash = createHash("sha256");
+  // la chance Alt Art règle aussi le poids des cartes full art seule : la changer retire les paquets
+  hash.update(`aa${ALT_ART_CHANCE}|`);
   for (const c of pool) hash.update(`${c.id}:${c.rarity}:${+c.hasNormal}${+c.hasFullArt}|`);
   return `${forced ?? "-"}:${hash.digest("base64url")}`;
 }
