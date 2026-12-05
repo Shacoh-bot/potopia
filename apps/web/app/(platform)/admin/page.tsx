@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink as Link } from "@/components/HoverLink";
 import { BRAND } from "@app/config/brand";
 import { isGotyEnabled } from "@app/config/features";
 import { Card } from "@app/ui";
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { getCurrentAdmin } from "@/lib/session";
+import { PreloadBoostersOnIdle } from "./boosters/PreloadBoostersOnIdle";
 
 export const metadata: Metadata = { title: "Administration" };
 
@@ -108,6 +109,7 @@ export default async function AdminPage() {
           </li>
         ))}
       </ul>
+      <PreloadBoostersOnIdle />
     </Card>
   );
 }

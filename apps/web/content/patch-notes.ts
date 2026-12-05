@@ -64,6 +64,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-05",
+    title: "Site plus rapide",
+    items: [
+      "Site plus rapide : plus d'attente à la 1re visite du jour, pages préchargées au survol d'un lien, écran de chargement dès le clic, images et vidéos gardées en cache, musiques deux fois plus légères (même son, même volume).",
+    ],
+  },
+  {
     date: "2026-11-29",
     title: "Cartes : effets d'ambiance réglables, 80 sons de victoire",
     publicTitle: "Petites retouches",

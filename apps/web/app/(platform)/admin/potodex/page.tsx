@@ -11,7 +11,7 @@ import {
 import { CARD_HEIGHT, CARD_WIDTH, GameCard, GameCardDefs, VictorySounds } from "@app/tcg/ui";
 import { buttonClasses, Card, cx, EmptyState } from "@app/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { HoverLink as Link } from "@/components/HoverLink";
 import { getCurrentAdmin } from "@/lib/session";
 import { designFonts } from "../../cartes/fonts";
 import { Pagination } from "../cartes/Pagination";

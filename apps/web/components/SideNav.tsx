@@ -2,7 +2,7 @@
 
 import { cx } from "@app/ui";
 import { Backpack, Coins, House, Shield, Shirt, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { HoverLink as Link } from "@/components/HoverLink";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
