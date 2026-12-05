@@ -70,6 +70,9 @@ const ANIMABLES = new Set(["transform", "opacity", "scale", "rotate", "translate
  *   l'`<animate>` SVG qui recalculait toute la chaîne de filtres sur l'illustration (27/11).
  * - tcg-vfx-film-rayures : planche pré-calculée du vieux film (40 vues, 18 i/s, une seule boîte
  *   par carte), comme les éclats SR ; l'effet est déclaré lourd (EFFETS_LOURDS).
+ * - tcg-vitrail-sun : soleil du vitrail en `mask-position` (05/12) ; en translate, masque et image
+ *   bougeaient par deux animations opposées que Firefox désynchronise (la carte « tremblait »,
+ *   test/vitrail-immobile.test.ts).
  */
 const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-glitch": ["clip-path"],
@@ -84,17 +87,20 @@ const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
   "tcg-vfx-vhsu-points": ["background-position"],
   "tcg-vfx-poussiere-grains": ["background-position"],
   "tcg-vfx-nuagepet-gaz": ["background-position"],
+  "tcg-vitrail-sun": ["-webkit-mask-position", "mask-position"],
 };
 
 /**
  * Règles dont le fond ou le masque suit le pointeur (var(--mx/--my) dans background ou mask) :
  * repeintes à chaque mouvement. Étape 3 : holo, lampe, métal et vitrail passés en translate.
  * Restent : `.tcg-holo`/`.tcg-sparkle` (anciennes maquettes v2/premium, hors carte du jeu) et le
- * trou des ombres (effet lourd, étape 7).
+ * trou des ombres (effet lourd, étape 7), et le soleil du vitrail (retour au `mask-position` le
+ * 05/12, voir tcg-vitrail-sun).
  */
 const REPEINTS_AU_POINTEUR = [
   ".tcg-holo",
   ".tcg-sparkle",
+  ".tcg-tilt[data-active] .tcg-vfx-vitrail-lit",
   ".tcg-tilt[data-active] .tcg-vfx-shadows",
 ];
 

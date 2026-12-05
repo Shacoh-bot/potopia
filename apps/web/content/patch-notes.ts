@@ -71,6 +71,14 @@ export const PATCH_NOTES = parsePatchNotes([
       "Onde de « ZA WARUDO » et éclairs du Haki plus fluides, au même rendu.",
       "Nouveau réglage « Effets visuels » (Paramètres) : Auto allège les décors si l'appareil peine, ou Allégés / Complets au choix.",
       {
+        text: "Effet « Lumière de vitrail » : la carte ne tremble plus par moments (surtout dans Firefox), au même rendu.",
+        admin: true,
+      },
+      {
+        text: "Cartes : l'illustration reste nette quand on survole une carte pour l'incliner (elle devenait floue sur les écrans à 125-150 %).",
+        admin: true,
+      },
+      {
         text: "Boosters : une carte qui n'existe qu'en full art sort 10 fois moins souvent que les autres cartes de sa rareté, comme l'Alt Art d'une carte à deux versions. Les chances de rareté ne changent pas.",
         admin: true,
       },
