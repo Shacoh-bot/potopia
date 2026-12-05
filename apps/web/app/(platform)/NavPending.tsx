@@ -11,7 +11,7 @@ const GIVE_UP_MS = 15000;
 
 /** Lien interne vers une autre page, ouvert dans cet onglet par un clic simple. */
 function internalTarget(e: MouseEvent): URL | null {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
     return null;
   }
   const a = (e.target as Element | null)?.closest?.("a[href]");
@@ -45,8 +45,10 @@ export function NavPending({ children }: { children: ReactNode }) {
       show = window.setTimeout(() => setPending(true), SHOW_AFTER_MS);
       giveUp = window.setTimeout(() => setPending(false), GIVE_UP_MS);
     };
-    // écouté après les gestionnaires du site (phase de bouillonnement) : un clic annulé est ignoré
-    document.addEventListener("click", onClick);
+    // Phase de CAPTURE : le <Link> de Next annule toujours le clic (preventDefault) pour naviguer
+    // lui-même ; écouté après lui, NavPending ne voyait jamais rien (vu au navigateur le 05/12). Un
+    // lien dont le clic est annulé sans navigation est rattrapé par GIVE_UP_MS.
+    document.addEventListener("click", onClick, true);
     const reset = () => {
       window.clearTimeout(show);
       window.clearTimeout(giveUp);
@@ -55,7 +57,7 @@ export function NavPending({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", reset);
     window.addEventListener("potopia:nav-done", reset);
     return () => {
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", reset);
       window.removeEventListener("potopia:nav-done", reset);
       reset();
