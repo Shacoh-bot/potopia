@@ -243,7 +243,11 @@ export function CardEditor({
   }));
   // Réglages des effets visuels (curseurs force et vitesse) par clé d'effet, communs aux deux
   // versions ; un effet laissé au rendu par défaut n'a pas d'entrée.
-  const [tuning, setTuning] = useState<EffectTunings>(() => card?.effectTuning ?? {});
+  // Réglages des effets : chaque version a les siens (demande du 05/12).
+  const [tuning, setTuning] = useState<Record<Layout, EffectTunings>>(() => ({
+    normal: card?.effectTuning ?? {},
+    fullart: card?.effectTuningFull ?? card?.effectTuning ?? {},
+  }));
   // Effet placé dont on place les sources sur l'aperçu (calque de placement), ou aucun.
   const [placing, setPlacing] = useState<string | null>(null);
   const previewArea = useRef<HTMLDivElement>(null);
@@ -329,7 +333,8 @@ export function CardEditor({
       imageFrameFull: frames.fullart,
       glowPoints: glow.normal,
       glowPointsFull: glow.fullart,
-      effectTuning: tuning,
+      effectTuning: tuning.normal,
+      effectTuningFull: tuning.fullart,
       // pour la mention AA de l'aperçu (`isAltArt`, selon `ALT_ART_NEEDS_NORMAL`)
       hasNormal: versions.normal,
     }),
@@ -370,7 +375,8 @@ export function CardEditor({
         imageFrameFull: images.fullart ? frames.fullart : null,
         glowPoints: glow.normal,
         glowPointsFull: glow.fullart,
-        effectTuning: tuning,
+        effectTuning: tuning.normal,
+        effectTuningFull: tuning.fullart,
         hasNormal: versions.normal,
         hasFullArt: versions.fullart,
         // version montrée par défaut (planches) : la normale si elle existe
@@ -450,19 +456,35 @@ export function CardEditor({
   const sameGlow = JSON.stringify(glow[layout]) === JSON.stringify(glow[otherLayout]);
   // Effets réglables cochés, montrés dans le bloc des réglages (hauteur fixe).
   const tunedEffects = shownEffects.filter((k) => VISUAL_EFFECTS[k]);
+  // Réglages des effets de la version montrée : les curseurs ne changent que ceux-là.
+  const shownTuning = tuning[layout];
+  const sameTuning = JSON.stringify(shownTuning) === JSON.stringify(tuning[otherLayout]);
+  function setShownTuning(change: (all: EffectTunings) => EffectTunings) {
+    setTuning((t) => ({ ...t, [layout]: change(t[layout]) }));
+  }
 
   /**
-   * « Reprendre ceux de l'autre version » : seul geste qui recopie, effets visuels et points
-   * lumineux de l'autre version sur celle montrée.
+   * « Reprendre ceux de l'autre version » : seul geste qui recopie, effets visuels, leurs réglages
+   * et points lumineux de l'autre version sur celle montrée.
    */
   function copyOther() {
     set(effectsField, [...otherEffects]);
+    // les sources de l'autre version deviennent celles de la version montrée
+    setTuning((t) => {
+      const from = t[otherLayout];
+      const copy = Object.entries(from).map(([k, { sources, sourcesFull, ...rest }]) => {
+        const list = otherLayout === "fullart" ? (sourcesFull ?? sources) : sources;
+        const field = layout === "fullart" ? "sourcesFull" : "sources";
+        return [k, list ? { ...rest, [field]: list } : rest] as const;
+      });
+      return { ...t, [layout]: Object.fromEntries(copy) };
+    });
     setGlow((g) => ({ ...g, [layout]: g[otherLayout].map((p) => ({ ...p })) }));
   }
 
   /** Règle un curseur d'un effet ; revenu à sa valeur par défaut, le réglage est retiré. */
   function tune(key: string, name: keyof typeof EFFECT_TUNING_LIMITS, value: number | null) {
-    setTuning((all) => {
+    setShownTuning((all) => {
       const off = value === null || value === EFFECT_TUNING_LIMITS[name].default;
       const next: EffectTuning = Object.fromEntries(
         Object.entries({ ...all[key], [name]: value }).filter(([k]) => k !== name || !off),
@@ -480,9 +502,12 @@ export function CardEditor({
    */
   function setSources(key: string, list: EffectSource[] | null) {
     const field = layout === "fullart" ? "sourcesFull" : "sources";
-    setTuning((all) => {
-      // le champ de cette version retiré, puis remis s'il y a une liste
-      const { [field]: _old, ...rest } = all[key] ?? {};
+    setShownTuning((all) => {
+      // le champ de cette version retiré (en full art, aussi `sources`, repris de la normale à la
+      // séparation des réglages), puis remis s'il y a une liste
+      const rest: EffectTuning = { ...all[key] };
+      delete rest.sources;
+      if (layout === "fullart") delete rest.sourcesFull;
       const next: EffectTuning = list ? { ...rest, [field]: list } : rest;
       const others = Object.entries(all).filter(([k]) => k !== key);
       return Object.fromEntries(
@@ -496,7 +521,7 @@ export function CardEditor({
    * cochée pour un effet étendu d'office), le réglage est retiré.
    */
   function setReverse(key: string, on: boolean) {
-    setTuning((all) => {
+    setShownTuning((all) => {
       const { reverse: _old, ...rest } = all[key] ?? {};
       const next: EffectTuning = on === effectReverseDefault(key) ? rest : { ...rest, reverse: on };
       const others = Object.entries(all).filter(([k]) => k !== key);
@@ -508,7 +533,7 @@ export function CardEditor({
 
   /** Curseur « Quantité » d'un effet à quantité ; revenue à la valeur par défaut, retirée. */
   function setQuantite(key: string, value: number) {
-    setTuning((all) => {
+    setShownTuning((all) => {
       const { quantite: _old, ...rest } = all[key] ?? {};
       const next: EffectTuning =
         value === EFFECT_QUANTITY[key]?.default ? rest : { ...rest, quantite: value };
@@ -521,14 +546,14 @@ export function CardEditor({
 
   /** Sources montrées d'un effet placé : réglées sur cette version, sinon celles par défaut. */
   const shownSources = (key: string): readonly EffectSource[] =>
-    effectSourcesFor(tuning[key], layout === "fullart") ?? PLACED_EFFECTS[key]?.defaults ?? [];
+    effectSourcesFor(shownTuning[key], layout === "fullart") ?? PLACED_EFFECTS[key]?.defaults ?? [];
 
   /** Curseurs d'un effet coché : force et vitesse, aperçu en direct sur la carte. */
   const tuningRow = (key: string) => {
     const name = catalogEffects.find((v) => v.key === key)?.name ?? key;
     const slider = (field: keyof typeof EFFECT_TUNING_LIMITS, label: string) => {
       const lim = EFFECT_TUNING_LIMITS[field];
-      const value = tuning[key]?.[field] ?? lim.default;
+      const value = shownTuning[key]?.[field] ?? lim.default;
       return (
         <label className="text-muted flex items-center gap-2 text-xs">
           <span className="w-12 shrink-0">{label}</span>
@@ -559,13 +584,13 @@ export function CardEditor({
               min={EFFECT_QUANTITY[key].min}
               max={EFFECT_QUANTITY[key].max}
               step={1}
-              value={tuning[key]?.quantite ?? EFFECT_QUANTITY[key].default}
+              value={shownTuning[key]?.quantite ?? EFFECT_QUANTITY[key].default}
               aria-label={`Quantité : ${name}`}
               className="w-28"
               onChange={(e) => setQuantite(key, Number(e.target.value))}
             />
             <span className="w-10 text-right tabular-nums">
-              {tuning[key]?.quantite ?? EFFECT_QUANTITY[key].default}
+              {shownTuning[key]?.quantite ?? EFFECT_QUANTITY[key].default}
             </span>
           </label>
         )}
@@ -576,7 +601,7 @@ export function CardEditor({
           >
             <input
               type="checkbox"
-              checked={tuning[key]?.reverse ?? effectReverseDefault(key)}
+              checked={shownTuning[key]?.reverse ?? effectReverseDefault(key)}
               aria-label={`Reverse : ${name}`}
               onChange={(e) => setReverse(key, e.target.checked)}
             />
@@ -588,18 +613,20 @@ export function CardEditor({
             effectKey={key}
             name={name}
             sources={shownSources(key)}
-            custom={!!effectSourcesFor(tuning[key], layout === "fullart")}
+            custom={!!effectSourcesFor(shownTuning[key], layout === "fullart")}
             placing={placing === key}
             onPlacing={(on) => setPlacing(on ? key : null)}
             onChange={(list) => setSources(key, list)}
           />
         )}
-        {tuning[key] && (
+        {shownTuning[key] && (
           <button
             type="button"
             className="text-accent self-start text-xs underline"
             onClick={() =>
-              setTuning((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)))
+              setShownTuning((all) =>
+                Object.fromEntries(Object.entries(all).filter(([k]) => k !== key)),
+              )
             }
           >
             Rendu par défaut
@@ -1128,9 +1155,9 @@ export function CardEditor({
             <button
               type="button"
               data-copy-effects
-              className={`text-accent self-start text-xs underline ${sameEffects && sameGlow ? "invisible" : ""}`}
-              disabled={sameEffects && sameGlow}
-              aria-hidden={sameEffects && sameGlow}
+              className={`text-accent self-start text-xs underline ${sameEffects && sameGlow && sameTuning ? "invisible" : ""}`}
+              disabled={sameEffects && sameGlow && sameTuning}
+              aria-hidden={sameEffects && sameGlow && sameTuning}
               onClick={copyOther}
             >
               Reprendre ceux de la version {CARD_VERSION_LABELS[otherLayout]}
@@ -1163,8 +1190,8 @@ export function CardEditor({
           </p>
           <p className="text-muted text-xs">
             Force : part de l&apos;effet sur la carte (100 % = rendu validé). Vitesse : celle de ses
-            animations (sans effet sur un effet fixe). Communs aux deux versions ; sans réglage,
-            l&apos;effet garde son rendu par défaut.
+            animations (sans effet sur un effet fixe). Réglés à part pour chaque version (onglet
+            montré) ; sans réglage, l&apos;effet garde son rendu par défaut.
           </p>
           <div
             ref={tuningBox}

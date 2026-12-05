@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CardData } from "../ui/cards";
-import { effectForceMax } from "../src/card-rules";
+import { type EffectTunings, effectForceMax } from "../src/card-rules";
+import { GameCard } from "../ui/GameCard";
 import { VisualEffectLayer } from "../ui/visual-effects";
+import { CARTES_TEST } from "./rendu/cartes";
 
 const CARD: CardData = {
   title: "Essai",
@@ -254,5 +256,40 @@ describe("sources des effets placés (vapeur, nuage de pet, rayon de poussière)
     expect(render({ sources: normal }, true)).toContain("--sx:10%");
     expect(render({ sources: normal, sourcesFull: full }, true)).toContain("--sx:70%");
     expect(render({ sources: normal, sourcesFull: full }, false)).toContain("--sx:10%");
+  });
+});
+
+describe("réglages des effets séparés pour la normale et la full art (demande du 05/12)", () => {
+  const base = CARTES_TEST.find((t) => t.card.rarity === "sr")?.card;
+  if (!base) throw new Error("carte SR de test absente");
+  const card = {
+    ...base,
+    hasFullArt: true,
+    visualEffectKeys: ["feuxartifice"],
+    visualEffectKeysFull: ["feuxartifice"],
+    effectTuning: { feuxartifice: { force: 0.4 } },
+    effectTuningFull: { feuxartifice: { force: 0.7 } } as EffectTunings,
+  };
+  const opacity = (layout: "normal" | "fullart", c = card) =>
+    /class="tcg-vfx"[^>]*style="opacity:([\d.]+)"/.exec(
+      renderToStaticMarkup(<GameCard card={c} imageUrl="data:," layout={layout} />),
+    )?.[1];
+
+  it("chaque version montre sa propre force", () => {
+    expect(opacity("normal")).toBe("0.4");
+    expect(opacity("fullart")).toBe("0.7");
+  });
+
+  it("changer la force de la normale ne change pas la full art, et inversement", () => {
+    const normal = { ...card, effectTuning: { feuxartifice: { force: 0.2 } } };
+    expect(opacity("normal", normal)).toBe("0.2");
+    expect(opacity("fullart", normal)).toBe("0.7");
+    const full = { ...card, effectTuningFull: { feuxartifice: { force: 0.9 } } };
+    expect(opacity("normal", full)).toBe("0.4");
+    expect(opacity("fullart", full)).toBe("0.9");
+  });
+
+  it("full art sans réglages à elle (vides) : aucun, pas ceux de la normale", () => {
+    expect(opacity("fullart", { ...card, effectTuningFull: {} })).toBeUndefined();
   });
 });
