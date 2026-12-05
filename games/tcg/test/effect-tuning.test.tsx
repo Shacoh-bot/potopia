@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { CardData } from "../ui/cards";
 import { type EffectTunings, effectForceMax, PLACED_EFFECTS } from "../src/card-rules";
 import { GameCard } from "../ui/GameCard";
-import { artDrawnBelow, VisualEffectLayer } from "../ui/visual-effects";
+import { artDrawnBelow } from "../ui/effect-layering";
+import { VisualEffectLayer } from "../ui/visual-effects";
 import EMPREINTES from "./effets-places-empreintes.json";
 import { CARTES_TEST } from "./rendu/cartes";
 
