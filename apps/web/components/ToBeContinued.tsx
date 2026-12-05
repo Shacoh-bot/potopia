@@ -1,6 +1,13 @@
 "use client";
 
-import { cx, effectiveVolume, preloadImages, TO_BE_CONTINUED_EVENT } from "@app/ui";
+import {
+  cx,
+  effectiveVolume,
+  guestPage,
+  preloadImages,
+  TO_BE_CONTINUED_EVENT,
+  whenIdle,
+} from "@app/ui";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -50,8 +57,9 @@ export function ToBeContinued() {
   const timers = useRef<number[]>([]);
   const dismissRef = useRef<() => void>(() => {});
 
-  // la flèche est chargée d'avance : elle doit tomber pile avec la musique
-  useEffect(() => void preloadImages([ARROW]), []);
+  // la flèche est chargée d'avance (elle doit tomber pile avec la musique), une fois la page
+  // affichée, et jamais sur la page de connexion où aucun jeu ne peut la déclencher (perf P9)
+  useEffect(() => (guestPage() ? undefined : whenIdle(() => void preloadImages([ARROW]))), []);
 
   useEffect(() => {
     const go = (next: Phase) => {
