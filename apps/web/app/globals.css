@@ -42,22 +42,42 @@ input[type="range"]::-moz-range-thumb {
   background: var(--accent, #7c8cff);
 }
 
-/* Boule de musique (SpinOrb) : halo vert pendant la lecture. */
-.orb-glow {
-  filter: drop-shadow(0 0 6px rgb(140 230 60 / 0.7));
+/* Boule de musique (SpinOrb) : halo vert pendant la lecture.
+   Perf (E3, 05/12) : un calque dégradé derrière la boule, dont seules l'opacité et la taille
+   varient (travail de la carte graphique), au lieu d'un drop-shadow animé recalculé à chaque image. */
+.orb-glow::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(140 230 60 / 0.85) calc(100% - 16px),
+    rgb(140 230 60 / 0) 100%
+  );
+  opacity: 0.6;
+  transform: scale(0.9);
   animation: orb-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes orb-pulse {
   50% {
-    filter: drop-shadow(0 0 12px rgb(140 230 60 / 0.9));
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
 /* Quand la boule tourne très vite (le flou est dans les sprites) : halo plus fort. */
-.orb-fast {
+.orb-fast::before {
   animation: none;
-  filter: drop-shadow(0 0 14px rgb(160 245 80 / 0.95));
+  opacity: 1;
+  transform: scale(1.05);
+  background: radial-gradient(
+    closest-side,
+    rgb(160 245 80 / 0.95) calc(100% - 16px),
+    rgb(160 245 80 / 0) 100%
+  );
 }
 
 /* Luffy du header (LuffyRun) : aura blanche du Gear 5 pendant la lecture. */

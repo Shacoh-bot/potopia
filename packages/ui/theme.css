@@ -74,6 +74,10 @@
 /*
  * RGB : gaming néon. La teinte de l'accent tourne en continu (--rgb-hue animé), les cadres ont
  * une bordure arc-en-ciel qui tourne, et une boucle de watercooling anime le fond (composant RgbFans).
+ * Perf (E1, 05/12) : --rgb-hue est héritée par TOUTE la page ; animée à chaque image, elle faisait
+ * recalculer le style de tous les éléments 60 fois par seconde (11 i/s sous Firefox). Elle avance
+ * maintenant par 120 pas de 3° (10 recalculs/s, écart invisible) ; la rotation de l'arc-en-ciel
+ * (--rgb-angle, non héritée) n'est animée que sur les cadres eux-mêmes.
  */
 @property --rgb-hue {
   syntax: "<number>";
@@ -82,7 +86,7 @@
 }
 @property --rgb-angle {
   syntax: "<angle>";
-  inherits: true;
+  inherits: false;
   initial-value: 0deg;
 }
 
@@ -108,29 +112,23 @@
     hsl(var(--rgb-hue) 95% 62%),
     hsl(calc(var(--rgb-hue) + 90) 95% 62%)
   );
-  --rainbow: conic-gradient(
-    from var(--rgb-angle),
-    #ff0040,
-    #ff8000,
-    #ffee00,
-    #00ff6a,
-    #00d0ff,
-    #4d4dff,
-    #c000ff,
-    #ff0040
-  );
+  --rainbow-stops: #ff0040, #ff8000, #ffee00, #00ff6a, #00d0ff, #4d4dff, #c000ff, #ff0040;
   --frame: var(--accent);
   --ornaments: none;
   --embers: none;
   --ambient: 0.55;
   --fans: block;
 
-  animation: rgb-cycle 12s linear infinite;
+  animation: rgb-cycle 12s steps(120) infinite;
 }
 
 @keyframes rgb-cycle {
   to {
     --rgb-hue: 360;
+  }
+}
+@keyframes rgb-spin {
+  to {
     --rgb-angle: 360deg;
   }
 }
@@ -340,7 +338,8 @@
     border-color: transparent;
     background:
       linear-gradient(var(--surface), var(--surface)) padding-box,
-      var(--rainbow) border-box;
+      conic-gradient(from var(--rgb-angle), var(--rainbow-stops)) border-box;
+    animation: rgb-spin 12s linear infinite;
     box-shadow:
       0 0 22px -8px var(--accent),
       0 10px 30px -18px rgb(0 0 0 / 0.9);
@@ -928,6 +927,14 @@
   /* Apparition en cascade : enfants directs (.stagger) ou blocs d'une page (.page-stagger). */
   :is(.stagger > *, .page-stagger > * > *) {
     animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  /* RGB : la rotation de l'arc-en-ciel s'ajoute à l'apparition (longhands : le délai en cascade reste). */
+  [data-theme="rgb"] :is(.stagger > *, .page-stagger > * > *).theme-frame {
+    animation-name: rise, rgb-spin;
+    animation-duration: 0.5s, 12s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), linear;
+    animation-fill-mode: backwards, none;
+    animation-iteration-count: 1, infinite;
   }
   :is(.stagger > :nth-child(2), .page-stagger > * > :nth-child(2)) {
     animation-delay: 70ms;
