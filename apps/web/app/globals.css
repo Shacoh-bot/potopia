@@ -42,22 +42,42 @@ input[type="range"]::-moz-range-thumb {
   background: var(--accent, #7c8cff);
 }
 
-/* Boule de musique (SpinOrb) : halo vert pendant la lecture. */
-.orb-glow {
-  filter: drop-shadow(0 0 6px rgb(140 230 60 / 0.7));
+/* Boule de musique (SpinOrb) : halo vert pendant la lecture.
+   Perf (E3, 05/12) : un calque dégradé derrière la boule, dont seules l'opacité et la taille
+   varient (travail de la carte graphique), au lieu d'un drop-shadow animé recalculé à chaque image. */
+.orb-glow::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(140 230 60 / 0.85) calc(100% - 16px),
+    rgb(140 230 60 / 0) 100%
+  );
+  opacity: 0.6;
+  transform: scale(0.9);
   animation: orb-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes orb-pulse {
   50% {
-    filter: drop-shadow(0 0 12px rgb(140 230 60 / 0.9));
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
 /* Quand la boule tourne très vite (le flou est dans les sprites) : halo plus fort. */
-.orb-fast {
+.orb-fast::before {
   animation: none;
-  filter: drop-shadow(0 0 14px rgb(160 245 80 / 0.95));
+  opacity: 1;
+  transform: scale(1.05);
+  background: radial-gradient(
+    closest-side,
+    rgb(160 245 80 / 0.95) calc(100% - 16px),
+    rgb(160 245 80 / 0) 100%
+  );
 }
 
 /* Luffy du header (LuffyRun) : aura blanche du Gear 5 pendant la lecture. */
@@ -735,6 +755,10 @@ html.jojo-rushing * {
   image-rendering: pixelated;
   filter: drop-shadow(0 0 14px color-mix(in oklab, #7a4cff 75%, transparent));
 }
+/* PC faible (fx-light, perf E5) : Stands sans halo flou, recalculé à chaque image de la planche */
+html.fx-light .jojo-fx-sprite {
+  filter: none;
+}
 /* Star Platinum : 24 images de 148 × 124, dessiné frappant vers la gauche ; ses poings arrivent
    sur la souris */
 .jojo-fx-star {
@@ -1057,6 +1081,9 @@ html.jojo-rushing * {
   position: absolute;
   overflow: hidden;
   will-change: transform, opacity;
+  /* Perf (E4) : chaque éclat a sa taille fixée (jojoDamage.ts) ; sa copie de la case est mise en
+     page et dessinée à part, sans faire recalculer le reste de la page quand les éclats naissent */
+  contain: strict;
 }
 /* copies allégées : rien qui se recalcule ou se redessine pendant la chute (ombres floues, filtres,
    animations, transitions du contenu) */
@@ -1801,20 +1828,30 @@ html.jojo-rushing * {
 }
 
 /* « ZA WARUDO » (ZaWarudo, thème JoJo) : onde qui inverse les couleurs, puis temps arrêté. */
+/* Perf (E6, 05/12) : l'onde est un disque de 80vmax de rayon centré sur l'écran, qui grandit et
+   rétrécit par transform (travail de la carte graphique) ; avant, un clip-path animé obligeait à
+   redessiner l'écran entier à chaque image. Même cercle, mêmes durées, mêmes courbes. */
+.za-layer {
+  overflow: hidden;
+}
 .za-wave {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  border-radius: 50%;
   backdrop-filter: invert(1) hue-rotate(180deg) saturate(1.6);
-  clip-path: circle(0 at 50% 50%);
+  transform: translate(-50%, -50%) scale(0);
   animation: za-wave 0.95s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
 }
 
 @keyframes za-wave {
   55% {
-    clip-path: circle(80vmax at 50% 50%);
+    transform: translate(-50%, -50%) scale(1);
   }
   100% {
-    clip-path: circle(0 at 50% 50%);
+    transform: translate(-50%, -50%) scale(0);
   }
 }
 
@@ -1825,10 +1862,10 @@ html.jojo-rushing * {
 
 @keyframes za-wave-out {
   0% {
-    clip-path: circle(80vmax at 50% 50%);
+    transform: translate(-50%, -50%) scale(1);
   }
   100% {
-    clip-path: circle(0 at 50% 50%);
+    transform: translate(-50%, -50%) scale(0);
   }
 }
 
