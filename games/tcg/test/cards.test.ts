@@ -300,6 +300,23 @@ describe("createCard", () => {
     await expect(
       updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { sources } } }),
     ).rejects.toThrow(ZodError);
+    // effets plaçables (05/12) : longueur, largeur, intensité par source, gerbe d'étincelles
+    const reglees = [{ x: 3, y: 90, angle: -40, length: 1.5, width: 0.5, intensity: 1.8 }];
+    const etincelles = await updateCard(ADMIN, card.id, {
+      ...BASE,
+      effectTuning: { etincelles: { sources: reglees }, poussiere: { sources: reglees } },
+    });
+    expect(etincelles.effectTuning).toEqual({
+      etincelles: { sources: reglees },
+      poussiere: { sources: reglees },
+    });
+    for (const hors of [{ length: 9 }, { width: 0 }, { intensity: 3 }])
+      await expect(
+        updateCard(ADMIN, card.id, {
+          ...BASE,
+          effectTuning: { poussiere: { sources: [{ x: 50, y: 50, ...hors }] } },
+        }),
+      ).rejects.toThrow(ZodError);
     await expect(
       updateCard(ADMIN, card.id, {
         ...BASE,

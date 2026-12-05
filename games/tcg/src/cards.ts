@@ -144,6 +144,21 @@ const effectSourcesSchema = z
         .min(EFFECT_SOURCE_LIMITS.angle.min)
         .max(EFFECT_SOURCE_LIMITS.angle.max)
         .optional(),
+      length: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.length.min)
+        .max(EFFECT_SOURCE_LIMITS.length.max)
+        .optional(),
+      width: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.width.min)
+        .max(EFFECT_SOURCE_LIMITS.width.max)
+        .optional(),
+      intensity: z
+        .number()
+        .min(EFFECT_SOURCE_LIMITS.intensity.min)
+        .max(EFFECT_SOURCE_LIMITS.intensity.max)
+        .optional(),
     }),
     "Sources d'un effet : liste attendue.",
   )

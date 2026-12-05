@@ -1852,6 +1852,7 @@ body:has(.tcg-opening, .tcg-still)::before {
   top: var(--sy);
   width: 0;
   height: 0;
+  opacity: var(--si, 1);
 }
 .tcg-vfx-smoke-src .tcg-vfx-smoke-base {
   left: calc(-60px * var(--ss));
@@ -5751,6 +5752,7 @@ body:has(.tcg-opening, .tcg-still)::before {
   /* la buse de la simulation (13 % 50 % de la vue) posée sur l'origine, tournée vers la direction */
   transform-origin: 13% 50%;
   transform: translate(-13%, -50%) rotate(var(--sa, -168deg));
+  opacity: var(--si, 1);
   background: url("/tcg/nuagepet-gaz.png") 0 0 / 7300% 100% no-repeat;
   animation: tcg-vfx-nuagepet-gaz 8s steps(73, jump-none) infinite;
   animation-delay: var(--sd, 0s);
@@ -5795,7 +5797,8 @@ body:has(.tcg-opening, .tcg-still)::before {
   width: calc(150% * var(--ss, 1));
   aspect-ratio: 4;
   transform-origin: 0 50%;
-  transform: translateY(-50%) rotate(var(--sa, 122deg));
+  transform: translateY(-50%) rotate(var(--sa, 122deg)) scale(var(--sl, 1), var(--sw, 1));
+  opacity: min(1, var(--si, 1));
 }
 .tcg-vfx-poussiere-rayon {
   position: absolute;
@@ -5803,7 +5806,7 @@ body:has(.tcg-opening, .tcg-still)::before {
   background: linear-gradient(
     to bottom,
     transparent 14%,
-    rgb(255 240 205 / 0.16) 50%,
+    rgb(255 240 205 / calc(0.16 * max(1, var(--si, 1)))) 50%,
     transparent 86%
   );
   mask-image: linear-gradient(to right, transparent, #000 6%, #000 55%, transparent);
@@ -5872,10 +5875,11 @@ body:has(.tcg-opening, .tcg-still)::before {
    sur l'origine, à la taille réglée. */
 .tcg-vfx-vapeur-source {
   position: absolute;
-  left: calc(var(--sx) - 13% * var(--ss));
-  top: calc(var(--sy) - 50% * var(--ss));
-  width: calc(26% * var(--ss));
-  height: calc(50% * var(--ss));
+  left: calc(var(--sx) - 13% * var(--ss) * var(--sw, 1));
+  top: calc(var(--sy) - 50% * var(--ss) * var(--sl, 1));
+  width: calc(26% * var(--ss) * var(--sw, 1));
+  height: calc(50% * var(--ss) * var(--sl, 1));
+  opacity: var(--si, 1);
   overflow: hidden;
   mask-image: linear-gradient(
     to top,
@@ -6283,12 +6287,12 @@ body:has(.tcg-opening, .tcg-still)::before {
 /* le rideau : 30 % de large, 50 % de haut à la taille 1, accroché par le milieu de son haut */
 .tcg-vfx-cascade-chute {
   position: absolute;
-  left: calc(var(--sx, 78%) - 15% * var(--ss, 1));
+  left: calc(var(--sx, 78%) - 15% * var(--ss, 1) * var(--sw, 1));
   top: var(--sy, 6%);
-  width: calc(30% * var(--ss, 1));
-  height: calc(50% * var(--ss, 1));
+  width: calc(30% * var(--ss, 1) * var(--sw, 1));
+  height: calc(50% * var(--ss, 1) * var(--sl, 1));
   overflow: hidden;
-  opacity: 0.82;
+  opacity: calc(0.82 * var(--si, 1));
 }
 /* deux tuiles l'une sur l'autre qui descendent d'une tuile, une ligne de blocs à chaque pas */
 .tcg-vfx-cascade-eau,
@@ -6320,10 +6324,11 @@ body:has(.tcg-opening, .tcg-still)::before {
 /* l'écume au pied : trois motifs de blocs montrés tour à tour (0,1 s chacun) */
 .tcg-vfx-cascade-ecume {
   position: absolute;
-  left: calc(var(--sx, 78%) - 20% * var(--ss, 1));
-  top: calc(var(--sy, 6%) + 50% * var(--ss, 1) - 4% * var(--ss, 1));
-  width: calc(40% * var(--ss, 1));
+  left: calc(var(--sx, 78%) - 20% * var(--ss, 1) * var(--sw, 1));
+  top: calc(var(--sy, 6%) + 50% * var(--ss, 1) * var(--sl, 1) - 4% * var(--ss, 1));
+  width: calc(40% * var(--ss, 1) * var(--sw, 1));
   height: calc(9% * var(--ss, 1));
+  opacity: var(--si, 1);
 }
 .tcg-vfx-cascade-ecume > div {
   position: absolute;
@@ -6382,10 +6387,11 @@ body:has(.tcg-opening, .tcg-still)::before {
   position: absolute;
   left: var(--sx, 21%);
   top: var(--sy, 20%);
-  width: calc(40% * var(--ss, 1));
+  width: calc(40% * var(--ss, 1) * var(--sl, 1));
   height: 0;
   transform-origin: 0 0;
   transform: rotate(var(--sa, 5deg));
+  opacity: var(--si, 1);
 }
 .tcg-vfx-chenillard-ampoule {
   position: absolute;
@@ -6804,6 +6810,33 @@ body:has(.tcg-opening, .tcg-still)::before {
   78% {
     opacity: 0.6;
   }
+}
+/* Gerbe placée (fiche admin) : origine (--sx, --sy), direction du milieu de l'éventail (--sa ;
+   le rendu d'origine : -35deg), longueur du jet (--sl), ouverture de l'éventail (--sw), taille du
+   point chaud et épaisseur des traînées (--ss), intensité (--si : au-delà de 1, point chaud plus
+   large et plus vif). */
+.tcg-vfx-etincelles-src {
+  position: absolute;
+  inset: 0;
+  opacity: min(1, var(--si, 1));
+}
+.tcg-vfx-etincelles-src .tcg-vfx-etincelles-j {
+  left: var(--sx);
+  top: var(--sy);
+  bottom: auto;
+  width: calc(120% * var(--ss) * var(--sl, 1));
+  height: calc(0.7% * var(--ss));
+  transform: translateY(-50%) rotate(calc(var(--sa) - (var(--ea) - 35) * var(--sw, 1) * 1deg));
+}
+.tcg-vfx-etincelles-src .tcg-vfx-etincelles-j > i {
+  animation-delay: calc(var(--ez) + var(--sd, 0s));
+}
+.tcg-vfx-etincelles-src .tcg-vfx-etincelles-c {
+  left: var(--sx);
+  top: var(--sy);
+  bottom: auto;
+  width: calc(16% * var(--ss) * max(1, var(--si, 1)));
+  transform: translate(-50%, -50%);
 }
 @media (prefers-reduced-motion: reduce) {
   .tcg-vfx-etincelles-j > i,

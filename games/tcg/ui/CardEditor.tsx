@@ -608,16 +608,19 @@ export function CardEditor({
             Reverse (toute la carte, type et texte compris)
           </label>
         )}
-        {PLACED_EFFECTS[key] && (
-          <EffectSourcesControls
-            effectKey={key}
-            name={name}
-            sources={shownSources(key)}
-            custom={!!effectSourcesFor(shownTuning[key], layout === "fullart")}
-            placing={placing === key}
-            onPlacing={(on) => setPlacing(on ? key : null)}
-            onChange={(list) => setSources(key, list)}
-          />
+        {PLACED_EFFECTS[key] && image && (
+          // les effets plaçables se posent dans l'onglet « Points lumineux », avec les points
+          <button
+            type="button"
+            data-place-effect={key}
+            className="text-accent self-start text-xs underline"
+            onClick={() => {
+              setSideTab("glow");
+              setPlacing(key);
+            }}
+          >
+            Placer, déplacer, dupliquer (onglet Points lumineux)
+          </button>
         )}
         {shownTuning[key] && (
           <button
@@ -1063,6 +1066,46 @@ export function CardEditor({
                     points={glow[layout]}
                     onChange={(points) => setGlow((g) => ({ ...g, [layout]: points }))}
                   />
+                  {/* Effets plaçables cochés : posés, déplacés, dupliqués sur l'aperçu de la carte
+                      (à gauche), réglés source par source pour la version montrée. */}
+                  <section
+                    data-placed-effects
+                    aria-label="Effets à placer"
+                    className="border-border flex w-full flex-col gap-2 border-t pt-2"
+                  >
+                    <p className="text-muted text-xs">
+                      Effets à placer — {CARD_VERSION_LABELS[layout]} : clic sur l&apos;aperçu pour
+                      ajouter une source, glisser pour la déplacer.
+                    </p>
+                    {shownEffects.filter((k) => PLACED_EFFECTS[k]).length === 0 && (
+                      <p className="text-muted text-xs">
+                        Aucun effet plaçable coché. Plaçables :{" "}
+                        {Object.keys(PLACED_EFFECTS)
+                          .map((k) => catalogEffects.find((v) => v.key === k)?.name ?? k)
+                          .join(", ")}
+                        .
+                      </p>
+                    )}
+                    {shownEffects
+                      .filter((k) => PLACED_EFFECTS[k])
+                      .map((key) => {
+                        const name = catalogEffects.find((v) => v.key === key)?.name ?? key;
+                        return (
+                          <div key={key} className="flex flex-col gap-1">
+                            <span className="text-text text-sm">{name}</span>
+                            <EffectSourcesControls
+                              effectKey={key}
+                              name={name}
+                              sources={shownSources(key)}
+                              custom={!!effectSourcesFor(shownTuning[key], layout === "fullart")}
+                              placing={placing === key}
+                              onPlacing={(on) => setPlacing(on ? key : null)}
+                              onChange={(list) => setSources(key, list)}
+                            />
+                          </div>
+                        );
+                      })}
+                  </section>
                 </div>
               ) : (
                 <>
