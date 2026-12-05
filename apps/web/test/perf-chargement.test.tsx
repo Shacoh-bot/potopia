@@ -22,6 +22,10 @@ function draw() {
     root.render(
       <NavPending>
         <a href="/potodex">Potodex</a>
+        {/* comme le <Link> de Next : le clic est annulé, la navigation se fait par le routeur */}
+        <a href="/jeux" onClick={(e) => e.preventDefault()}>
+          Lien Next
+        </a>
         <a href="/?page=2">Même page</a>
         <a href="https://example.com/">Ailleurs</a>
       </NavPending>,
@@ -63,6 +67,12 @@ it("montre l'écran de chargement dès le clic sur une autre page, puis la nouve
   draw();
   expect(loading()).toBe(false);
   expect((host.querySelector(".page-stagger") as HTMLElement).hidden).toBe(false);
+});
+
+it("montre aussi l'écran pour un lien qui annule le clic, comme le <Link> de Next", () => {
+  click(link("Lien Next"));
+  act(() => void vi.advanceTimersByTime(150));
+  expect(loading()).toBe(true);
 });
 
 it("rien pour un lien de la même page, externe, ou ouvert à part (Ctrl)", () => {
