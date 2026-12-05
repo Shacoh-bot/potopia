@@ -1096,7 +1096,11 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   la carte survolée redevient vivante, comme dans sa fiche : inclinaison 3D vers le pointeur,
   ombre et animations (une seule à la fois, pas sur mobile faute de survol ;
   `still-hover.ts` écoute le survol sur le lien, la carte y étant insensible au pointeur, et
-  `Tilt` pose `data-live` sur la carte) ; l'éditeur garde la carte vivante. Image fixe au repos
+  `Tilt` pose `data-live` sur la carte) ; l'éditeur garde la carte vivante. Survol net
+  (`tilt-net.ts`, 05/12) : inclinée en 3D, la carte était rastérisée à 1 pixel par pixel CSS
+  (floue sur écran à 125-150 %) ; pendant le survol (`data-net`), boîte figée à sa taille, contenu
+  agrandi deux fois (`zoom: 2`) et réduit de moitié dans la transformation, même géométrie ; quitté
+  après le retour à plat (`NET_SETTLE_MS`), jamais posé sans inclinaison réelle (`transform: none`). Image fixe au repos
   (cartes ultra légères, option 1, 27/11) : `StillCard` laisse la carte s'animer `REPOS_MS`
   (1,2 s) puis pose `data-repos` ; tcg.css met alors en pause toutes ses animations là où elles en
   sont (cadre SR/SSR, effet visuel `.tcg-vfx`, holo) et `watchFrozenSvg` ses animations SVG. Au

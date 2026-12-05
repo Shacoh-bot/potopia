@@ -3,6 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { watchOffscreen } from "./offscreen-pause";
 import { watchStillHover } from "./still-hover";
+import { enterNet, exitNet, NET_SETTLE_MS } from "./tilt-net";
 
 /**
  * Carte qui s'incline vers le pointeur, avec reflet et holo qui suivent (classes de tcg.css).
@@ -29,13 +30,20 @@ export function Tilt({
   const last = useRef<{ clientX: number; clientY: number } | null>(null);
   // Boîte lue une fois par survol (pas à chaque mouvement) ; oubliée à la sortie.
   const rect = useRef<DOMRect | null>(null);
+  // Sortie de la double résolution (tilt-net.ts), une fois la carte revenue à plat.
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   function apply() {
     frame.current = 0;
     const el = ref.current;
     const e = last.current;
     if (!el || !e) return;
-    const r = (rect.current ??= el.getBoundingClientRect());
+    // En double résolution (retour à plat pas fini), la boîte est réduite de moitié : on mesure
+    // son contenu, à la taille de la carte (tilt-net.ts).
+    const box = ("net" in el.dataset && el.firstElementChild) || el;
+    const r = (rect.current ??= box.getBoundingClientRect());
+    clearTimeout(settle.current);
+    enterNet(el, getComputedStyle(el).transform);
     // Bornés : une carte vue de profil (en plein retournement) est très étroite à l'écran, et
     // l'angle calculé deviendrait énorme.
     const x = Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1)));
@@ -66,6 +74,8 @@ export function Tilt({
     if (!el) return;
     for (const v of ["--mx", "--my", "--x", "--rx", "--ry", "--mr"]) el.style.removeProperty(v);
     delete el.dataset.active;
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => exitNet(el), NET_SETTLE_MS);
   }
 
   useEffect(() => {
@@ -83,7 +93,13 @@ export function Tilt({
       }) ?? undefined
     );
   }, []);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      clearTimeout(settle.current);
+    },
+    [],
+  );
   // Hors de l'écran, la carte n'anime rien (`data-hors-ecran`, tcg.css).
   useEffect(() => (ref.current && watchOffscreen(ref.current)) ?? undefined, []);
 

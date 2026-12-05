@@ -22,6 +22,20 @@
   transition: transform 0.08s linear;
   will-change: transform;
 }
+/* Survol net (`data-net`, ui/tilt-net.ts) : incliné en 3D, le calque est rastérisé à 1 pixel par
+   pixel CSS, flou sur un écran à 125-150 %. Le contenu, agrandi deux fois (`zoom`), est réduit de
+   moitié dans la transformation : même géométrie (rotation autour du centre de la boîte figée),
+   rastérisé deux fois plus fin. `!important` : jamais de contenu agrandi sans sa réduction (planche
+   figée qui perd le survol pendant le retour à plat, par ex.) ; n'est posé que si la carte
+   s'incline vraiment (ni mouvement réduit, ni banc « sans inclinaison »). */
+.tcg-tilt[data-net] {
+  transform-origin: 0 0 !important;
+  transform: translate(50%, 50%) perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))
+    translate(-50%, -50%) scale(0.5) !important;
+}
+.tcg-tilt[data-net] > * {
+  zoom: 2;
+}
 
 /* Planche de cartes (<Board>) : sur mobile, les cartes passent à la ligne au lieu de dépasser à
    droite sans indice visuel. */
@@ -1005,6 +1019,10 @@ body:has(.tcg-opening, .tcg-still)::before {
 }
 .tcg-flip-back .tcg-tilt {
   box-shadow: 0 24px 46px rgb(0 0 0 / 0.55);
+}
+/* En double résolution (survol), la boîte est réduite de moitié : ombre doublée, même rendu. */
+.tcg-flip-back .tcg-tilt[data-net] {
+  box-shadow: 0 48px 92px rgb(0 0 0 / 0.55);
 }
 
 /* ── Effets visuels des cartes (ui/visual-effects.tsx, catalogue tcg.visual_effects) ── */
