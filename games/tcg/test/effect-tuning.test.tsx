@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CardData } from "../ui/cards";
 import { type EffectTunings, effectForceMax, PLACED_EFFECTS } from "../src/card-rules";
 import { GameCard } from "../ui/GameCard";
-import { VisualEffectLayer } from "../ui/visual-effects";
+import { artDrawnBelow, VisualEffectLayer } from "../ui/visual-effects";
+import EMPREINTES from "./effets-places-empreintes.json";
 import { CARTES_TEST } from "./rendu/cartes";
 
 const CARD: CardData = {
@@ -342,5 +344,102 @@ describe("effets plaçables : longueur, largeur, intensité, gerbe d'étincelles
     expect(trois).toContain("--sl:2;");
     expect(trois).toContain("--sw:0.4;");
     expect(trois).toContain("--si:0.3;");
+  });
+});
+
+describe("effets placés empilés et 12 nouveaux effets plaçables (demande du 05/12)", () => {
+  const ART = { ...CARD, imageUrl: "/essai.webp" };
+  const html = (key: string, tuning?: object, full = false) =>
+    renderToStaticMarkup(
+      <VisualEffectLayer effectKey={key} card={ART} tuning={tuning} full={full} />,
+    );
+  const count = (s: string, cls: string) => s.split(`class="${cls}"`).length - 1;
+  const NOUVEAUX = [
+    "faisceaux",
+    "gyrophare",
+    "phare",
+    "lampe",
+    "lueurfeu",
+    "braises",
+    "feuxartifice",
+    "bulles",
+    "mouches",
+    "boum",
+    "halo",
+    "neon",
+  ];
+
+  it("sans réglage, chaque effet placé est rendu exactement comme avant (empreintes relevées sur main)", () => {
+    // Empreintes du rendu (normale et full art) relevées avant ce changement ; à refaire seulement
+    // si le rendu d'un effet change exprès.
+    const empreintes = EMPREINTES as Record<string, string>;
+    for (const [cle, attendu] of Object.entries(empreintes)) {
+      const [key = "", version] = cle.split(":");
+      const rendu = html(key, undefined, version === "full");
+      expect(createHash("sha256").update(rendu).digest("hex").slice(0, 16), cle).toBe(attendu);
+    }
+    for (const key of NOUVEAUX) {
+      expect(PLACED_EFFECTS[key], key).toBeDefined();
+      expect(empreintes[key], key).toBeDefined();
+      expect(html(key, { sources: [] })).toBe(html(key));
+      expect(html(key, { force: 1 })).toBe(html(key));
+    }
+  });
+
+  it("deux effets placés cochés : celui du dessus ne recouvre plus celui du dessous", () => {
+    const base = CARTES_TEST.find((t) => t.card.rarity === "sr")?.card;
+    if (!base) throw new Error("carte SR de test absente");
+    const card = {
+      ...base,
+      imageUrl: "/essai.webp",
+      visualEffectKeys: ["poussiere", "etincelles"],
+      effectTuning: {},
+    };
+    const rendu = renderToStaticMarkup(
+      <GameCard card={card} imageUrl="/essai.webp" layout="normal" />,
+    );
+    const couche = (key: string) => {
+      const debut = rendu.indexOf(`data-effect="${key}"`);
+      const fin = rendu.indexOf('class="tcg-vfx"', debut + 1);
+      return rendu.slice(debut, fin < 0 ? undefined : fin);
+    };
+    // la poussière (dessous) redessine l'illustration ; la gerbe (dessus) ne la redessine pas,
+    // elle ne cache donc plus la poussière ; les deux effets gardent tous leurs calques
+    expect(couche("poussiere")).toContain("/essai.webp");
+    expect(couche("etincelles")).not.toContain("/essai.webp");
+    expect(count(couche("poussiere"), "tcg-vfx-poussiere-faisceau")).toBe(1);
+    expect(count(couche("etincelles"), "tcg-vfx-etincelles-c")).toBe(1);
+    // seul, chaque effet garde son illustration
+    expect(artDrawnBelow(["etincelles"], 0)).toBe(false);
+    expect(artDrawnBelow(["poussiere", "etincelles"], 1)).toBe(true);
+    // un effet sans illustration (halo) en dessous ne retire rien
+    expect(artDrawnBelow(["halo", "etincelles"], 1)).toBe(false);
+  });
+
+  it("deux sources : deux copies de l'effet, chacune déplacée depuis la source par défaut", () => {
+    for (const key of NOUVEAUX.filter((k) => k !== "lampe")) {
+      const deux = html(key, {
+        sources: [
+          { x: 20, y: 30, angle: 45, length: 1.5, width: 0.5, intensity: 0.6 },
+          { x: 80, y: 70 },
+        ],
+      });
+      expect(count(deux, "tcg-vfx-src"), key).toBe(2);
+      const d = PLACED_EFFECTS[key]?.defaults[0];
+      expect(deux, key).toContain(`--ax:${d?.x}%;--ay:${d?.y}%;--a0:${d?.angle ?? 0}deg`);
+      expect(deux, key).toContain("--sx:20%;--sy:30%;--ss:1;--sa:45deg;--sl:1.5;--sw:0.5;--si:0.6");
+      // l'illustration n'est redessinée qu'une fois, pas dans chaque copie
+      expect(deux.split("/essai.webp").length, key).toBe(html(key).split("/essai.webp").length);
+    }
+    // lampe : des ronds fixes dans une même pénombre, plus de rond qui suit le pointeur
+    const lampe = html("lampe", {
+      sources: [
+        { x: 20, y: 30 },
+        { x: 70, y: 60, size: 2 },
+      ],
+    });
+    expect(lampe).toContain("tcg-vfx-lamp-placee");
+    expect(lampe.split("radial-gradient(circle at").length - 1).toBe(2);
+    expect(lampe).toContain("at 70% 60%, rgb(0 0 0 / 0) 140px, #000 300px");
   });
 });

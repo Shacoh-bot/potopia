@@ -298,7 +298,7 @@ describe("createCard", () => {
       nuagepet: { sourcesFull: [{ x: 50, y: 50, angle: -90, size: 0.5 }] },
     });
     await expect(
-      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { boum: { sources } } }),
+      updateCard(ADMIN, card.id, { ...BASE, effectTuning: { orage: { sources } } }),
     ).rejects.toThrow(ZodError);
     // effets plaçables (05/12) : longueur, largeur, intensité par source, gerbe d'étincelles
     const reglees = [{ x: 3, y: 90, angle: -40, length: 1.5, width: 0.5, intensity: 1.8 }];

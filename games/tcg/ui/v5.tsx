@@ -7,7 +7,7 @@ import { Art, fill, Layer, R, Shell } from "./v2";
 import { effectTextSize, FOOTER_GAP, footerFontSize } from "./card-fit";
 import { effectPlace, isRetiredEffect } from "./effect-places";
 import { FrameRing, type RingSpec } from "./frame-ring";
-import { VisualEffectLayer } from "./visual-effects";
+import { artDrawnBelow, VisualEffectLayer } from "./visual-effects";
 import {
   BADGE,
   cardBackground,
@@ -832,8 +832,10 @@ export function FinalCard({
   const imageEffects = placed("image");
   const cardEffects = placed("card");
   const frameEffects = placed("frame");
+  // Deux effets placés empilés : celui du dessus ne redessine pas l'illustration (`artDrawnBelow`),
+  // sinon elle cachait celui du dessous.
   const effects = (keys: string[]) =>
-    keys.map((k) => (
+    keys.map((k, i) => (
       <VisualEffectLayer
         key={k}
         effectKey={k}
@@ -841,6 +843,7 @@ export function FinalCard({
         full={full}
         paced={pacedEffects}
         tuning={card.effectTuning?.[k]}
+        artBelow={artDrawnBelow(keys, i)}
       />
     ));
   // La bordure grise des encadrés laisse la place au filet doré (`PanelTrim`), posé à

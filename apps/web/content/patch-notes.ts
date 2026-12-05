@@ -78,6 +78,10 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Fiche carte : les effets qui se posent (gerbe d'étincelles, rayon de poussière, vapeur, fumées, pet, cascade, chenillard) se placent dans « Points lumineux » : plusieurs exemplaires, chacun avec sa longueur, sa largeur et son intensité. Les cartes déjà réglées ne changent pas.",
         admin: true,
       },
+      {
+        text: "Fiche carte : 12 effets de plus se placent dans « Points lumineux » (faisceaux, gyrophare, phare, lampe, lueur de feu, braises, feux d'artifice, bulles, mouches, boum, halo, néon). Deux effets placés cochés sur la même carte se voient maintenant tous les deux (avant, le dernier cachait l'autre).",
+        admin: true,
+      },
     ],
   },
   {
