@@ -42,22 +42,34 @@ sans réglage garde exactement son rendu (les réglages absents valent 100 %).
 | Cascade                 | `cascade`                    | position, taille, hauteur de chute (longueur), largeur, intensité                                              |
 | Chenillard              | `chenillard`                 | position, direction, taille, longueur de la rangée, intensité                                                  |
 
-### Plaçables, proposés pour une suite (rendu à reprendre source par source)
+### Plaçables « par copie », faits ensuite (05/12)
 
-| Effet                  | Clé                 | Réglages proposés                                                                          |
-| ---------------------- | ------------------- | ------------------------------------------------------------------------------------------ |
-| Faisceaux de lumière   | `faisceaux`         | coin d'où ils tombent (position), direction, longueur, largeur, intensité, 1 à 3           |
-| Gyrophare              | `gyrophare`         | position de la rampe, taille de la lueur, intensité, couleurs gauche/droite                |
-| Phare                  | `phare`             | position du phare, longueur du faisceau, largeur, vitesse de rotation (Vitesse), intensité |
-| Lampe torche           | `lampe`             | position, taille du rond, intensité                                                        |
-| Lueur de feu           | `lueurfeu`          | position du feu (la lueur vient de là), taille, intensité                                  |
-| Braises                | `braises`           | foyer (position), largeur du foyer, hauteur de montée, quantité                            |
-| Feux d'artifice        | `feuxartifice`      | point d'éclatement de chaque gerbe, taille, intensité                                      |
-| Bulles                 | `bulles`            | point de départ, largeur, quantité                                                         |
-| Mouches                | `mouches`           | centre de la ronde, taille de la zone, quantité                                            |
-| Lumière de fête (boum) | `boum`              | position des projecteurs, taille, intensité                                                |
-| Halo                   | `halo`              | centre, taille, intensité                                                                  |
-| Néon en panne / néon   | `neonpanne`, `neon` | position et longueur du tube, direction                                                    |
+Chaque source pose une copie des calques de l'effet, déplacée de la source par défaut (le rendu
+d'origine) à la source, tournée de l'écart d'angle, étirée en longueur (le long de la direction) et
+en largeur, à sa taille, son intensité en opacité (`PlacedCopies`, classe `.tcg-vfx-src`).
+L'illustration assombrie (filtre fixe) et la lumière d'ensemble restent une seule fois. Les copies
+d'une même carte sont en phase (même animation au même instant).
+
+| Effet                  | Clé            | Source par défaut     | Réglages                                                    |
+| ---------------------- | -------------- | --------------------- | ----------------------------------------------------------- |
+| Faisceaux de lumière   | `faisceaux`    | coin haut droit, 118° | position, direction, taille, longueur, largeur, intensité   |
+| Gyrophare              | `gyrophare`    | milieu, 0°            | position, direction, taille, longueur, largeur, intensité   |
+| Phare                  | `phare`        | le feu, haut droit    | position, taille, intensité (vitesse : curseur Vitesse)     |
+| Lampe torche           | `lampe`        | 50 % / 35 %           | position, taille du rond, intensité ; ronds fixes (\*)      |
+| Lueur de feu           | `lueurfeu`     | bas, vers le haut     | position, direction, taille, longueur, largeur, intensité   |
+| Braises                | `braises`      | bas, vers le haut     | position, direction, taille, longueur, largeur, intensité   |
+| Feux d'artifice        | `feuxartifice` | 50 % / 30 %           | position, taille, intensité (lumière sur la scène : 1 fois) |
+| Bulles                 | `bulles`       | bas, vers le haut     | position, direction, taille, longueur, largeur, intensité   |
+| Mouches                | `mouches`      | 50 % / 42 %           | position, taille, intensité                                 |
+| Lumière de fête (boum) | `boum`         | plafond, au milieu    | position, taille, largeur, intensité                        |
+| Halo                   | `halo`         | centre                | position, direction, taille, longueur, largeur, intensité   |
+| Néon                   | `neon`         | centre                | position, direction, taille, longueur, largeur, intensité   |
+
+(\*) Lampe placée : un rond fixe par source dans une même pénombre (masque) ; sans réglage, le rond
+suit le pointeur comme avant.
+
+Pas fait : néon en panne (`neonpanne`), quantité (braises, bulles, mouches), couleurs du gyrophare,
+décalage de phase entre copies.
 
 Les points lumineux existants (lueurs, éclats, traits) restent dans le même onglet, réglés comme avant.
 
@@ -72,5 +84,7 @@ de nuit : l'effet n'a pas de point de départ ; leur force, vitesse (et quantit�
 
 ## À savoir
 
-Deux effets qui redessinent l'illustration (étincelles, poussière, vapeur…) se recouvrent : seul le
-dernier coché se voit sur l'illustration. C'était déjà le cas avant cette PR.
+Deux effets placés cochés ensemble (étincelles et poussière…) se voient tous les deux : celui du
+dessus ne redessine pas l'illustration quand un effet placé en dessous l'a déjà fait
+(`artDrawnBelow`). Avec un effet NON placé qui redessine l'illustration (nuages, VHS…), le dernier
+coché la recouvre encore.

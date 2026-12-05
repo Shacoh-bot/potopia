@@ -394,6 +394,46 @@ export const PLACED_EFFECTS: Readonly<Record<string, PlacedEffect>> = {
     intensityMax: 2,
     defaults: [{ x: 3, y: 94.6, angle: -35 }],
   },
+  // Effets placés « par copie » (demande du 05/12) : chaque source pose une copie des calques de
+  // l'effet, déplacée de la source par défaut (le rendu d'origine) à la source, tournée, étirée.
+  // Un effet orienté dont la direction est l'angle par défaut ; l'illustration assombrie (filtre
+  // fixe) et la lumière d'ensemble restent une seule fois.
+  // faisceaux : depuis le coin haut droit, tombant vers le bas gauche
+  faisceaux: {
+    direction: true,
+    length: true,
+    width: true,
+    defaults: [{ x: 88, y: 8, angle: 118 }],
+  },
+  // gyrophare : rouge à gauche, bleu à droite, centrés à mi-hauteur
+  gyrophare: { direction: true, length: true, width: true, defaults: [{ x: 50, y: 55, angle: 0 }] },
+  // phare : le feu (faisceaux tournants et éclat), en haut à droite
+  phare: { direction: false, defaults: [{ x: 70, y: 10 }] },
+  // lampe : un rond de lumière fixe par source (sans réglage : il suit le pointeur)
+  lampe: { direction: false, defaults: [{ x: 50, y: 35 }] },
+  // lueur de feu, braises, bulles : venues du bas, vers le haut
+  lueurfeu: {
+    direction: true,
+    length: true,
+    width: true,
+    defaults: [{ x: 50, y: 100, angle: -90 }],
+  },
+  braises: {
+    direction: true,
+    length: true,
+    width: true,
+    defaults: [{ x: 50, y: 100, angle: -90 }],
+  },
+  bulles: { direction: true, length: true, width: true, defaults: [{ x: 50, y: 100, angle: -90 }] },
+  // feux d'artifice : les quatre gerbes, au-dessus de la scène
+  feuxartifice: { direction: false, defaults: [{ x: 50, y: 30 }] },
+  // mouches : l'essaim au milieu de l'illustration
+  mouches: { direction: false, defaults: [{ x: 50, y: 42 }] },
+  // lumières de boum : les lyres au plafond
+  boum: { direction: false, width: true, defaults: [{ x: 50, y: 0 }] },
+  // halo et néon : un cadre lumineux, centré ; longueur et largeur : ses côtés
+  halo: { direction: true, length: true, width: true, defaults: [{ x: 50, y: 50, angle: 0 }] },
+  neon: { direction: true, length: true, width: true, defaults: [{ x: 50, y: 50, angle: 0 }] },
 };
 
 /**

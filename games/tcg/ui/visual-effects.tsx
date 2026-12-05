@@ -6,6 +6,7 @@ import {
   createContext,
   type CSSProperties,
   Fragment,
+  type ReactNode,
   useContext,
   useEffect,
   useId,
@@ -35,6 +36,21 @@ const BoostCopy = createContext(false);
 /** Illustration redessinée par un effet ; absente de la copie d'intensification. */
 function PremiumArt(props: Parameters<typeof BaseArt>[0]) {
   return useContext(BoostCopy) ? null : <BaseArt {...props} />;
+}
+
+/**
+ * Effet posé sur un autre effet placé qui a déjà redessiné l'illustration (`artDrawnBelow`) : sa
+ * propre illustration (`SceneArt`) est retirée, sinon, opaque, elle cachait tout l'effet du dessous
+ * (deux effets placés cochés : seul le dernier se voyait).
+ */
+const ArtBelow = createContext(false);
+
+/**
+ * Illustration redessinée sous les calques d'un effet placé (telle quelle, ou dans un filtre fixe
+ * qui l'assombrit) ; absente quand un effet placé en dessous l'a déjà redessinée.
+ */
+function SceneArt(props: Parameters<typeof BaseArt>[0]) {
+  return useContext(ArtBelow) ? null : <PremiumArt {...props} />;
 }
 
 /** Illustration au style complet ; absente de la copie d'intensification. */
@@ -107,6 +123,67 @@ function sourceStyle(s: EffectSource, delay: number): CSSProperties {
     "--sd": `${delay}s`,
   } as CSSProperties;
 }
+
+/**
+ * Calques d'un effet placé « par copie » : sans sources réglées, rendus tels quels (rendu
+ * d'origine) ; avec, une copie par source (`.tcg-vfx-src`), déplacée de la source par défaut à la
+ * source, tournée de l'écart d'angle, étirée en longueur (le long de la direction) et en largeur.
+ * À la source par défaut, la copie est exactement le rendu d'origine.
+ */
+function PlacedCopies({
+  effect,
+  sources,
+  children,
+}: {
+  effect: string;
+  sources: EffectSource[] | null | undefined;
+  children: ReactNode;
+}) {
+  if (!sources) return <>{children}</>;
+  const d = PLACED_EFFECTS[effect]?.defaults[0] ?? { x: 50, y: 50 };
+  return sources.map((src, i) => (
+    <div
+      key={i}
+      className="tcg-vfx-src"
+      style={
+        {
+          ...sourceStyle(src, 0),
+          "--ax": `${d.x}%`,
+          "--ay": `${d.y}%`,
+          "--a0": `${d.angle ?? 0}deg`,
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
+  ));
+}
+
+/**
+ * Vrai quand un effet placé plus bas dans la même pile (`keys`, du dessous au dessus) a déjà
+ * redessiné l'illustration : l'effet `keys[i]` se pose alors sans la sienne (`ArtBelow`).
+ */
+export function artDrawnBelow(keys: readonly string[], i: number): boolean {
+  return keys.slice(0, i).some((k) => SCENE_ART.has(k));
+}
+
+/** Effets placés qui redessinent l'illustration sous leurs calques (`SceneArt`). */
+const SCENE_ART: ReadonlySet<string> = new Set([
+  "vapeur",
+  "nuagepet",
+  "poussiere",
+  "cascade",
+  "chenillard",
+  "etincelles",
+  "faisceaux",
+  "gyrophare",
+  "phare",
+  "lueurfeu",
+  "feuxartifice",
+  "bulles",
+  "mouches",
+  "boum",
+]);
 
 /** Sources par défaut d'un effet placé (le rendu sans réglage). */
 const defaultSources = (key: string): readonly EffectSource[] =>
@@ -313,30 +390,34 @@ const Flow = () => (
   />
 );
 /** Halo qui respire : une lueur cyan intérieure, le long du cadre, qui s'allume et s'éteint. */
-const Breathe = () => (
-  <div
-    className="tcg-breathe"
-    style={{
-      position: "absolute",
-      inset: 7,
-      borderRadius: 15,
-      boxShadow: "inset 0 0 26px rgb(103 232 249 / 0.6)",
-    }}
-  />
+const Breathe = ({ sources }: EffectProps) => (
+  <PlacedCopies effect="halo" sources={sources}>
+    <div
+      className="tcg-breathe"
+      style={{
+        position: "absolute",
+        inset: 7,
+        borderRadius: 15,
+        boxShadow: "inset 0 0 26px rgb(103 232 249 / 0.6)",
+      }}
+    />
+  </PlacedCopies>
 );
 
 /** Néon qui grésille : un tube magenta le long du cadre, qui clignote par moments. */
-const Neon = () => (
-  <div
-    className="tcg-flicker"
-    style={{
-      position: "absolute",
-      inset: 8,
-      borderRadius: 14,
-      boxShadow:
-        "inset 0 0 0 1.5px #ffd1e6, inset 0 0 10px #ff2d7a, 0 0 0 1px #ff2d7a, 0 0 12px #ff2d7a",
-    }}
-  />
+const Neon = ({ sources }: EffectProps) => (
+  <PlacedCopies effect="neon" sources={sources}>
+    <div
+      className="tcg-flicker"
+      style={{
+        position: "absolute",
+        inset: 8,
+        borderRadius: 14,
+        boxShadow:
+          "inset 0 0 0 1.5px #ffd1e6, inset 0 0 10px #ff2d7a, 0 0 0 1px #ff2d7a, 0 0 12px #ff2d7a",
+      }}
+    />
+  </PlacedCopies>
 );
 
 /** Aurore cosmique : aurore violette et cyan qui ondule, étoiles qui dérivent (dans la carte). */
@@ -621,8 +702,32 @@ function LivingEnergy({ card, still, paced }: EffectProps) {
   );
 }
 
-/** Lampe torche : la carte est dans le noir, un rond de lumière suit le pointeur. */
-const Flashlight = () => <div className="tcg-vfx-lamp" />;
+/**
+ * Lampe torche : la carte est dans le noir, un rond de lumière suit le pointeur. Placée (fiche
+ * admin) : des ronds fixes, un par source (taille : le rond ; intensité : la lumière), dans une
+ * même pénombre (masque : chaque rond y perce un trou).
+ */
+const Flashlight = ({ sources }: EffectProps) =>
+  sources ? (
+    <div className="tcg-vfx-lamp tcg-vfx-lamp-placee">
+      <div
+        className="tcg-vfx-lamp-nuit"
+        style={
+          {
+            "--lamp-trous": sources
+              .map((src) => {
+                const r = src.size ?? 1;
+                const reste = 1 - Math.min(1, src.intensity ?? 1);
+                return `radial-gradient(circle at ${src.x}% ${src.y}%, rgb(0 0 0 / ${reste}) ${70 * r}px, #000 ${150 * r}px)`;
+              })
+              .join(", "),
+          } as CSSProperties
+        }
+      />
+    </div>
+  ) : (
+    <div className="tcg-vfx-lamp" />
+  );
 
 /** Métal brossé : fines stries et reflet net qui suit l'inclinaison de la carte. */
 const BrushedMetal = () => (
@@ -909,8 +1014,8 @@ const EMBERS = (() => {
 })();
 
 /** Braises : des étincelles orange montent en scintillant, lueur chaude au pied de la carte. */
-const Embers = () => (
-  <>
+const Embers = ({ sources }: EffectProps) => (
+  <PlacedCopies effect="braises" sources={sources}>
     <div className="tcg-vfx-ember-glow" />
     {EMBERS.map((e, i) => (
       <div
@@ -930,7 +1035,7 @@ const Embers = () => (
         }
       />
     ))}
-  </>
+  </PlacedCopies>
 );
 
 /** Bulles des caustiques : tirées une fois pour toutes. */
@@ -1259,12 +1364,14 @@ const Storm = ({ card }: EffectProps) => (
  * (« Crepuscular Rays through Fig Tree and House », Wikimedia Commons, regardée et mesurée
  * seulement) ; éclat qui respire de ~7 % (opacité), léger glissement (transform). Carte immobile.
  */
-const LightRays = ({ card }: EffectProps) => (
+const LightRays = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-faisceaux">
     <div className="tcg-vfx-faisceaux-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
-    <div className="tcg-vfx-faisceaux-lumiere" />
+    <PlacedCopies effect="faisceaux" sources={sources}>
+      <div className="tcg-vfx-faisceaux-lumiere" />
+    </PlacedCopies>
   </div>
 );
 
@@ -1273,12 +1380,14 @@ const LightRays = ({ card }: EffectProps) => (
  * at night », Wikimedia Commons, regardée et mesurée seulement). Lueur orangée venue du bas dont
  * l'opacité suit, à 15 i/s, la luminosité relevée sur les pierres éclairées. Carte immobile.
  */
-const Firelight = ({ card }: EffectProps) => (
+const Firelight = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-feu">
     <div className="tcg-vfx-feu-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
-    <div className="tcg-vfx-feu-lueur" />
+    <PlacedCopies effect="lueurfeu" sources={sources}>
+      <div className="tcg-vfx-feu-lueur" />
+    </PlacedCopies>
   </div>
 );
 
@@ -1337,21 +1446,23 @@ const VhsWorn = ({ card }: EffectProps) => (
  * faisceaux larges visibles dans la fumée, leurs couleurs changent d'un coup ; une boule à facettes
  * sème des points blancs qui tournent ; éclat blanc quand un faisceau passe face à nous. Carte immobile.
  */
-const PartyLights = ({ card }: EffectProps) => (
+const PartyLights = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-boum">
     <div className="tcg-vfx-boum-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
-    <div className="tcg-vfx-boum-points" />
-    {[1, 2, 3, 4].map((n) => (
-      <div key={n} className={`tcg-vfx-boum-tete tcg-vfx-boum-t${n}`}>
-        <i />
-        <i />
-        <b />
-      </div>
-    ))}
-    <div className="tcg-vfx-boum-boule" />
-    <div className="tcg-vfx-boum-eclat" />
+    <PlacedCopies effect="boum" sources={sources}>
+      <div className="tcg-vfx-boum-points" />
+      {[1, 2, 3, 4].map((n) => (
+        <div key={n} className={`tcg-vfx-boum-tete tcg-vfx-boum-t${n}`}>
+          <i />
+          <i />
+          <b />
+        </div>
+      ))}
+      <div className="tcg-vfx-boum-boule" />
+      <div className="tcg-vfx-boum-eclat" />
+    </PlacedCopies>
   </div>
 );
 
@@ -1362,13 +1473,15 @@ const PartyLights = ({ card }: EffectProps) => (
  * par image le rouge et le bleu relevés (double éclat rouge puis éclat bleu, cycles de 0,4 s). Carte
  * immobile.
  */
-const PoliceLights = ({ card }: EffectProps) => (
+const PoliceLights = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-gyro">
     <div className="tcg-vfx-gyro-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
-    <div className="tcg-vfx-gyro-rouge" />
-    <div className="tcg-vfx-gyro-bleu" />
+    <PlacedCopies effect="gyrophare" sources={sources}>
+      <div className="tcg-vfx-gyro-rouge" />
+      <div className="tcg-vfx-gyro-bleu" />
+    </PlacedCopies>
   </div>
 );
 
@@ -1379,24 +1492,27 @@ const PoliceLights = ({ card }: EffectProps) => (
  * éclair, la gerbe s'ouvre en traînées aux pointes blanches, tient, puis ses étoiles changent de
  * couleur et retombent en s'éteignant ; chaque gerbe éclaire la scène de sa couleur. Carte immobile.
  */
-const FireworksLight = ({ card }: EffectProps) => (
+const FireworksLight = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-feux">
     <div className="tcg-vfx-feux-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
+    {/* Lumière des gerbes sur la scène : une seule fois, même avec plusieurs sources. */}
     <div className="tcg-vfx-feux-g1" />
     <div className="tcg-vfx-feux-g2" />
     <div className="tcg-vfx-feux-g3" />
     <div className="tcg-vfx-feux-g4" />
-    <div className="tcg-vfx-feux-crep" />
-    {[1, 2, 3, 4].map((n) => (
-      <div key={n} className={`tcg-vfx-feux-pose tcg-vfx-feux-p${n}`}>
-        <div className="tcg-vfx-feux-fusee" />
-        <div className="tcg-vfx-feux-coeur" />
-        <div className="tcg-vfx-feux-gerbe" />
-        <div className="tcg-vfx-feux-etoiles" />
-      </div>
-    ))}
+    <PlacedCopies effect="feuxartifice" sources={sources}>
+      <div className="tcg-vfx-feux-crep" />
+      {[1, 2, 3, 4].map((n) => (
+        <div key={n} className={`tcg-vfx-feux-pose tcg-vfx-feux-p${n}`}>
+          <div className="tcg-vfx-feux-fusee" />
+          <div className="tcg-vfx-feux-coeur" />
+          <div className="tcg-vfx-feux-gerbe" />
+          <div className="tcg-vfx-feux-etoiles" />
+        </div>
+      ))}
+    </PlacedCopies>
   </div>
 );
 
@@ -1406,18 +1522,20 @@ const FireworksLight = ({ card }: EffectProps) => (
  * seulement). Intérieur transparent voilé de blanc en bas, bord fin irisé qui tourne, reflet blanc en haut ;
  * 8 bulles de tailles diverses montent en dérivant, 2 éclatent en chemin. Carte immobile.
  */
-const SoapBubbles = ({ card }: EffectProps) => (
+const SoapBubbles = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-bulles">
     <div className="tcg-vfx-bulles-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
-    {Array.from({ length: 8 }, (_, i) => (
-      <div key={i} className={`tcg-vfx-bulles-voie tcg-vfx-bulles-v${i + 1}`}>
-        <i>
-          <b />
-        </i>
-      </div>
-    ))}
+    <PlacedCopies effect="bulles" sources={sources}>
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className={`tcg-vfx-bulles-voie tcg-vfx-bulles-v${i + 1}`}>
+          <i>
+            <b />
+          </i>
+        </div>
+      ))}
+    </PlacedCopies>
   </div>
 );
 
@@ -1429,19 +1547,21 @@ const SoapBubbles = ({ card }: EffectProps) => (
  * le feu de la full art de Don Papa ; un voile de nuit fixe éteint en partie les faisceaux peints.
  * Carte immobile.
  */
-const LighthouseBeam = ({ card }: EffectProps) => (
+const LighthouseBeam = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-phare">
     <div className="tcg-vfx-phare-art">
-      <PremiumArt card={card} />
+      <SceneArt card={card} />
     </div>
     <div className="tcg-vfx-phare-voile" />
-    <div className="tcg-vfx-phare-axe-g">
-      <div className="tcg-vfx-phare-g" />
-    </div>
-    <div className="tcg-vfx-phare-axe-d">
-      <div className="tcg-vfx-phare-d" />
-    </div>
-    <div className="tcg-vfx-phare-eclat" />
+    <PlacedCopies effect="phare" sources={sources}>
+      <div className="tcg-vfx-phare-axe-g">
+        <div className="tcg-vfx-phare-g" />
+      </div>
+      <div className="tcg-vfx-phare-axe-d">
+        <div className="tcg-vfx-phare-d" />
+      </div>
+      <div className="tcg-vfx-phare-eclat" />
+    </PlacedCopies>
   </div>
 );
 
@@ -1549,7 +1669,7 @@ const NeonFailure = ({ card }: EffectProps) => (
  */
 const FartCloud = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-nuagepet">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {(sources ?? defaultSources("nuagepet")).map((src, i) => (
       <div key={i} className="tcg-vfx-nuagepet-gaz" style={sourceStyle(src, -i * 2.7)} />
     ))}
@@ -1564,7 +1684,7 @@ const FartCloud = ({ card, sources }: EffectProps) => (
  */
 const SunbeamDust = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-poussiere">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {(sources ?? defaultSources("poussiere")).map((src, i) => (
       <div key={i} className="tcg-vfx-poussiere-faisceau" style={sourceStyle(src, -i * 0.7)}>
         <div className="tcg-vfx-poussiere-rayon" />
@@ -1582,7 +1702,7 @@ const SunbeamDust = ({ card, sources }: EffectProps) => (
  */
 const KitchenSteam = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-vapeur">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {sources ? (
       // Sources placées (fiche admin) : une colonne par source, sa base à l'origine.
       sources.map((src, i) => (
@@ -1779,7 +1899,7 @@ const Downpour = () => (
 const CASCADE_FULL: readonly EffectSource[] = [{ x: 83, y: 14, size: 0.65 }];
 const PixelWaterfall = ({ card, full, sources }: EffectProps) => (
   <div className="tcg-vfx-cascade">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {(sources ?? (full ? CASCADE_FULL : defaultSources("cascade"))).map((src, i) => (
       <Fragment key={i}>
         <div className="tcg-vfx-cascade-chute" style={sourceStyle(src, -i * 0.37)}>
@@ -1804,7 +1924,7 @@ const PixelWaterfall = ({ card, full, sources }: EffectProps) => (
  */
 const ChaserLights = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-chenillard">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {(sources ?? defaultSources("chenillard")).map((src, i) => (
       <div key={i} className="tcg-vfx-chenillard-rang" style={sourceStyle(src, 0)}>
         {Array.from({ length: 12 }, (_, k) => (
@@ -2447,7 +2567,7 @@ const ETINCELLES: CSSProperties[] = [
 
 const SparkSpray = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-etincelles">
-    <PremiumArt card={card} />
+    <SceneArt card={card} />
     {sources ? (
       // Sources placées (fiche admin) : une gerbe par source, son point chaud à l'origine.
       sources.map((src, i) => (
@@ -2546,20 +2666,22 @@ const MOUCHES: { s: CSSProperties; b: boolean }[] = [
   },
 ];
 
-const BuzzingFlies = ({ card }: EffectProps) => (
+const BuzzingFlies = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-mouches">
-    <PremiumArt card={card} />
-    {MOUCHES.map(({ s, b }, i) => (
-      <span
-        key={i}
-        className={b ? "tcg-vfx-mouches-o tcg-vfx-mouches-b" : "tcg-vfx-mouches-o"}
-        style={s}
-      >
-        <i>
-          <b />
-        </i>
-      </span>
-    ))}
+    <SceneArt card={card} />
+    <PlacedCopies effect="mouches" sources={sources}>
+      {MOUCHES.map(({ s, b }, i) => (
+        <span
+          key={i}
+          className={b ? "tcg-vfx-mouches-o tcg-vfx-mouches-b" : "tcg-vfx-mouches-o"}
+          style={s}
+        >
+          <i>
+            <b />
+          </i>
+        </span>
+      ))}
+    </PlacedCopies>
   </div>
 );
 
@@ -2672,6 +2794,7 @@ export function VisualEffectLayer({
   full = false,
   paced,
   tuning,
+  artBelow = false,
 }: {
   effectKey: string | null | undefined;
   card: CardData;
@@ -2681,6 +2804,8 @@ export function VisualEffectLayer({
   full?: boolean;
   /** Filtres animés par paliers (banc d'essai, étape 7) ; absent : chaque image. */
   paced?: boolean;
+  /** Un effet placé en dessous a déjà redessiné l'illustration (`artDrawnBelow`). */
+  artBelow?: boolean;
 }) {
   const def = effectKey ? VISUAL_EFFECTS[effectKey] : undefined;
   const lourd = !!effectKey && EFFETS_LOURDS.has(effectKey);
@@ -2750,11 +2875,13 @@ export function VisualEffectLayer({
       />
     </div>
   );
-  if (!boost) return layer(false);
-  return (
+  const layers = boost ? (
     <>
       {layer(false)}
       <BoostCopy.Provider value>{layer(true)}</BoostCopy.Provider>
     </>
+  ) : (
+    layer(false)
   );
+  return artBelow ? <ArtBelow.Provider value>{layers}</ArtBelow.Provider> : layers;
 }

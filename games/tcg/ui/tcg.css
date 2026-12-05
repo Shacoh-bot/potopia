@@ -7044,3 +7044,63 @@ body:has(.tcg-opening, .tcg-still)::before {
     animation: none;
   }
 }
+
+/* Effets placés « par copie » (`PlacedCopies`, fiche admin, onglet Points lumineux) : une copie
+   des calques de l'effet par source, déplacée de la source par défaut (--ax, --ay, angle --a0) à
+   la source (--sx, --sy, --sa), étirée le long de sa direction (--sl) et en travers (--sw), à sa
+   taille (--ss) ; intensité : opacité. À la source par défaut, la copie est le rendu d'origine.
+   Rien ici ne touche au rendu sans réglage (pas de copie). */
+.tcg-vfx-src {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--ax) var(--ay);
+  transform: translate(calc(var(--sx) - var(--ax)), calc(var(--sy) - var(--ay))) rotate(var(--sa))
+    scale(calc(var(--ss) * var(--sl)), calc(var(--ss) * var(--sw))) rotate(calc(-1 * var(--a0)));
+  opacity: min(1, var(--si));
+}
+/* Lueurs d'ensemble placées (gyrophare, lueur de feu) : calque 3 × la carte, mêmes dégradés
+   recalculés pour lui, pour qu'une copie déplacée ou tournée ne laisse pas voir le bord du calque. */
+.tcg-vfx-src .tcg-vfx-gyro-rouge,
+.tcg-vfx-src .tcg-vfx-gyro-bleu,
+.tcg-vfx-src .tcg-vfx-feu-lueur {
+  inset: -100%;
+}
+.tcg-vfx-src .tcg-vfx-gyro-rouge {
+  background: radial-gradient(
+    ellipse 31.667% 40% at 33.333% 51.667%,
+    rgb(255 40 55 / 0.62),
+    rgb(255 30 50 / 0.3) 50%,
+    rgb(255 30 50 / 0.1) 80%,
+    transparent
+  );
+}
+.tcg-vfx-src .tcg-vfx-gyro-bleu {
+  background: radial-gradient(
+    ellipse 40% 43.333% at 66.667% 45%,
+    rgb(70 100 255 / 0.66),
+    rgb(50 80 255 / 0.4) 50%,
+    rgb(40 70 255 / 0.22) 85%,
+    rgb(40 70 255 / 0.16)
+  );
+}
+.tcg-vfx-src .tcg-vfx-feu-lueur {
+  background: radial-gradient(
+    ellipse 40% 28.333% at 50% 69.333%,
+    rgb(255 150 50 / 0.55),
+    rgb(255 120 30 / 0.28) 45%,
+    rgb(255 100 20 / 0.08) 75%,
+    transparent
+  );
+}
+/* lampe placée : des ronds fixes (un par source) percés dans une même pénombre ; plus de rond qui
+   suit le pointeur. */
+.tcg-vfx-lamp-placee::before {
+  content: none;
+}
+.tcg-vfx-lamp-nuit {
+  position: absolute;
+  inset: 0;
+  background: rgb(4 6 14 / 0.88);
+  mask-image: var(--lamp-trous);
+  mask-composite: intersect;
+}
