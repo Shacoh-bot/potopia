@@ -7,7 +7,8 @@ import { Art, fill, Layer, R, Shell } from "./v2";
 import { effectTextSize, FOOTER_GAP, footerFontSize } from "./card-fit";
 import { effectPlace, isRetiredEffect } from "./effect-places";
 import { FrameRing, type RingSpec } from "./frame-ring";
-import { artDrawnBelow, VisualEffectLayer } from "./visual-effects";
+import { artDrawnBelow } from "./effect-layering";
+import { VisualEffectLayer } from "./visual-effects";
 import {
   BADGE,
   cardBackground,

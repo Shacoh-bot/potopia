@@ -82,6 +82,10 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Fiche carte : 12 effets de plus se placent dans « Points lumineux » (faisceaux, gyrophare, phare, lampe, lueur de feu, braises, feux d'artifice, bulles, mouches, boum, halo, néon). Deux effets placés cochés sur la même carte se voient maintenant tous les deux (avant, le dernier cachait l'autre).",
         admin: true,
       },
+      {
+        text: "Admin > Cartes : la liste des cartes s'affiche de nouveau (elle plantait depuis l'ajout des 12 effets plaçables).",
+        admin: true,
+      },
     ],
   },
   {

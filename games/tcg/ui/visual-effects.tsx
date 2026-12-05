@@ -159,32 +159,6 @@ function PlacedCopies({
   ));
 }
 
-/**
- * Vrai quand un effet placé plus bas dans la même pile (`keys`, du dessous au dessus) a déjà
- * redessiné l'illustration : l'effet `keys[i]` se pose alors sans la sienne (`ArtBelow`).
- */
-export function artDrawnBelow(keys: readonly string[], i: number): boolean {
-  return keys.slice(0, i).some((k) => SCENE_ART.has(k));
-}
-
-/** Effets placés qui redessinent l'illustration sous leurs calques (`SceneArt`). */
-const SCENE_ART: ReadonlySet<string> = new Set([
-  "vapeur",
-  "nuagepet",
-  "poussiere",
-  "cascade",
-  "chenillard",
-  "etincelles",
-  "faisceaux",
-  "gyrophare",
-  "phare",
-  "lueurfeu",
-  "feuxartifice",
-  "bulles",
-  "mouches",
-  "boum",
-]);
-
 /** Sources par défaut d'un effet placé (le rendu sans réglage). */
 const defaultSources = (key: string): readonly EffectSource[] =>
   PLACED_EFFECTS[key]?.defaults ?? [];
