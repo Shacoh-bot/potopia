@@ -72,6 +72,10 @@ export const PATCH_NOTES = parsePatchNotes([
       "Onde de « ZA WARUDO » et éclairs du Haki plus fluides, au même rendu.",
       "Nouveau réglage « Effets visuels » (Paramètres) : Auto allège les décors si l'appareil peine, ou Allégés / Complets au choix.",
       {
+        text: "Effet « Nuage de pet » plus fluide : le gaz avance en 30 images par seconde au lieu de 12, au même rendu.",
+        admin: true,
+      },
+      {
         text: "Effet « Lumière de vitrail » : la carte ne tremble plus par moments (surtout dans Firefox), au même rendu.",
         admin: true,
       },

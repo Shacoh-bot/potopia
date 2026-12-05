@@ -1637,8 +1637,8 @@ const NeonFailure = ({ card }: EffectProps) => (
 /**
  * Nuage de pet : un jet de gaz vert qui sort d'un point, s'enroule en tourbillons, s'étire, se
  * déchire en filets et se dissipe, au rythme d'une vraie bouffée expirée filmée (YouTube, chaîne
- * Stock City, regardée image par image et mesurée seulement) ; planche de 73 vues tirée d'une
- * simulation de gaz. Une bouffée toutes les 8 s par source ; chaque source a son origine, sa
+ * Stock City, regardée image par image et mesurée seulement) ; planche de 181 vues (30 i/s) tirée
+ * d'une simulation de gaz. Une bouffée toutes les 8 s par source ; chaque source a son origine, sa
  * direction et sa taille (fiche admin). Carte immobile.
  */
 const FartCloud = ({ card, sources }: EffectProps) => (
