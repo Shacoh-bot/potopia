@@ -74,6 +74,10 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Fiche carte : les réglages des effets (force, vitesse, quantité, placement) se règlent maintenant à part pour la normale et pour l'Alt Art. Au départ, chaque version garde ses réglages actuels.",
         admin: true,
       },
+      {
+        text: "Fiche carte : les effets qui se posent (gerbe d'étincelles, rayon de poussière, vapeur, fumées, pet, cascade, chenillard) se placent dans « Points lumineux » : plusieurs exemplaires, chacun avec sa longueur, sa largeur et son intensité. Les cartes déjà réglées ne changent pas.",
+        admin: true,
+      },
     ],
   },
   {

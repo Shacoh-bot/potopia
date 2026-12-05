@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CardData } from "../ui/cards";
-import { type EffectTunings, effectForceMax } from "../src/card-rules";
+import { type EffectTunings, effectForceMax, PLACED_EFFECTS } from "../src/card-rules";
 import { GameCard } from "../ui/GameCard";
 import { VisualEffectLayer } from "../ui/visual-effects";
 import { CARTES_TEST } from "./rendu/cartes";
@@ -291,5 +291,56 @@ describe("réglages des effets séparés pour la normale et la full art (demande
 
   it("full art sans réglages à elle (vides) : aucun, pas ceux de la normale", () => {
     expect(opacity("fullart", { ...card, effectTuningFull: {} })).toBeUndefined();
+  });
+});
+
+describe("effets plaçables : longueur, largeur, intensité, gerbe d'étincelles (demande du 05/12)", () => {
+  const html = (key: string, tuning?: object) =>
+    renderToStaticMarkup(<VisualEffectLayer effectKey={key} card={CARD} tuning={tuning} />);
+  const count = (s: string, cls: string) => s.split(`class="${cls}"`).length - 1;
+
+  it("sans réglage, chaque effet plaçable garde son rendu (gerbe d'origine, sources par défaut)", () => {
+    for (const key of Object.keys(PLACED_EFFECTS)) {
+      expect(html(key, { sources: [] })).toBe(html(key));
+      expect(html(key, { force: 1 })).toBe(html(key));
+    }
+    const gerbe = html("etincelles");
+    expect(count(gerbe, "tcg-vfx-etincelles-src")).toBe(0);
+    expect(count(gerbe, "tcg-vfx-etincelles-c")).toBe(1);
+  });
+
+  it("d'anciennes sources (sans longueur, largeur, intensité) gardent leur rendu : tout à 1", () => {
+    const vieux = html("poussiere", { sources: [{ x: 86, y: 2, angle: 122 }] });
+    expect(vieux).toContain("--sa:122deg;--sl:1;--sw:1;--si:1");
+  });
+
+  it("une gerbe par source, chacune avec ses réglages", () => {
+    const sans = html("etincelles");
+    const deux = html("etincelles", {
+      sources: [
+        { x: 10, y: 80, angle: -60, length: 1.5, width: 0.5, intensity: 1.8 },
+        { x: 90, y: 80, angle: -120 },
+      ],
+    });
+    const jets = count(sans, "tcg-vfx-etincelles-j");
+    expect(count(deux, "tcg-vfx-etincelles-src")).toBe(2);
+    expect(count(deux, "tcg-vfx-etincelles-j")).toBe(2 * jets);
+    expect(count(deux, "tcg-vfx-etincelles-c")).toBe(2);
+    expect(deux).toContain("--sx:10%;--sy:80%;--ss:1;--sa:-60deg;--sl:1.5;--sw:0.5;--si:1.8");
+    expect(deux).toContain("--sx:90%;--sy:80%;--ss:1;--sa:-120deg;--sl:1;--sw:1;--si:1");
+  });
+
+  it("deux ou trois rayons de poussière, chacun posé et réglé", () => {
+    const trois = html("poussiere", {
+      sources: [
+        { x: 10, y: 0, angle: 60, length: 2 },
+        { x: 50, y: 0, angle: 90, width: 0.4 },
+        { x: 90, y: 0, angle: 120, intensity: 0.3 },
+      ],
+    });
+    expect(count(trois, "tcg-vfx-poussiere-faisceau")).toBe(3);
+    expect(trois).toContain("--sl:2;");
+    expect(trois).toContain("--sw:0.4;");
+    expect(trois).toContain("--si:0.3;");
   });
 });

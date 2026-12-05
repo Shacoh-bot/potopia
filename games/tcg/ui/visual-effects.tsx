@@ -92,7 +92,7 @@ type EffectProps = {
 
 /**
  * Variables CSS d'une source d'effet placé : origine (`--sx`, `--sy`, en % de la fenêtre),
- * taille (`--ss`), direction (`--sa`) et décalage de ses animations (`--sd`, en s : les sources
+ * taille (`--ss`), direction (`--sa`), longueur (`--sl`), largeur (`--sw`), intensité (`--si`) et décalage de ses animations (`--sd`, en s : les sources
  * d'une même carte ne sont pas en phase).
  */
 function sourceStyle(s: EffectSource, delay: number): CSSProperties {
@@ -101,6 +101,9 @@ function sourceStyle(s: EffectSource, delay: number): CSSProperties {
     "--sy": `${s.y}%`,
     "--ss": s.size ?? 1,
     "--sa": `${s.angle ?? 0}deg`,
+    "--sl": s.length ?? 1,
+    "--sw": s.width ?? 1,
+    "--si": s.intensity ?? 1,
     "--sd": `${delay}s`,
   } as CSSProperties;
 }
@@ -2442,15 +2445,32 @@ const ETINCELLES: CSSProperties[] = [
   } as CSSProperties,
 ];
 
-const SparkSpray = ({ card }: EffectProps) => (
+const SparkSpray = ({ card, sources }: EffectProps) => (
   <div className="tcg-vfx-etincelles">
     <PremiumArt card={card} />
-    {ETINCELLES.map((style, i) => (
-      <span key={i} className="tcg-vfx-etincelles-j" style={style}>
-        <i />
-      </span>
-    ))}
-    <div className="tcg-vfx-etincelles-c" />
+    {sources ? (
+      // Sources placées (fiche admin) : une gerbe par source, son point chaud à l'origine.
+      sources.map((src, i) => (
+        // décalage par source (--sd) : deux gerbes ne crachent pas en même temps
+        <div key={i} className="tcg-vfx-etincelles-src" style={sourceStyle(src, -i * 0.17)}>
+          {ETINCELLES.map((style, j) => (
+            <span key={j} className="tcg-vfx-etincelles-j" style={style}>
+              <i />
+            </span>
+          ))}
+          <div className="tcg-vfx-etincelles-c" />
+        </div>
+      ))
+    ) : (
+      <>
+        {ETINCELLES.map((style, i) => (
+          <span key={i} className="tcg-vfx-etincelles-j" style={style}>
+            <i />
+          </span>
+        ))}
+        <div className="tcg-vfx-etincelles-c" />
+      </>
+    )}
   </div>
 );
 

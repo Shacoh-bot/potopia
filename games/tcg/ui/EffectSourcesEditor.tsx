@@ -1,14 +1,14 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { type PointerEvent, type RefObject, useEffect, useState } from "react";
 import { EFFECT_SOURCE_LIMITS, type EffectSource, PLACED_EFFECTS } from "../src/card-rules";
 
 /**
  * Placement des sources d'un effet placé (`PLACED_EFFECTS` : vapeur, nuage de pet, rayon de
- * poussière) dans la fiche admin : le calque posé sur l'aperçu de la carte (cliquer pour ajouter
+ * poussière, gerbe d'étincelles…) dans la fiche admin, onglet « Points lumineux » : le calque posé sur l'aperçu de la carte (cliquer pour ajouter
  * une source, glisser son rond pour la déplacer, sa pastille pour l'orienter) et les réglages
- * de chaque source (taille, direction, retrait). L'aperçu montre l'effet en direct.
+ * de chaque source (taille, direction, longueur, largeur, intensité, copie, retrait). L'aperçu montre l'effet en direct.
  */
 
 /** Longueur du trait de direction, en % de la largeur du calque. */
@@ -192,10 +192,42 @@ export function EffectSourcesControls({
   /** null : retour aux sources par défaut. */
   onChange: (next: EffectSource[] | null) => void;
 }) {
-  const direction = PLACED_EFFECTS[effectKey]?.direction ?? false;
+  const def = PLACED_EFFECTS[effectKey];
+  const direction = def?.direction ?? false;
   const lim = EFFECT_SOURCE_LIMITS;
   const update = (i: number, patch: Partial<EffectSource>) =>
     onChange(sources.map((s, k) => (k === i ? { ...s, ...patch } : s)));
+  /** Curseur en % d'un réglage multiplicateur de la source ; revenu à 1, le champ est retiré. */
+  const slider = (
+    i: number,
+    field: "size" | "length" | "width" | "intensity",
+    label: string,
+    max: number = lim[field].max,
+  ) => {
+    const value = sources[i]?.[field] ?? 1;
+    return (
+      <label className="flex items-center gap-1">
+        {label}
+        <input
+          type="range"
+          min={lim[field].min}
+          max={max}
+          step={0.05}
+          value={value}
+          aria-label={`${label} de la source ${i + 1} : ${name}`}
+          className="w-20"
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            const { [field]: _old, ...rest } = sources[i] ?? { x: 50, y: 50 };
+            onChange(
+              sources.map((s, k) => (k === i ? (v === 1 ? rest : { ...rest, [field]: v }) : s)),
+            );
+          }}
+        />
+        <span className="w-9 text-right tabular-nums">{Math.round(value * 100)} %</span>
+      </label>
+    );
+  };
   return (
     <div data-effect-sources-controls={effectKey} className="flex flex-col gap-1 text-xs">
       <div className="flex flex-wrap items-center gap-2">
@@ -235,21 +267,8 @@ export function EffectSourcesControls({
       {sources.map((s, i) => (
         <div key={i} data-source-row={i} className="text-muted flex flex-wrap items-center gap-2">
           <span className="w-4 shrink-0 font-bold">{i + 1}</span>
-          <label className="flex items-center gap-1">
-            Taille
-            <input
-              type="range"
-              min={lim.size.min}
-              max={lim.size.max}
-              step={0.05}
-              value={s.size ?? lim.size.default}
-              aria-label={`Taille de la source ${i + 1} : ${name}`}
-              className="w-20"
-              onChange={(e) => update(i, { size: Number(e.target.value) })}
-            />
-            <span className="w-9 text-right tabular-nums">{Math.round((s.size ?? 1) * 100)} %</span>
-          </label>
-          {direction && (
+          {slider(i, "size", "Taille")}
+          {def?.direction && (
             <label className="flex items-center gap-1">
               Direction
               <input
@@ -264,6 +283,24 @@ export function EffectSourcesControls({
               />
               <span className="w-9 text-right tabular-nums">{s.angle ?? 0}°</span>
             </label>
+          )}
+          {def?.length && slider(i, "length", "Longueur")}
+          {def?.width && slider(i, "width", effectKey === "etincelles" ? "Éventail" : "Largeur")}
+          {slider(i, "intensity", "Intensité", def?.intensityMax ?? 1)}
+          {sources.length < lim.count && (
+            <button
+              type="button"
+              aria-label={`Dupliquer la source ${i + 1}`}
+              title="Dupliquer (copie décalée)"
+              onClick={() =>
+                onChange([
+                  ...sources,
+                  { ...s, x: clamp(round1(s.x + 6), 0, 100), y: clamp(round1(s.y + 6), 0, 100) },
+                ])
+              }
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
           )}
           {sources.length > 1 && (
             <button

@@ -293,9 +293,20 @@ export interface EffectTuning {
 /**
  * Une source d'un effet placé : son point d'origine en % de la fenêtre de l'illustration (`x`
  * vers la droite, `y` vers le bas), sa taille (1 : celle du rendu par défaut) et, pour un effet
- * orienté, sa direction en degrés (0 : vers la droite, 90 : vers le bas).
+ * orienté, sa direction en degrés (0 : vers la droite, 90 : vers le bas). Selon l'effet
+ * (`PLACED_EFFECTS`) : `length` (longueur : rayon, chute, rangée, jet…), `width` (largeur, ou
+ * ouverture de l'éventail des étincelles) et `intensity` (opacité ou éclat) ; tous à 1 (ou
+ * absents) : le rendu par défaut de la source.
  */
-export type EffectSource = { x: number; y: number; size?: number; angle?: number };
+export type EffectSource = {
+  x: number;
+  y: number;
+  size?: number;
+  angle?: number;
+  length?: number;
+  width?: number;
+  intensity?: number;
+};
 
 /** Réglages par clé d'effet visuel ; un effet sans réglage n'a pas d'entrée. */
 export type EffectTunings = Record<string, EffectTuning>;
@@ -322,18 +333,35 @@ export const EFFECT_SOURCE_LIMITS = {
   count: 6,
   size: { min: 0.3, max: 3, default: 1 },
   angle: { min: -180, max: 180 },
+  length: { min: 0.3, max: 3, default: 1 },
+  width: { min: 0.3, max: 3, default: 1 },
+  intensity: { min: 0.1, max: 2, default: 1 },
 } as const;
 
 /**
- * Effets qu'on place sur l'illustration (fiche admin : nombre de sources, et pour chacune
- * origine, taille, direction si `direction`). `defaults` : les sources du rendu par défaut.
+ * Un effet qu'on place : `direction` (on l'oriente), `length` / `width` (curseurs Longueur /
+ * Largeur par source), `intensityMax` (borne du curseur Intensité : 1 quand l'effet ne sait que
+ * pâlir, 2 quand il sait aussi briller plus), `defaults` : les sources du rendu par défaut.
  */
-export const PLACED_EFFECTS: Readonly<
-  Record<string, { direction: boolean; defaults: readonly EffectSource[] }>
-> = {
+export type PlacedEffect = {
+  direction: boolean;
+  length?: boolean;
+  width?: boolean;
+  intensityMax?: number;
+  defaults: readonly EffectSource[];
+};
+
+/**
+ * Effets qu'on place sur l'illustration (fiche admin, onglet « Points lumineux » : nombre de
+ * sources, et pour chacune origine, taille, intensité, et selon l'effet direction, longueur,
+ * largeur). Liste complète des effets passés en revue : docs/tcg-effets-placables.md.
+ */
+export const PLACED_EFFECTS: Readonly<Record<string, PlacedEffect>> = {
   // deux colonnes de vapeur, à la base de chacune
   vapeur: {
     direction: false,
+    length: true,
+    width: true,
     defaults: [
       { x: 37, y: 54 },
       { x: 63, y: 56 },
@@ -342,15 +370,30 @@ export const PLACED_EFFECTS: Readonly<
   // le gaz sort à droite du milieu et file vers la gauche en montant un peu
   nuagepet: { direction: true, defaults: [{ x: 60, y: 56, angle: -168 }] },
   // le rayon entre en haut à droite et descend vers le bas gauche
-  poussiere: { direction: true, defaults: [{ x: 86, y: 2, angle: 122 }] },
+  poussiere: {
+    direction: true,
+    length: true,
+    width: true,
+    intensityMax: 2,
+    defaults: [{ x: 86, y: 2, angle: 122 }],
+  },
   // Fumées (anciens effets) : sans réglage, fond de fumée + 9 bouffées sur toute la largeur ;
   // placées, un petit panache par source, sa base à l'origine (point de départ : bas, au milieu).
   fumeeblanche: { direction: false, defaults: [{ x: 50, y: 95 }] },
   fumeeverte: { direction: false, defaults: [{ x: 50, y: 95 }] },
   // la chute de « L'eau est vraiment mal faite » (normale) ; la source est le haut de la chute
-  cascade: { direction: false, defaults: [{ x: 78, y: 6 }] },
+  cascade: { direction: false, length: true, width: true, defaults: [{ x: 78, y: 6 }] },
   // le bord du toit du manège des « Mains baladeuses de Garnetto » (normale), de gauche à droite
-  chenillard: { direction: true, defaults: [{ x: 21, y: 20, angle: 5 }] },
+  chenillard: { direction: true, length: true, defaults: [{ x: 21, y: 20, angle: 5 }] },
+  // la gerbe part du coin bas gauche vers le haut à droite (35°) ; largeur : ouverture de
+  // l'éventail. Sans réglage, rendu d'origine (la source par défaut le reproduit).
+  etincelles: {
+    direction: true,
+    length: true,
+    width: true,
+    intensityMax: 2,
+    defaults: [{ x: 3, y: 94.6, angle: -35 }],
+  },
 };
 
 /**
