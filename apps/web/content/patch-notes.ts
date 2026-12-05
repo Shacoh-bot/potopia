@@ -70,8 +70,14 @@ export const PATCH_NOTES = parsePatchNotes([
       "Thème RGB plus fluide (jusqu'à un tiers d'images en plus par seconde, beaucoup moins d'à-coups) et halo de la boule de musique plus léger, au même rendu.",
       "Onde de « ZA WARUDO » et éclairs du Haki plus fluides, au même rendu.",
       "Nouveau réglage « Effets visuels » (Paramètres) : Auto allège les décors si l'appareil peine, ou Allégés / Complets au choix.",
-      "Effet « Lumière de vitrail » : la carte ne tremble plus par moments (surtout dans Firefox), au même rendu.",
-      "Cartes : l'illustration reste nette quand on survole une carte pour l'incliner (elle devenait floue sur les écrans à 125-150 %).",
+      {
+        text: "Effet « Lumière de vitrail » : la carte ne tremble plus par moments (surtout dans Firefox), au même rendu.",
+        admin: true,
+      },
+      {
+        text: "Cartes : l'illustration reste nette quand on survole une carte pour l'incliner (elle devenait floue sur les écrans à 125-150 %).",
+        admin: true,
+      },
       {
         text: "Fiche carte : les réglages des effets (force, vitesse, quantité, placement) se règlent maintenant à part pour la normale et pour l'Alt Art. Au départ, chaque version garde ses réglages actuels.",
         admin: true,
