@@ -37,6 +37,7 @@ import { latestPatchNote, notesFor, PATCH_NOTES } from "@/content/patch-notes";
 import { getActivityFeed } from "@/lib/activity";
 import { canSendTestNotification } from "@/lib/notifications";
 import { getCurrentMember } from "@/lib/session";
+import { NavPending } from "./NavPending";
 
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentMember();
@@ -138,7 +139,9 @@ export default async function PlatformLayout({ children }: { children: ReactNode
         >
           {sidePanels(true)}
         </aside>
-        <main className="page-stagger min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1">
+          <NavPending>{children}</NavPending>
+        </main>
       </div>
     </EmeraldsProvider>
   );

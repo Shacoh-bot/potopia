@@ -49,9 +49,20 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Ouverture d'un booster (modèle 3D et vidéos, ~10 Mo) : préchargée avant le clic, elle
-        // doit venir du cache du navigateur.
-        source: "/tcg/ouverture/:file*",
+        // Fichiers du TCG (ouverture d'un booster ~10 Mo préchargée avant le clic, vidéos d'aura
+        // 0,6 à 1,2 Mo, calques d'effets), poses JoJo, Spyro, sprites d'avatar et logo : même cache
+        // (perf P2, 05/12 : ils étaient redemandés au serveur à chaque visite).
+        source: "/:dir(tcg|spyro|avatar-assets|brand)/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        // /pose est aussi une page : seules les images du dossier public sont visées.
+        source: "/pose/:file([^/]+\\.webp)",
         headers: [
           {
             key: "Cache-Control",

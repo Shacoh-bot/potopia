@@ -1,0 +1,27 @@
+# Garde le site réveillé (P1, perf 05/12) : sans visite, Vercel endort le serveur et le 1er visiteur
+# attend 1,3 à 3 s devant une page blanche (mesuré le 30/11). Un appel léger toutes les 10 minutes
+# entre 7 h et 1 h (heure de Paris) évite ce démarrage à froid.
+# Gratuit : GitHub Actions est gratuit pour un dépôt public, et l'appel reste une simple visite
+# invité de la page de connexion (aucune donnée lue ni écrite, aucun réglage Vercel).
+# GitHub peut retarder une tâche planifiée de quelques minutes : c'est sans conséquence ici.
+name: Réveil du site
+
+on:
+  schedule:
+    # Toutes les 10 minutes, de 6 h à 0 h UTC (7 h - 1 h à Paris en hiver, 8 h - 2 h en été).
+    - cron: "*/10 6-23 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Appel de la page de connexion
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 https://potopia.vercel.app/login)
+          echo "Réponse : $code"
+          # Une erreur ponctuelle (déploiement en cours…) ne doit pas faire échouer la tâche.
+          exit 0

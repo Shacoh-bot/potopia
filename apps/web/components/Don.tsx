@@ -1,6 +1,6 @@
 "use client";
 
-import { DON_EVENT, effectiveVolume } from "@app/ui";
+import { DON_EVENT, effectiveVolume, guestPage, whenIdle } from "@app/ui";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -19,7 +19,8 @@ const PUFFS = Array.from({ length: 8 }, (_, i) => {
     size: 80 + (i % 3) * 30,
   };
 });
-// Le vrai « ドン!! » de l'anime (coup de taiko qui résonne), préchargé au montage.
+// Le vrai « ドン!! » de l'anime (coup de taiko qui résonne), préchargé une fois la page affichée,
+// jamais sur la page de connexion (perf P9 : le menu des thèmes n'y est pas).
 const SOUND = "/audio/onepiece-don.mp3";
 const VOLUME = 0.9;
 
@@ -37,14 +38,21 @@ export function Don() {
 
   useEffect(() => {
     let timer = 0;
-    const audio = new Audio(SOUND);
-    audio.preload = "auto";
+    const audio = new Audio();
+    audio.preload = "none";
+    const cancelPreload = guestPage()
+      ? () => {}
+      : whenIdle(() => {
+          audio.preload = "auto";
+          audio.src = SOUND;
+        });
     const start = () => {
       if (onRef.current) return;
       onRef.current = true;
       setOn(true);
       const level = effectiveVolume() * VOLUME;
       if (level > 0) {
+        if (!audio.src) audio.src = SOUND;
         audio.currentTime = 0;
         audio.volume = Math.min(1, level);
         audio.play().catch(() => {});
@@ -58,6 +66,7 @@ export function Don() {
     return () => {
       window.removeEventListener(DON_EVENT, start);
       window.clearTimeout(timer);
+      cancelPreload();
       audio.pause();
     };
   }, []);
