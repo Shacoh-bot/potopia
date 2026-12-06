@@ -7,7 +7,7 @@ import { Art, fill, Layer, R, Shell } from "./v2";
 import { effectTextSize, FOOTER_GAP, footerFontSize } from "./card-fit";
 import { effectPlace, isRetiredEffect } from "./effect-places";
 import { FrameRing, type RingSpec } from "./frame-ring";
-import { artDrawnBelow } from "./effect-layering";
+import { artDrawnBelow, stackImageEffects } from "./effect-layering";
 import { VisualEffectLayer } from "./visual-effects";
 import {
   BADGE,
@@ -829,8 +829,10 @@ export function FinalCard({
     visualEffects.filter(
       (k) => !isRetiredEffect(k) && effectPlace(k, card.effectTuning?.[k]) === place,
     );
-  // Les effets qui redessinent l'illustration (`imageEffects`) passent sous ceux posés dessus.
-  const imageEffects = placed("image");
+  // Les effets qui redessinent l'illustration (`imageEffects`) passent sous ceux posés dessus ;
+  // entre eux, ceux qui la transforment d'abord, ceux qui posent une scène dessus ensuite
+  // (`stackImageEffects`), quel que soit l'ordre des coches.
+  const imageEffects = stackImageEffects(placed("image"));
   const cardEffects = placed("card");
   const frameEffects = placed("frame");
   // Deux effets placés empilés : celui du dessus ne redessine pas l'illustration (`artDrawnBelow`),

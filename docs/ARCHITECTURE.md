@@ -1225,6 +1225,12 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   dans Firefox, la carte « tremblait », 05/12) ; une copie
   floutée en `screen` fait rayonner les couleurs (elle respire) et des éclats en étoile
   s'allument tour à tour (graine fixe). Mouvement réduit : soleil fixe, pas d'éclats.
+  `nuagepet` (« Nuage de pet », `FartCloud`) : planche `public/tcg/nuagepet-gaz.png` tirée d'une
+  simulation de gaz, grille de 14 × 13 vues de 180 px (181 vues jouées à 30 i/s pendant 6 s, puis
+  2 s vides) ; jusqu'au 05/12, bande de 73 vues à 12 i/s, qui avançait par à-coups (6 i/s à
+  Vitesse 0,5). Une rangée de la grille par paire d'images-clés (`steps(14, jump-none)` sur la
+  rangée, `step-end` pour sauter à la suivante) ; `test/nuagepet-fluide.test.ts` rejoue
+  l'animation et vérifie que chaque vue passe une fois, dans l'ordre, à 30 i/s.
   `energie` (« Énergie vivante », place `image`, migration `tcg_visual_effects_energie`,
   `LivingEnergy`) : seules les zones vives et saturées de l'illustration (volutes d'énergie,
   magie) pulsent et changent lentement de teinte (aller-retour de ±70°, 9 s), avec un

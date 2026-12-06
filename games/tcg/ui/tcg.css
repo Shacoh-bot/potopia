@@ -5736,9 +5736,12 @@ body:has(.tcg-opening, .tcg-still)::before {
    Cigarette. Black Background », YouTube, chaîne Stock City, https://www.youtube.com/watch?v=dokMKMfl90U :
    regardée image par image et mesurée seulement, rien repris). Relevé : le jet sort ~2 s, sa tête
    s'enroule en champignon (deux tourbillons), la tige s'étire en filet, puis le nuage se déchire en
-   lambeaux et se dilue en voile ; son éclat retombe de moitié en ~2,7 s. Ici : planche de 73 vues
-   (12 i/s, 6 s) tirée d'une simulation de gaz (fluide 2D, tourbillons entretenus, turbulence qui
-   le déchire), puis 2 s sans rien ; une bouffée par source (origine, direction, taille : fiche
+   lambeaux et se dilue en voile ; son éclat retombe de moitié en ~2,7 s. Ici : planche de 181 vues
+   (30 i/s, 6 s ; grille 14 × 13 de 180 px) tirée d'une simulation de gaz (fluide 2D, tourbillons
+   entretenus, turbulence qui le déchire), puis 2 s sans rien. 30 i/s et non plus 12 : à 12 i/s
+   (et 6 i/s à Vitesse 0,5) le gaz avançait par à-coups ; mêmes vues qu'avant un instant sur 2,5,
+   les autres calculées entre deux pas de la simulation. Une rangée de la grille par paire
+   d'images-clés (steps sur la rangée, saut à la suivante) ; une bouffée par source (origine, direction, taille : fiche
    admin ; sans réglage, une source à droite du milieu qui file vers la gauche). Carte immobile. */
 .tcg-vfx-nuagepet {
   position: absolute;
@@ -5755,25 +5758,123 @@ body:has(.tcg-opening, .tcg-still)::before {
   transform-origin: 13% 50%;
   transform: translate(-13%, -50%) rotate(var(--sa, -168deg));
   opacity: var(--si, 1);
-  background: url("/tcg/nuagepet-gaz.png") 0 0 / 7300% 100% no-repeat;
-  animation: tcg-vfx-nuagepet-gaz 8s steps(73, jump-none) infinite;
+  background: url("/tcg/nuagepet-gaz.png") 0 0 / 1400% 1300% no-repeat;
+  animation: tcg-vfx-nuagepet-gaz 8s steps(14, jump-none) infinite;
   animation-delay: var(--sd, 0s);
 }
 @keyframes tcg-vfx-nuagepet-gaz {
   0% {
-    background-position: 0 0;
+    background-position: 0% 0%;
+    animation-timing-function: steps(14, jump-none);
   }
-  75% {
-    background-position: 100% 0;
+  5.8323% {
+    background-position: 100% 0%;
+    animation-timing-function: step-end;
+  }
+  5.8333% {
+    background-position: 0% 8.3333%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  11.6657% {
+    background-position: 100% 8.3333%;
+    animation-timing-function: step-end;
+  }
+  11.6667% {
+    background-position: 0% 16.6667%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  17.499% {
+    background-position: 100% 16.6667%;
+    animation-timing-function: step-end;
+  }
+  17.5% {
+    background-position: 0% 25%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  23.3323% {
+    background-position: 100% 25%;
+    animation-timing-function: step-end;
+  }
+  23.3333% {
+    background-position: 0% 33.3333%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  29.1657% {
+    background-position: 100% 33.3333%;
+    animation-timing-function: step-end;
+  }
+  29.1667% {
+    background-position: 0% 41.6667%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  34.999% {
+    background-position: 100% 41.6667%;
+    animation-timing-function: step-end;
+  }
+  35% {
+    background-position: 0% 50%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  40.8323% {
+    background-position: 100% 50%;
+    animation-timing-function: step-end;
+  }
+  40.8333% {
+    background-position: 0% 58.3333%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  46.6657% {
+    background-position: 100% 58.3333%;
+    animation-timing-function: step-end;
+  }
+  46.6667% {
+    background-position: 0% 66.6667%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  52.499% {
+    background-position: 100% 66.6667%;
+    animation-timing-function: step-end;
+  }
+  52.5% {
+    background-position: 0% 75%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  58.3323% {
+    background-position: 100% 75%;
+    animation-timing-function: step-end;
+  }
+  58.3333% {
+    background-position: 0% 83.3333%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  64.1657% {
+    background-position: 100% 83.3333%;
+    animation-timing-function: step-end;
+  }
+  64.1667% {
+    background-position: 0% 91.6667%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  69.999% {
+    background-position: 100% 91.6667%;
+    animation-timing-function: step-end;
+  }
+  70% {
+    background-position: 0% 100%;
+    animation-timing-function: steps(14, jump-none);
+  }
+  75.8323% {
+    background-position: 100% 100%;
+    animation-timing-function: step-end;
   }
   100% {
-    background-position: 100% 0;
+    background-position: 100% 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .tcg-vfx-nuagepet-gaz {
     animation: none;
-    background-position: 27.78% 0;
+    background-position: 61.5385% 25%;
   }
 }
 
