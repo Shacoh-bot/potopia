@@ -26,6 +26,7 @@ import {
 } from "../src/card-rules";
 import { faction, PremiumArt as BaseArt } from "./premium";
 import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
+import { Billets, Paillettes, PiecesV2 } from "./vfx-argent-or";
 import { DriftNoiseFilter, driftTile } from "./drift-noise";
 
 /**
@@ -2729,6 +2730,9 @@ export const VISUAL_EFFECTS: Record<string, EffectDef> = {
   chenillard: { render: ChaserLights },
   filante: { render: ShootingStars },
   confettis: { render: ConfettiRain },
+  paillettes: { render: Paillettes },
+  billets: { render: Billets },
+  piecesv2: { render: PiecesV2 },
   neige: { render: Snowfall },
   etincelles: { render: SparkSpray },
   nuages: { render: NightClouds },

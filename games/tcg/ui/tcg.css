@@ -7207,3 +7207,517 @@ body:has(.tcg-opening, .tcg-still)::before {
   mask-image: var(--lamp-trous);
   mask-composite: intersect;
 }
+/* ── Effets argent / or (vfx-argent-or.tsx) : paillettes, billets, piecesv2 (jetons). ──
+   .tcg-ao-c tombe (hors champ au départ et à l'arrivée : boucle invisible) en tournant lentement,
+   .tcg-ao-s se balance (trajectoire courbe), .tcg-ao-p culbute en 3D d'un tour entier (sans raccord) ;
+   ::after = reflet quand l'élément fait face (0 et ½ tour), ::before = ombre de profil (¼ et ¾). */
+.tcg-ao {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tcg-ao-c {
+  position: absolute;
+  transform: translate(0, calc(var(--cy) * var(--f0)));
+  animation: tcg-ao-tombe var(--d) linear infinite;
+  animation-delay: var(--l);
+}
+@keyframes tcg-ao-tombe {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(0, var(--cy)) rotate(var(--spin));
+  }
+}
+.tcg-ao-s {
+  position: absolute;
+  inset: 0;
+  animation: tcg-ao-balance var(--sd) ease-in-out infinite alternate;
+  animation-delay: var(--sl);
+}
+@keyframes tcg-ao-balance {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(calc(var(--st) * -1));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--st));
+  }
+}
+.tcg-ao-p {
+  position: absolute;
+  inset: 0;
+  --c1: #fff3c4;
+  --c2: #e8b931;
+  --c3: #8a6410;
+  animation: tcg-ao-culbute var(--td) linear infinite;
+  animation-delay: var(--tl);
+}
+.tcg-ao-p.tcg-ao-argent {
+  --c1: #ffffff;
+  --c2: #c3c9d2;
+  --c3: #5d6673;
+}
+@keyframes tcg-ao-culbute {
+  from {
+    transform: rotate3d(var(--ax), var(--ay), 0, 0deg);
+  }
+  to {
+    transform: rotate3d(var(--ax), var(--ay), 0, 360deg);
+  }
+}
+.tcg-ao-p::before,
+.tcg-ao-p::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  animation: tcg-ao-ombre var(--td) linear infinite;
+  animation-delay: var(--tl);
+}
+.tcg-ao-p::before {
+  background: rgb(30 18 0 / 0.55);
+}
+.tcg-ao-p::after {
+  background: linear-gradient(125deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 62%);
+  animation-name: tcg-ao-reflet;
+}
+@keyframes tcg-ao-ombre {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes tcg-ao-reflet {
+  0%,
+  100% {
+    opacity: var(--g, 0.9);
+  }
+  6%,
+  44%,
+  56%,
+  94% {
+    opacity: 0;
+  }
+  50% {
+    opacity: var(--g2, 0.5);
+  }
+}
+/* Jetons (piecesv2) et billets : bascule À PLAT (règle des cartes : ni preserve-3d ni backface-visibility).
+   .tcg-ao-p oriente l'axe de bascule (--phi) ; recto et verso s'aplatissent selon le cosinus de l'angle (24 pas
+   de 15°, un tour complet : fin = début), le verso est retourné d'avance et prend le relais de profil (échelle 0 :
+   échange invisible). Jeton : épaisseur 9 % du diamètre, la face glisse de ½ épaisseur × sinus et la tranche
+   (bandes des plaques) déborde d'autant. */
+.tcg-ao-pieces .tcg-ao-c {
+  container-type: inline-size;
+}
+.tcg-ao-pieces .tcg-ao-p,
+.tcg-ao-billets .tcg-ao-p {
+  animation: none;
+  transform: rotate(var(--phi));
+}
+.tcg-ao-pieces .tcg-ao-p::before,
+.tcg-ao-pieces .tcg-ao-p::after,
+.tcg-ao-billets .tcg-ao-p::before,
+.tcg-ao-billets .tcg-ao-p::after {
+  content: none;
+}
+.tcg-ao-recto,
+.tcg-ao-verso,
+.tcg-ao-jtr {
+  position: absolute;
+  inset: 0;
+  animation: tcg-ao-flip var(--td) linear infinite;
+  animation-delay: var(--tl);
+}
+.tcg-ao-pieces .tcg-ao-recto,
+.tcg-ao-pieces .tcg-ao-verso {
+  animation-name: tcg-ao-flip-jeton;
+}
+.tcg-ao-recto > *,
+.tcg-ao-verso > * {
+  position: absolute;
+  inset: 0;
+  animation: tcg-ao-recto var(--td) step-end infinite;
+  animation-delay: var(--tl);
+}
+.tcg-ao-verso > * {
+  transform: scaleY(-1);
+  animation-name: tcg-ao-verso;
+}
+.tcg-ao-inverse > *,
+.tcg-ao-inverse > * > * {
+  animation-direction: reverse;
+}
+@keyframes tcg-ao-flip {
+  0.000% {
+    transform: scaleY(1);
+  }
+  4.167% {
+    transform: scaleY(0.9659);
+  }
+  8.333% {
+    transform: scaleY(0.866);
+  }
+  12.500% {
+    transform: scaleY(0.7071);
+  }
+  16.667% {
+    transform: scaleY(0.5);
+  }
+  20.833% {
+    transform: scaleY(0.2588);
+  }
+  25.000% {
+    transform: scaleY(0);
+  }
+  29.167% {
+    transform: scaleY(-0.2588);
+  }
+  33.333% {
+    transform: scaleY(-0.5);
+  }
+  37.500% {
+    transform: scaleY(-0.7071);
+  }
+  41.667% {
+    transform: scaleY(-0.866);
+  }
+  45.833% {
+    transform: scaleY(-0.9659);
+  }
+  50.000% {
+    transform: scaleY(-1);
+  }
+  54.167% {
+    transform: scaleY(-0.9659);
+  }
+  58.333% {
+    transform: scaleY(-0.866);
+  }
+  62.500% {
+    transform: scaleY(-0.7071);
+  }
+  66.667% {
+    transform: scaleY(-0.5);
+  }
+  70.833% {
+    transform: scaleY(-0.2588);
+  }
+  75.000% {
+    transform: scaleY(0);
+  }
+  79.167% {
+    transform: scaleY(0.2588);
+  }
+  83.333% {
+    transform: scaleY(0.5);
+  }
+  87.500% {
+    transform: scaleY(0.7071);
+  }
+  91.667% {
+    transform: scaleY(0.866);
+  }
+  95.833% {
+    transform: scaleY(0.9659);
+  }
+  100.000% {
+    transform: scaleY(1);
+  }
+}
+@keyframes tcg-ao-flip-jeton {
+  0.000% {
+    transform: translateY(-0%) scaleY(1);
+  }
+  4.167% {
+    transform: translateY(-1.165%) scaleY(0.9659);
+  }
+  8.333% {
+    transform: translateY(-2.25%) scaleY(0.866);
+  }
+  12.500% {
+    transform: translateY(-3.182%) scaleY(0.7071);
+  }
+  16.667% {
+    transform: translateY(-3.897%) scaleY(0.5);
+  }
+  20.833% {
+    transform: translateY(-4.347%) scaleY(0.2588);
+  }
+  25.000% {
+    transform: translateY(-4.5%) scaleY(0);
+  }
+  29.167% {
+    transform: translateY(-4.347%) scaleY(-0.2588);
+  }
+  33.333% {
+    transform: translateY(-3.897%) scaleY(-0.5);
+  }
+  37.500% {
+    transform: translateY(-3.182%) scaleY(-0.7071);
+  }
+  41.667% {
+    transform: translateY(-2.25%) scaleY(-0.866);
+  }
+  45.833% {
+    transform: translateY(-1.165%) scaleY(-0.9659);
+  }
+  50.000% {
+    transform: translateY(-0%) scaleY(-1);
+  }
+  54.167% {
+    transform: translateY(1.165%) scaleY(-0.9659);
+  }
+  58.333% {
+    transform: translateY(2.25%) scaleY(-0.866);
+  }
+  62.500% {
+    transform: translateY(3.182%) scaleY(-0.7071);
+  }
+  66.667% {
+    transform: translateY(3.897%) scaleY(-0.5);
+  }
+  70.833% {
+    transform: translateY(4.347%) scaleY(-0.2588);
+  }
+  75.000% {
+    transform: translateY(4.5%) scaleY(0);
+  }
+  79.167% {
+    transform: translateY(4.347%) scaleY(0.2588);
+  }
+  83.333% {
+    transform: translateY(3.897%) scaleY(0.5);
+  }
+  87.500% {
+    transform: translateY(3.182%) scaleY(0.7071);
+  }
+  91.667% {
+    transform: translateY(2.25%) scaleY(0.866);
+  }
+  95.833% {
+    transform: translateY(1.165%) scaleY(0.9659);
+  }
+  100.000% {
+    transform: translateY(-0%) scaleY(1);
+  }
+}
+@keyframes tcg-ao-tranche {
+  0.000% {
+    transform: scaleY(1);
+  }
+  4.167% {
+    transform: scaleY(0.9892);
+  }
+  8.333% {
+    transform: scaleY(0.911);
+  }
+  12.500% {
+    transform: scaleY(0.7707);
+  }
+  16.667% {
+    transform: scaleY(0.5779);
+  }
+  20.833% {
+    transform: scaleY(0.3458);
+  }
+  25.000% {
+    transform: scaleY(0.09);
+  }
+  29.167% {
+    transform: scaleY(0.3458);
+  }
+  33.333% {
+    transform: scaleY(0.5779);
+  }
+  37.500% {
+    transform: scaleY(0.7707);
+  }
+  41.667% {
+    transform: scaleY(0.911);
+  }
+  45.833% {
+    transform: scaleY(0.9892);
+  }
+  50.000% {
+    transform: scaleY(1);
+  }
+  54.167% {
+    transform: scaleY(0.9892);
+  }
+  58.333% {
+    transform: scaleY(0.911);
+  }
+  62.500% {
+    transform: scaleY(0.7707);
+  }
+  66.667% {
+    transform: scaleY(0.5779);
+  }
+  70.833% {
+    transform: scaleY(0.3458);
+  }
+  75.000% {
+    transform: scaleY(0.09);
+  }
+  79.167% {
+    transform: scaleY(0.3458);
+  }
+  83.333% {
+    transform: scaleY(0.5779);
+  }
+  87.500% {
+    transform: scaleY(0.7707);
+  }
+  91.667% {
+    transform: scaleY(0.911);
+  }
+  95.833% {
+    transform: scaleY(0.9892);
+  }
+  100.000% {
+    transform: scaleY(1);
+  }
+}
+/* recto visible de 0 à ¼ de tour et de ¾ à 1 tour, verso entre les deux (échange quand l'échelle vaut 0) */
+@keyframes tcg-ao-recto {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+}
+@keyframes tcg-ao-verso {
+  0%,
+  75% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+.tcg-ao-jtr {
+  border-radius: 50%;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.22)),
+    repeating-linear-gradient(90deg, var(--jb) 0 9%, var(--js) 9% 13%);
+  animation-name: tcg-ao-tranche;
+}
+.tcg-ao-jf {
+  border-radius: 50%;
+}
+.tcg-ao-jf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* plastique mat : reflet faible quand la face est bien de face */
+.tcg-ao-jf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(125deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 60%);
+  opacity: 0;
+  animation: tcg-ao-reflet var(--td) linear infinite;
+  animation-delay: var(--tl);
+  --g: 0.35;
+  --g2: 0;
+}
+.tcg-ao-verso .tcg-ao-jf::after {
+  --g: 0;
+  --g2: 0.35;
+}
+/* billets : images BCE (recto, verso) ; vol plané = bascule ±65° liée au balancement, recto seul */
+.tcg-ao-bf {
+  border-radius: 2px;
+  background: center / 100% 100% no-repeat;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.tcg-ao-oscille > .tcg-ao-recto {
+  animation-name: tcg-ao-plane;
+  animation-timing-function: ease-in-out;
+}
+.tcg-ao-oscille > .tcg-ao-recto > * {
+  animation: none;
+  opacity: 1;
+}
+.tcg-ao-oscille > .tcg-ao-verso {
+  display: none;
+}
+@keyframes tcg-ao-plane {
+  0%,
+  100% {
+    transform: scaleY(0.42);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+/* paillettes : écaille hexagonale + éclair en étoile quand elle fait face (une fois par tour) */
+.tcg-ao-paillettes .tcg-ao-p::before {
+  background: linear-gradient(135deg, #b88a1e, #7a560c 45%, #3e2a06);
+  filter: none;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  opacity: 1;
+  animation: none;
+}
+.tcg-ao-paillettes .tcg-ao-p::after {
+  inset: -260%;
+  border-radius: 0;
+  background:
+    radial-gradient(
+      circle,
+      #fff 0 5%,
+      rgb(255 248 225 / 0.9) 9%,
+      rgb(255 215 110 / 0.3) 15%,
+      rgb(255 215 110 / 0) 26%
+    ),
+    linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0) 46%,
+        rgb(255 250 225 / 0.5) 50%,
+        rgb(255 255 255 / 0) 54%
+      )
+      center / 100% 5% no-repeat,
+    linear-gradient(
+        0deg,
+        rgb(255 255 255 / 0) 46%,
+        rgb(255 250 225 / 0.5) 50%,
+        rgb(255 255 255 / 0) 54%
+      )
+      center / 5% 100% no-repeat;
+  animation-name: tcg-ao-scintille;
+}
+/* éclair à chaque face (0 et ½ tour) : point blanc franc à petit halo, croix discrète (réf. vraie vidéo : points
+   blancs, paillette éteinte brun foncé presque invisible) ; s'allume, s'éteint, reste du tour éteint */
+@keyframes tcg-ao-scintille {
+  0%,
+  50%,
+  100% {
+    opacity: 1;
+  }
+  13%,
+  37%,
+  63%,
+  87% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-ao :is(.tcg-ao-c, .tcg-ao-s, .tcg-ao-p, .tcg-ao-reflet),
+  .tcg-ao .tcg-ao-p::before,
+  .tcg-ao .tcg-ao-p::after {
+    animation: none;
+  }
+}
