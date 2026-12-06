@@ -1216,6 +1216,14 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   (« Pétales ») et `feuilles` (« Feuilles d'automne ») (place `card` : tombent en tournoyant,
   `falling`), `ombres` (« Ombres possédées », place `card` : volutes noires qui rampent depuis
   les bords et s'écartent du pointeur, par un masque autour de `--mx`/`--my`).
+  Effets argent / or (`vfx-argent-or.tsx`, migration `tcg_visual_effects_argent_or`, place `art`,
+  superposables) : `paillettes` (« Paillettes d'or » : 60 écailles brun-or sombres qui s'allument en
+  éclair blanc deux fois par tour), `billets` (« Pluie de billets » : vrais billets en euros 5 à 500 €,
+  images BCE 72 ppp marquées SPECIMEN, recto et verso, `public/tcg/billets/` ; règle de reproduction
+  électronique de la décision BCE/2013/10, art. 2 § 3 f) et § 4 ; un tiers planent, un tiers culbutent
+  vite) et `piecesv2` (« Jetons de casino » : volume 3D, deux faces SVG + tranche en 5 tranches,
+  six valeurs, vitesses et sens variés). Trois éléments emboîtés par objet (chute, balancement,
+  culbute) ; départ et arrivée hors champ : boucle invisible.
   `vitrail` (« Lumière de vitrail », place `image`, migration `tcg_visual_effects_vitrail`,
   `StainedGlass`, pensé pour une illustration déjà en vitrail) : un « soleil » derrière la carte
   éclaire les morceaux de verre autour de lui (copie de l'illustration plus claire et saturée,

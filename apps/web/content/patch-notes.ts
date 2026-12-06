@@ -65,11 +65,15 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-06",
-    title: "Effets Eau et Distorsion de chaleur sans raccord",
+    title: "Effets Eau et Distorsion de chaleur sans raccord, trois effets argent et or",
     publicTitle: "Effets des cartes plus fluides",
     items: [
       {
         text: "Effets « Eau » et « Distorsion de chaleur » : l'ondulation défile en continu, sans retour en arrière ni saut visible quand l'animation repart, au même rendu.",
+        admin: true,
+      },
+      {
+        text: "Trois nouveaux effets de cartes : « Paillettes d'or » (paillettes qui scintillent en tombant), « Pluie de billets » (vrais billets en euros de 5 à 500 €, marqués SPECIMEN) et « Jetons de casino » (jetons épais de six valeurs, chacun à sa vitesse). Superposables.",
         admin: true,
       },
     ],
