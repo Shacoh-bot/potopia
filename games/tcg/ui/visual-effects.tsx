@@ -26,6 +26,7 @@ import {
 } from "../src/card-rules";
 import { faction, PremiumArt as BaseArt } from "./premium";
 import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
+import { DriftNoiseFilter, driftTile } from "./drift-noise";
 
 /**
  * Copie d'intensification (force réglée au-delà de 100 %, voir `EFFECT_FORCE_CAPPED`) : l'effet
@@ -788,35 +789,41 @@ const Motes = () => (
 );
 
 /**
- * Distorsion de chaleur : l'illustration ondule comme un mirage (filtre SVG de turbulence dont la
- * fréquence varie en boucle). Carte figée ou mouvement réduit : ondulation fixe, plus légère.
+ * Distorsion de chaleur : l'illustration ondule comme un mirage (filtre SVG de turbulence). En
+ * mouvement, le bruit monte lentement en boucle sans raccord (`DriftNoiseFilter`, tuile 167 × 217 px
+ * dans la carte de 300 × 420) ; carte figée ou mouvement réduit : ondulation fixe, plus légère.
  */
+const HEAT_X = driftTile(0.012, 167);
+const HEAT_Y = driftTile(0.06, 217);
 function HeatHaze({ card, still, paced }: EffectProps) {
   const reduced = useReducedMotion();
   const moving = !still && !reduced;
   // Un id par variante : deux définitions identiques sous le même id ne gênent pas.
-  const id = moving ? "tcg-vfx-mirage" : "tcg-vfx-mirage-still";
+  const id = moving ? (paced ? "tcg-vfx-mirage-paced" : "tcg-vfx-mirage") : "tcg-vfx-mirage-still";
   return (
     <div style={fillAbs}>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-        <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="4">
-            {moving && (
-              <animate
-                attributeName="baseFrequency"
-                dur="6s"
-                values={
-                  paced
-                    ? pacedValues("0.012 0.06;0.016 0.09;0.012 0.06", 12)
-                    : "0.012 0.06;0.016 0.09;0.012 0.06"
-                }
-                {...(paced ? { calcMode: "discrete" } : null)}
-                repeatCount="indefinite"
-              />
-            )}
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" scale={moving ? 9 : 5} />
-        </filter>
+        {moving ? (
+          <DriftNoiseFilter
+            id={id}
+            // Monte de 2 périodes par seconde, dérive de côté d'une période en 8 s.
+            x={{ tile: HEAT_X, dur: 16, dir: 1 }}
+            y={{ tile: HEAT_Y, dur: 6.5, dir: -1 }}
+            seed={4}
+            scale={9}
+            paced={paced}
+            pace={pacedValues}
+            // 3 × 3 tuiles (501 × 651) depuis le coin de la région (-15, -21) ; rendu sur la carte.
+            region={{ x: "-5%", y: "-5%", width: "168%", height: "156%" }}
+            at={[-15, -21]}
+            out={{ x: -15, y: -21, width: 330, height: 462 }}
+          />
+        ) : (
+          <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="4" />
+            <feDisplacementMap in="SourceGraphic" scale={5} />
+          </filter>
+        )}
       </svg>
       <div style={{ ...fillAbs, transform: "scale(1.04)", filter: `url(#${id})` }}>
         <PremiumArt card={card} />

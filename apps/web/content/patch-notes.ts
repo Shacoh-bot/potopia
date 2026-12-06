@@ -64,6 +64,17 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-06",
+    title: "Effets Eau et Distorsion de chaleur sans raccord",
+    publicTitle: "Effets des cartes plus fluides",
+    items: [
+      {
+        text: "Effets « Eau » et « Distorsion de chaleur » : l'ondulation défile en continu, sans retour en arrière ni saut visible quand l'animation repart, au même rendu.",
+        admin: true,
+      },
+    ],
+  },
+  {
     date: "2026-12-05",
     title: "Site plus rapide, effets plus fluides",
     items: [
