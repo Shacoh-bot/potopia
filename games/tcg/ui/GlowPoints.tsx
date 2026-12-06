@@ -10,7 +10,8 @@ import {
   ZONE_SHAPES,
 } from "../src/card-rules";
 import { glowPlacement, imageRect, type Size } from "../src/glow";
-import { useReducedMotion } from "./visual-effects";
+import { DriftNoiseFilter, driftTile } from "./drift-noise";
+import { pacedValues, useReducedMotion } from "./visual-effects";
 
 /** Tailles réelles des images déjà lues (par URL), pour ne pas les recharger à chaque carte. */
 const naturalSizes = new Map<string, Size>();
@@ -406,23 +407,46 @@ function Water({ place, box, rect, imageUrl, color, speed }: ZoneProps) {
   const cycle = speed > 0 ? 30 / speed : 6;
   const { a, b, left, top } = zoneBox("water", place, box);
   const filter = `tcg-water-${uid}`;
+  // Vagues qui défilent sans raccord (drift-noise.tsx) : tuile ≈ la zone, périodes entières.
+  const waveX = driftTile(0.006, a * 2);
+  const waveY = driftTile(0.09, b * 2);
+  const pad = { x: Math.ceil(a * 0.1), y: Math.ceil(b * 0.1) };
   const at = (u: number, v: number) => ({ left: `${50 + u * 50}%`, top: `${50 + v * 50}%` });
   return (
     <div className="tcg-water" style={{ left, top, width: a * 2, height: b * 2 }}>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-        <filter id={filter} x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="2" seed="7">
-            {moving && (
-              <animate
-                attributeName="baseFrequency"
-                dur={`${cycle}s`}
-                values="0.006 0.09;0.009 0.11;0.006 0.09"
-                repeatCount="indefinite"
-              />
-            )}
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" scale={Math.min(10, b * 0.4)} />
-        </filter>
+        {moving ? (
+          <DriftNoiseFilter
+            id={filter}
+            // Une demi-période de côté par cycle. Les bandes (période 11 px) ne défilent pas en
+            // hauteur : au pas d'1 px des navigateurs, ce serait des à-coups (drift-noise.tsx).
+            x={{ tile: waveX, dur: cycle * waveX.periods * 2, dir: 1 }}
+            y={{ tile: waveY, dur: null, dir: 1 }}
+            seed={7}
+            scale={Math.min(10, b * 0.4)}
+            pace={pacedValues}
+            // Pixels entiers ; 3 × 3 tuiles depuis le coin de la zone (-pad).
+            region={{
+              filterUnits: "userSpaceOnUse",
+              x: -pad.x,
+              y: -pad.y,
+              width: Math.max(waveX.size * 3, Math.ceil(a * 2) + pad.x * 2),
+              height: Math.max(waveY.size * 3, Math.ceil(b * 2) + pad.y * 2),
+            }}
+            at={[-pad.x, -pad.y]}
+            out={{
+              x: -pad.x,
+              y: -pad.y,
+              width: Math.ceil(a * 2) + pad.x * 2,
+              height: Math.ceil(b * 2) + pad.y * 2,
+            }}
+          />
+        ) : (
+          <filter id={filter} x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="2" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale={Math.min(10, b * 0.4)} />
+          </filter>
+        )}
       </svg>
       <div className="tcg-water-wave" style={{ filter: `url(#${filter})` }}>
         <ImageCopy imageUrl={imageUrl} rect={rect} left={left} top={top} />
