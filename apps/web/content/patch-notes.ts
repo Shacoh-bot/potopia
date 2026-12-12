@@ -64,6 +64,17 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-12",
+    title: "Effet Lumière de vitrail net loin de la souris",
+    publicTitle: "Effets des cartes plus nets",
+    items: [
+      {
+        text: "Effet « Lumière de vitrail » : le halo lumineux reste autour du soleil au lieu de voiler toute la carte. Au survol, l'illustration n'est plus floue loin de la souris.",
+        admin: true,
+      },
+    ],
+  },
+  {
     date: "2026-12-06",
     title: "Effets Eau et Distorsion de chaleur sans raccord, trois effets argent et or",
     publicTitle: "Effets des cartes plus fluides",

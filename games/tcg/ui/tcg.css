@@ -1265,6 +1265,10 @@ body:has(.tcg-opening, .tcg-still)::before {
   -webkit-mask-position: calc(100% - var(--mx, 50%)) calc(100% - var(--my, 35%));
   mask-position: calc(100% - var(--mx, 50%)) calc(100% - var(--my, 35%));
 }
+/* Rayonnement limité au soleil (12/12) : posé sur toute la carte, ce voile flouté rendait flou tout
+   ce qui était loin du pointeur (netteté -42 % mesurée, « flou loin de la souris »). Il est donc
+   DANS `-lit` (StainedGlass) et partage son masque : aucun 2e masque animé (un masque à lui, animé
+   au repos, divisait par 2 les i/s du vitrail dans Firefox), toujours rien qui se déplace. */
 .tcg-vfx-vitrail-bloom {
   filter: blur(7px) brightness(1.25) saturate(1.9);
   mix-blend-mode: screen;
