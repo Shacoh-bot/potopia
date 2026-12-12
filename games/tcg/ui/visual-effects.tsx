@@ -27,6 +27,7 @@ import {
 import { faction, PremiumArt as BaseArt } from "./premium";
 import { ExtraArt as BaseExtraArt, type ExtraStyle } from "./snap-styles";
 import { Billets, Paillettes, PiecesV2 } from "./vfx-argent-or";
+import { Frost } from "./vfx-givre";
 import { DriftNoiseFilter, driftTile } from "./drift-noise";
 
 /**
@@ -834,54 +835,6 @@ function HeatHaze({ card, still, paced }: EffectProps) {
     </div>
   );
 }
-
-/** Cristaux de givre d'un coin : branches qui partent du coin vers l'intérieur, avec des aiguilles. */
-const FROST = (() => {
-  const rnd = seeded(53);
-  const corners: { at: Point; dir: Point }[] = [
-    { at: [0, 0], dir: [1, 1] },
-    { at: [CW, 0], dir: [-1, 1] },
-    { at: [0, CH], dir: [1, -1] },
-    { at: [CW, CH], dir: [-1, -1] },
-  ];
-  return corners.map(({ at, dir }) => {
-    const paths: string[] = [];
-    for (let k = 0; k < 6; k++) {
-      const angle = (0.08 + (k / 5) * 0.84 + (rnd() - 0.5) * 0.1) * (Math.PI / 2);
-      const len = 35 + rnd() * 55;
-      const [ux, uy] = [Math.cos(angle) * dir[0], Math.sin(angle) * dir[1]];
-      const end: Point = [at[0] + ux * len, at[1] + uy * len];
-      paths.push(pathOf([at, end]));
-      // Aiguilles à 60° de part et d'autre, de plus en plus courtes vers le bout.
-      for (let t = 0.3; t < 0.95; t += 0.18) {
-        const p: Point = [at[0] + ux * len * t, at[1] + uy * len * t];
-        const n = (1 - t) * 18 + rnd() * 5;
-        for (const s of [-1, 1]) {
-          const a = Math.atan2(uy, ux) + (s * Math.PI) / 3;
-          paths.push(pathOf([p, [p[0] + Math.cos(a) * n, p[1] + Math.sin(a) * n]]));
-        }
-      }
-    }
-    return { origin: `${at[0]}px ${at[1]}px`, d: paths.join(" ") };
-  });
-})();
-
-/** Givre : des cristaux poussent depuis les quatre coins puis reculent, en boucle. */
-const Frost = () => (
-  <>
-    <div className="tcg-vfx-frost-fog" />
-    <svg className="tcg-vfx-frost" viewBox={`0 0 ${CW} ${CH}`}>
-      {FROST.map((c, i) => (
-        <path
-          key={i}
-          d={c.d}
-          className="tcg-vfx-frost-c"
-          style={{ transformOrigin: c.origin, animationDelay: `${-i * 1.7}s` }}
-        />
-      ))}
-    </svg>
-  </>
-);
 
 /** Brume : deux voiles qui dérivent lentement en sens contraire, dans le bas de la carte. */
 const Mist = () => (

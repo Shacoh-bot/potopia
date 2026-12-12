@@ -1744,39 +1744,58 @@ body:has(.tcg-opening, .tcg-still)::before {
   mix-blend-mode: screen;
 }
 
-/* givre : brume froide dans les coins, cristaux qui poussent depuis le coin et reculent. */
-.tcg-vfx-frost-fog {
+/* givre (vfx-givre.tsx, 12/12/2026) : buée qui gèle au bord. Voile grenu et gouttelettes avec leur
+   lueur peints une fois ; le front de gel = 12 calques SANS filtre dont seule l'opacité change
+   (animation composée, boucle sans couture : 0 % = 100 %). Le survol essuie le voile (--mx/--my). */
+.tcg-vfx-buee,
+.tcg-vfx-buee-veil,
+.tcg-vfx-buee-drops,
+.tcg-vfx-buee-front {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 0 0, rgb(200 240 255 / 0.45), transparent 32%),
-    radial-gradient(circle at 100% 0, rgb(200 240 255 / 0.45), transparent 32%),
-    radial-gradient(circle at 0 100%, rgb(200 240 255 / 0.45), transparent 32%),
-    radial-gradient(circle at 100% 100%, rgb(200 240 255 / 0.45), transparent 32%);
+  pointer-events: none;
 }
-.tcg-vfx-frost {
-  position: absolute;
-  inset: 0;
+.tcg-vfx-buee-drops,
+.tcg-vfx-buee-front {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 2px #a5f3fc);
 }
-.tcg-vfx-frost-c {
-  fill: none;
-  stroke: rgb(240 252 255 / 0.85);
-  stroke-width: 1;
-  stroke-linecap: round;
-  transform-box: view-box;
-  animation: tcg-vfx-frost 7s ease-in-out infinite alternate;
+.tcg-vfx-buee-veil {
+  opacity: 0.9;
+  background-size: 150px 150px;
+  -webkit-mask-image:
+    radial-gradient(circle 46px at var(--mx, -300px) var(--my, -300px), transparent 55%, #000 100%),
+    radial-gradient(ellipse 72% 66% at 50% 50%, transparent 45%, #000 92%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 46px at var(--mx, -300px) var(--my, -300px), transparent 55%, #000 100%),
+    radial-gradient(ellipse 72% 66% at 50% 50%, transparent 45%, #000 92%);
+  mask-composite: intersect;
 }
-@keyframes tcg-vfx-frost {
-  from {
-    transform: scale(0.45);
-    opacity: 0.4;
+.tcg-vfx-buee-drops {
+  opacity: 0.4;
+  filter: drop-shadow(0 0 1px rgb(180 230 255 / 0.9));
+}
+.tcg-vfx-buee-drops path,
+.tcg-vfx-buee-front path {
+  fill: rgb(232 247 255 / 0.75);
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+.tcg-vfx-buee-front {
+  opacity: 0;
+  animation: tcg-vfx-buee-front 6s linear infinite;
+}
+@keyframes tcg-vfx-buee-front {
+  0%,
+  100% {
+    opacity: 0;
   }
-  to {
-    transform: scale(1);
-    opacity: 1;
+  7% {
+    opacity: 0.6;
+  }
+  30% {
+    opacity: 0.15;
   }
 }
 
@@ -2617,7 +2636,7 @@ body:has(.tcg-opening, .tcg-still)::before {
   .tcg-line,
   .tcg-vfx-rain,
   .tcg-vfx-mote,
-  .tcg-vfx-frost-c,
+  .tcg-vfx-buee-front,
   .tcg-vfx-mist,
   .tcg-vfx-puff,
   .tcg-vfx-plume-puff {
