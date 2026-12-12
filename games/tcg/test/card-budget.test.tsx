@@ -98,12 +98,14 @@ const EXCEPTIONS_ANIMEES: Record<string, string[]> = {
  * repeintes à chaque mouvement. Étape 3 : holo, lampe, métal et vitrail passés en translate.
  * Restent : `.tcg-holo`/`.tcg-sparkle` (anciennes maquettes v2/premium, hors carte du jeu) et le
  * trou des ombres (effet lourd, étape 7), et le soleil du vitrail (retour au `mask-position` le
- * 05/12, voir tcg-vitrail-sun).
+ * 05/12, voir tcg-vitrail-sun), et le voile du givre (12/12 : le pointeur essuie la vitre ; hors
+ * survol, --mx/--my absentes, le masque est fixe et peint une fois).
  */
 const REPEINTS_AU_POINTEUR = [
   ".tcg-holo",
   ".tcg-sparkle",
   ".tcg-tilt[data-active] .tcg-vfx-vitrail-lit",
+  ".tcg-vfx-buee-veil",
   ".tcg-tilt[data-active] .tcg-vfx-shadows",
 ];
 
