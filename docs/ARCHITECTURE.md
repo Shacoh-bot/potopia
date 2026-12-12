@@ -1200,8 +1200,9 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   cyan qui tombent), `particules` (« Particules flottantes », place `card` : lucioles cyan,
   magenta et blanches qui montent), `mirage` (« Distorsion de chaleur », place `image` :
   l'illustration ondule par un filtre SVG de turbulence animé en SMIL, figé et plus léger sur
-  la planche ou en mouvement réduit), `givre` (« Givre », place `frame` : cristaux tirés une
-  fois pour toutes qui poussent depuis les coins et reculent) et `brume` (« Brume », place
+  la planche ou en mouvement réduit), `givre` (« Givre », place `frame`, `vfx-givre.tsx`, refait le
+  12/12/2026 : buée qui gèle au bord, voile grenu et gouttelettes peints une fois, front de gel = 12
+  calques sans filtre dont seule l'opacité change, le survol essuie la vitre) et `brume` (« Brume », place
   `card` : deux voiles qui dérivent dans le bas de la carte). Positions et rythmes des éléments
   tirés au hasard le sont avec une graine fixe, pour un rendu serveur identique.
   Fumées (migration `tcg_visual_effects_fumee`, place `card`) : `fumeeverte` (« Fumée verte »)

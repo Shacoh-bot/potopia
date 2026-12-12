@@ -76,6 +76,10 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Cartes : même netteté au repos et au survol, plus de saut de qualité quand la souris arrive (écrans 100 % et 125-150 %, Firefox et Chrome).",
         admin: true,
       },
+      {
+        text: "Effet « Givre » refait : la buée gèle sur les bords de la carte, un front de gel en fait le tour et la souris essuie la vitre au survol. Il remplace les flocons des coins ; les cartes qui l'ont déjà changent toutes seules.",
+        admin: true,
+      },
     ],
   },
   {
