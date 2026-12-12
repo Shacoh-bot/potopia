@@ -72,6 +72,10 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Effet « Lumière de vitrail » : le halo lumineux reste autour du soleil au lieu de voiler toute la carte. Au survol, l'illustration n'est plus floue loin de la souris.",
         admin: true,
       },
+      {
+        text: "Cartes : même netteté au repos et au survol, plus de saut de qualité quand la souris arrive (écrans 100 % et 125-150 %, Firefox et Chrome).",
+        admin: true,
+      },
     ],
   },
   {

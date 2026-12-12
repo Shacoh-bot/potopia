@@ -1,18 +1,26 @@
 /**
- * Survol net (05/12) : une carte inclinée en 3D (`perspective` + `rotateX/Y`, `.tcg-tilt`) est
- * rastérisée par Firefox et Chrome à 1 pixel par pixel CSS, sans tenir compte de la densité de
- * l'écran : sur un écran à 125-150 %, l'illustration devenait floue dès qu'on survolait la carte
- * (netteté divisée par 6 dans Firefox à 150 %, même à 0,01° d'inclinaison). Pendant le survol, la
- * carte passe donc en « double résolution » (`data-net`, tcg.css) : son contenu est agrandi
- * (`zoom: 2`), rastérisé à 2 pixels par pixel CSS, puis réduit de moitié dans la transformation.
- * Même géométrie, même inclinaison. La boîte passe au double de sa taille (réduite de moitié par la
- * transformation, elle recouvre exactement la carte : `getBoundingClientRect`, observateurs et
- * ombre restent justes), avec des marges négatives qui lui gardent sa place : la page ne bouge pas.
- * À la sortie, la carte revient à plat (transition de tcg.css) avant de quitter ce mode.
+ * Résolution exacte des cartes (05/12, revue le 12/12). Une carte inclinée en 3D (`perspective` +
+ * `rotateX/Y`, `.tcg-tilt`) est rastérisée par Firefox et Chrome à 1 pixel par pixel CSS de son
+ * calque, puis mise à l'échelle par la carte graphique : sur un écran à 125-150 %, elle devenait
+ * floue (agrandie) ; dans une planche réduite (Potodex, ×0,73), crénelée (réduite sans lissage).
+ * La carte passe donc en `data-net` (tcg.css) : boîte et contenu agrandis de --net (`netFactor` :
+ * la densité de l'écran), réduits d'autant dans la transformation. Même géométrie, même
+ * inclinaison, et un calque à la densité de l'écran : au survol, même rendu qu'au repos (avant le 12/12 : ×2 fixe, et seulement au survol, d'où un saut de netteté). Des
+ * marges gardent sa place à la carte : la page ne bouge pas. Posé dès l'affichage (<Tilt>) ; une
+ * carte cachée à ce moment-là (boîte nulle) y passe à son premier survol.
  */
 
-/** Durée du retour à plat (`.tcg-tilt`, transition de 0,45 s) + marge. */
-export const NET_SETTLE_MS = 520;
+/**
+ * Facteur --net, mesuré le 12/12 (Potodex, écrans 100 % et 150 % ; netteté repos ≈ survol, ni flou ni
+ * crénelé) : Chrome, la densité de l'écran ; Firefox, la densité arrondie à l'entier supérieur (un
+ * facteur non entier y rendait la carte floue au survol, ex. 1,5). La densité × l'échelle des parents
+ * rendait la carte floue dans les deux navigateurs (calque déjà mis à l'échelle de la page).
+ */
+export function netFactor(dpr: number, gecko: boolean): number {
+  if (!(dpr > 0)) return 0;
+  const f = gecko ? Math.ceil(dpr - 0.05) : Math.round(dpr * 100) / 100;
+  return Math.min(4, Math.max(1, f));
+}
 
 /** Le strict nécessaire d'un élément, pour tester sans DOM. */
 export interface NetElement {
@@ -23,38 +31,26 @@ export interface NetElement {
 }
 
 /**
- * Passe la carte en double résolution, si elle s'incline vraiment ici (`transform` calculé ≠
- * `none` : pas en mouvement réduit, pas dans une planche figée ni le banc « sans inclinaison »).
+ * Passe la carte en résolution exacte (`factor`, voir `netFactor` ; 0 = jamais : mouvement réduit),
+ * si elle est affichée (boîte non nulle).
  */
-export function enterNet(el: NetElement, computedTransform: string): void {
-  if ("net" in el.dataset || computedTransform === "none") return;
+export function enterNet(el: NetElement, factor: number): void {
+  if ("net" in el.dataset || !(factor > 0)) return;
   const w = el.offsetWidth;
   const h = el.offsetHeight;
-  el.style.setProperty("width", `${w * 2}px`);
-  el.style.setProperty("height", `${h * 2}px`);
-  el.style.setProperty("margin-right", `${-w}px`);
-  el.style.setProperty("margin-bottom", `${-h}px`);
-  // Arrondi (posé par <Tilt>) doublé lui aussi : réduit de moitié, il reste celui de la carte.
+  if (!w || !h) return;
+  el.style.setProperty("--net", String(factor));
+  el.style.setProperty("width", `${w * factor}px`);
+  el.style.setProperty("height", `${h * factor}px`);
+  el.style.setProperty("margin-right", `${w - w * factor}px`);
+  el.style.setProperty("margin-bottom", `${h - h * factor}px`);
+  // Arrondi (posé par <Tilt>) agrandi lui aussi : réduit d'autant, il reste celui de la carte.
   const radius = el.style.getPropertyValue("border-radius");
   el.dataset.netRadius = radius;
-  if (radius) el.style.setProperty("border-radius", `calc(${radius} * 2)`);
-  // Bascule sans transition : la transformation change de forme (réduction de moitié du contenu
-  // agrandi), le rendu, lui, est le même.
+  if (radius) el.style.setProperty("border-radius", `calc(${radius} * ${factor})`);
+  // Bascule sans transition : la transformation change de forme, le rendu, lui, est le même.
   el.style.setProperty("transition", "none");
   el.dataset.net = "";
-  void el.offsetWidth;
-  el.style.removeProperty("transition");
-}
-
-/** Quitte la double résolution (carte revenue à plat), sans transition. */
-export function exitNet(el: NetElement): void {
-  if (!("net" in el.dataset)) return;
-  el.style.setProperty("transition", "none");
-  delete el.dataset.net;
-  for (const p of ["width", "height", "margin-right", "margin-bottom"]) el.style.removeProperty(p);
-  const radius = el.dataset.netRadius;
-  delete el.dataset.netRadius;
-  if (radius) el.style.setProperty("border-radius", radius);
   void el.offsetWidth;
   el.style.removeProperty("transition");
 }

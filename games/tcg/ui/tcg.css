@@ -22,23 +22,27 @@
   transition: transform 0.08s linear;
   will-change: transform;
 }
-/* Survol net (`data-net`, ui/tilt-net.ts) : incliné en 3D, le calque est rastérisé à 1 pixel par
-   pixel CSS, flou sur un écran à 125-150 %. Boîte et contenu doublés (`zoom` ; marges négatives
-   posées par tilt-net.ts), réduits de moitié dans la transformation : même géométrie (rotation
-   autour du centre de la carte, 25 % de la boîte doublée), rastérisé deux fois plus fin. `!important` : jamais de contenu agrandi sans sa réduction (planche
-   figée qui perd le survol pendant le retour à plat, par ex.) ; n'est posé que si la carte
-   s'incline vraiment (ni mouvement réduit, ni banc « sans inclinaison »). */
+/* Résolution exacte (`data-net`, ui/tilt-net.ts) : inclinée en 3D, la carte est rastérisée à 1 pixel
+   par pixel CSS de son calque, puis mise à l'échelle par la carte graphique. Boîte et contenu
+   agrandis de --net (densité de l'écran, entière dans Firefox : `netFactor`, tilt-net.ts ; `zoom`,
+   marges posées par tilt-net.ts), puis réduits d'autant dans la transformation : même géométrie
+   (rotation autour du centre de la carte). Avec le ×2 fixe d'avant le 12/12, posé au survol
+   seulement, la carte graphique réduisait le calque (×0,37 dans le Potodex) : bords crénelés au
+   survol, image lissée au repos, d'où un saut de netteté. `!important` : jamais de
+   contenu agrandi sans sa réduction (planche figée au repos, `transform: none`, par ex.). Posé dès
+   l'affichage, sauf en mouvement réduit. */
 .tcg-tilt[data-net] {
   /* En ligne : sa marge négative du bas ne traverse pas le parent (fusion des marges d'un bloc), le
      parent garde la hauteur de la carte. Dans un parent flex ou grille, redevient un bloc. */
   display: inline-block;
   vertical-align: top;
   transform-origin: 0 0 !important;
-  transform: translate(25%, 25%) perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))
-    translate(-25%, -25%) scale(0.5) !important;
+  transform: translate(calc(50% / var(--net)), calc(50% / var(--net))) perspective(1000px)
+    rotateX(var(--rx)) rotateY(var(--ry))
+    translate(calc(-50% / var(--net)), calc(-50% / var(--net))) scale(calc(1 / var(--net))) !important;
 }
 .tcg-tilt[data-net] > * {
-  zoom: 2;
+  zoom: var(--net);
 }
 
 /* Planche de cartes (<Board>) : sur mobile, les cartes passent à la ligne au lieu de dépasser à
@@ -1024,9 +1028,10 @@ body:has(.tcg-opening, .tcg-still)::before {
 .tcg-flip-back .tcg-tilt {
   box-shadow: 0 24px 46px rgb(0 0 0 / 0.55);
 }
-/* En double résolution (survol), la boîte est réduite de moitié : ombre doublée, même rendu. */
+/* En résolution exacte (tilt-net.ts), la boîte est agrandie de --net puis réduite d'autant : ombre
+   agrandie d'autant, même rendu. */
 .tcg-flip-back .tcg-tilt[data-net] {
-  box-shadow: 0 48px 92px rgb(0 0 0 / 0.55);
+  box-shadow: 0 calc(24px * var(--net)) calc(46px * var(--net)) rgb(0 0 0 / 0.55);
 }
 
 /* ── Effets visuels des cartes (ui/visual-effects.tsx, catalogue tcg.visual_effects) ── */
@@ -2904,6 +2909,10 @@ body:has(.tcg-opening, .tcg-still)::before {
    qui fait disparaître une partie de la carte ou qui ralentit. N'agit que dans le banc. */
 .tcg-bench[data-sans~="incl"] .tcg-tilt {
   transform: none !important;
+}
+/* En résolution exacte (ui/tilt-net.ts), le contenu agrandi garde sa réduction. */
+.tcg-bench[data-sans~="incl"] .tcg-tilt[data-net] {
+  transform: scale(calc(1 / var(--net))) !important;
 }
 .tcg-bench[data-sans~="holo"] :is(.tcg-holo, .tcg-vfx-holo),
 .tcg-bench[data-sans~="effets"] .tcg-vfx,

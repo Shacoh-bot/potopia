@@ -3,7 +3,10 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { watchOffscreen } from "./offscreen-pause";
 import { watchStillHover } from "./still-hover";
-import { enterNet, exitNet, NET_SETTLE_MS } from "./tilt-net";
+import { enterNet, netFactor } from "./tilt-net";
+
+/** Firefox (moteur Gecko) : facteur de résolution entier (tilt-net.ts). */
+const GECKO = () => typeof CSS !== "undefined" && CSS.supports("-moz-appearance", "none");
 
 /**
  * Carte qui s'incline vers le pointeur, avec reflet et holo qui suivent (classes de tcg.css).
@@ -30,8 +33,6 @@ export function Tilt({
   const last = useRef<{ clientX: number; clientY: number } | null>(null);
   // Boîte lue une fois par survol (pas à chaque mouvement) ; oubliée à la sortie.
   const rect = useRef<DOMRect | null>(null);
-  // Sortie de la double résolution (tilt-net.ts), une fois la carte revenue à plat.
-  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   function apply() {
     frame.current = 0;
@@ -39,8 +40,9 @@ export function Tilt({
     const e = last.current;
     if (!el || !e) return;
     const r = (rect.current ??= el.getBoundingClientRect());
-    clearTimeout(settle.current);
-    enterNet(el, getComputedStyle(el).transform);
+    // Déjà en résolution exacte depuis l'affichage, sauf carte cachée à ce moment-là (tilt-net.ts).
+    if (getComputedStyle(el).transform !== "none")
+      enterNet(el, netFactor(devicePixelRatio, GECKO()));
     // Bornés : une carte vue de profil (en plein retournement) est très étroite à l'écran, et
     // l'angle calculé deviendrait énorme.
     const x = Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1)));
@@ -71,8 +73,6 @@ export function Tilt({
     if (!el) return;
     for (const v of ["--mx", "--my", "--x", "--rx", "--ry", "--mr"]) el.style.removeProperty(v);
     delete el.dataset.active;
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => exitNet(el), NET_SETTLE_MS);
   }
 
   useEffect(() => {
@@ -93,10 +93,16 @@ export function Tilt({
   useEffect(
     () => () => {
       cancelAnimationFrame(frame.current);
-      clearTimeout(settle.current);
     },
     [],
   );
+  // Résolution exacte dès l'affichage, au repos comme au survol (tilt-net.ts) : aucun saut de
+  // netteté quand la souris arrive. Pas en mouvement réduit (la carte ne s'incline jamais).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    enterNet(el, netFactor(devicePixelRatio, GECKO()));
+  }, []);
   // Hors de l'écran, la carte n'anime rien (`data-hors-ecran`, tcg.css).
   useEffect(() => (ref.current && watchOffscreen(ref.current)) ?? undefined, []);
 
