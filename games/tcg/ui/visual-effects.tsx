@@ -555,11 +555,12 @@ function StainedGlass({ card }: EffectProps) {
   return (
     <div style={{ ...fillAbs, overflow: "hidden" }}>
       <PremiumArt card={card} />
-      <div className="tcg-vfx-vitrail-bloom">
-        <PremiumArt card={card} />
-      </div>
       <div className="tcg-vfx-vitrail-lit">
         <div className="tcg-vfx-vitrail-art">
+          <PremiumArt card={card} />
+        </div>
+        {/* Dans le rond du soleil seulement : sur toute la carte, il la voilait (12/12). */}
+        <div className="tcg-vfx-vitrail-bloom">
           <PremiumArt card={card} />
         </div>
       </div>

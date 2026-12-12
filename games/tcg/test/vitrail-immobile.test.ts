@@ -45,4 +45,14 @@ describe("vitrail : l'image éclairée ne bouge pas", () => {
       /mask-position: calc\(100% - var\(--mx, 50%\)\) calc\(100% - var\(--my, 35%\)\)/,
     );
   });
+
+  it("le rayonnement flouté est dans le rond du soleil (sinon il voile la carte loin du pointeur)", () => {
+    const tsx = readFileSync(new URL("../ui/visual-effects.tsx", import.meta.url), "utf8");
+    const lit =
+      tsx.split('<div className="tcg-vfx-vitrail-lit">')[1]?.split("\n      </div>")[0] ?? "";
+    expect(lit).toContain('className="tcg-vfx-vitrail-bloom"');
+    // Aucun masque animé de plus (coûteux dans Firefox), rien qui se déplace.
+    const bloom = regles(".tcg-vfx-vitrail-bloom").join("\n");
+    expect(bloom).not.toMatch(/mask|translate|transform/);
+  });
 });

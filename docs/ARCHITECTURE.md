@@ -1231,7 +1231,9 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   les plombs, noirs, le restent) ; il dérive au repos et suit le pointeur au survol (seul le
   masque bouge, par `mask-position` : masque et image en `translate` opposés se désynchronisaient
   dans Firefox, la carte « tremblait », 05/12) ; une copie
-  floutée en `screen` fait rayonner les couleurs (elle respire) et des éclats en étoile
+  floutée en `screen` fait rayonner les couleurs autour du soleil seulement (dans `-lit`, sous son
+  masque : posée sur toute la carte, elle la voilait loin du pointeur, 12/12 ;
+  `test/vitrail-immobile.test.ts`), elle respire, et des éclats en étoile
   s'allument tour à tour (graine fixe). Mouvement réduit : soleil fixe, pas d'éclats.
   `nuagepet` (« Nuage de pet », `FartCloud`) : planche `public/tcg/nuagepet-gaz.png` tirée d'une
   simulation de gaz, grille de 14 × 13 vues de 180 px (181 vues jouées à 30 i/s pendant 6 s, puis
