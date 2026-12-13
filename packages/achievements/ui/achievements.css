@@ -1,0 +1,305 @@
+/*
+ * Hauts-faits : toast C « Le coffre » (AchievementToaster). Calque fixe au-dessus de tout,
+ * cliquable à travers : `pointer-events: none` sur le calque et tout son contenu.
+ * Maquette : onglet Animation de la page de décision des hauts-faits (06/12).
+ */
+
+.hf-calque {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hf-calque,
+.hf-calque * {
+  pointer-events: none !important;
+}
+
+.hf-pile {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font-family: system-ui, sans-serif;
+}
+
+.hf-attente {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  background: #141d2bee;
+  border: 1px solid #4a6a96;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+/* Chaque toast : 460 px, borné à l'écran ; à la sortie, il glisse à droite puis la pile se resserre. */
+.hf-toast {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: min(460px, calc(100vw - 36px));
+  transition:
+    grid-template-rows 0.32s ease 0.45s,
+    opacity 0.32s ease 0.45s,
+    margin 0.32s ease 0.45s;
+}
+
+.hf-toast[data-phase="leaving"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -10px;
+}
+
+.hf-toast-corps {
+  position: relative;
+  min-height: 0;
+}
+
+.hf-panneau {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 18px 14px 14px;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #26365a, #141d2b);
+  border: 2px solid var(--hf-c1);
+  box-shadow:
+    0 0 0 1px #000,
+    0 14px 34px #000c,
+    0 0 22px color-mix(in srgb, var(--hf-c1) 45%, transparent);
+  animation: hf-entre 0.5s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+
+.hf-toast[data-phase="leaving"] .hf-panneau {
+  animation: hf-sort 0.45s ease forwards;
+}
+
+/* Icône dans son halo, qui se lève */
+.hf-ic {
+  position: relative;
+  flex: 0 0 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hf-ic::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 20deg,
+    #ffe08a66 30deg,
+    transparent 40deg 110deg,
+    #ffe08a66 120deg,
+    transparent 130deg 200deg,
+    #ffe08a66 210deg,
+    transparent 220deg 290deg,
+    #ffe08a66 300deg,
+    transparent 310deg
+  );
+  animation: hf-tourne 6s linear infinite;
+}
+
+.hf-ic > svg {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  animation: hf-leve 1.3s ease both;
+}
+
+.hf-texte {
+  min-width: 0;
+  flex: 1;
+}
+
+.hf-t1 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9fc3ff;
+}
+
+.hf-t2 {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.hf-t3 {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #d9e3f5;
+}
+
+.hf-t3 i {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--hf-c2);
+}
+
+.hf-gain {
+  margin-top: 3px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #f2c14e;
+}
+
+/* Nom d'un haut-fait caché : il sort du flou */
+.hf-flou {
+  animation: hf-flou 1.8s ease both;
+}
+
+/* Gerbe de pièces */
+.hf-piece {
+  position: absolute;
+  left: var(--hf-x);
+  bottom: 60px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c4, #f2c14e 45%, #b8860b);
+  box-shadow: 0 0 6px #f2c14e99;
+  opacity: 0;
+  animation: hf-piece 1.5s var(--hf-d) cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes hf-entre {
+  0% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes hf-sort {
+  to {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+@keyframes hf-leve {
+  0% {
+    transform: translateY(16px) scale(0.5);
+  }
+  45% {
+    transform: translateY(-6px) scale(1.12);
+  }
+  70%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes hf-flou {
+  0%,
+  30% {
+    filter: blur(7px);
+    opacity: 0.4;
+  }
+  75%,
+  100% {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+@keyframes hf-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hf-piece {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(var(--hf-dx), -120px) scale(1) rotateY(540deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--hf-dx), -60px) scale(0.8) rotateY(900deg);
+  }
+}
+
+@keyframes hf-fondu {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hf-fondu-sort {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Petit écran : la pile tient dans la largeur */
+@media (max-width: 520px) {
+  .hf-pile {
+    right: 10px;
+    bottom: 10px;
+  }
+  .hf-toast {
+    width: calc(100vw - 20px);
+  }
+  .hf-ic {
+    flex-basis: 68px;
+    height: 68px;
+  }
+  .hf-ic > svg {
+    width: 64px;
+    height: 64px;
+  }
+  .hf-t2 {
+    font-size: 18px;
+  }
+  .hf-t3 {
+    font-size: 13px;
+  }
+}
+
+/* Animations réduites : fondu simple, ni halo qui tourne, ni pièces, ni glissement */
+@media (prefers-reduced-motion: reduce) {
+  .hf-panneau,
+  .hf-ic > svg,
+  .hf-flou {
+    animation: hf-fondu 0.3s ease both !important;
+  }
+  .hf-toast[data-phase="leaving"] .hf-panneau {
+    animation: hf-fondu-sort 0.3s ease forwards !important;
+  }
+  .hf-ic::before {
+    animation: none;
+  }
+  .hf-piece {
+    display: none;
+  }
+}

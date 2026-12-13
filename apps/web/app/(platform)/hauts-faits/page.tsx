@@ -1,0 +1,43 @@
+import {
+  achievementsVisible,
+  getProgress,
+  getTrackingStart,
+  recentUnlocks,
+} from "@app/achievements";
+import { AchievementsView } from "@app/achievements/ui";
+import { isAdmin } from "@app/core";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { getCurrentMember } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Mes hauts-faits" };
+
+/**
+ * « Mes hauts-faits » : tous les hauts-faits du catalogue, par catégorie, avec les paliers du
+ * membre, la part des membres qui les ont et ses 5 derniers déblocages. Réservée aux admins tant
+ * que les hauts-faits sont fermés (`achievementsVisible`, côté serveur) : 404 pour les autres.
+ */
+export default async function AchievementsPage() {
+  const user = await getCurrentMember();
+  if (!achievementsVisible({ isAdmin: isAdmin(user.discordId) })) notFound();
+  const [progress, recent, trackingStart] = await Promise.all([
+    getProgress(user.id),
+    recentUnlocks(user.id, 5),
+    getTrackingStart(),
+  ]);
+  // Récompenses fermées (ACHIEVEMENT_COINS_ENABLED = false) : rien n'est crédité. À l'ouverture
+  // (PR 3), ce total viendra du ledger.
+  const coinsEarned = 0;
+  return (
+    <div className="flex flex-col gap-4">
+      <Breadcrumb />
+      <AchievementsView
+        progress={progress}
+        recent={recent}
+        coinsEarned={coinsEarned}
+        trackingStart={trackingStart?.toISOString() ?? null}
+      />
+    </div>
+  );
+}

@@ -64,6 +64,16 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-13",
+    title: "Hauts-faits : premiers déblocages (admins)",
+    items: [
+      {
+        text: "Hauts-faits (admins) : 169 hauts-faits au catalogue, déblocages comptés à partir de maintenant (rien de rétroactif), toast « Le coffre » avec son Steam discret, page Mes hauts-faits et page admin. Pas encore de monnaie gagnée.",
+        admin: true,
+      },
+    ],
+  },
+  {
     date: "2026-12-12",
     title: "Effet Lumière de vitrail net loin de la souris",
     publicTitle: "Effets des cartes plus nets",

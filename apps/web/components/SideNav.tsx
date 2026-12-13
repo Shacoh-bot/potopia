@@ -1,22 +1,36 @@
 "use client";
 
 import { cx } from "@app/ui";
-import { Backpack, Coins, House, Shield, Shirt, type LucideIcon } from "lucide-react";
+import { Backpack, Coins, House, Medal, Shield, Shirt, type LucideIcon } from "lucide-react";
 import { HoverLink as Link } from "@/components/HoverLink";
 import { usePathname } from "next/navigation";
 
-type Item = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
+type Item = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  adminOnly?: boolean;
+  /** Visible seulement si les hauts-faits le sont pour ce membre (drapeau décidé côté serveur). */
+  achievements?: boolean;
+};
 
 const ITEMS: Item[] = [
   { href: "/", label: "Accueil", icon: House },
   { href: "/avatar", label: "Mon avatar", icon: Shirt },
   { href: "/inventaire", label: "Mon inventaire", icon: Backpack },
   { href: "/wallet", label: "Ma monnaie", icon: Coins },
+  { href: "/hauts-faits", label: "Hauts-faits", icon: Medal, achievements: true },
   { href: "/admin", label: "Administration", icon: Shield, adminOnly: true },
 ];
 
 /** Menu de la colonne de gauche (et du menu mobile). La page courante est mise en avant. */
-export function SideNav({ isAdmin }: { isAdmin: boolean }) {
+export function SideNav({
+  isAdmin,
+  showAchievements = false,
+}: {
+  isAdmin: boolean;
+  showAchievements?: boolean;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -24,7 +38,9 @@ export function SideNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <nav aria-label="Menu principal">
       <ul className="flex flex-col gap-0.5">
-        {ITEMS.filter((item) => !item.adminOnly || isAdmin).map(({ href, label, icon: Icon }) => (
+        {ITEMS.filter(
+          (item) => (!item.adminOnly || isAdmin) && (!item.achievements || showAchievements),
+        ).map(({ href, label, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}

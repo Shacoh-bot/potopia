@@ -3,6 +3,7 @@
 import { InvalidImageError, submitIdea } from "@app/ideas";
 import type { IdeaFormState } from "@app/ideas/ui";
 import { ZodError } from "zod";
+import { trackAchievements } from "@/lib/achievements";
 import { actionMember } from "@/lib/session";
 
 export async function sendIdea(_prev: IdeaFormState, formData: FormData): Promise<IdeaFormState> {
@@ -30,5 +31,6 @@ export async function sendIdea(_prev: IdeaFormState, formData: FormData): Promis
     }
     throw error;
   }
+  await trackAchievements(user.id, "ideas");
   return { status: "ok" };
 }

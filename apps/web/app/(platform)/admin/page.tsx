@@ -10,6 +10,7 @@ import {
   FlaskConical,
   Layers,
   Lightbulb,
+  Medal,
   Music,
   Package,
   Smile,
@@ -76,6 +77,12 @@ const SECTIONS = (ideasCount: number) => [
     description:
       "Une carte, une rangée de booster ou une planche : couper les strates, compter les images.",
     icon: FlaskConical,
+  },
+  {
+    href: "/admin/hauts-faits",
+    title: "Hauts-faits",
+    description: "État, déblocages par haut-fait, recalcul pour tous et toast de démonstration.",
+    icon: Medal,
   },
   {
     href: "/admin/mascotte",

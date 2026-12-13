@@ -1,0 +1,43 @@
+export { ACHIEVEMENTS } from "./catalog";
+export { bumpCounter, COUNTER_KEYS, readCounters, recordSeen, type CounterKey } from "./counters";
+export {
+  evaluate,
+  evaluateSafely,
+  getAchievement,
+  reachedTiers,
+  SERVER_ACHIEVEMENTS,
+} from "./evaluate";
+export { ACHIEVEMENT_COINS_ENABLED, rewardCoins } from "./rewards";
+export { RULES, type Rule, type RuleContext } from "./rules";
+export {
+  registerStatsProvider,
+  TRIGGER_SOURCES,
+  TRIGGERS,
+  type Source,
+  type Stats,
+  type StatsProvider,
+  type Trigger,
+} from "./sources";
+export {
+  getProgress,
+  listUnseenUnlocks,
+  markUnlocksSeen,
+  recentUnlocks,
+  recomputeAll,
+} from "./unlocks";
+export { getTrackingStart, TRACKING_START_KEY } from "./start";
+export { achievementsOpen, achievementsVisible } from "./visibility";
+export {
+  achievementAdminStats,
+  type AchievementAdminRow,
+  type AchievementAdminStats,
+} from "./admin";
+export {
+  rankOf,
+  type AchievementDef,
+  type AchievementProgressView,
+  type AchievementRank,
+  type AchievementTier,
+  type AchievementTracking,
+  type UnlockView,
+} from "./types";

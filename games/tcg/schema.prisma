@@ -190,6 +190,24 @@ model TcgOwnedCard {
   @@schema("tcg")
 }
 
+// Historique des cartes obtenues un jour par un membre (hauts-faits) : une ligne par version,
+// `totalObtained` exemplaires obtenus en tout depuis le début. Ajout seul : écrite dans la même
+// transaction que chaque gain de carte (booster…), jamais décrémentée ni supprimée (le
+// désenchantement ne touche que `owned_cards.count`, la remise à zéro de la collection de test
+// non plus). Sans relation vers `cards` : une carte supprimée laisse son historique.
+model TcgCardHistory {
+  userId        String        @map("user_id")
+  cardId        String        @map("card_id")
+  version       TcgCardLayout @default(normal)
+  firstAt       DateTime      @default(now()) @map("first_at")
+  totalObtained Int           @map("total_obtained")
+
+  @@id([userId, cardId, version])
+  @@index([cardId])
+  @@map("card_history")
+  @@schema("tcg")
+}
+
 // Paquet ouvert : les 5 cartes tirées, dans l'ordre. `hasSsr` sert à la garantie de SSR (au plus
 // tard au 30e paquet d'un set). `cardIds` sont des ids de cartes de ce domaine, sans relation.
 model TcgBoosterOpening {

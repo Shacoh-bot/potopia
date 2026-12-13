@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@app/achievements": "workspace:*",
     "@app/agents": "workspace:*",
     "@app/avatar": "workspace:*",
     "@app/avatar-assets": "workspace:*",

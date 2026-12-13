@@ -1,6 +1,7 @@
 import { requireMember } from "@app/core";
 import { act, getGame } from "@app/morpion";
 import { z } from "zod";
+import { trackMorpionAction } from "@/lib/achievements";
 import { errorResponse, json } from "@/lib/route";
 type Context = { params: Promise<{ id: string }> };
 const input = z.object({
@@ -22,7 +23,9 @@ export async function POST(request: Request, context: Context) {
     const user = await requireMember(request.headers);
     const { id } = await context.params;
     const body = input.parse(await request.json().catch(() => null));
-    return json(await act({ ...body, id, userId: user.id }));
+    const result = await act({ ...body, id, userId: user.id });
+    await trackMorpionAction(user.id, id, body.action);
+    return json(result);
   } catch (error) {
     return errorResponse(error);
   }

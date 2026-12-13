@@ -160,3 +160,10 @@ envoi, angles mal formés, veille), fil d'activité, classement du jour et histo
 `test/score.test.ts` : angles, cinématique, angle relatif retrouvé, score (identique, miroir,
 pose debout à 25 % au plus, sauf pour une pose debout, tolérance, relatif, articulation pliée à tort),
 notes, validité des poses (chacune atteignable à 100 %).
+
+## Hauts-faits
+
+`statsFor(userId, { since, now })` (`src/stats.ts`) donne aux hauts-faits les poses faites, les journées
+finies, les poses à 90 % et plus, à 100 %, sous 10 %, un jour à 80 % sur les 3 poses, les jours clos
+finis 1er et la plus longue série de jours joués. La route `POST /api/pose/play` évalue les hauts-
+faits du joueur après chaque pose. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.

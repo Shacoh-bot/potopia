@@ -1,0 +1,129 @@
+# @app/achievements : hauts-faits
+
+Hauts-faits des membres, en trois PR toutes fermées aux joueurs (voir `docs/ROADMAP.md`,
+étape 18). Ce module est le socle serveur de la PR 1 : catalogue, évaluation, déblocages. Tout est
+enregistré pour tous les membres, rien n'est montré hors admins, aucune monnaie n'est créditée.
+
+## Catalogue (`src/catalog.ts`)
+
+169 hauts-faits (les 21 idées refusées sont exclues), validés par zod au chargement
+(`src/catalog-schema.ts` : forme, identifiants uniques, seuils croissants). Le fichier est
+**généré, ne pas l'éditer** : script `construire_catalogue_ts.py`, gardé hors dépôt avec le
+catalogue des idées, puis `pnpm format`.
+
+- Paliers : `{ id: "<haut-fait>-<seuil>", name, threshold, label, proposedCoins }`. Le seuil est
+  extrait du texte (« 1 000 » → 1000 ; durées en minutes, distances en mètres). « Tous les sons
+  actifs », « tous les thèmes » : seuil dynamique (`dynamic: true`, `threshold: 0`), décidé par la
+  règle. `unlocks.tier` = rang du palier (0 pour un haut-fait simple).
+- `tracking: "server"` : évalué ici (une règle dans `src/rules.ts`, le script lit ses clés) ;
+  `"client"` : attend un événement du navigateur (PR 2) ou une donnée à ajouter.
+- `reviewAtSetEnd` : seuils liés au contenu actuel du set, à recaler à la fin du set.
+- `proposedCoins` : barème proposé (sert au rang de l'icône, `rankOf`), jamais crédité.
+- Nom de marque : jetons `{marque}`, `{monnaie}`, `{monnaies}` remplacés par `BRAND`.
+
+## Tables (schéma `achievements`)
+
+- `unlocks` : un palier débloqué par ligne. Unique `(user_id, achievement_id, tier)` : rejouer
+  l'évaluation ne change rien. `seen_at` : montré au membre. `reward_tx_id` : toujours null.
+- `counters` : compteurs que nul module ne garde (`morpion:abandons`, liste fermée
+  `COUNTER_KEYS`), écrits par `bumpCounter`, jamais décrémentés.
+- `seen` : choses vues une fois (`recordSeen`), pour la PR 2.
+- `meta` : `tracking_start`, date de départ posée par la migration au déploiement (`now()`, jamais
+  écrasée). Lue par `getTrackingStart()`.
+
+## Rien de rétroactif
+
+Compteurs à zéro au déploiement : aucun historique n'est repris (`tcg.card_history` part vide).
+Seules les actions faites à partir de `tracking_start` comptent ; chaque `statsFor` reçoit cette
+date en `since` et ignore les lignes antérieures. Sans `tracking_start`, rien n'est évalué.
+
+Les cartes « obtenues un jour » vivent dans le module tcg (`tcg.card_history`, voir
+`docs/ARCHITECTURE.md`) : un haut-fait de cartes reste acquis après un désenchantement.
+
+## Évaluation
+
+- Chaque module exporte `statsFor(userId, opts: { since, tx? })` et lit ses propres tables (tcg,
+  douze, pose, trois, morpion, agents, goty, economy, inventory, ideas, core), lignes datées de
+  `since` ou après seulement. `src/sources.ts` les appelle
+  (une fois par source et par évaluation) ; `registerStatsProvider(source, fn | null)` en remplace
+  un (tests). Une source en échec saute ses seuls hauts-faits.
+- `evaluate(userId, trigger, opts?: { tx, now })` : `trigger` = module de l'action (`tcg`,
+  `douze`, `pose`, `trois`, `morpion`, `agents`, `goty`, `economy`, `inventory`, `avatar`,
+  `ideas`) ou `all`. N'évalue que les hauts-faits dont une source change avec ce déclencheur
+  insère les paliers manquants et renvoie les nouveaux `UnlockView`.
+  `evaluateSafely` : pareil, sans jamais lever (erreur journalisée).
+- `recomputeAll()` : rejoue tout pour chaque membre (`listUsers`), idempotent, avec la même date
+  de départ (une action antérieure ne débloque rien).
+- Paquets de test de l'admin : hors hauts-faits de boosters (comme hors garanties), mais leurs
+  cartes comptent comme obtenues.
+
+Non évalués côté serveur (96 le sont) :
+
+- état actuel ou donnée non datée (ce serait rétroactif) : `coins-solde` (Tirelire, solde actuel),
+  `coins-palindrome` (solde), `avatar-phrase` (phrase actuelle), `cal-anniv` (ancienneté),
+  `idee-carte` (entrée de l'idée dans un set, non datée), `sons-disque-raye` (écoutes non datées) ;
+- donnée absente : `goty-proposition` et `goty-seul` (GOTY n'a ni « gagnant de catégorie » ni vote
+  par jeu : les propositions et votes portent sur des noms de rubriques), `abs-coffre-vide` (il
+  faut une visite de « Ma monnaie », pas une action serveur).
+
+## API
+
+- `achievementsVisible({ isAdmin })` : vrai pour un admin, ou pour tous si `ACHIEVEMENTS_OPEN=1`.
+  `achievementsOpen()` : `ACHIEVEMENTS_OPEN=1` seul (ouverts à tous).
+- `achievementAdminStats()` : page admin (ouverture, `tracking_start`, nombre de hauts-faits par
+  état de suivi, déblocages et membres par haut-fait ; comptes seulement).
+- `listUnseenUnlocks(userId)`, `markUnlocksSeen(userId, unlockIds)` (seulement les siens),
+  `recentUnlocks(userId, n = 5)`, `getProgress(userId)` → `AchievementProgressView[]` (paliers
+  débloqués, valeur du compteur, part des membres).
+- `ACHIEVEMENT_COINS_ENABLED = false` (`src/rewards.ts`) : `coins` vaut 0 partout, aucun appel au
+  ledger. La PR 3 créditera par le ledger (`ach:<membre>:<haut-fait>:<palier>`) les déblocages
+  déjà enregistrés.
+
+Côté app : `apps/web/lib/achievements.ts` (`trackAchievements`, appelé après chaque action serveur
+concernée, hors de sa transaction) et les server actions `apps/web/app/actions/achievements.ts`
+(`getUnseenAchievements`, `markAchievementsSeen`, `recomputeAchievementsForAll` pour l'admin), qui
+vérifient le drapeau côté serveur.
+
+## Affichage (`ui/`, React pur)
+
+Montré seulement si `achievementsVisible` est vrai (décidé côté serveur par l'app ; admins tant
+que les hauts-faits sont fermés).
+
+- `AchievementIcon` : icône « vignette à l'encre » (scènes générées, `icon-scenes.generated.ts`).
+- `AchievementToaster` : toast C « Le coffre », styles `ui/achievements.css` (classes `hf-*`, à
+  importer par l'app). Calque `position: fixed`, au-dessus de tout, `pointer-events: none`
+  partout ; `prefers-reduced-motion` : fondu simple. Toast de 460 px (borné à l'écran), icône 88 px
+  dans un halo, nom en 22 px (qui sort du flou pour un caché), « Palier k / n · nom · RANG »,
+  gerbe de pièces ; le montant ne s'affiche que si `coins > 0` (jamais tant que les récompenses
+  sont fermées). `onShown(toasts)` signale les toasts entrés (pour les marquer vus).
+- `ui/toast-queue.ts` (fonctions pures, heure passée en argument) : 4 toasts au plus, le plus
+  récent au-dessus, « +N en attente » au-delà, le suivant entre dès qu'une place se libère ; 6 s
+  chacun, entrées espacées de 0,35 s, son au plus une fois toutes les 1,2 s ; un déblocage déjà
+  reçu dans la session n'est pas rejoué.
+- `pushAchievementToasts(unlocks, { markSeen? })` (`ui/toast-bus.ts`) : pousse des déblocages au
+  toaster monté (renvoyés par une action, ou démo avec `markSeen: false`) ; sans toaster, rien.
+- `ui/sound.ts` : `/sounds/achievements/vh-steam-succes.mp3` (fichier de `apps/web/public`), au
+  volume du site (`effectiveVolume` de `@app/ui`) ×0,5 (`ACHIEVEMENT_SOUND_GAIN`, ≈ -6 dB sous
+  les sons de victoire) ; rien si le volume est à 0.
+- `AchievementsView` (page « Mes hauts-faits ») et `ui/progress.ts` (mise en forme pure) : total,
+  5 derniers déblocages, hauts-faits par catégorie avec barre de paliers, « ??? » et indice pour un
+  caché non débloqué, « À revoir à la fin du set », « Bientôt » (`client`), « En pause »
+  (`paused`), part des membres, PotoCoins gagnés (0 tant que fermés).
+
+Côté app : `apps/web/components/AchievementToasterHost.tsx` (monté par le layout `(platform)`,
+lecture des déblocages non vus à chaque navigation), pages `/hauts-faits` et `/admin/hauts-faits`
+(`achievementAdminStats` : état, date de départ, nombre par état de suivi, déblocages par
+haut-fait ; recalcul pour tous ; toasts de démonstration).
+
+## Tests
+
+`pnpm --filter @app/achievements test` (base `TEST_DATABASE_URL`, vidée) : catalogue (169, 21
+exclus, règle ⇔ `server`, seuils), une règle par type (simple, paliers, seuil dynamique, plusieurs
+sources, compteur, dates), rien de rétroactif (une action antérieure à `tracking_start` ne
+débloque rien, même au recalcul ; la même action après débloque), cartes obtenues puis
+désenchantées, idempotence (rejeu, évaluations simultanées, recalcul), source en échec, drapeau
+fermé (rien de visible, 0 crédité, aucune transaction du ledger). `card_history` est testé dans
+`games/tcg`. Affichage (`ui/*.test.ts(x)`) : file du toast (4 au plus, « +N en
+attente », ordre, espacement, place libérée, son limité à un toutes les 1,2 s), calque
+`pointer-events: none`, texte du toast (pas de montant à 0), volume du son, page (« ??? », états,
+groupes, totaux). Droits côté app : `apps/web/test/access.test.ts`.

@@ -1,5 +1,6 @@
 import { getGame, playMove } from "@app/agents";
 import { requireMember } from "@app/core";
+import { trackAchievements } from "@/lib/achievements";
 import { errorResponse, json } from "@/lib/route";
 
 type Params = { params: Promise<{ id: string }> };
@@ -19,7 +20,12 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
   try {
     const user = await requireMember(request.headers);
     const move = await request.json().catch(() => ({}));
-    return json(await playMove({ userId: user.id, gameId: (await params).id, move }));
+    const game = await playMove({ userId: user.id, gameId: (await params).id, move });
+    // mission finie : les deux agents sont évalués
+    if (game.status === "won" || game.status === "lost") {
+      await trackAchievements([game.me.id, game.partner.id], "agents");
+    }
+    return json(game);
   } catch (error) {
     return errorResponse(error);
   }

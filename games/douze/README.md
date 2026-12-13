@@ -127,3 +127,10 @@ doublon) ; titres.
 `test/play.test.ts` (base de test) : journée sans les réponses, ouvert dès la mise en ligne
 (journée n° 1), points calculés par le serveur, refus (ordre, double envoi, veille, mal
 formé), fil d'activité, classements du jour et de la semaine.
+
+## Hauts-faits
+
+`statsFor(userId, { since, now })` (`src/stats.ts`) donne aux hauts-faits les journées jouées et finies,
+les journées parfaites (144), les épreuves à 12 et à 0, les titres obtenus, les jours, semaines et
+mois clos finis 1er (même départage que le classement) et la plus longue série. La route `POST
+/api/douze/play` évalue les hauts-faits du joueur après chaque épreuve. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.

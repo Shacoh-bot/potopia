@@ -775,3 +775,32 @@ en haut, avec une pastille tant que la dernière n'a pas été lue.
 **Fini quand**
 
 - Les membres voient les nouveautés de chaque mise à jour.
+
+---
+
+## Étape 18 : hauts-faits (en cours)
+
+Hauts-faits des membres (`packages/achievements`), en trois PR toutes fermées aux joueurs : socle
+(admins seulement), événements du navigateur, puis récompenses en PotoCoins et ouverture.
+
+**Tâches**
+
+- [x] PR 1, socle serveur : module `achievements` (tables `unlocks`, `counters`, `seen`), catalogue
+      codé des 169 hauts-faits retenus (validé par zod), `tcg.card_history` (cartes obtenues un
+      jour, vide au déploiement), date de départ `achievements.meta.tracking_start` (rien de
+      rétroactif, compteurs à zéro au déploiement), `statsFor(userId, { since })` dans chaque
+      module, évaluation après chaque action serveur pour tous les membres, recalcul admin
+      idempotent, drapeau
+      `ACHIEVEMENTS_OPEN`, aucun crédit (`ACHIEVEMENT_COINS_ENABLED = false`).
+- [x] PR 1, interface (admins) : toast de déblocage (C « Le coffre », son Steam), page « Mes
+      hauts-faits » (`/hauts-faits`), `/admin/hauts-faits` (bouton « Recalculer pour tous », toasts
+      de démonstration), entrée Nouveautés visible des admins.
+- [ ] PR 2 : événements du navigateur (`reportClientEvent`, liste fermée, plafonds) pour les
+      hauts-faits `tracking: "client"`.
+- [ ] Fin du set : recaler les hauts-faits « à revoir » (`reviewAtSetEnd`).
+- [ ] PR 3 : récompenses en PotoCoins par le ledger (crédit idempotent des déblocages déjà enregistrés), puis
+      ouverture (`ACHIEVEMENTS_OPEN=1`) sur décision de l'utilisateur.
+
+**Fini quand**
+
+- Les membres voient leurs hauts-faits et en reçoivent les récompenses.

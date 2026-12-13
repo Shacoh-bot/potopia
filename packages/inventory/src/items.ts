@@ -41,3 +41,24 @@ export async function collectItem(
   const items = await listItems(userId, opts);
   return { isNew: count === 1, items, emeralds: countEmeralds(items) };
 }
+
+/** Ce que les hauts-faits lisent de l'inventaire d'un membre. */
+export type InventoryStats = {
+  /** Objets trouvés depuis `since` (date de départ des hauts-faits), avec leur date. */
+  items: { itemId: string; foundAt: Date }[];
+};
+
+/** Statistiques d'inventaire d'un membre pour les hauts-faits. */
+export async function statsFor(
+  userId: string,
+  opts: { since: Date; tx?: DbTx },
+): Promise<InventoryStats> {
+  z.string().min(1).parse(userId);
+  const since = z.date().parse(opts.since);
+  const items = await (opts.tx ?? db).inventoryItem.findMany({
+    where: { userId, foundAt: { gte: since } },
+    orderBy: { foundAt: "asc" },
+    select: { itemId: true, foundAt: true },
+  });
+  return { items };
+}

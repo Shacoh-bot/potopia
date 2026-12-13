@@ -11,6 +11,7 @@ import {
   getPresentationSnapshot,
   GotyError,
   IMPORT_MAX_BYTES,
+  listEditionMembers,
   listEditions,
   listEligibleMembers,
   prepareEdition,
@@ -26,6 +27,7 @@ import {
   proposeCategory,
 } from "@app/goty";
 import { z } from "zod";
+import { trackAchievements } from "@/lib/achievements";
 import { gotyError, readGotyBody, requireGotyOrigin } from "@/lib/goty-http";
 import { json } from "@/lib/route";
 
@@ -37,6 +39,19 @@ const revision = (
   role: string,
 ) =>
   `"${view.edition.version}-${viewer}-${tv ? "tv" : `${role}-${Number(view.permissions.organize)}${Number(view.permissions.present)}${Number(view.permissions.participate)}`}"`;
+
+/** Hauts-faits GOTY de tous les participants de l'édition (ne lève jamais). */
+async function trackGotyEdition(actor: { actorId: string; editionId: string }): Promise<void> {
+  try {
+    const members = await listEditionMembers(actor);
+    await trackAchievements(
+      members.map((m) => m.id),
+      "goty",
+    );
+  } catch (error) {
+    console.error("[hauts-faits] suivi GOTY impossible", error);
+  }
+}
 
 async function handle(request: Request, context: Context): Promise<Response> {
   try {
@@ -175,8 +190,12 @@ async function handle(request: Request, context: Context): Promise<Response> {
             ...z.object({ expectedVersion: z.number(), roundIds: z.array(z.string()) }).parse(body),
           }),
         );
-      if (resource === "control" && method === "POST")
-        return json(await controlEdition(controlInputSchema.parse(input)));
+      if (resource === "control" && method === "POST") {
+        const result = await controlEdition(controlInputSchema.parse(input));
+        // soirée lancée, rubrique révélée : pronostics et participation de toute l'édition
+        await trackGotyEdition(actor);
+        return json(result);
+      }
     }
     if (resource === "games" && path.length === 4 && method === "PATCH")
       return json(
@@ -200,15 +219,16 @@ async function handle(request: Request, context: Context): Promise<Response> {
             .parse(body),
         }),
       );
-    if (resource === "predictions" && path.length === 5 && method === "PUT")
-      return json(
-        await setPrediction({
-          ...actor,
-          roundId: path[3] ?? "",
-          targetId: path[4] ?? "",
-          gameId: z.string().nullable().parse(body.gameId),
-        }),
-      );
+    if (resource === "predictions" && path.length === 5 && method === "PUT") {
+      const result = await setPrediction({
+        ...actor,
+        roundId: path[3] ?? "",
+        targetId: path[4] ?? "",
+        gameId: z.string().nullable().parse(body.gameId),
+      });
+      await trackAchievements(user.id, "goty");
+      return json(result);
+    }
     if (resource === "proposals" && path.length === 5 && path[4] === "vote" && method === "PUT")
       return json(
         await voteCategory({

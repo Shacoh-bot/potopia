@@ -103,6 +103,11 @@ const { default: GotyEditionPage } =
 const { default: GotyTVPage } = await import("@/app/(goty-tv)/goty/[editionId]/tv/page");
 const { default: GotyTVLayout } = await import("@/app/(goty-tv)/goty/[editionId]/tv/layout");
 const { default: GotyAdminPage } = await import("@/app/(platform)/admin/goty/page");
+const { getUnseenAchievements, markAchievementsSeen, recomputeAchievementsForAll } =
+  await import("@/app/actions/achievements");
+const { default: AchievementsPage } = await import("@/app/(platform)/hauts-faits/page");
+const { default: AdminAchievementsPage } = await import("@/app/(platform)/admin/hauts-faits/page");
+const { AchievementToasterHost } = await import("@/components/AchievementToasterHost");
 
 const ADMIN_ID = "100000000000000001";
 const MEMBER_ID = "100000000000000002";
@@ -137,6 +142,9 @@ const actions: Record<string, () => Promise<unknown>> = {
   adjustBalance: () => adjustBalance({ status: "idle" }, adjustForm("inconnu")),
   sendIdea: () => sendIdea({ status: "idle" }, ideaForm()),
   saveAvatarAction: () => saveAvatarAction({}),
+  getUnseenAchievements: () => getUnseenAchievements(),
+  markAchievementsSeen: () => markAchievementsSeen([]),
+  recomputeAchievementsForAll: () => recomputeAchievementsForAll(),
 };
 
 function ideaForm(): FormData {
@@ -218,6 +226,15 @@ function withCookie(path: string, body?: unknown): Request {
   });
 }
 
+/** Un élément React (rendu serveur) contient-il un composant de ce type, à n'importe quel niveau ? */
+function containsType(node: unknown, type: unknown): boolean {
+  if (Array.isArray(node)) return node.some((child) => containsType(child, type));
+  if (!node || typeof node !== "object" || !("props" in node)) return false;
+  if ("type" in node && node.type === type) return true;
+  const props = (node as { props: Record<string, unknown> }).props;
+  return Object.values(props ?? {}).some((value) => containsType(value, type));
+}
+
 /** Pages et layouts protégés. */
 const children = null;
 const memberPages: Record<string, () => Promise<unknown>> = {
@@ -248,6 +265,7 @@ const adminPages: Record<string, () => Promise<unknown>> = {
   "admin/economy/page": () => AdminEconomyPage({ searchParams: Promise.resolve({}) }),
   "admin/ideas/page": () => AdminIdeasPage({ searchParams: Promise.resolve({}) }),
   "admin/ideas/[id]/page": () => AdminIdeaPage({ params: Promise.resolve({ id: ideaId }) }),
+  "admin/hauts-faits/page": () => AdminAchievementsPage(),
 };
 
 async function signIn(discordId: string): Promise<string> {
@@ -279,6 +297,28 @@ beforeEach(async () => {
 });
 
 describe("server actions", () => {
+  it("hauts-faits fermés : un membre ne reçoit ni ne marque rien, l'admin si", async () => {
+    const memberId = await signIn(MEMBER_ID);
+    const row = await db.achievementUnlock.create({
+      data: { userId: memberId, achievementId: "douze-premier", tier: 0 },
+    });
+    expect(await getUnseenAchievements()).toEqual([]);
+    expect(await markAchievementsSeen([row.id])).toEqual({ marked: 0 });
+    await expect(recomputeAchievementsForAll()).rejects.toBeInstanceOf(ForbiddenError);
+
+    const adminId = await signIn(ADMIN_ID);
+    const own = await db.achievementUnlock.create({
+      data: { userId: adminId, achievementId: "douze-premier", tier: 0 },
+    });
+    expect((await getUnseenAchievements()).map((u) => u.unlockId)).toEqual([own.id]);
+    // l'admin ne marque jamais le déblocage d'un autre membre
+    expect(await markAchievementsSeen([row.id, own.id])).toEqual({ marked: 1 });
+    expect(await getUnseenAchievements()).toEqual([]);
+    expect(
+      (await db.achievementUnlock.findUniqueOrThrow({ where: { id: row.id } })).seenAt,
+    ).toBeNull();
+  });
+
   for (const [name, call] of Object.entries(actions)) {
     it(`${name} refuse une requête sans session (401)`, async () => {
       await expect(call()).rejects.toBeInstanceOf(UnauthorizedError);
@@ -426,6 +466,31 @@ describe("pages et layouts", () => {
       await expect(render()).resolves.toBeTruthy();
     });
   }
+
+  it("hauts-faits/page renvoie vers /login sans session", async () => {
+    await expect(AchievementsPage()).rejects.toMatchObject({ kind: "redirect", url: "/login" });
+  });
+
+  it("hauts-faits fermés : 404 et pas de toast pour un membre, visibles pour un admin", async () => {
+    await signIn(MEMBER_ID);
+    await expect(AchievementsPage()).rejects.toMatchObject({ kind: "notFound" });
+    expect(containsType(await PlatformLayout({ children }), AchievementToasterHost)).toBe(false);
+
+    await signIn(ADMIN_ID);
+    await expect(AchievementsPage()).resolves.toBeTruthy();
+    expect(containsType(await PlatformLayout({ children }), AchievementToasterHost)).toBe(true);
+  });
+
+  it("hauts-faits ouverts (ACHIEVEMENTS_OPEN=1) : page et toast pour un membre", async () => {
+    await signIn(MEMBER_ID);
+    try {
+      vi.stubEnv("ACHIEVEMENTS_OPEN", "1");
+      await expect(AchievementsPage()).resolves.toBeTruthy();
+      expect(containsType(await PlatformLayout({ children }), AchievementToasterHost)).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 
   it("le dashboard s'affiche pour un membre", async () => {
     await signIn(MEMBER_ID);

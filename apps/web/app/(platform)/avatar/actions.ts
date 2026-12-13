@@ -3,6 +3,7 @@
 import type { AvatarSaveState, PhraseSaveState } from "@app/avatar/ui";
 import { AvatarConfigError, AvatarPhraseError, saveAvatar, setAvatarPhrase } from "@app/core";
 import { refresh } from "next/cache";
+import { trackAchievements } from "@/lib/achievements";
 import { sprites } from "@/lib/avatar";
 import { actionMember } from "@/lib/session";
 
@@ -15,6 +16,7 @@ export async function saveAvatarAction(config: unknown): Promise<AvatarSaveState
     if (error instanceof AvatarConfigError) return { status: "error", message: error.message };
     throw error;
   }
+  await trackAchievements(user.id, "avatar");
   // Rafraîchit le routeur client (place du dashboard : nouvelle planche, sans recharger la page).
   refresh();
   return { status: "ok" };
@@ -32,5 +34,6 @@ export async function savePhraseAction(
     if (error instanceof AvatarPhraseError) return { status: "error", message: error.message };
     throw error;
   }
+  await trackAchievements(user.id, "avatar");
   return { status: "ok" };
 }

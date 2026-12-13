@@ -53,3 +53,4 @@ export {
   type Notification,
 } from "./notifications";
 export { getUser, getUsersByIds, listUsers, type Role, type User } from "./users";
+export { statsFor, type CoreStats } from "./stats";

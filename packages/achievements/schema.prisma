@@ -1,0 +1,59 @@
+// Domaine achievements : hauts-faits des membres. Le catalogue est codé (`src/catalog.ts`) ; la
+// base ne garde que les déblocages et les compteurs. `userId` référence core.users sans relation.
+// Ajout seul : rien ici ne modifie les données des autres domaines.
+
+// Palier débloqué d'un haut-fait (`tier` : rang du palier, 0 pour un haut-fait simple). La clé
+// unique (membre, haut-fait, palier) rend tout double déblocage impossible : rejouer
+// l'évaluation ne change rien. `rewardTxId` : transaction du ledger de la récompense (PR 3),
+// toujours null tant que les récompenses sont fermées (`ACHIEVEMENT_COINS_ENABLED`).
+model AchievementUnlock {
+  id            String    @id @default(uuid(7))
+  userId        String    @map("user_id")
+  achievementId String    @map("achievement_id")
+  tier          Int       @default(0)
+  unlockedAt    DateTime  @default(now()) @map("unlocked_at")
+  // Vu par le membre (toast affiché) ; null : pas encore montré.
+  seenAt        DateTime? @map("seen_at")
+  rewardTxId    String?   @map("reward_tx_id")
+
+  @@unique([userId, achievementId, tier])
+  @@index([achievementId])
+  @@map("unlocks")
+  @@schema("achievements")
+}
+
+// Compteur propre aux hauts-faits, quand aucun module ne garde la donnée (ex. `morpion:abandons`,
+// puis les événements du navigateur en PR 2).
+model AchievementCounter {
+  userId    String   @map("user_id")
+  key       String
+  value     BigInt   @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([userId, key])
+  @@map("counters")
+  @@schema("achievements")
+}
+
+// Chose « différente » vue une fois (animation, thème, mélodie…), pour les hauts-faits qui
+// comptent des découvertes (PR 2). Une ligne par membre, sorte et élément.
+model AchievementSeen {
+  userId  String   @map("user_id")
+  kind    String
+  item    String
+  firstAt DateTime @default(now()) @map("first_at")
+
+  @@id([userId, kind, item])
+  @@map("seen")
+  @@schema("achievements")
+}
+
+// Réglages du module. `tracking_start` : moment du déploiement des hauts-faits (inséré par la
+// migration). Rien n'est rétroactif : seules les actions faites après cette date comptent.
+model AchievementMeta {
+  key   String   @id
+  value DateTime @db.Timestamptz
+
+  @@map("meta")
+  @@schema("achievements")
+}
