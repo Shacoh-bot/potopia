@@ -1,5 +1,14 @@
 export { ACHIEVEMENTS } from "./catalog";
-export { bumpCounter, COUNTER_KEYS, readCounters, recordSeen, type CounterKey } from "./counters";
+export {
+  bumpCounter,
+  COUNTER_KEYS,
+  readCounters,
+  readSeen,
+  recordSeen,
+  seenKey,
+  VICTORY_SOUND_COUNTER,
+  type CounterKey,
+} from "./counters";
 export {
   evaluate,
   evaluateSafely,

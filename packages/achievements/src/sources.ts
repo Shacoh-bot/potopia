@@ -10,7 +10,7 @@ import { statsFor as morpionStats, type MorpionStats } from "@app/morpion";
 import { statsFor as poseStats, type PoseStats } from "@app/pose";
 import { statsFor as tcgStats, type TcgStats } from "@app/tcg";
 import { statsFor as troisStats, type TroisStats } from "@app/trois";
-import { readCounters } from "./counters";
+import { readCounters, readSeen } from "./counters";
 
 /*
  * Sources des statistiques : chaque module expose sa fonction `statsFor` (il lit ses propres
@@ -31,6 +31,8 @@ export type Stats = {
   inventory: InventoryStats;
   morpion: MorpionStats;
   pose: PoseStats;
+  /** Choses vues depuis `since` (`achievements.seen`, clés `<sorte>:<élément>`). */
+  seen: string[];
   tcg: TcgStats;
   trois: TroisStats;
 };
@@ -55,15 +57,18 @@ export type Trigger = (typeof TRIGGERS)[number];
 /** Sources dont les données changent avec chaque déclencheur. */
 export const TRIGGER_SOURCES: Record<Trigger, readonly Source[]> = {
   agents: ["agents"],
-  avatar: ["core"],
+  // phrase de profil : compteur `avatar-phrase`
+  avatar: ["core", "counters"],
   douze: ["douze"],
-  economy: ["economy"],
+  // « Ma monnaie » ouverte avec un solde à 0 : `seen` (wallet-empty)
+  economy: ["economy", "seen"],
   goty: ["goty"],
   ideas: ["ideas"],
   inventory: ["inventory"],
   morpion: ["morpion", "counters"],
   pose: ["pose"],
-  tcg: ["tcg"],
+  // écoutes des sons de victoire : compteurs `victory-sound:<id>`
+  tcg: ["tcg", "counters"],
   trois: ["trois"],
 };
 
@@ -91,6 +96,7 @@ const DEFAULT_PROVIDERS: { [S in Source]: StatsProvider<S> } = {
   inventory: (userId, { tx, since }) => inventoryStats(userId, { tx, since }),
   morpion: (userId, { tx, since }) => morpionStats(userId, { tx, since }),
   pose: (userId, { tx, now, since }) => poseStats(userId, { tx, now, since }),
+  seen: (userId, { tx, since }) => readSeen(userId, { tx, since }),
   // cartes nées des idées du membre : ses idées viennent du module ideas
   tcg: async (userId, { tx, since, load }) =>
     tcgStats(userId, { tx, since, ideaIds: (await load("ideas")).ideaIds }),

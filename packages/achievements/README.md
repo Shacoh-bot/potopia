@@ -16,7 +16,8 @@ catalogue des idées, puis `pnpm format`.
   actifs », « tous les thèmes » : seuil dynamique (`dynamic: true`, `threshold: 0`), décidé par la
   règle. `unlocks.tier` = rang du palier (0 pour un haut-fait simple).
 - `tracking: "server"` : évalué ici (une règle dans `src/rules.ts`, le script lit ses clés) ;
-  `"client"` : attend un événement du navigateur (PR 2) ou une donnée à ajouter.
+  `"client"` : attend un événement du navigateur (PR 2) ; `"paused"` : gardé, non compté (ensemble
+  `EN_PAUSE` du script), donnée absente.
 - `reviewAtSetEnd` : seuils liés au contenu actuel du set, à recaler à la fin du set.
 - `proposedCoins` : barème proposé (sert au rang de l'icône, `rankOf`), jamais crédité.
 - Nom de marque : jetons `{marque}`, `{monnaie}`, `{monnaies}` remplacés par `BRAND`.
@@ -25,9 +26,12 @@ catalogue des idées, puis `pnpm format`.
 
 - `unlocks` : un palier débloqué par ligne. Unique `(user_id, achievement_id, tier)` : rejouer
   l'évaluation ne change rien. `seen_at` : montré au membre. `reward_tx_id` : toujours null.
-- `counters` : compteurs que nul module ne garde (`morpion:abandons`, liste fermée
-  `COUNTER_KEYS`), écrits par `bumpCounter`, jamais décrémentés.
-- `seen` : choses vues une fois (`recordSeen`), pour la PR 2.
+- `counters` : compteurs que nul module ne garde, écrits par `bumpCounter`, jamais décrémentés.
+  Clés fermées : `COUNTER_KEYS` (`morpion:abandons`, `avatar-phrase`) et la famille
+  `victory-sound:<id du son>` (écoutes d'un son de victoire, id `[a-z0-9-]{1,40}`).
+- `seen` : choses vues une fois (`recordSeen`) : `wallet-empty` / `visit` (« Ma monnaie » ouverte
+  à 0), puis la PR 2. `readSeen(userId, { since })` ne lit que les lignes datées de `since` ou
+  après (source `seen` des règles).
 - `meta` : `tracking_start`, date de départ posée par la migration au déploiement (`now()`, jamais
   écrasée). Lue par `getTrackingStart()`.
 
@@ -36,6 +40,8 @@ catalogue des idées, puis `pnpm format`.
 Compteurs à zéro au déploiement : aucun historique n'est repris (`tcg.card_history` part vide).
 Seules les actions faites à partir de `tracking_start` comptent ; chaque `statsFor` reçoit cette
 date en `since` et ignore les lignes antérieures. Sans `tracking_start`, rien n'est évalué.
+`bumpCounter` et `recordSeen` n'enregistrent rien avant `tracking_start` (ni sans elle) : un
+compteur, non daté, ne contient donc que l'après-lancement. Les règles reçoivent `{ now, since }`.
 
 Les cartes « obtenues un jour » vivent dans le module tcg (`tcg.card_history`, voir
 `docs/ARCHITECTURE.md`) : un haut-fait de cartes reste acquis après un désenchantement.
@@ -57,14 +63,22 @@ Les cartes « obtenues un jour » vivent dans le module tcg (`tcg.card_history`,
 - Paquets de test de l'admin : hors hauts-faits de boosters (comme hors garanties), mais leurs
   cartes comptent comme obtenues.
 
-Non évalués côté serveur (96 le sont) :
+103 hauts-faits évalués côté serveur, 64 `client`, 2 `paused`. Activés le 13/12 « à partir du
+lancement » (jusque-là en pause : état actuel ou donnée non datée) :
 
-- état actuel ou donnée non datée (ce serait rétroactif) : `coins-solde` (Tirelire, solde actuel),
-  `coins-palindrome` (solde), `avatar-phrase` (phrase actuelle), `cal-anniv` (ancienneté),
-  `idee-carte` (entrée de l'idée dans un set, non datée), `sons-disque-raye` (écoutes non datées) ;
-- donnée absente : `goty-proposition` et `goty-seul` (GOTY n'a ni « gagnant de catégorie » ni vote
-  par jeu : les propositions et votes portent sur des noms de rubriques), `abs-coffre-vide` (il
-  faut une visite de « Ma monnaie », pas une action serveur).
+| Haut-fait          | Règle                                                                   | Déclencheur               |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------- |
+| `coins-solde`      | `economy.earned` (somme des crédits depuis `since`) ≥ palier            | tous (`anyTrigger`)       |
+| `coins-palindrome` | solde ≥ 100 palindrome atteint après une opération datée de `since`     | tous (`anyTrigger`)       |
+| `avatar-phrase`    | compteur `avatar-phrase` ≥ 1 (phrase non vide écrite ou changée)        | `avatar`                  |
+| `cal-anniv`        | `now` ≥ `since` + 1 an                                                  | tous (`anyTrigger`)       |
+| `idee-carte`       | `tcg.cardsFromIdeas` > 0 (carte de ses idées créée depuis `since`, set) | `tcg` (admin : cartes)    |
+| `sons-disque-raye` | plus grand compteur `victory-sound:<id>` ≥ 10                           | `tcg` (ouverture)         |
+| `abs-coffre-vide`  | `seen` `wallet-empty:visit` depuis `since`                              | `economy` (`/wallet` à 0) |
+
+Toujours en pause (donnée absente) : `goty-proposition` et `goty-seul` (GOTY n'a ni « gagnant de
+catégorie » ni vote par jeu : chaque participant révèle son propre jeu, les propositions et votes
+portent sur des noms de rubriques).
 
 ## API
 

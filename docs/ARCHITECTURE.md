@@ -412,16 +412,42 @@ proposé, jamais crédité tant que `ACHIEVEMENT_COINS_ENABLED` vaut `false`
 
 - Catalogue codé (`src/catalog.ts`, 169 hauts-faits, validé par zod au chargement), généré hors
   dépôt depuis le catalogue des idées (fichier « ne pas éditer ») ; le nom de marque y est un jeton
-  (`{marque}`, `{monnaie}`, `{monnaies}`) remplacé par `BRAND`. 96 sont évalués côté serveur
-  (`tracking: "server"`, une règle chacun dans `src/rules.ts`), les autres attendent des événements
-  du navigateur (PR 2) ou une donnée à ajouter.
+  (`{marque}`, `{monnaie}`, `{monnaies}`) remplacé par `BRAND`. 103 sont évalués côté serveur
+  (`tracking: "server"`, une règle chacun dans `src/rules.ts`), 64 attendent des événements du
+  navigateur (PR 2, `client`) et 2 restent en pause (`paused`, donnée absente).
 - Rien de rétroactif, compteurs à zéro au déploiement : seules les actions postérieures à
-  `achievements.meta.tracking_start` comptent (aucune reprise d'historique). Ne sont pas évalués
-  en PR 1, faute de date exploitable ou parce qu'ils mesurent un état actuel : `coins-solde`
-  (Tirelire, solde actuel), `coins-palindrome` (solde), `avatar-phrase` (phrase actuelle),
-  `cal-anniv` (ancienneté), `idee-carte` (entrée de l'idée dans un set, non datée),
-  `sons-disque-raye` (écoutes non datées), en plus de `goty-proposition`, `goty-seul` et
-  `abs-coffre-vide` (donnée absente).
+  `achievements.meta.tracking_start` comptent (aucune reprise d'historique). `bumpCounter` et
+  `recordSeen` n'enregistrent rien avant cette date (ni sans elle) ; `readSeen` ne lit que les
+  lignes `seen` datées de `since` ou après.
+- Hauts-faits « à partir du lancement » (en pause jusqu'au 13/12, état actuel ou donnée non
+  datée, redéfinis par l'utilisateur) :
+  - `coins-solde` (Tirelire, paliers 50 à 25 000) : somme des crédits (montants positifs) du
+    ledger datés de `since` ou après (`economy.statsFor().earned`), pas le solde ; tout déclencheur.
+  - `coins-palindrome` (Solde miroir) : un solde d'au moins 3 chiffres palindrome atteint juste
+    après une opération (crédit ou débit) datée de `since` ou après (`balance_after` du ledger,
+    `palindromeBalance`) ; un solde actuel atteint avant ne compte pas ; tout déclencheur.
+  - `avatar-phrase` (Le mot de la fin) : compteur `avatar-phrase` ≥ 1, incrémenté par la server
+    action de la phrase (`trackAvatarPhrase`) quand la phrase enregistrée est non vide et différente
+    de la précédente ; déclencheur `avatar`.
+  - `cal-anniv` (Joyeux Potoversaire) : `now` ≥ `tracking_start` + 1 an (pas l'inscription) ;
+    tout déclencheur (`anyTrigger`).
+  - `idee-carte` (De l'idée à la carte) : une carte née d'une idée du membre (`tcg.cards.idea_id`
+    parmi ses idées), créée depuis `since`, rangée dans un set, hors corbeille
+    (`tcg.statsFor().cardsFromIdeas`). La date d'entrée dans le set n'existe pas : la création de
+    la carte en tient lieu (une carte créée avant le lancement ne compte jamais). Évalué pour
+    l'auteur après la création, l'enregistrement ou le rangement d'une carte dans un set par
+    l'admin (`trackIdeaCards`) ; l'import JSON est rattrapé par « Recalculer pour tous ».
+  - `sons-disque-raye` (Disque rayé) : plus grand compteur `victory-sound:<id du son>` ≥ 10.
+    Chaque son de victoire tiré à l'ouverture d'un booster (`withVictorySounds`, joué au
+    retournement) ajoute une écoute (`trackVictorySounds`) ; la réécoute dans le Potodex ne compte
+    pas ; déclencheur `tcg`.
+  - `abs-coffre-vide` (Courant d'air) : la page « Ma monnaie » (`/wallet`) affichée avec un solde à
+    0 note `seen` (`wallet-empty` / `visit`, `trackWalletVisit`, jamais d'échec de la page) puis
+    évalue (déclencheur `economy`, source `seen`).
+- Toujours en pause (donnée absente) : `goty-proposition` (Lobbyiste) et `goty-seul` (Seul contre
+  tous). GOTY Party n'a ni vote pour un jeu ni gagnant de catégorie : chaque participant révèle
+  son propre jeu par rubrique ; propositions et votes (`goty.proposals`, `goty.votes`) portent sur
+  les noms de rubriques.
 - Statistiques : chaque module exporte `statsFor(userId, opts: { since, tx? })` (tcg, douze, pose,
   trois, morpion, agents, goty, economy, inventory, ideas, core), lit ses propres tables et ne
   compte que les lignes datées de `since` ou après ; `achievements` lit `tracking_start`, le passe
@@ -433,8 +459,9 @@ proposé, jamais crédité tant que `ACHIEVEMENT_COINS_ENABLED` vaut `false`
   les membres (idempotent), avec la même date de départ : une action antérieure ne débloque rien.
 - Branchement (`apps/web/lib/achievements.ts`, `trackAchievements`) : après chaque action serveur
   concernée (épreuve DOUZE, pose, essai TROIS, coup de Morpion ou abandon, coup d'Agents Doubles
-  pour les deux joueurs, pronostic et pilotage GOTY, booster, émeraude, avatar et phrase, idée,
-  doublon marqué par l'admin, ajustement de solde), pour tous les membres. Hors de la transaction
+  pour les deux joueurs, pronostic et pilotage GOTY, booster et ses sons de victoire, émeraude,
+  avatar et phrase, idée, doublon marqué par l'admin, carte d'une idée rangée dans un set,
+  ajustement de solde, « Ma monnaie » ouverte à 0), pour tous les membres concernés. Hors de la transaction
   de l'action (une app n'ouvre pas de transaction) et sans jamais la faire échouer
   (`evaluateSafely` : erreur journalisée) ; le recalcul admin rattrape un échec.
 - Drapeau d'affichage : `achievementsVisible({ isAdmin })` (admin, ou `ACHIEVEMENTS_OPEN=1`),

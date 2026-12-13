@@ -1,5 +1,6 @@
 import { type Card, drawVictorySounds, VICTORY_RARITIES } from "@app/tcg";
 import type { OpenedCard } from "@app/tcg/ui";
+import { trackVictorySounds } from "@/lib/achievements";
 import { cardFaces } from "../cartes/images";
 
 /** Un paquet prêt à afficher : ses cartes illustrées, dans l'ordre, et la taille du set. */
@@ -45,6 +46,11 @@ export async function withVictorySounds(player: Player, pack: Pack): Promise<Pac
     console.error("Sons de victoire :", error);
     return [];
   });
+  // chaque son tiré est joué au retournement : une écoute de plus (« Disque rayé »)
+  await trackVictorySounds(
+    player.id,
+    drawn.map((s) => s.id),
+  );
   const cards = [...pack.cards];
   slots.forEach((slot, i) => {
     const sound = drawn[i];

@@ -24,7 +24,10 @@ describe("catalogue des hauts-faits", () => {
     const server = ACHIEVEMENTS.filter((d) => d.tracking === "server").map((d) => d.id);
     expect(server.sort()).toEqual(Object.keys(RULES).sort());
     expect(SERVER_ACHIEVEMENTS).toHaveLength(server.length);
-    expect(server).toHaveLength(96);
+    expect(server).toHaveLength(103);
+    // toujours en pause : GOTY n'a ni vote pour un jeu ni gagnant de catégorie
+    const paused = ACHIEVEMENTS.filter((d) => d.tracking === "paused").map((d) => d.id);
+    expect(paused.sort()).toEqual(["goty-proposition", "goty-seul"]);
   });
 
   it("seuils extraits du texte des paliers", () => {

@@ -140,7 +140,7 @@ export async function evaluate(
     if (rule.sources.some((s) => missing.has(s))) continue;
     let tiers: number[];
     try {
-      tiers = reachedTiers(def, rule, stats, { now });
+      tiers = reachedTiers(def, rule, stats, { now, since });
     } catch (error) {
       console.error(`[hauts-faits] règle ${def.id} en échec`, error);
       continue;

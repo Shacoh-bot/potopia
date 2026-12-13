@@ -1,9 +1,15 @@
 "use server";
 
 import type { AvatarSaveState, PhraseSaveState } from "@app/avatar/ui";
-import { AvatarConfigError, AvatarPhraseError, saveAvatar, setAvatarPhrase } from "@app/core";
+import {
+  AvatarConfigError,
+  AvatarPhraseError,
+  getAvatar,
+  saveAvatar,
+  setAvatarPhrase,
+} from "@app/core";
 import { refresh } from "next/cache";
-import { trackAchievements } from "@/lib/achievements";
+import { trackAchievements, trackAvatarPhrase } from "@/lib/achievements";
 import { sprites } from "@/lib/avatar";
 import { actionMember } from "@/lib/session";
 
@@ -22,18 +28,25 @@ export async function saveAvatarAction(config: unknown): Promise<AvatarSaveState
   return { status: "ok" };
 }
 
-/** Enregistre la phrase du membre connecté (validée par `setAvatarPhrase`). */
+/**
+ * Enregistre la phrase du membre connecté (validée par `setAvatarPhrase`). Phrase écrite ou
+ * changée, non vide : compteur du haut-fait « Le mot de la fin ».
+ */
 export async function savePhraseAction(
   _state: PhraseSaveState,
   formData: FormData,
 ): Promise<PhraseSaveState> {
   const user = await actionMember();
+  let changed: boolean;
   try {
-    await setAvatarPhrase({ userId: user.id, phrase: formData.get("phrase") ?? "" });
+    const before = (await getAvatar(user.id))?.phrase ?? null;
+    const saved = await setAvatarPhrase({ userId: user.id, phrase: formData.get("phrase") ?? "" });
+    changed = saved !== null && saved !== before;
   } catch (error) {
     if (error instanceof AvatarPhraseError) return { status: "error", message: error.message };
     throw error;
   }
+  if (changed) await trackAvatarPhrase(user.id);
   await trackAchievements(user.id, "avatar");
   return { status: "ok" };
 }

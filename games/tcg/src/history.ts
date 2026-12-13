@@ -69,6 +69,12 @@ export type TcgStats = {
   effects: string[];
   /** Une carte née d'une des idées données (`ideaIds`) a été obtenue. */
   ownIdeaObtained: boolean;
+  /**
+   * Cartes nées des idées données (`ideaIds`), créées depuis `since` et rangées dans un set (hors
+   * corbeille). La date d'entrée dans le set n'est pas gardée : la création de la carte en tient
+   * lieu (une carte créée avant `since` ne compte jamais, même rangée plus tard).
+   */
+  cardsFromIdeas: number;
   boosters: {
     /** Paquets ouverts depuis `since` (hors paquets de test de l'admin, comme pour les garanties). */
     opened: number;
@@ -219,7 +225,7 @@ export async function statsFor(
       ? []
       : await client.tcgCard.findMany({
           where: { ideaId: { in: ideaIds } },
-          select: { id: true },
+          select: { id: true, setId: true, deletedAt: true, createdAt: true },
         });
 
   // paquets, dans l'ordre : les cartes « déjà obtenues » comptent aussi celles des paquets de test
@@ -280,6 +286,9 @@ export async function statsFor(
     potodexPercent: percent(potodexFound, potodexTotal),
     effects: effects.map((e) => e.effectKey).sort(),
     ownIdeaObtained: ideaCards.some((c) => perCard.has(c.id)),
+    cardsFromIdeas: ideaCards.filter(
+      (c) => c.setId !== null && c.deletedAt === null && c.createdAt >= since,
+    ).length,
     boosters,
     victorySounds: {
       distinct: heardIds.size,

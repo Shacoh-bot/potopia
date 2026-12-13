@@ -366,3 +366,6 @@ bloquée par une révélation non validée. IGDB et Twitch sont simulés : aucun
 soirée (`live` ou `closed`) et le nombre de pronostics justes (rubriques révélées). La route évalue
 le pronostiqueur après chaque pronostic, et tous les participants de l'édition après chaque commande
 de pilotage. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.
+« Lobbyiste » (`goty-proposition`) et « Seul contre tous » (`goty-seul`) restent en pause : il n'existe
+ni vote pour un jeu ni gagnant de catégorie (chacun révèle son propre jeu ; propositions et votes
+portent sur les noms de rubriques).

@@ -30,6 +30,7 @@ import type { CardEditorState } from "@app/tcg/ui";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z, ZodError } from "zod";
+import { trackIdeaCards } from "@/lib/achievements";
 import { actionAdmin } from "@/lib/session";
 
 /** Message lisible d'une erreur de saisie, ou null pour une erreur inattendue (relancée). */
@@ -54,9 +55,11 @@ export async function createCardAction(
 ): Promise<CardEditorState> {
   const admin = await actionAdmin();
   let id: string;
+  let fromIdea: boolean;
   try {
     const setId = String(formData.get("setId") ?? "");
     const ideaId = String(formData.get("ideaId") ?? "") || null;
+    fromIdea = ideaId !== null && setId !== "";
     if (ideaId && formData.get("confirmDuplicate") !== "on") {
       const existing = await listCards(admin, { ideaId });
       if (existing.length > 0) {
@@ -72,6 +75,8 @@ export async function createCardAction(
     if (message === null) throw error;
     return { status: "error", message };
   }
+  // « De l'idée à la carte » : l'auteur de l'idée, si la carte entre dans un set
+  if (fromIdea) await trackIdeaCards(admin, [id]);
   revalidatePath("/admin/cartes", "layout");
   redirect(`/admin/cartes/${id}`);
 }
@@ -90,6 +95,7 @@ export async function updateCardAction(
     if (message === null) throw error;
     return { status: "error", message };
   }
+  await trackIdeaCards(admin, [id]);
   revalidatePath("/admin/cartes", "layout");
   return { status: "ok", message: "Carte enregistrée." };
 }
@@ -246,7 +252,11 @@ export async function placeCardAction(
     const to = z.string().min(1).parse(target);
     if (to === "trash" || to === "duplicate") {
       await trashCards(admin, [cardId], { duplicate: to === "duplicate", duplicateOf });
-    } else await moveCards(admin, [cardId], to === "reserve" ? null : to);
+    } else {
+      await moveCards(admin, [cardId], to === "reserve" ? null : to);
+      // rangée dans un set : « De l'idée à la carte » pour l'auteur de l'idée
+      if (to !== "reserve") await trackIdeaCards(admin, [cardId]);
+    }
   } catch (error) {
     const message = inputError(error);
     if (message === null) throw error;
@@ -321,6 +331,7 @@ export async function moveCardsAction(_prev: FormState, formData: FormData): Pro
         : { status: "ok", message: `Dans la réserve, étape « ${label} ».` };
     }
     const { moved } = await moveCards(admin, ids, target === "reserve" ? null : target);
+    if (target !== "reserve") await trackIdeaCards(admin, ids);
     revalidatePath("/admin/cartes", "layout");
     return {
       status: "ok",
