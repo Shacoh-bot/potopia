@@ -1,3 +1,4 @@
+import { achievementsVisible } from "@app/achievements";
 import { countGames } from "@app/agents";
 import { countUnread, listNotifications } from "@app/core";
 import { AccountPanel, ActivityFeed, Header, NotificationBell } from "@app/core/ui";
@@ -25,6 +26,7 @@ import {
   markNotificationAsRead,
   sendTestNotification,
 } from "@/app/actions/notifications";
+import { AchievementToasterHost } from "@/components/AchievementToasterHost";
 import { LuffyRun } from "@/components/LuffyRun";
 import { MobileMenu } from "@/components/MobileMenu";
 import { PatchNotes } from "@/components/PatchNotes";
@@ -46,6 +48,9 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   const profile = { name: user.name, image: user.image };
   // Nouveautés filtrées ici, côté serveur : les lignes admin ne partent pas vers un non-admin.
   const patchNotes = notesFor(PATCH_NOTES, user.role === "admin");
+  // Hauts-faits : lien, page et toast seulement s'ils sont visibles pour ce membre (admins tant
+  // qu'ils sont fermés), décidé ici côté serveur.
+  const showAchievements = achievementsVisible({ isAdmin: user.role === "admin" });
   const theme = resolveTheme((await cookies()).get(THEME_COOKIE)?.value);
   const [notifications, unreadCount, balance, feed, items, trois, agentsGames] = await Promise.all([
     listNotifications(user.id, 15),
@@ -88,7 +93,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
         <div className="theme-balance">
           <BalanceCard balance={balance} />
         </div>
-        <SideNav isAdmin={user.role === "admin"} />
+        <SideNav isAdmin={user.role === "admin"} showAchievements={showAchievements} />
       </AccountPanel>
       <Card
         title="Activité récente"
@@ -103,6 +108,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   // transforment Sonic en Super Sonic.
   return (
     <EmeraldsProvider found={items} collect={collectEmerald}>
+      {showAchievements ? <AchievementToasterHost /> : null}
       <Header
         user={profile}
         signOut={signOut}

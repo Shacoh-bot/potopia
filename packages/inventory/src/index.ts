@@ -9,4 +9,4 @@ export {
   type Emerald,
   type EmeraldColor,
 } from "./catalog";
-export { collectItem, listItems, UnknownItemError } from "./items";
+export { collectItem, listItems, statsFor, UnknownItemError, type InventoryStats } from "./items";

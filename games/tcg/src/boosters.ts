@@ -16,6 +16,7 @@ import {
   isDuplicateNote,
 } from "./card-rules";
 import { type Admin, assertAdmin, CardInputError, toCard, withSet } from "./cards";
+import { recordCardGains } from "./history";
 import { resetHeardVictorySounds } from "./victory-sounds";
 
 /*
@@ -504,6 +505,8 @@ export async function openBooster(
         update: { count: { increment: n } },
       });
     }
+    // historique « obtenue un jour » des hauts-faits, dans la même transaction
+    await recordCardGains({ userId: player.id, gains: [...counts.values()] }, { tx });
     await tx.tcgBoosterOpening.create({
       data: {
         userId: player.id,

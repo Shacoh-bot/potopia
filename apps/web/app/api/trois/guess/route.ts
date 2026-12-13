@@ -1,5 +1,6 @@
 import { requireMember } from "@app/core";
 import { playGuess } from "@app/trois";
+import { trackAchievements } from "@/lib/achievements";
 import { errorResponse, json } from "@/lib/route";
 
 /**
@@ -14,9 +15,14 @@ export async function POST(request: Request): Promise<Response> {
       slot?: unknown;
       date?: unknown;
     };
-    return json(
-      await playGuess({ userId: user.id, guess: body.guess, slot: body.slot, date: body.date }),
-    );
+    const result = await playGuess({
+      userId: user.id,
+      guess: body.guess,
+      slot: body.slot,
+      date: body.date,
+    });
+    await trackAchievements(user.id, "trois");
+    return json(result);
   } catch (error) {
     return errorResponse(error);
   }

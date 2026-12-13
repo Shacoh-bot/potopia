@@ -1,10 +1,17 @@
 "use server";
 
 import { getUsersByIds } from "@app/core";
-import { IdeaDuplicateError, listIdeas, RARITIES, setIdeaDuplicateOf } from "@app/ideas";
+import {
+  getIdeaAuthorIds,
+  IdeaDuplicateError,
+  listIdeas,
+  RARITIES,
+  setIdeaDuplicateOf,
+} from "@app/ideas";
 import type { IdeaPage } from "@app/ideas/ui";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { trackAchievements } from "@/lib/achievements";
 import { actionAdmin } from "@/lib/session";
 import { cardStatesByIdea, duplicateOfLabels, IDEA_TABS } from "./card-counts";
 
@@ -64,6 +71,15 @@ export async function setIdeaDuplicateAction(
   } catch (error) {
     if (error instanceof IdeaDuplicateError) return { error: error.message };
     throw error;
+  }
+  // « Les grands esprits se rencontrent » : l'auteur de l'idée marquée en doublon
+  if (parsed.data.ofId) {
+    try {
+      const author = (await getIdeaAuthorIds(admin, [parsed.data.ideaId])).get(parsed.data.ideaId);
+      if (author) await trackAchievements(author, "ideas");
+    } catch (error) {
+      console.error("[hauts-faits] suivi du doublon impossible", error);
+    }
   }
   revalidatePath("/admin/ideas", "layout");
   return {};

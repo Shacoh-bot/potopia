@@ -65,3 +65,11 @@ du temps et à la priorité audio du portail. Les médias fournis conservent leu
 `pnpm --filter @app/morpion test` teste les huit alignements, les cases invalides, les invitations,
 les droits, les tours, les coups concurrents, les résultats, le score, la revanche et les transactions
 sur la base PostgreSQL de test. `pnpm --filter @app/morpion lint` et `typecheck` vérifient le module.
+
+## Hauts-faits
+
+`statsFor(userId, { since })` (`src/stats.ts`, parties finies) donne aux hauts-faits les victoires, les nuls,
+les adversaires différents, la revanche (battre qui t'avait battu à votre partie précédente), les
+jours joués et les défaites par jour. Le jeu ne garde pas qui abandonne : la route `POST
+/api/morpion/games/[id]` ajoute l'abandon (`cancel`) au compteur `morpion:abandons` des hauts-faits,
+puis évalue les deux joueurs quand la partie finit. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.

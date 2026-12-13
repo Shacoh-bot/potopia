@@ -545,7 +545,7 @@ export const SNAP_TEXTS: Record<string, SnapText> = {
   Firehair: {
     trigger: "ongoing",
     label: "Rejoue l'effet Révélation de tes cartes détruites",
-    text: "Permanent : quand une de tes cartes est détruite, Firehair déclenche son effet Révélation.",
+    text: "Permanent : quand une de tes cartes est détruite, cette carte déclenche son effet Révélation.",
   },
   Firelord: {
     trigger: "reveal",
@@ -610,7 +610,7 @@ export const SNAP_TEXTS: Record<string, SnapText> = {
   Gladiator: {
     trigger: "reveal",
     label: "Fait venir une carte adverse ici et la détruit si plus faible",
-    text: "Révélation : place une carte de la pioche adverse ici, du côté adverse. Si elle a moins de puissance que Gladiator, elle est détruite.",
+    text: "Révélation : place une carte de la pioche adverse ici, du côté adverse. Si elle a moins de puissance que cette carte, elle est détruite.",
   },
   Goliath: {
     trigger: "ongoing",
@@ -849,8 +849,8 @@ export const SNAP_TEXTS: Record<string, SnapText> = {
   },
   Kang: {
     trigger: "start_of_game",
-    label: "Se change en plusieurs Kang aux textes variés",
-    text: "Début de partie : se remplace par {count:4} Kang portant chacun le texte d'une carte au hasard à 3 coûts ou plus.",
+    label: "Se change en plusieurs copies d'elle-même aux textes variés",
+    text: "Début de partie : se remplace par {count:4} copies d'elle-même portant chacune le texte d'une carte au hasard à 3 coûts ou plus.",
   },
   "Karen Page": {
     trigger: "reveal",
@@ -1375,7 +1375,7 @@ export const SNAP_TEXTS: Record<string, SnapText> = {
   "Rama-Tut": {
     trigger: "reveal",
     label: "Utilise des Révélations de cartes anciennes",
-    text: "Révélation : déclenche {count:3} effets Révélation de cartes sorties avant l'époque de Rama-Tut.",
+    text: "Révélation : déclenche {count:3} effets Révélation de cartes plus anciennes qu'elle.",
   },
   "Ravonna Renslayer": {
     trigger: "ongoing",

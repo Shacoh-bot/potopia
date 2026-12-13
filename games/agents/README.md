@@ -69,3 +69,10 @@ partie), routes `/api/agents/*`, tuile dans le registre des apps.
 - Une grille ne met jamais côte à côte deux mots trop proches (« lapin » et « Lapins Crétins »).
 - Pour ajouter des mots : les ajouter à `data/words.json` (le test vérifie qu'il n'y a pas de
   doublon, accents et majuscules ignorés).
+
+## Hauts-faits
+
+`statsFor(userId, { since })` (`src/stats.ts`, missions finies) donne aux hauts-faits les missions réussies et
+ratées, une mission sans erreur, une mission en `FAST_MISSION_TURNS` (5) tours ou moins, les
+coéquipiers différents, 3 réussites d'affilée avec le même partenaire, les jours joués et les échecs
+par jour. La route `POST /api/agents/games/[id]` évalue les deux agents à la fin d'une mission. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.

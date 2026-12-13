@@ -9,6 +9,7 @@ export {
   type Total,
 } from "./leaderboard";
 export { getDay, playRound, type DayView, type Round } from "./play";
+export { statsFor, type DouzeStats } from "./stats";
 export { dayTitle } from "./titles";
 export {
   dailyTrials,

@@ -95,6 +95,10 @@ côté serveur uniquement). Sans ces clés, la saisie manuelle reste disponible.
 absent ou `true` active le module, toute autre valeur le désactive. Redémarrer/redéployer après
 changement. Le [bilan du lot 7](docs/RECETTE_GOTY_PARTY.md) distingue recette locale et mise en service.
 
+Hauts-faits : `ACHIEVEMENTS_OPEN=1` les ouvre à tous les membres ; vide ou absent, seuls les admins
+les voient (les déblocages s'enregistrent pour tous, sans aucun crédit de monnaie). Voir le
+[README du module](packages/achievements/README.md).
+
 ---
 
 ## Configurer Discord
@@ -169,6 +173,7 @@ applique les migrations après le build (voir « Déployer »).
 ```
 apps/web/        app Next : pages, layouts, server actions, routes API (fines, sans logique métier)
 packages/
+  achievements/  hauts-faits : catalogue codé, évaluation serveur, déblocages (admins seulement)
   config/        tsconfig, ESLint, brand.ts (nom et monnaie)
   db/            client Prisma partagé, assemblage des schémas, migrations, contrôle des frontières
   core/          auth Discord, accès, utilisateurs, registre des apps, activité, notifications,

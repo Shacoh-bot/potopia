@@ -111,3 +111,10 @@ Les mots changent à minuit, heure de Paris. Pour qu'une partie en cours ne soit
   le plus longtemps. Pour repousser l'échéance, ajouter des mots à `data/solutions.json`.
 - `data/valid.json` : environ 5 000 mots acceptés comme essais (toutes formes fléchies). Les accents
   sont ignorés (`é` → `e`).
+
+## Hauts-faits
+
+`statsFor(userId, { since })` (`src/stats.ts`, parties du jour seulement) donne aux hauts-faits les mots
+trouvés, les journées parfaites, la plus longue série, un mot trouvé au 1er ou au dernier essai, les
+parties perdues (et par jour), un mot trouvé après un essai sans aucune lettre juste. La route `POST
+/api/trois/guess` évalue les hauts-faits du joueur après chaque essai. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.

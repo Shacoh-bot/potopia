@@ -35,3 +35,4 @@ export {
 } from "./snapshot";
 export type { CeremonyScreen } from "./screen";
 export { setTopOrder } from "./top";
+export { statsFor, type GotyStats } from "./stats";

@@ -15,3 +15,4 @@ export {
   type OperationInput,
   type Transaction,
 } from "./ledger";
+export { ACHIEVEMENT_REASON, statsFor, type EconomyStats } from "./stats";

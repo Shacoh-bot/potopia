@@ -12,5 +12,6 @@ export {
 export { getDay, playPose, type DayPose, type DayView, type Round } from "./play";
 export { POSES, type TargetPose } from "./poses";
 export { grade, mirrorPose, scorePose, type PoseScore } from "./score";
+export { statsFor, type PoseStats } from "./stats";
 export { absoluteAngles, REST_POSE, SEGMENTS, type Pose, type Segment } from "./skeleton";
 export { verdict } from "./verdicts";

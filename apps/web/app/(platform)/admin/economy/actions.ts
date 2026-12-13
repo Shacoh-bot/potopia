@@ -12,6 +12,7 @@ import {
 import type { AdjustState } from "@app/economy/ui";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { trackAchievements } from "@/lib/achievements";
 import { actionAdmin } from "@/lib/session";
 
 const adjustForm = z.object({
@@ -59,6 +60,7 @@ export async function adjustBalance(_prev: AdjustState, formData: FormData): Pro
     throw error;
   }
 
+  await trackAchievements(userId, "economy");
   revalidatePath("/admin/economy");
   const verb = direction === "credit" ? "crédité" : "débité";
   return { status: "ok", message: `${member.name} ${verb} de ${formatCurrency(amount)}.` };

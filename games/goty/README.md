@@ -359,3 +359,10 @@ retrait, rôles, concurrence, validation, rollback, préparation, confidentialit
 CSV/XLSX, pronostics, cycle complet de cérémonie, audio, archives et snapshots. Les tests de
 concurrence couvrent les doubles révélations, les courses de fermeture/réouverture et une lecture
 bloquée par une révélation non validée. IGDB et Twitch sont simulés : aucune clé réelle ni requête fournisseur.
+
+## Hauts-faits
+
+`statsFor(userId, { since })` (`src/stats.ts`) donne aux hauts-faits la participation à une édition passée en
+soirée (`live` ou `closed`) et le nombre de pronostics justes (rubriques révélées). La route évalue
+le pronostiqueur après chaque pronostic, et tous les participants de l'édition après chaque commande
+de pilotage. Voir [packages/achievements](../../packages/achievements/README.md). Seules comptent les actions datées de `since` (départ des hauts-faits) ou après.

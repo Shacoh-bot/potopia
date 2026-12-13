@@ -122,6 +122,7 @@ export {
   type Forced,
   type PotodexEntry,
 } from "./boosters";
+export { recordCardGains, statsFor, type TcgStats } from "./history";
 export {
   createVictorySoundUpload,
   drawVictorySounds,
