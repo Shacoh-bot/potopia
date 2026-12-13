@@ -2467,7 +2467,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     proposedCoins: 20,
     tiers: [],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "sons-sonic",
@@ -3437,7 +3437,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
       },
     ],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "coins-gagnes",
@@ -3533,7 +3533,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     proposedCoins: 15,
     tiers: [],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "avatar-premier",
@@ -3602,7 +3602,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     proposedCoins: 5,
     tiers: [],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "avatar-pareil",
@@ -3686,7 +3686,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     proposedCoins: 100,
     tiers: [],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "idee-image",
@@ -3959,7 +3959,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     proposedCoins: 100,
     tiers: [],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "abs-logo",
@@ -4007,7 +4007,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     proposedCoins: 5,
     tiers: [],
     reviewAtSetEnd: false,
-    tracking: "paused",
+    tracking: "server",
   },
   {
     id: "abs-heure",

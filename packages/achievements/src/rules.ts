@@ -1,4 +1,5 @@
 import { CARD_RARITIES } from "@app/tcg";
+import { VICTORY_SOUND_COUNTER } from "./counters";
 import type { Source, Stats } from "./sources";
 
 /*
@@ -8,15 +9,19 @@ import type { Source, Stats } from "./sources";
  * Le script qui génère `catalog.ts` lit les clés de RULES : une clé par ligne, `  "<id>": rule(`.
  *
  * Rien n'est rétroactif : les statistiques ne comptent que l'après-déploiement (`since`). Les
- * hauts-faits qui ne mesurent qu'un état actuel ou une donnée non datée ne sont donc pas évalués
- * en PR 1 : « Tirelire » et le solde palindrome (solde actuel), la phrase de profil, l'ancienneté,
- * « De l'idée à la carte » (entrée dans un set non datée), « Disque rayé » (écoutes non datées).
+ * hauts-faits qui mesuraient un état actuel ou une donnée non datée sont redéfinis à partir du
+ * lancement (choix de l'utilisateur, 13/12) : « Tirelire » compte la monnaie gagnée depuis
+ * `since`, le solde palindrome n'est vu qu'après une opération postérieure, la phrase de profil et
+ * les écoutes de sons de victoire sont des compteurs nés au lancement, « Joyeux Potoversaire »
+ * tombe un an après `since`, « De l'idée à la carte » ne compte que les cartes créées depuis
+ * `since`. « Lobbyiste » et « Seul contre tous » restent en pause : GOTY Party n'a ni vote pour un
+ * jeu ni gagnant de catégorie.
  */
 
 type Value = number | boolean;
 
-/** Ce que la règle sait de l'évaluation en cours. */
-export type RuleContext = { now: Date };
+/** Ce que la règle sait de l'évaluation en cours (`since` : date de départ des hauts-faits). */
+export type RuleContext = { now: Date; since: Date };
 
 export type Rule = {
   sources: readonly Source[];
@@ -56,6 +61,20 @@ function commonDays(lists: readonly (readonly string[])[]): string[] {
 
 const has = (s: Pick<Stats, "inventory">, itemId: string) =>
   s.inventory.items.some((i) => i.itemId === itemId);
+
+/** Plus grand compteur d'une famille (`<préfixe><élément>`), 0 sans aucun. */
+const maxCounter = (counters: Record<string, number>, prefix: string) =>
+  Math.max(
+    0,
+    ...Object.entries(counters).flatMap(([key, n]) => (key.startsWith(prefix) ? [n] : [])),
+  );
+
+/** Un an après une date (même jour, même heure, UTC). */
+function oneYearAfter(date: Date): Date {
+  const next = new Date(date);
+  next.setUTCFullYear(next.getUTCFullYear() + 1);
+  return next;
+}
 
 const EMERALD_COUNT = 7;
 const SPEEDRUN_MS = 10 * 60_000;
@@ -160,6 +179,11 @@ export const RULES: Readonly<Record<string, Rule>> = {
   "sons-distincts": rule(["tcg"], (s) => s.tcg.victorySounds.distinct, {
     dynamic: (s) => s.tcg.victorySounds.allActive,
   }),
+  // écoutes comptées par son depuis le lancement (`bumpCounter` à chaque son tiré au booster)
+  "sons-disque-raye": rule(
+    ["counters"],
+    (s) => maxCounter(s.counters, VICTORY_SOUND_COUNTER) >= 10,
+  ),
 
   // ─── Émeraudes ───
   emeraudes: rule(
@@ -188,18 +212,29 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // ─── PotoCoins (lecture seule : aucun crédit ici) ───
   "coins-premier": rule(["economy"], (s) => s.economy.credits > 0),
   "coins-gagnes": rule(["economy"], (s) => s.economy.fromAchievements),
+  // monnaie GAGNÉE depuis le lancement (somme des crédits), pas le solde actuel ; évalué à chaque
+  // action (les gains viennent des jeux, pas seulement du déclencheur economy)
+  "coins-solde": rule(["economy"], (s) => s.economy.earned, { anyTrigger: true }),
+  // solde atteint juste après une opération postérieure au lancement
+  "coins-palindrome": rule(["economy"], (s) => s.economy.palindromeBalance, { anyTrigger: true }),
 
   // ─── Profil et idées ───
   "avatar-premier": rule(["core"], (s) => s.core.avatarUpdates > 0),
   "avatar-modifs": rule(["core"], (s) => s.core.avatarUpdates),
+  // phrase écrite ou changée (non vide) depuis le lancement
+  "avatar-phrase": rule(["counters"], (s) => (s.counters["avatar-phrase"] ?? 0) >= 1),
   idees: rule(["ideas"], (s) => s.ideas.ideas),
   "idee-image": rule(["ideas"], (s) => s.ideas.withImage),
   "idee-doublon": rule(["ideas"], (s) => s.ideas.duplicate),
   "idee-legendaire": rule(["ideas"], (s) => s.ideas.legendary),
   "idee-effet": rule(["ideas"], (s) => s.ideas.withEffect),
+  // cartes nées de ses idées, créées depuis le lancement et rangées dans un set
+  "idee-carte": rule(["tcg", "ideas"], (s) => s.tcg.cardsFromIdeas > 0),
 
   // ─── Fidélité et calendrier ───
   "cal-vendredi13": rule(["tcg"], (s) => s.tcg.boosters.friday13),
+  // un an à partir du lancement (pas de l'inscription : rien de rétroactif)
+  "cal-anniv": rule([], (_s, { now, since }) => now >= oneYearAfter(since), { anyTrigger: true }),
   "cal-nouvel-an": rule(GAMES, (s) =>
     gameDays(s).some((days) => days.some((d) => d.endsWith("-01-01"))),
   ),
@@ -212,4 +247,6 @@ export const RULES: Readonly<Record<string, Rule>> = {
     }
     return Math.max(0, ...perDay.values()) >= 10;
   }),
+  // « Ma monnaie » ouverte avec un solde à 0 (noté par la page, après le lancement)
+  "abs-coffre-vide": rule(["seen"], (s) => s.seen.includes("wallet-empty:visit")),
 };

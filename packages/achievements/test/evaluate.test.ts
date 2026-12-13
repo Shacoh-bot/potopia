@@ -342,9 +342,10 @@ describe("affichage et récompenses fermés", () => {
     await credit({ userId: MEMBER.id, amount: 121, reason: "test", idempotencyKey: "k1" });
     const views = await evaluate(MEMBER.id, "economy", { now: NOW });
     expect(tiersOf(views, "coins-premier")).toEqual([0]);
-    // solde actuel (« Tirelire », palindrome) : pas évalué, ce serait rétroactif
-    expect(tiersOf(views, "coins-solde")).toEqual([]);
-    expect(tiersOf(views, "coins-palindrome")).toEqual([]);
+    // « Tirelire » : 121 gagnés depuis le lancement (paliers 50 et 100) ; solde 121 atteint après
+    // une opération postérieure : palindrome
+    expect(tiersOf(views, "coins-solde")).toEqual([0, 1]);
+    expect(tiersOf(views, "coins-palindrome")).toEqual([0]);
     expect(tiersOf(views, "coins-gagnes")).toEqual([]);
     expect(views.every((v) => v.coins === 0)).toBe(true);
     await recomputeAll({ now: NOW });

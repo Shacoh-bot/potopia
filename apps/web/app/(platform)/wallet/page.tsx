@@ -6,6 +6,7 @@ import { HiddenEmerald } from "@app/inventory/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { trackWalletVisit } from "@/lib/achievements";
 import { getCurrentMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Ma monnaie" };
@@ -21,6 +22,8 @@ export default async function WalletPage({
     getBalance(user.id),
     getHistory(user.id, { limit: 20, cursor: cursor || undefined }),
   ]);
+  // « Courant d'air » : ouverte avec un solde à 0 (ne fait jamais échouer la page)
+  await trackWalletVisit(user.id, balance);
 
   return (
     <div className="relative flex flex-col gap-4">

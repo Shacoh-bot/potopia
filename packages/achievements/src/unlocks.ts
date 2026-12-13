@@ -89,7 +89,7 @@ export async function getProgress(
     let value: number | null = null;
     if (rule && !rule.sources.some((s) => missing.has(s))) {
       try {
-        const v = rule.value(stats, { now });
+        const v = rule.value(stats, { now, since });
         value = typeof v === "number" ? v : null;
       } catch {
         value = null;

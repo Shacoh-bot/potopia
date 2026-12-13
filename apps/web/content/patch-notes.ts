@@ -68,7 +68,7 @@ export const PATCH_NOTES = parsePatchNotes([
     title: "Hauts-faits : premiers déblocages (admins)",
     items: [
       {
-        text: "Hauts-faits (admins) : 169 hauts-faits au catalogue, déblocages comptés à partir de maintenant (rien de rétroactif), toast « Le coffre » avec son Steam discret, page Mes hauts-faits et page admin. Pas encore de monnaie gagnée.",
+        text: "Hauts-faits (admins) : 169 hauts-faits au catalogue, déblocages comptés à partir de maintenant (rien de rétroactif), 7 hauts-faits en pause activés eux aussi, toast « Le coffre » avec son Steam discret, page Mes hauts-faits et page admin. Pas encore de monnaie gagnée.",
         admin: true,
       },
     ],
