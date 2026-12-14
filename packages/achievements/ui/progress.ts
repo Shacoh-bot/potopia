@@ -1,5 +1,10 @@
 import { BRAND } from "@app/config/brand";
-import { type AchievementProgressView, type AchievementRank, rankOf } from "../src/types";
+import {
+  type AchievementProgressView,
+  type AchievementRank,
+  rankOf,
+  type UnlockView,
+} from "../src/types";
 
 /*
  * Page « Mes hauts-faits » : mise en forme pure des lignes de `getProgress` (sans React).
@@ -11,6 +16,9 @@ export interface AchievementRowModel {
   name: string;
   /** Condition, ou l'indice d'un caché pas encore débloqué. */
   description: string;
+  category: string;
+  /** Noms des paliers ; vide pour un caché pas encore débloqué (rien de son contenu ne sort). */
+  tierNames: string[];
   hiddenLocked: boolean;
   locked: boolean;
   /** Rang et palier de l'icône : le plus haut palier débloqué, sinon le premier. */
@@ -69,6 +77,8 @@ export function achievementRow(view: AchievementProgressView): AchievementRowMod
     id: def.id,
     name: hiddenLocked ? "???" : def.name,
     description: hiddenLocked ? (def.hint ?? "Haut-fait secret.") : def.condition,
+    category: def.category,
+    tierNames: hiddenLocked ? [] : def.tiers.map((t) => t.name),
     hiddenLocked,
     locked,
     rank: rankOf(coins),
@@ -125,4 +135,25 @@ export function achievementTotals(views: readonly AchievementProgressView[]): Ac
     tiersTotal += row.tierCount;
   }
   return { achievements, achievementsTotal: views.length, tiers, tiersTotal };
+}
+
+/** Un des derniers déblocages, avec de quoi afficher son détail (haut-fait débloqué : rien de caché). */
+export interface RecentUnlockModel extends UnlockView {
+  /** Condition du haut-fait (null s'il n'est plus au catalogue). */
+  condition: string | null;
+  /** Seuil du palier (« 7 journées »), null pour un haut-fait simple. */
+  tierLabel: string | null;
+}
+
+/** Derniers déblocages complétés par la condition et le seuil de leur palier, lus au catalogue. */
+export function recentUnlockModels(
+  recent: readonly UnlockView[],
+  progress: readonly AchievementProgressView[],
+): RecentUnlockModel[] {
+  const defs = new Map(progress.map((view) => [view.def.id, view.def]));
+  return recent.map((unlock) => {
+    const def = defs.get(unlock.achievementId);
+    const tier = def && def.tiers.length > 0 ? def.tiers[unlock.tier] : undefined;
+    return { ...unlock, condition: def?.condition ?? null, tierLabel: tier?.label ?? null };
+  });
 }

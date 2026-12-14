@@ -9,6 +9,7 @@ import { getUnseenAchievements, markAchievementsSeen } from "@/app/actions/achie
  * Toast des hauts-faits, monté par le layout seulement si `achievementsVisible` est vrai côté
  * serveur (admins tant que les hauts-faits sont fermés). À chaque navigation, il lit les
  * déblocages pas encore vus et les met en file ; chaque toast entré à l'écran est marqué « vu ».
+ * Hauts-faits pas encore démarrés (interrupteur éteint) : le serveur ne renvoie rien, aucun toast.
  * Un composant client peut aussi pousser les déblocages renvoyés par une action serveur avec
  * `pushAchievementToasts(unlocks)` (de `@app/achievements/ui`).
  */

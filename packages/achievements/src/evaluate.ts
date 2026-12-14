@@ -103,7 +103,7 @@ const evaluateInput = z.object({
  * leurs fonctions `statsFor`, insère les paliers atteints qui manquent (clé unique : rejouer ne
  * change rien) et renvoie les nouveaux déblocages. Aucune monnaie n'est créditée. Rien n'est
  * rétroactif : seules les actions postérieures à la date de départ (`getTrackingStart`)
- * comptent ; sans elle, rien n'est évalué.
+ * comptent ; hauts-faits éteints (sans elle), rien n'est lu ni écrit.
  */
 export async function evaluate(
   userId: string,
@@ -117,11 +117,9 @@ export async function evaluate(
     ({ rule }) => touched === null || rule.anyTrigger || rule.sources.some((s) => touched.has(s)),
   );
   if (candidates.length === 0) return [];
+  // interrupteur éteint (pas de date de départ) : état normal avant le démarrage, rien à faire
   const since = await getTrackingStart(opts);
-  if (!since) {
-    console.error("[hauts-faits] date de départ absente (achievements.meta) : rien n'est évalué");
-    return [];
-  }
+  if (!since) return [];
 
   const { stats, missing } = await loadStats(
     input.userId,

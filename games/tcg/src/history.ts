@@ -13,7 +13,9 @@ import { forcedChance } from "./boosters";
 /*
  * Historique « obtenue un jour » (`card_history`) et statistiques des hauts-faits. Une carte
  * désenchantée (convertie en PotoCoins, à venir) reste obtenue : les hauts-faits lisent cet
- * historique, jamais `owned_cards`, et la table n'est jamais décrémentée ni vidée.
+ * historique, jamais `owned_cards`, et la table n'est jamais décrémentée. Elle n'est vidée qu'au
+ * démarrage des hauts-faits (`resetCardHistory`, appelé par `startAchievementTracking`) : une
+ * carte obtenue avant ne compte jamais.
  */
 
 const gainsInput = z.object({
@@ -44,6 +46,16 @@ export async function recordCardGains(
       update: { totalObtained: { increment: n } },
     });
   }
+}
+
+/**
+ * Vide l'historique des cartes obtenues, pour tous les membres (renvoie le nombre de lignes
+ * supprimées). Appelé une seule fois, au démarrage des hauts-faits (`startAchievementTracking`,
+ * module achievements), pour repartir propre. `owned_cards` n'est pas touchée.
+ */
+export async function resetCardHistory(opts?: { tx?: DbTx }): Promise<number> {
+  const { count } = await (opts?.tx ?? db).tcgCardHistory.deleteMany();
+  return count;
 }
 
 /** Ce que les hauts-faits lisent des cartes et des boosters d'un membre. */

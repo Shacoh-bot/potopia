@@ -1,6 +1,6 @@
 import { db, type DbTx } from "@app/db";
 import { z } from "zod";
-import { getTrackingStart } from "./start";
+import { isTrackingOn } from "./start";
 
 /** Clés fixes de compteurs connues (liste fermée, avec les familles de `COUNTER_PATTERNS`). */
 export const COUNTER_KEYS = ["morpion:abandons", "avatar-phrase"] as const;
@@ -29,24 +29,15 @@ const bumpInput = z.object({
 });
 
 /**
- * Rien de rétroactif : un compteur ou une découverte ne s'enregistre qu'après la date de départ
- * des hauts-faits (sans elle, rien ne s'enregistre).
- */
-async function tracking(opts?: { tx?: DbTx; now?: Date }): Promise<boolean> {
-  const since = await getTrackingStart(opts);
-  return since !== null && (opts?.now ?? new Date()) >= since;
-}
-
-/**
- * Ajoute `by` (1 par défaut) au compteur d'un membre. Jamais décrémenté. Avant la date de départ
- * des hauts-faits (ou sans elle), n'enregistre rien et renvoie 0.
+ * Ajoute `by` (1 par défaut) au compteur d'un membre. Jamais décrémenté. Hauts-faits éteints (pas
+ * de date de départ) ou avant elle : n'enregistre rien et renvoie 0 (rien de rétroactif).
  */
 export async function bumpCounter(
   input: { userId: string; key: CounterKey; by?: number },
   opts?: { tx?: DbTx; now?: Date },
 ): Promise<number> {
   const { userId, key, by } = bumpInput.parse(input);
-  if (!(await tracking(opts))) return 0;
+  if (!(await isTrackingOn(opts))) return 0;
   const row = await (opts?.tx ?? db).achievementCounter.upsert({
     where: { userId_key: { userId, key } },
     create: { userId, key, value: BigInt(by) },
@@ -76,14 +67,14 @@ const seenInput = z.object({
 
 /**
  * Note une chose vue (animation, thème, « Ma monnaie » vide…) ; `true` si c'est la première fois.
- * Avant la date de départ des hauts-faits (ou sans elle), n'enregistre rien et renvoie false.
+ * Hauts-faits éteints (pas de date de départ) ou avant elle : n'enregistre rien et renvoie false.
  */
 export async function recordSeen(
   input: z.input<typeof seenInput>,
   opts?: { tx?: DbTx; now?: Date },
 ): Promise<boolean> {
   const data = seenInput.parse(input);
-  if (!(await tracking(opts))) return false;
+  if (!(await isTrackingOn(opts))) return false;
   const { count } = await (opts?.tx ?? db).achievementSeen.createMany({
     data: [data],
     skipDuplicates: true,

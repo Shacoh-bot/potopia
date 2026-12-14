@@ -34,7 +34,12 @@ export {
   recentUnlocks,
   recomputeAll,
 } from "./unlocks";
-export { getTrackingStart, TRACKING_START_KEY } from "./start";
+export {
+  getTrackingStart,
+  isTrackingOn,
+  startAchievementTracking,
+  TRACKING_START_KEY,
+} from "./start";
 export { achievementsOpen, achievementsVisible } from "./visibility";
 export {
   achievementAdminStats,

@@ -6,18 +6,14 @@ import {
   type UnlockView,
 } from "@app/achievements";
 import { BRAND } from "@app/config/brand";
-import { Badge, Card, cx } from "@app/ui";
+import { Card } from "@app/ui";
 import type { Metadata } from "next";
 import { getCurrentAdmin } from "@/lib/session";
-import { DemoToastButtons, RecomputeButton } from "./AchievementTools";
+import { AchievementTable } from "./AchievementTable";
+import { DemoToastButtons, RecomputeButton, StartTrackingButton } from "./AchievementTools";
+import { TRACKING_LABELS } from "./labels";
 
 export const metadata: Metadata = { title: "Hauts-faits" };
-
-const TRACKING_LABELS: Record<AchievementTracking, string> = {
-  server: "comptés par le serveur",
-  client: "bientôt (navigateur)",
-  paused: "en pause",
-};
 
 /** Toasts de démo : quelques hauts-faits du catalogue (palier, caché, rangs variés), rien en base. */
 const DEMO: [id: string, tier: number][] = [
@@ -62,8 +58,8 @@ const dateTime = new Intl.DateTimeFormat(BRAND.locale, {
 });
 
 /**
- * Admin des hauts-faits : ouverture, date de départ du suivi, déblocages par haut-fait, recalcul
- * pour tous et toasts de démonstration.
+ * Admin des hauts-faits : interrupteur (démarrage), ouverture, déblocages par haut-fait (avec
+ * recherche et filtre), recalcul pour tous (seulement une fois démarrés) et toasts de démonstration.
  */
 export default async function AdminAchievementsPage() {
   await getCurrentAdmin();
@@ -71,17 +67,33 @@ export default async function AdminAchievementsPage() {
   const unlocked = stats.rows.filter((r) => r.unlocks > 0).length;
   return (
     <div className="flex flex-col gap-4">
+      <Card title="Interrupteur">
+        <div className="flex flex-col gap-3 text-sm">
+          <p data-testid="achievements-switch">
+            {stats.trackingStart ? (
+              <>
+                <strong className="text-text">
+                  Allumé depuis le {dateTime.format(stats.trackingStart)}
+                </strong>{" "}
+                <span className="text-muted">(rien d&apos;avant n&apos;est compté)</span>
+              </>
+            ) : (
+              <>
+                <strong className="text-text">Éteint (pas commencé)</strong>{" "}
+                <span className="text-muted">
+                  : aucun déblocage, compteur ni toast n&apos;est enregistré.
+                </span>
+              </>
+            )}
+          </p>
+          {stats.trackingStart ? null : <StartTrackingButton />}
+        </div>
+      </Card>
       <Card title="Hauts-faits">
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
           <dt className="text-muted">État</dt>
           <dd data-testid="achievements-state">
             {stats.open ? "Ouverts à tous les membres" : "Fermés : visibles des admins seulement"}
-          </dd>
-          <dt className="text-muted">Suivi depuis</dt>
-          <dd>
-            {stats.trackingStart
-              ? `${dateTime.format(stats.trackingStart)} (rien d'avant n'est compté)`
-              : "Pas de date de départ : aucune évaluation"}
           </dd>
           <dt className="text-muted">{BRAND.currency.plural}</dt>
           <dd>
@@ -109,11 +121,19 @@ export default async function AdminAchievementsPage() {
         </dl>
       </Card>
       <Card title="Recalcul">
-        <p className="text-muted mb-3 text-sm">
-          Rejoue l&apos;évaluation de tous les hauts-faits pour chaque membre, sur les actions
-          faites depuis la date de départ. Sans risque : un second passage n&apos;ajoute rien.
-        </p>
-        <RecomputeButton />
+        {stats.trackingStart ? (
+          <>
+            <p className="text-muted mb-3 text-sm">
+              Rejoue l&apos;évaluation de tous les hauts-faits pour chaque membre, sur les actions
+              faites depuis la date de départ. Sans risque : un second passage n&apos;ajoute rien.
+            </p>
+            <RecomputeButton />
+          </>
+        ) : (
+          <p className="text-muted text-sm">
+            Disponible une fois les hauts-faits démarrés (rien n&apos;est compté avant).
+          </p>
+        )}
       </Card>
       <Card title="Toast de démonstration">
         <p className="text-muted mb-3 text-sm">
@@ -122,40 +142,7 @@ export default async function AdminAchievementsPage() {
         <DemoToastButtons demo={demoUnlocks()} />
       </Card>
       <Card title="Par haut-fait">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-muted text-left text-xs">
-              <tr>
-                <th className="py-1 pr-3 font-medium">Haut-fait</th>
-                <th className="py-1 pr-3 font-medium">Catégorie</th>
-                <th className="py-1 pr-3 font-medium">Suivi</th>
-                <th className="py-1 pr-3 text-right font-medium">Paliers</th>
-                <th className="py-1 pr-3 text-right font-medium">Déblocages</th>
-                <th className="py-1 text-right font-medium">Membres</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.rows.map((r) => (
-                <tr key={r.id} className={cx("border-border border-t", !r.unlocks && "text-muted")}>
-                  <td className="py-1 pr-3">
-                    {r.name} <span className="text-muted text-xs">({r.id})</span>
-                  </td>
-                  <td className="py-1 pr-3">{r.category}</td>
-                  <td className="py-1 pr-3">
-                    {r.tracking === "server" ? (
-                      "serveur"
-                    ) : (
-                      <Badge>{TRACKING_LABELS[r.tracking]}</Badge>
-                    )}
-                  </td>
-                  <td className="py-1 pr-3 text-right tabular-nums">{r.tierCount}</td>
-                  <td className="py-1 pr-3 text-right tabular-nums">{r.unlocks}</td>
-                  <td className="py-1 text-right tabular-nums">{r.members}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <AchievementTable rows={stats.rows} />
       </Card>
     </div>
   );

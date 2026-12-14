@@ -9,13 +9,18 @@ import type { AchievementProgressView, UnlockView } from "./types";
 
 const userIdInput = z.string().min(1);
 
-/** Déblocages pas encore montrés au membre (toast), du plus ancien au plus récent. */
+/**
+ * Déblocages pas encore montrés au membre (toast), du plus ancien au plus récent. Hauts-faits
+ * éteints : rien (aucun toast).
+ */
 export async function listUnseenUnlocks(
   userId: string,
   opts?: { tx?: DbTx },
 ): Promise<UnlockView[]> {
+  const id = userIdInput.parse(userId);
+  if (!(await getTrackingStart(opts))) return [];
   const rows = await (opts?.tx ?? db).achievementUnlock.findMany({
-    where: { userId: userIdInput.parse(userId), seenAt: null },
+    where: { userId: id, seenAt: null },
     orderBy: [{ unlockedAt: "asc" }, { achievementId: "asc" }, { tier: "asc" }],
     select: UNLOCK_SELECT,
   });
@@ -27,7 +32,10 @@ const markInput = z.object({
   unlockIds: z.array(z.uuid()).max(500),
 });
 
-/** Marque des déblocages du membre comme vus (les autres membres ne sont jamais touchés). */
+/**
+ * Marque des déblocages du membre comme vus (les autres membres ne sont jamais touchés).
+ * Hauts-faits éteints : rien n'est écrit (0).
+ */
 export async function markUnlocksSeen(
   userId: string,
   unlockIds: readonly string[],
@@ -35,6 +43,7 @@ export async function markUnlocksSeen(
 ): Promise<number> {
   const input = markInput.parse({ userId, unlockIds: [...unlockIds] });
   if (input.unlockIds.length === 0) return 0;
+  if (!(await getTrackingStart(opts))) return 0;
   const { count } = await (opts?.tx ?? db).achievementUnlock.updateMany({
     where: { userId: input.userId, id: { in: input.unlockIds }, seenAt: null },
     data: { seenAt: new Date() },
@@ -65,7 +74,7 @@ export async function getProgress(
 ): Promise<AchievementProgressView[]> {
   const id = userIdInput.parse(userId);
   const now = opts?.now ?? new Date();
-  // sans date de départ : aucune valeur (rien n'est compté avant le déploiement)
+  // éteints (sans date de départ) : aucune valeur, rien n'est compté avant le démarrage
   const since = (await getTrackingStart()) ?? now;
   const [unlocks, pairs, members, { stats, missing }] = await Promise.all([
     db.achievementUnlock.findMany({
@@ -113,11 +122,12 @@ export async function getProgress(
  * Rattrapage (bouton admin « Recalculer pour tous ») : rejoue l'évaluation complète pour chaque
  * membre, avec la même date de départ (aucun déblocage pour une action d'avant le déploiement).
  * Idempotent grâce à la clé unique : un second passage n'ajoute rien. Un membre en échec
- * n'arrête pas les autres.
+ * n'arrête pas les autres. Hauts-faits éteints : ne fait rien (0 membre).
  */
 export async function recomputeAll(opts?: {
   now?: Date;
 }): Promise<{ members: number; unlocked: number; failed: number }> {
+  if (!(await getTrackingStart())) return { members: 0, unlocked: 0, failed: 0 };
   const users = await listUsers();
   let unlocked = 0;
   let failed = 0;

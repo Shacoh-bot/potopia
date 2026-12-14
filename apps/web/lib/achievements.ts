@@ -12,7 +12,8 @@ import { getCard } from "@app/tcg";
 
 /*
  * Hauts-faits après une action serveur : évaluation pour TOUS les membres concernés (les
- * déblocages s'enregistrent dès maintenant), affichage réservé aux admins (`achievementsVisible`,
+ * déblocages s'enregistrent une fois les hauts-faits démarrés par un admin ; éteints, le module
+ * n'écrit rien), affichage réservé aux admins (`achievementsVisible`,
  * vérifié par les server actions de lecture). Après l'action, hors de sa transaction : apps/*
  * n'ouvre pas de transaction (pas d'accès à @app/db) ; l'évaluation est idempotente et le
  * recalcul admin rattrape un échec. Ne lève jamais : une évaluation en échec est journalisée et

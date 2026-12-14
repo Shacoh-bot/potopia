@@ -64,6 +64,16 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-14",
+    title: "Hauts-faits remis à zéro, recherche et filtre (admins)",
+    items: [
+      {
+        text: "Hauts-faits remis à zéro et en attente : rien n'est compté tant qu'un admin ne les démarre pas (prévu avec les cartes). Recherche et filtre par catégorie, et clic sur un dernier déblocage pour voir son détail.",
+        admin: true,
+      },
+    ],
+  },
+  {
     date: "2026-12-13",
     title: "Hauts-faits : premiers déblocages (admins)",
     items: [

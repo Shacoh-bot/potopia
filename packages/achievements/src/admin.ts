@@ -9,6 +9,11 @@ export interface AchievementAdminRow {
   id: string;
   name: string;
   category: string;
+  /** Condition (l'admin voit aussi celle des cachés). */
+  condition: string;
+  hidden: boolean;
+  /** Noms des paliers (vide pour un haut-fait simple). */
+  tierNames: string[];
   tracking: AchievementTracking;
   tierCount: number;
   /** Paliers débloqués, tous membres confondus. */
@@ -20,6 +25,7 @@ export interface AchievementAdminRow {
 export interface AchievementAdminStats {
   open: boolean;
   coinsEnabled: boolean;
+  /** Date de départ (interrupteur) : null tant que les hauts-faits ne sont pas démarrés. */
   trackingStart: Date | null;
   /** Hauts-faits du catalogue par état de suivi (serveur, navigateur à venir, en pause). */
   byTracking: Record<AchievementTracking, number>;
@@ -59,6 +65,9 @@ export async function achievementAdminStats(): Promise<AchievementAdminStats> {
       id: def.id,
       name: def.name,
       category: def.category,
+      condition: def.condition,
+      hidden: def.hidden,
+      tierNames: def.tiers.map((t) => t.name),
       tracking: def.tracking,
       tierCount: Math.max(1, def.tiers.length),
       unlocks: unlocks.get(def.id) ?? 0,
