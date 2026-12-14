@@ -795,6 +795,11 @@ Hauts-faits des membres (`packages/achievements`), en trois PR toutes fermées a
 - [x] PR 1, interface (admins) : toast de déblocage (C « Le coffre », son Steam), page « Mes
       hauts-faits » (`/hauts-faits`), `/admin/hauts-faits` (bouton « Recalculer pour tous », toasts
       de démonstration), entrée Nouveautés visible des admins.
+- [x] Interrupteur (14/12) : remise à zéro par migration (déblocages, compteurs, choses vues,
+      `card_history`, date de départ retirée), hauts-faits éteints jusqu'au bouton admin
+      « Démarrer les hauts-faits » ; recherche et filtre par catégorie (Mes hauts-faits et admin),
+      détail d'un dernier déblocage au clic.
+- [ ] Démarrer les hauts-faits (bouton admin), avec les cartes, sur décision de l'utilisateur.
 - [ ] PR 2 : événements du navigateur (`reportClientEvent`, liste fermée, plafonds) pour les
       hauts-faits `tracking: "client"`.
 - [ ] Fin du set : recaler les hauts-faits « à revoir » (`reviewAtSetEnd`).

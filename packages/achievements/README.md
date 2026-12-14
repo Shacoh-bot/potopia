@@ -1,8 +1,26 @@
 # @app/achievements : hauts-faits
 
 Hauts-faits des membres, en trois PR toutes fermées aux joueurs (voir `docs/ROADMAP.md`,
-étape 18). Ce module est le socle serveur de la PR 1 : catalogue, évaluation, déblocages. Tout est
-enregistré pour tous les membres, rien n'est montré hors admins, aucune monnaie n'est créditée.
+étape 18). Ce module est le socle serveur de la PR 1 : catalogue, évaluation, déblocages. Une fois
+les hauts-faits démarrés (interrupteur), tout est enregistré pour tous les membres ; rien n'est
+montré hors admins, aucune monnaie n'est créditée.
+
+## Interrupteur (`src/start.ts`)
+
+Éteint par défaut : pas de ligne `tracking_start` dans `achievements.meta` (remise à zéro du 14/12,
+migration `20261214120000_achievements_remise_a_zero`, qui vide aussi `unlocks`, `counters`,
+`seen` et l'historique des cartes). Éteint, rien n'est écrit ni montré : `evaluate` /
+`evaluateSafely` renvoient [] sans rien lire, `bumpCounter` 0, `recordSeen` false, `recomputeAll`
+0 membre, `listUnseenUnlocks` [] et `markUnlocksSeen` 0 (aucun toast).
+
+- `getTrackingStart()` : la date de départ, null si éteints. `isTrackingOn({ now? })` : posée et
+  atteinte.
+- `startAchievementTracking(opts?: { tx })` : allume, dans une transaction et dans cet ordre :
+  `resetCardHistory` (`@app/tcg`, vide l'historique des cartes obtenues : une carte obtenue avant
+  ne compte jamais) puis `tracking_start = now()` (`ON CONFLICT DO NOTHING`). Déjà allumés : rien
+  n'est vidé, la date ne change pas (`started: false`). Appelé par le bouton « Démarrer les
+  hauts-faits » de `/admin/hauts-faits` (server action `startAchievements`, admin, confirmation).
+- Éteindre : pas de bouton ; supprimer la ligne `tracking_start` de `achievements.meta` à la main.
 
 ## Catalogue (`src/catalog.ts`)
 
@@ -32,12 +50,12 @@ catalogue des idées, puis `pnpm format`.
 - `seen` : choses vues une fois (`recordSeen`) : `wallet-empty` / `visit` (« Ma monnaie » ouverte
   à 0), puis la PR 2. `readSeen(userId, { since })` ne lit que les lignes datées de `since` ou
   après (source `seen` des règles).
-- `meta` : `tracking_start`, date de départ posée par la migration au déploiement (`now()`, jamais
-  écrasée). Lue par `getTrackingStart()`.
+- `meta` : `tracking_start`, date de départ posée à l'allumage (`now()`, jamais écrasée), absente
+  tant que les hauts-faits sont éteints. Lue par `getTrackingStart()`.
 
 ## Rien de rétroactif
 
-Compteurs à zéro au déploiement : aucun historique n'est repris (`tcg.card_history` part vide).
+Compteurs à zéro à l'allumage : aucun historique n'est repris (l'historique des cartes est vidé).
 Seules les actions faites à partir de `tracking_start` comptent ; chaque `statsFor` reçoit cette
 date en `since` et ignore les lignes antérieures. Sans `tracking_start`, rien n'est évalué.
 `bumpCounter` et `recordSeen` n'enregistrent rien avant `tracking_start` (ni sans elle) : un
@@ -59,7 +77,7 @@ Les cartes « obtenues un jour » vivent dans le module tcg (`tcg.card_history`,
   insère les paliers manquants et renvoie les nouveaux `UnlockView`.
   `evaluateSafely` : pareil, sans jamais lever (erreur journalisée).
 - `recomputeAll()` : rejoue tout pour chaque membre (`listUsers`), idempotent, avec la même date
-  de départ (une action antérieure ne débloque rien).
+  de départ (une action antérieure ne débloque rien) ; éteints, ne fait rien.
 - Paquets de test de l'admin : hors hauts-faits de boosters (comme hors garanties), mais leurs
   cartes comptent comme obtenues.
 
@@ -85,7 +103,9 @@ portent sur des noms de rubriques).
 - `achievementsVisible({ isAdmin })` : vrai pour un admin, ou pour tous si `ACHIEVEMENTS_OPEN=1`.
   `achievementsOpen()` : `ACHIEVEMENTS_OPEN=1` seul (ouverts à tous).
 - `achievementAdminStats()` : page admin (ouverture, `tracking_start`, nombre de hauts-faits par
-  état de suivi, déblocages et membres par haut-fait ; comptes seulement).
+  état de suivi, déblocages et membres par haut-fait avec condition et noms des paliers pour la
+  recherche ; comptes seulement).
+- `getTrackingStart`, `isTrackingOn`, `startAchievementTracking` : interrupteur (voir plus haut).
 - `listUnseenUnlocks(userId)`, `markUnlocksSeen(userId, unlockIds)` (seulement les siens),
   `recentUnlocks(userId, n = 5)`, `getProgress(userId)` → `AchievementProgressView[]` (paliers
   débloqués, valeur du compteur, part des membres).
@@ -95,8 +115,8 @@ portent sur des noms de rubriques).
 
 Côté app : `apps/web/lib/achievements.ts` (`trackAchievements`, appelé après chaque action serveur
 concernée, hors de sa transaction) et les server actions `apps/web/app/actions/achievements.ts`
-(`getUnseenAchievements`, `markAchievementsSeen`, `recomputeAchievementsForAll` pour l'admin), qui
-vérifient le drapeau côté serveur.
+(`getUnseenAchievements`, `markAchievementsSeen` ; pour l'admin `recomputeAchievementsForAll` et
+`startAchievements`), qui vérifient le drapeau et les droits côté serveur.
 
 ## Affichage (`ui/`, React pur)
 
@@ -119,25 +139,42 @@ que les hauts-faits sont fermés).
 - `ui/sound.ts` : `/sounds/achievements/vh-steam-succes.mp3` (fichier de `apps/web/public`), au
   volume du site (`effectiveVolume` de `@app/ui`) ×0,5 (`ACHIEVEMENT_SOUND_GAIN`, ≈ -6 dB sous
   les sons de victoire) ; rien si le volume est à 0.
-- `AchievementsView` (page « Mes hauts-faits ») et `ui/progress.ts` (mise en forme pure) : total,
-  5 derniers déblocages, hauts-faits par catégorie avec barre de paliers, « ??? » et indice pour un
-  caché non débloqué, « À revoir à la fin du set », « Bientôt » (`client`), « En pause »
-  (`paused`), part des membres, PotoCoins gagnés (0 tant que fermés).
+- `AchievementsView` (page « Mes hauts-faits », rendue côté serveur) et `ui/progress.ts` (mise en
+  forme pure) : total, « Compté à partir du … » ou, éteints, « Hauts-faits pas encore démarrés :
+  rien n'est compté pour l'instant. », 5 derniers déblocages, hauts-faits par catégorie avec barre
+  de paliers (`AchievementRow`), « ??? » et indice pour un caché non débloqué, « À revoir à la fin
+  du set », « Bientôt » (`client`), « En pause » (`paused`), part des membres, PotoCoins gagnés (0
+  tant que fermés).
+- `RecentUnlocks` (client) : chaque dernier déblocage est un bouton qui ouvre son détail
+  (`RecentUnlockDetail` : nom, condition, palier k / n, nom et seuil du palier, date) dans le
+  `Modal` de `@app/ui` (`<dialog>` : focus, Échap, clic dehors, bouton Fermer). Un caché débloqué
+  y montre son vrai nom. Données : `recentUnlockModels(recent, progress)`.
+- Recherche et filtre : `ui/filter.ts` (fonctions pures : `normalizeSearch` sans casse ni accents,
+  `matchesQuery` où chaque mot doit être dans le nom, la condition, la catégorie ou un nom de
+  palier, `filterAchievements`, `achievementCategories`, `resultCountLabel`),
+  `AchievementFilterBar` (champ, menu « Catégorie » avec « Toutes », « n résultats »,
+  `role="search"` / `role="status"`) et `AchievementBrowser` (client, état local, aucune requête,
+  message si aucun résultat). Les lignes passées au client sont déjà mises en forme
+  (`achievementRow`) : un caché non débloqué n'y a que « ??? », son indice et sa catégorie, son
+  vrai nom ne quitte pas le serveur. La page admin réutilise la barre (`AchievementTable`).
 
 Côté app : `apps/web/components/AchievementToasterHost.tsx` (monté par le layout `(platform)`,
 lecture des déblocages non vus à chaque navigation), pages `/hauts-faits` et `/admin/hauts-faits`
-(`achievementAdminStats` : état, date de départ, nombre par état de suivi, déblocages par
-haut-fait ; recalcul pour tous ; toasts de démonstration).
+(`achievementAdminStats` : interrupteur, état, nombre par état de suivi, déblocages par haut-fait
+avec recherche ; recalcul pour tous une fois allumés ; toasts de démonstration).
 
 ## Tests
 
 `pnpm --filter @app/achievements test` (base `TEST_DATABASE_URL`, vidée) : catalogue (169, 21
 exclus, règle ⇔ `server`, seuils), une règle par type (simple, paliers, seuil dynamique, plusieurs
 sources, compteur, dates), rien de rétroactif (une action antérieure à `tracking_start` ne
-débloque rien, même au recalcul ; la même action après débloque), cartes obtenues puis
+débloque rien, même au recalcul ; la même action après débloque), interrupteur
+(`test/interrupteur.test.ts` : éteint, rien n'est écrit ni montré ; `startAchievementTracking`
+vide l'historique des cartes, idempotent), cartes obtenues puis
 désenchantées, idempotence (rejeu, évaluations simultanées, recalcul), source en échec, drapeau
 fermé (rien de visible, 0 crédité, aucune transaction du ledger). `card_history` est testé dans
 `games/tcg`. Affichage (`ui/*.test.ts(x)`) : file du toast (4 au plus, « +N en
 attente », ordre, espacement, place libérée, son limité à un toutes les 1,2 s), calque
 `pointer-events: none`, texte du toast (pas de montant à 0), volume du son, page (« ??? », états,
-groupes, totaux). Droits côté app : `apps/web/test/access.test.ts`.
+groupes, totaux, bandeau éteint, recherche, détail d'un dernier déblocage), filtre
+(`ui/filter.test.ts` : accents, catégorie, cachés). Droits côté app : `apps/web/test/access.test.ts`.

@@ -275,11 +275,12 @@ created_at)`, supprimé avec le set. Journal des paquets ouverts, qui sert aussi
   `card_id`, sans relation vers `cards` (une carte supprimée garde son historique). Ajout seul :
   écrite par `recordCardGains` dans la même transaction que chaque gain de carte (aujourd'hui
   l'ouverture de booster, `openBooster` ; demain don ou échange : appeler `recordCardGains`),
-  `total_obtained + n` et `first_at` gardé ; jamais décrémentée ni supprimée (le désenchantement à
-  venir ne touchera que `owned_cards.count`, la remise à zéro de la collection de test de l'admin
-  ne la vide pas). Vide au déploiement : aucune reprise de `owned_cards` ni de
-  `booster_openings` (rien de rétroactif), seuls les gains suivants y entrent.
-  `statsFor` (statistiques des hauts-faits) lit cette table, jamais `owned_cards`.
+  `total_obtained + n` et `first_at` gardé ; jamais décrémentée (le désenchantement à venir ne
+  touchera que `owned_cards.count`, la remise à zéro de la collection de test de l'admin ne la vide
+  pas). Vidée seulement par `resetCardHistory` (au démarrage des hauts-faits,
+  `startAchievementTracking` : une carte obtenue avant ne compte jamais) et par la migration de
+  remise à zéro du 14/12. Aucune reprise de `owned_cards` ni de `booster_openings` (rien de
+  rétroactif). `statsFor` (statistiques des hauts-faits) lit cette table, jamais `owned_cards`.
 
 ### goty
 
@@ -367,10 +368,16 @@ Schéma `achievements` (module `packages/achievements`, voir son
 - `AchievementSeen` (`seen`) : userId, kind, item, firstAt ; clé `(user_id, kind, item)`. Choses
   « différentes » vues (animations, thèmes… en PR 2).
 - `AchievementMeta` (`meta`) : key (clé), value (timestamptz). `tracking_start` = date de départ
-  des hauts-faits, posée par la migration (`now()`, `ON CONFLICT DO NOTHING`) au déploiement.
+  des hauts-faits et interrupteur : absente = éteints ; posée par le bouton admin « Démarrer les
+  hauts-faits » (`now()`, `ON CONFLICT DO NOTHING`).
 
 Migration `20261213120000_achievements` : ajout seul (schéma, tables et `tcg.card_history` vides,
 plus la ligne `tracking_start`), aucune table existante modifiée, aucune donnée reprise.
+
+Migration `20261214120000_achievements_remise_a_zero` : **supprime des données** (accord de
+l'utilisateur du 14/12) : vide `achievements.unlocks`, `counters`, `seen`, `tcg.card_history` et
+retire la ligne `tracking_start` (hauts-faits éteints). Aucun changement de schéma, aucune autre
+table touchée (cartes possédées, boosters, ledger intacts).
 
 ### trois et agents
 
@@ -410,12 +417,31 @@ proposé, jamais crédité tant que `ACHIEVEMENT_COINS_ENABLED` vaut `false`
 
 **Hauts-faits** (`packages/achievements`, PR 1 « socle », réservés aux admins).
 
+- **Interrupteur** (14/12 : remis à zéro, « on active avec les cartes ») : éteint par défaut, c.-à-d.
+  sans ligne `tracking_start` dans `achievements.meta`. Éteint : `evaluate` (et `evaluateSafely`)
+  ne lit ni n'écrit rien, `bumpCounter` et `recordSeen` n'écrivent rien (0 / false),
+  `recomputeAll` ne fait rien (0 membre), `listUnseenUnlocks` renvoie [] et `markUnlocksSeen` 0
+  (aucun toast) ; la page « Mes hauts-faits » affiche « Hauts-faits pas encore démarrés : rien
+  n'est compté pour l'instant. ». `recordCardGains` (tcg) continue d'écrire `card_history`, vidée
+  à l'allumage.
+  - Allumer : `/admin/hauts-faits`, carte « Interrupteur » (« Éteint (pas commencé) » ou « Allumé
+    depuis le … »), bouton « Démarrer les hauts-faits », confirmation dans une fenêtre (« Les
+    déblocages compteront à partir de maintenant. »). La server action admin
+    `startAchievements({ confirm: true })` (`requireAdmin`, zod) appelle
+    `startAchievementTracking()` qui, dans une transaction, vide `card_history`
+    (`resetCardHistory` de `@app/tcg`) puis pose `tracking_start = now()` (`ON CONFLICT DO
+NOTHING`). Déjà allumés : rien n'est vidé, la date ne change pas. « Recalculer pour tous » n'est
+    proposé qu'une fois allumés ; les toasts de démonstration restent.
+  - Éteindre : pas de bouton. Supprimer la ligne à la main (`DELETE FROM achievements.meta WHERE
+key = 'tracking_start'`) ; les déblocages déjà enregistrés restent en base (non montrés en
+    toast tant que c'est éteint). Remise à zéro complète : la migration du 14/12 en donne le SQL.
+
 - Catalogue codé (`src/catalog.ts`, 169 hauts-faits, validé par zod au chargement), généré hors
   dépôt depuis le catalogue des idées (fichier « ne pas éditer ») ; le nom de marque y est un jeton
   (`{marque}`, `{monnaie}`, `{monnaies}`) remplacé par `BRAND`. 103 sont évalués côté serveur
   (`tracking: "server"`, une règle chacun dans `src/rules.ts`), 64 attendent des événements du
   navigateur (PR 2, `client`) et 2 restent en pause (`paused`, donnée absente).
-- Rien de rétroactif, compteurs à zéro au déploiement : seules les actions postérieures à
+- Rien de rétroactif, compteurs à zéro à l'allumage : seules les actions postérieures à
   `achievements.meta.tracking_start` comptent (aucune reprise d'historique). `bumpCounter` et
   `recordSeen` n'enregistrent rien avant cette date (ni sans elle) ; `readSeen` ne lit que les
   lignes `seen` datées de `since` ou après.
@@ -455,8 +481,9 @@ proposé, jamais crédité tant que `ACHIEVEMENT_COINS_ENABLED` vaut `false`
 - `evaluate(userId, trigger, opts?: { tx })` n'évalue que les hauts-faits liés au déclencheur (le
   module de l'action), insère les paliers atteints manquants (`createManyAndReturn`,
   `skipDuplicates`) et renvoie les nouveaux `UnlockView`. Une source en échec saute ses seuls
-  hauts-faits. Sans `tracking_start`, rien n'est évalué. `recomputeAll()` rejoue tout pour tous
-  les membres (idempotent), avec la même date de départ : une action antérieure ne débloque rien.
+  hauts-faits. Sans `tracking_start` (éteints), rien n'est évalué. `recomputeAll()` rejoue tout
+  pour tous les membres (idempotent), avec la même date de départ : une action antérieure ne
+  débloque rien ; éteints, il ne fait rien.
 - Branchement (`apps/web/lib/achievements.ts`, `trackAchievements`) : après chaque action serveur
   concernée (épreuve DOUZE, pose, essai TROIS, coup de Morpion ou abandon, coup d'Agents Doubles
   pour les deux joueurs, pronostic et pilotage GOTY, booster et ses sons de victoire, émeraude,
@@ -466,8 +493,9 @@ proposé, jamais crédité tant que `ACHIEVEMENT_COINS_ENABLED` vaut `false`
   (`evaluateSafely` : erreur journalisée) ; le recalcul admin rattrape un échec.
 - Drapeau d'affichage : `achievementsVisible({ isAdmin })` (admin, ou `ACHIEVEMENTS_OPEN=1`),
   vérifié côté serveur par les server actions `app/actions/achievements.ts`
-  (`getUnseenAchievements`, `markAchievementsSeen`, `recomputeAchievementsForAll` pour l'admin).
-  Un membre non admin ne reçoit rien ; ses déblocages sont enregistrés pour l'ouverture.
+  (`getUnseenAchievements`, `markAchievementsSeen` ; pour l'admin `recomputeAchievementsForAll` et
+  `startAchievements`). Un membre non admin ne reçoit rien ; ses déblocages sont enregistrés pour
+  l'ouverture (une fois les hauts-faits allumés).
 - Affichage, seulement si `achievementsVisible` est vrai (décidé dans le layout `(platform)`,
   côté serveur) :
   - Toast C « Le coffre » (`AchievementToaster` de `@app/achievements/ui`, styles
@@ -488,16 +516,31 @@ proposé, jamais crédité tant que `ACHIEVEMENT_COINS_ENABLED` vaut `false`
     (`effectiveVolume` de `@app/ui`, bouton du header) ×0,5, soit environ -6 dB sous les sons de
     victoire ; aucun son (ni chargement) si le volume est à 0.
   - `/hauts-faits` (« Mes hauts-faits », lien « Hauts-faits » du menu de gauche) : 404 si les
-    hauts-faits ne sont pas visibles pour le membre. Total débloqué, 5 derniers déblocages
+    hauts-faits ne sont pas visibles pour le membre. Total débloqué, « Compté à partir du … » (ou,
+    éteints, le bandeau « Hauts-faits pas encore démarrés… »), 5 derniers déblocages
     (`recentUnlocks`), puis chaque haut-fait par catégorie (`getProgress`, `AchievementsView`) :
     icône (grisée si verrouillée, mystère et « ??? » avec l'indice pour un caché non débloqué), nom,
     condition, barre de paliers (3 / 5), prochain seuil, étiquettes « À revoir à la fin du set »,
     « Bientôt » (`tracking: "client"`, PR 2) et « En pause » (`tracking: "paused"`), part des
     membres. PotoCoins gagnés : 0 tant que les récompenses sont fermées.
-  - `/admin/hauts-faits` (admins) : ouvert ou fermé, date de départ, nombre de hauts-faits par état
-    de suivi, déblocages et membres par haut-fait (`achievementAdminStats`), bouton « Recalculer
-    pour tous » (`recomputeAchievementsForAll`, résultat affiché) et toasts de démonstration (1, 4 ou
-    7, rien en base).
+    - Derniers déblocages : chaque ligne est un bouton (`RecentUnlocks`, composant client) qui
+      ouvre le détail dans la fenêtre du site (`Modal` de `@app/ui`, `<dialog>` : focus, Échap,
+      clic dehors, bouton Fermer) : nom, condition, palier k / n et son nom (avec le seuil), date.
+      Un caché débloqué y montre son vrai nom (`recentUnlockModels`, `RecentUnlockDetail`).
+    - Recherche et filtre (`AchievementBrowser`, composant client, aucune requête serveur) :
+      champ texte et menu « Catégorie » (« Toutes » + les catégories dans l'ordre du catalogue),
+      « n résultats » (`role="status"`), message si aucun. Règles (`ui/filter.ts`, fonctions
+      pures) : chaque mot doit se trouver dans le nom, la condition, la catégorie ou un nom de
+      palier, sans casse ni accents (`normalizeSearch` : é → e, œ → oe). Les lignes sont mises en
+      forme côté serveur (`achievementRow`) : un caché non débloqué n'y a que « ??? », son indice
+      et sa catégorie (ni nom, ni condition, ni paliers), il n'est donc trouvable que par eux et son
+      vrai nom ne part pas vers le navigateur.
+  - `/admin/hauts-faits` (admins) : carte « Interrupteur » (voir plus haut), ouvert ou fermé,
+    nombre de hauts-faits par état de suivi, déblocages et membres par haut-fait
+    (`achievementAdminStats`) avec la même recherche et le même filtre (`AchievementTable` ;
+    l'admin voit les cachés en clair, condition et paliers compris), bouton « Recalculer pour
+    tous » une fois allumés (`recomputeAchievementsForAll`, résultat affiché) et toasts de
+    démonstration (1, 4 ou 7, rien en base).
 
 **Upload d'image (boîte à idées).**
 

@@ -16,7 +16,7 @@ import { readCounters, readSeen } from "./counters";
  * Sources des statistiques : chaque module expose sa fonction `statsFor` (il lit ses propres
  * tables), le module achievements ne lit jamais les tables des autres (règle 1, check:boundaries).
  * Rien n'est rétroactif : chaque source ne compte que ce qui date d'après `since` (la date de
- * départ, `achievements.meta.tracking_start`, posée par la migration au déploiement).
+ * départ, `achievements.meta.tracking_start`, posée par l'admin au démarrage des hauts-faits).
  */
 
 /** Statistiques d'un membre, par source. */

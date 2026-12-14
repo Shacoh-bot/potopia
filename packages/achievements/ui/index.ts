@@ -6,18 +6,29 @@ export {
   AchievementToastStack,
   TOAST_LAYER_STYLE,
 } from "./AchievementToaster";
+export { AchievementBrowser } from "./AchievementBrowser";
+export { AchievementFilterBar, type AchievementFilterBarProps } from "./AchievementFilterBar";
+export { AchievementRow, ProgressBar } from "./AchievementRow";
+export { AchievementsView, type AchievementsViewProps } from "./AchievementsView";
 export {
-  AchievementRow,
-  AchievementsView,
-  type AchievementsViewProps,
-  RecentUnlocks,
-} from "./AchievementsView";
+  ALL_CATEGORIES,
+  type AchievementFilter,
+  achievementCategories,
+  filterAchievements,
+  matchesQuery,
+  normalizeSearch,
+  resultCountLabel,
+  type SearchableAchievement,
+} from "./filter";
 export {
   achievementRow,
   type AchievementRowModel,
   achievementTotals,
   groupByCategory,
+  type RecentUnlockModel,
+  recentUnlockModels,
 } from "./progress";
+export { RecentUnlockDetail, RecentUnlocks, tierText } from "./RecentUnlocks";
 export {
   ACHIEVEMENT_SOUND_GAIN,
   ACHIEVEMENT_SOUND_SRC,

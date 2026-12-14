@@ -103,8 +103,12 @@ const { default: GotyEditionPage } =
 const { default: GotyTVPage } = await import("@/app/(goty-tv)/goty/[editionId]/tv/page");
 const { default: GotyTVLayout } = await import("@/app/(goty-tv)/goty/[editionId]/tv/layout");
 const { default: GotyAdminPage } = await import("@/app/(platform)/admin/goty/page");
-const { getUnseenAchievements, markAchievementsSeen, recomputeAchievementsForAll } =
-  await import("@/app/actions/achievements");
+const {
+  getUnseenAchievements,
+  markAchievementsSeen,
+  recomputeAchievementsForAll,
+  startAchievements,
+} = await import("@/app/actions/achievements");
 const { default: AchievementsPage } = await import("@/app/(platform)/hauts-faits/page");
 const { default: AdminAchievementsPage } = await import("@/app/(platform)/admin/hauts-faits/page");
 const { AchievementToasterHost } = await import("@/components/AchievementToasterHost");
@@ -145,6 +149,7 @@ const actions: Record<string, () => Promise<unknown>> = {
   getUnseenAchievements: () => getUnseenAchievements(),
   markAchievementsSeen: () => markAchievementsSeen([]),
   recomputeAchievementsForAll: () => recomputeAchievementsForAll(),
+  startAchievements: () => startAchievements({ confirm: true }),
 };
 
 function ideaForm(): FormData {
@@ -298,6 +303,8 @@ beforeEach(async () => {
 
 describe("server actions", () => {
   it("hauts-faits fermés : un membre ne reçoit ni ne marque rien, l'admin si", async () => {
+    // hauts-faits démarrés (interrupteur allumé) : sinon personne ne reçoit rien
+    await db.achievementMeta.create({ data: { key: "tracking_start", value: new Date(0) } });
     const memberId = await signIn(MEMBER_ID);
     const row = await db.achievementUnlock.create({
       data: { userId: memberId, achievementId: "douze-premier", tier: 0 },
@@ -305,6 +312,7 @@ describe("server actions", () => {
     expect(await getUnseenAchievements()).toEqual([]);
     expect(await markAchievementsSeen([row.id])).toEqual({ marked: 0 });
     await expect(recomputeAchievementsForAll()).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(startAchievements({ confirm: true })).rejects.toBeInstanceOf(ForbiddenError);
 
     const adminId = await signIn(ADMIN_ID);
     const own = await db.achievementUnlock.create({
@@ -317,6 +325,20 @@ describe("server actions", () => {
     expect(
       (await db.achievementUnlock.findUniqueOrThrow({ where: { id: row.id } })).seenAt,
     ).toBeNull();
+  });
+
+  it("hauts-faits éteints : aucun toast ni marquage, puis l'admin les démarre une fois", async () => {
+    const adminId = await signIn(ADMIN_ID);
+    const own = await db.achievementUnlock.create({
+      data: { userId: adminId, achievementId: "douze-premier", tier: 0 },
+    });
+    expect(await getUnseenAchievements()).toEqual([]);
+    expect(await markAchievementsSeen([own.id])).toEqual({ marked: 0 });
+    expect(await recomputeAchievementsForAll()).toEqual({ members: 0, unlocked: 0, failed: 0 });
+
+    const first = await startAchievements({ confirm: true });
+    expect(first.started).toBe(true);
+    expect(await startAchievements({ confirm: true })).toEqual({ ...first, started: false });
   });
 
   for (const [name, call] of Object.entries(actions)) {
