@@ -374,7 +374,9 @@ describe("boosters des membres (base)", () => {
     await getBoosterStatus(MEMBER);
     const opened = await openMemberBooster(MEMBER, { setCode: "S1" }, { rnd: () => 0 });
     expect(opened.cards[4]).toMatchObject({ id: fullArtCard, layout: "fullart" });
-    const owned = await db.tcgOwnedCard.findMany({ where: { userId: MEMBER.id, cardId: fullArtCard } });
+    const owned = await db.tcgOwnedCard.findMany({
+      where: { userId: MEMBER.id, cardId: fullArtCard },
+    });
     expect(owned.map((o) => o.version)).toEqual(["fullart"]);
   });
 
