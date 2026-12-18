@@ -118,8 +118,9 @@ Finir la journée (événement d'activité `trois`/`day_completed`) donne au mem
 jour du jeu de cartes (`BONUS_BOOSTER_SOURCES`, `games/tcg/src/member-boosters.ts`, lu par
 `hasEventSince` de `@app/core`). La migration `20261218100400_trois_remise_a_zero_du_jour` a
 supprimé, une fois, les parties du jour du déploiement de la sortie des boosters (et leurs essais,
-par cascade) pour que chacun puisse rejouer ce jour-là ; mots du jour, autres jours et fil
-d'activité intacts.
+par cascade) pour que chacun puisse rejouer ce jour-là, et retiré les 3 mots déjà joués ce jour-là
+(slot + `RETIRED_SLOT`, gardés en base) : le jeu en tire 3 nouveaux parmi les mots jamais sortis.
+Autres jours et fil d'activité intacts.
 
 ## Hauts-faits
 
