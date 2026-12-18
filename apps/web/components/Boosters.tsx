@@ -63,58 +63,6 @@ export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: Reac
 
 // ---------------------------------------------------------------- boosters du jour (accueil)
 
-/** Icône des boosters du jour : boîte cadeau en pixel art (couleurs du paquet et de la PotoCoin). */
-const PIX: Record<string, string> = {
-  o: "#1c0f3a",
-  L: "#8f63f5",
-  l: "#6f45d8",
-  B: "#6b3fd4",
-  b: "#4c2ba3",
-  R: "#3fe0ef",
-  r: "#1fa8c0",
-  G: "#f7c948",
-  W: "#ffffff",
-};
-
-/** Boîte cadeau, ruban cyan et nœud or : une ligne de caractères par rangée (`.` = vide). */
-const BOITE = [
-  "..ooo......ooo..",
-  ".oRRRo....oRRRo.",
-  ".oRrRRo..oRRrRo.",
-  "..oRRRRooRRRRo..",
-  "oooooooGGooooooo",
-  "oLWLLLLRRLLLLLLo",
-  "ollllllrrllllllo",
-  "oooooooRRooooooo",
-  ".oBBBBBRRBBBBbo.",
-  ".oBWBBBRRBBBBbo.",
-  ".oBBBBBRRBBBBbo.",
-  ".oRRRRRRRRRRRro.",
-  ".oBBBBBRRBBBBbo.",
-  ".obbbbbrrbbbbbo.",
-  ".oooooooooooooo.",
-];
-
-function IconeCadeau() {
-  const largeur = BOITE[0]?.length ?? 0;
-  return (
-    <svg
-      aria-hidden
-      viewBox={`0 0 ${largeur} ${BOITE.length}`}
-      width={largeur * 2}
-      height={BOITE.length * 2}
-      shapeRendering="crispEdges"
-      className="block shrink-0"
-    >
-      {BOITE.flatMap((rang, y) =>
-        [...rang].map((c, x) =>
-          PIX[c] ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={PIX[c]} /> : null,
-        ),
-      )}
-    </svg>
-  );
-}
-
 /** Où en sont les deux boosters gratuits du jour (lu par `getBoosterStatus`). */
 export type BoostersDuJourEtat = {
   dailyClaimed: boolean;
@@ -160,10 +108,8 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   };
   return (
     <section className="theme-frame rounded-theme shrink-0 p-4">
-      <div className="mb-2 flex items-center gap-2 text-sm font-bold">
-        <IconeCadeau />
-        Boosters du jour
-      </div>
+      {/* titre seul, sans icône (choix de l'utilisateur) */}
+      <div className="mb-2 text-sm font-bold">Boosters du jour</div>
       <div className="flex gap-2">
         {case_("Du jour", jour, "Un booster gratuit chaque jour, à ouvrir dans Boosters")}
         {case_("Bonus", bonus, "Débloqué en finissant ta journée de TROIS")}
