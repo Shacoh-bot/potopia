@@ -65,6 +65,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-19",
+    title: "Les illustrations des cartes reviennent",
+    items: [
+      "Dans le Potodex et les boosters, les cartes dont l'image vient de leur idée (comme Creepy IRL) montrent de nouveau leur illustration au lieu de « Illustration à venir ».",
+    ],
+  },
+  {
     date: "2026-12-18",
     title: "Boosters pour tous, nouvel accueil et Potodex",
     items: [
