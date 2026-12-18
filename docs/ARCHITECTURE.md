@@ -1619,8 +1619,9 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
   suivant est tiré d'avance comme pour les admins (`peekMemberBooster`) ; son empreinte ne dépend pas
   de la collection (acheter une carte ne le fait pas retirer).
 - **Inventaire** (`booster_credits`) : 1 booster gratuit par jour de Paris (DAILY) et 1 bonus par
-  jour (BONUS) si le membre a fini sa journée de TROIS (`BONUS_BOOSTER_SOURCES` : événement
-  d'activité `trois`/`day_completed` publié depuis minuit à Paris, lu par `hasEventSince` de
+  jour (BONUS) si le membre a fini la partie du jour d'au moins un jeu du jour, DOUZE, TROIS ou
+  Pose JoJo (`BONUS_BOOSTER_SOURCES` : événement d'activité `douze`, `trois` ou
+  `pose`/`day_completed` publié depuis minuit à Paris, lu par `hasEventSince` de
   `@app/core`), donnés à la première lecture (`getBoosterStatus`, ou à l'ouverture), sans doublon
   possible (unique). Un jour sans visite ne donne rien ; les boosters non ouverts restent.
   `openMemberBooster` consomme le plus ancien (mise à jour conditionnelle `opened_at IS NULL`, une
@@ -1653,7 +1654,7 @@ n'est gardé dans le navigateur, tout vient du serveur) :
   Administration (admins). Le layout lit `getBoosterStatus` (qui donne les boosters gratuits du
   jour à la 1re lecture ; une panne affiche 0 sans casser le site). Sur l'accueil seulement,
   `BoostersDuJour` sous le compte : le quotidien et le bonus (« À ouvrir », « Ouvert ✓ »,
-  « 🔒 Finis TROIS »), qui brillent tant qu'ils sont à ouvrir. Activité récente compacte
+  « 🔒 Finis un jeu du jour »), qui brillent tant qu'ils sont à ouvrir. Activité récente compacte
   (`ActivityFeed compact` : lignes serrées, petit avatar, date courte `formatShort`, 16 lignes).
 - **`/boosters`** : achat en haut (« Acheter », prix, « x/2 cette semaine » ; bouton grisé à la
   limite ou sans le solde), puis « À ouvrir : N » et la vraie ouverture (`BoosterOpener`, partagé

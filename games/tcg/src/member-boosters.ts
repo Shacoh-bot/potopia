@@ -13,7 +13,8 @@ import { TcgShopError } from "./shop-errors";
  * Inventaire des boosters des membres (`booster_credits`, une ligne par booster à ouvrir), réglages
  * retenus le 13/12/2026 :
  * - 1 booster gratuit par jour (DAILY, jour de Paris), donné à la première lecture du jour ;
- * - 1 booster bonus par jour (BONUS) en finissant une partie du jour (`BONUS_BOOSTER_SOURCES`),
+ * - 1 booster bonus par jour (BONUS) en finissant une partie du jour de DOUZE, TROIS ou Pose JoJo
+ *   (`BONUS_BOOSTER_SOURCES`),
  *   donné à la première lecture qui suit ;
  * - des boosters achetés (PURCHASE), `BOOSTER_PRICE` chacun, `WEEKLY_PURCHASE_LIMIT` par semaine
  *   (du lundi au dimanche, heure de Paris) au plus.
@@ -31,12 +32,16 @@ export const BOOSTER_PRICE = 10_000;
 export const WEEKLY_PURCHASE_LIMIT = 2;
 
 /**
- * Événements d'activité qui donnent le booster bonus du jour : finir la journée de TROIS. Un seul
- * bonus par jour, quelle que soit la source. Ajouter un jeu : une ligne ici (`app`, `type` de
- * l'événement publié par ce jeu à la fin d'une partie).
+ * Événements d'activité qui donnent le booster bonus du jour : finir la partie du jour de DOUZE, de
+ * TROIS ou de Pose JoJo (règle de l'utilisateur, 19/12), publiés par le serveur du jeu à la fin de
+ * la dernière manche. Condition obligatoire, vérifiée ici côté serveur ; un seul bonus par jour,
+ * même avec les trois jeux finis. Ajouter un jeu : une ligne ici (`app`, `type` de l'événement
+ * publié par ce jeu à la fin d'une partie).
  */
 export const BONUS_BOOSTER_SOURCES: readonly { app: string; type: string }[] = [
+  { app: "douze", type: "day_completed" },
   { app: "trois", type: "day_completed" },
+  { app: "pose", type: "day_completed" },
 ];
 
 /** Joueur : son id (inventaire) et son id Discord (droits). */

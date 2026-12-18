@@ -65,6 +65,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-19",
+    title: "Booster bonus : finis un jeu du jour",
+    items: [
+      "Le booster bonus du jour ne se débloque plus tout seul : il faut finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo. Un seul bonus par jour, même si tu finis les trois.",
+    ],
+  },
+  {
     date: "2026-12-18",
     title: "Boosters pour tous, nouvel accueil et Potodex",
     items: [

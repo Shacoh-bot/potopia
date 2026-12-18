@@ -1,6 +1,5 @@
 import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
-import { publishEvent } from "@app/core";
 import { credit, getBalance } from "@app/economy";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -265,24 +264,52 @@ describe("boosters des membres (base)", () => {
     expect(await db.tcgCardHistory.count({ where: { userId: MEMBER.id } })).toBeGreaterThan(0);
   });
 
-  it("booster bonus : seulement après une journée de TROIS terminée aujourd'hui, une fois", async () => {
-    await db.user.create({ data: { id: MEMBER.id, name: "Membre", email: "membre@example.test" } });
-    // terminée hier : ne compte pas
-    await db.activityEvent.create({
-      data: {
-        userId: MEMBER.id,
-        app: "trois",
-        type: "day_completed",
-        createdAt: new Date(Date.now() - 2 * 86_400_000),
-      },
-    });
-    expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 1, bonusEarned: false });
-    await publishEvent({ userId: MEMBER.id, app: "trois", type: "day_completed" });
-    expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 2, bonusEarned: true });
-    await publishEvent({ userId: MEMBER.id, app: "trois", type: "day_completed" });
-    expect((await getBoosterStatus(MEMBER)).toOpen).toBe(2);
-  });
+  describe("booster bonus : seulement après un jeu du jour fini (DOUZE, TROIS ou Pose JoJo)", () => {
+    // fin de partie du jour publiée par le jeu (événement d'activité `day_completed`)
+    const finish = (app: string, createdAt?: Date) =>
+      db.activityEvent.create({
+        data: { userId: MEMBER.id, app, type: "day_completed", createdAt },
+      });
 
+    beforeEach(async () => {
+      await db.user.create({
+        data: { id: MEMBER.id, name: "Membre", email: "membre@example.test" },
+      });
+    });
+
+    it("rien joué aujourd'hui : pas de bonus (ni partie d'hier, ni autre événement)", async () => {
+      await finish("trois", new Date(Date.now() - 2 * 86_400_000));
+      await db.activityEvent.create({
+        data: { userId: MEMBER.id, app: "trois", type: "word_found" },
+      });
+      await finish("agents");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 1, bonusEarned: false });
+    });
+
+    it("DOUZE fini : 1 bonus", async () => {
+      await finish("douze");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 2, bonusEarned: true });
+    });
+
+    it("Pose JoJo fini seul : 1 bonus", async () => {
+      await finish("pose");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 2, bonusEarned: true });
+    });
+
+    it("les trois jeux finis : toujours 1 seul bonus ; le lendemain, remis à zéro", async () => {
+      await finish("trois");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 2, bonusEarned: true });
+      await finish("douze");
+      await finish("pose");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 2, bonusEarned: true });
+      // le lendemain : le gratuit du jour arrive, le bonus attend un jeu fini ce jour-là
+      const tomorrow = new Date(Date.now() + 86_400_000);
+      expect(await getBoosterStatus(MEMBER, { now: tomorrow })).toMatchObject({
+        toOpen: 3,
+        bonusEarned: false,
+      });
+    });
+  });
   it("une ouverture consomme un seul booster, même avec deux ouvertures simultanées", async () => {
     await fillSet();
     await getBoosterStatus(MEMBER);

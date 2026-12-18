@@ -72,7 +72,7 @@ export type BoostersDuJourEtat = {
 
 /**
  * Les 2 boosters gratuits du jour, sous le compte, sur l'accueil seulement : le quotidien (donné
- * d'office) et le bonus (en finissant la journée de TROIS). À ouvrir : il brille et mène à /boosters.
+ * d'office) et le bonus (en finissant un jeu du jour : DOUZE, TROIS ou Pose JoJo). À ouvrir : il brille et mène à /boosters.
  */
 export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   if (usePathname() !== "/") return null;
@@ -85,7 +85,7 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
         <span className="min-w-0">
           <b className="block">{nom}</b>
           <small className="text-muted block text-xs">
-            {e === "dispo" ? "À ouvrir" : e === "ouvert" ? "Ouvert ✓" : "🔒 Finis TROIS"}
+            {e === "dispo" ? "À ouvrir" : e === "ouvert" ? "Ouvert ✓" : "🔒 Finis un jeu du jour"}
           </small>
         </span>
       </>
@@ -112,7 +112,11 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
       <div className="mb-2 text-sm font-bold">Boosters du jour</div>
       <div className="flex gap-2">
         {case_("Du jour", jour, "Un booster gratuit chaque jour, à ouvrir dans Boosters")}
-        {case_("Bonus", bonus, "Débloqué en finissant ta journée de TROIS")}
+        {case_(
+          "Bonus",
+          bonus,
+          "Débloqué en finissant la partie du jour de DOUZE, TROIS ou Pose JoJo",
+        )}
       </div>
     </section>
   );
