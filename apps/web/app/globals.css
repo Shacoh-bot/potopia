@@ -2724,3 +2724,19 @@ html.time-stop body > :not(.za-layer, .jojo-fx) *::after {
     animation: none;
   }
 }
+
+/* Boosters du jour à ouvrir (accueil, sous le compte) : le paquet brille. */
+@keyframes booster-brille {
+  50% {
+    box-shadow: 0 0 18px 4px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+}
+.booster-brille {
+  animation: booster-brille 1.6s ease-in-out infinite;
+}
+
+/* Page /boosters : l'ouverture prend la largeur de la page et la hauteur qui reste sous l'achat
+   (en-tête, titre et bloc d'achat déduits), sans débordement. */
+.boosters-page .tcg-opening {
+  max-height: calc(100dvh - 19rem);
+}

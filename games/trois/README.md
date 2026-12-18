@@ -112,6 +112,15 @@ Les mots changent à minuit, heure de Paris. Pour qu'une partie en cours ne soit
 - `data/valid.json` : environ 5 000 mots acceptés comme essais (toutes formes fléchies). Les accents
   sont ignorés (`é` → `e`).
 
+## Booster bonus
+
+Finir la journée (événement d'activité `trois`/`day_completed`) donne au membre le booster bonus du
+jour du jeu de cartes (`BONUS_BOOSTER_SOURCES`, `games/tcg/src/member-boosters.ts`, lu par
+`hasEventSince` de `@app/core`). La migration `20261218100400_trois_remise_a_zero_du_jour` a
+supprimé, une fois, les parties du jour du déploiement de la sortie des boosters (et leurs essais,
+par cascade) pour que chacun puisse rejouer ce jour-là ; mots du jour, autres jours et fil
+d'activité intacts.
+
 ## Hauts-faits
 
 `statsFor(userId, { since })` (`src/stats.ts`, parties du jour seulement) donne aux hauts-faits les mots

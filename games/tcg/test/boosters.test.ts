@@ -380,7 +380,8 @@ describe("paquet de test : toutes les cartes", () => {
       const { cards } = await openBooster(ADMIN, { setCode: "S1" });
       expect(cards.every((c) => ![reserve, elsewhere, duplicate].includes(c.id))).toBe(true);
     }
-  });
+    // 80 ouvertures en base : près de 5 s sur un poste chargé, d'où un délai plus large
+  }, 20_000);
 
   it("marche avec un set vide : le paquet de test pioche hors du set", async () => {
     const reserve = (await createCard(ADMIN, { ...BASE, name: "Réserve", rarity: "rare" })).id;

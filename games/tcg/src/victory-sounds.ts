@@ -91,14 +91,15 @@ export type VictorySound = { id: string; title: string; url: string };
 
 /**
  * Onglet « Sons » du Potodex : les sons actifs découverts par le joueur (dans l'ordre de la liste)
- * et le total, sans rien dire des autres. `all` (aperçu admin « Potodex complet ») : tous les sons
- * actifs, sans lire ni toucher aux découvertes du joueur.
+ * et le total, sans rien dire des autres. Tout membre connecté. `all` (aperçu admin « Potodex
+ * complet », admins seulement) : tous les sons actifs, sans lire ni toucher aux découvertes du
+ * joueur.
  */
 export async function getVictorySoundsDex(
   player: Player,
   opts?: { all?: boolean },
 ): Promise<{ total: number; sounds: VictorySound[] }> {
-  assertAdmin(player);
+  if (opts?.all) assertAdmin(player);
   const where = { active: true };
   const [total, rows] = await Promise.all([
     db.tcgVictorySound.count({ where }),

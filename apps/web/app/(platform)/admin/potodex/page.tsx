@@ -5,7 +5,7 @@ import {
   getCompletePotodex,
   getPotodex,
   getVictorySoundsDex,
-  listSets,
+  listVisibleSets,
   showVictorySoundsTab,
 } from "@app/tcg";
 import { CARD_HEIGHT, CARD_WIDTH, GameCard, GameCardDefs, VictorySounds } from "@app/tcg/ui";
@@ -18,6 +18,7 @@ import { Pagination } from "../cartes/Pagination";
 import { cardFaces, imageId } from "../cartes/images";
 import { paginate, POTODEX_PAGE_SIZE } from "./paginate";
 import { PotodexCard } from "./PotodexCard";
+import { PublishButton } from "./PublishButton";
 import { ResetCollectionButton } from "./ResetCollectionButton";
 import { Scaled } from "./Scaled";
 
@@ -42,6 +43,9 @@ const SLOT = 220;
  * `?onglet=sons` : les sons de victoire découverts, à réécouter, avec « N / total ». L'onglet
  * n'existe pas tant que le joueur n'en a découvert aucun (pas de divulgation) ; en mode complet,
  * tous les sons actifs (`getVictorySoundsDex`).
+ *
+ * Bouton de publication du set affiché (`setSetPublished`) : un set publié est visible et ouvrable
+ * par tous les membres (/potodex, /boosters) ; les autres restent aux admins.
  */
 export default async function AdminPotodexPage({
   searchParams,
@@ -52,7 +56,7 @@ export default async function AdminPotodexPage({
   const { set: code, page: pageParam, complet, onglet } = await searchParams;
   const complete = complet === "1";
   const [sets, sounds] = await Promise.all([
-    listSets(admin),
+    listVisibleSets(admin),
     getVictorySoundsDex(admin, { all: complete }),
   ]);
   const soundsTab = showVictorySoundsTab(sounds);
@@ -126,6 +130,9 @@ export default async function AdminPotodexPage({
       }
     >
       <div className={`${designFonts} flex flex-col gap-4`}>
+        {current && !all && !complete && (
+          <PublishButton setCode={current.code} published={current.published} />
+        )}
         {complete && (
           <p
             role="status"
@@ -165,6 +172,7 @@ export default async function AdminPotodexPage({
                 )}
               >
                 {s.code} · {s.name}
+                {s.published ? "" : " (brouillon)"}
               </Link>
             ))}
             {soundsTab && (

@@ -40,6 +40,11 @@ export {
   updateCards,
   listCards,
   listSets,
+  listVisibleSets,
+  isSetPublished,
+  PUBLIC_SET_NAMES,
+  publicSetName,
+  setSetPublished,
   listVisualEffects,
   moveCards,
   moveCardsToStage,
@@ -111,8 +116,16 @@ export {
   getAllCardsPotodex,
   getCompletePotodex,
   getPotodex,
+  drawMemberPack,
+  MEMBER_FULL_ART,
+  MEMBER_PITY,
+  MEMBER_SLOTS,
+  memberBoosterPity,
+  memberForced,
+  NEVER_OWNED_HIGH_WEIGHT,
   openBooster,
   peekBooster,
+  peekMemberBooster,
   poolKey,
   resetCollection,
   simulateChance,
@@ -135,3 +148,31 @@ export {
   VICTORY_SOUND_BYTES,
   type VictorySound,
 } from "./victory-sounds";
+export {
+  BONUS_BOOSTER_SOURCES,
+  BOOSTER_PRICE,
+  buyBooster,
+  getBoosterStatus,
+  openMemberBooster,
+  WEEKLY_PURCHASE_LIMIT,
+  type BoosterStatus,
+} from "./member-boosters";
+export {
+  buyMissingCard,
+  type CardOffer,
+  listCardOffers,
+  CARD_PRICES,
+  disenchantCard,
+  disenchantValue,
+  DISENCHANT_VALUES,
+  FULL_ART_DISENCHANT_FACTOR,
+} from "./card-shop";
+export { TcgShopError, type TcgShopErrorCode } from "./shop-errors";
+export { parisWeekKey } from "./paris";
+export {
+  getMiniPotodex,
+  listFavoriteCardIds,
+  MAX_FAVORITES,
+  toggleFavoriteCard,
+  type MiniDexCard,
+} from "./favorites";

@@ -27,6 +27,7 @@ export {
 } from "./access/session";
 export {
   EVENT_COMMIT_GRACE_MS,
+  hasEventSince,
   listEventsSince,
   listRecentEvents,
   MAX_RECENT_EVENTS,

@@ -112,6 +112,14 @@ const {
 const { default: AchievementsPage } = await import("@/app/(platform)/hauts-faits/page");
 const { default: AdminAchievementsPage } = await import("@/app/(platform)/admin/hauts-faits/page");
 const { AchievementToasterHost } = await import("@/components/AchievementToasterHost");
+const { buyBoosterAction, openMemberBoosterAction } =
+  await import("@/app/(platform)/boosters/actions");
+const { default: BoostersPage } = await import("@/app/(platform)/boosters/page");
+const { buyCardAction, disenchantAction, toggleFavoriteAction } =
+  await import("@/app/(platform)/potodex/actions");
+const { default: PotodexPage } = await import("@/app/(platform)/potodex/page");
+const { setPublishedAction } = await import("@/app/(platform)/admin/potodex/actions");
+const { default: AdminPotodexPage } = await import("@/app/(platform)/admin/potodex/page");
 
 const ADMIN_ID = "100000000000000001";
 const MEMBER_ID = "100000000000000002";
@@ -150,6 +158,12 @@ const actions: Record<string, () => Promise<unknown>> = {
   markAchievementsSeen: () => markAchievementsSeen([]),
   recomputeAchievementsForAll: () => recomputeAchievementsForAll(),
   startAchievements: () => startAchievements({ confirm: true }),
+  openMemberBoosterAction: () => openMemberBoosterAction("S1"),
+  buyBoosterAction: () => buyBoosterAction(),
+  toggleFavoriteAction: () => toggleFavoriteAction("inconnue"),
+  buyCardAction: () => buyCardAction("inconnue"),
+  disenchantAction: () => disenchantAction("inconnue", "normal"),
+  setPublishedAction: () => setPublishedAction("S1", true),
 };
 
 function ideaForm(): FormData {
@@ -262,6 +276,8 @@ const memberPages: Record<string, () => Promise<unknown>> = {
   "parametres/page": () => SettingsPage(),
   "avatar/page": () => AvatarPage(),
   "credits/page": () => CreditsPage(),
+  "boosters/page": () => BoostersPage({ searchParams: Promise.resolve({}) }),
+  "potodex/page": () => PotodexPage({ searchParams: Promise.resolve({}) }),
 };
 const adminPages: Record<string, () => Promise<unknown>> = {
   "admin/goty/page": () => GotyAdminPage(),
@@ -271,6 +287,7 @@ const adminPages: Record<string, () => Promise<unknown>> = {
   "admin/ideas/page": () => AdminIdeasPage({ searchParams: Promise.resolve({}) }),
   "admin/ideas/[id]/page": () => AdminIdeaPage({ params: Promise.resolve({ id: ideaId }) }),
   "admin/hauts-faits/page": () => AdminAchievementsPage(),
+  "admin/potodex/page": () => AdminPotodexPage({ searchParams: Promise.resolve({}) }),
 };
 
 async function signIn(discordId: string): Promise<string> {
@@ -440,6 +457,22 @@ describe("server actions", () => {
     const memberId = await signIn(MEMBER_ID);
     await sendTestNotification();
     expect(await countUnread(memberId)).toBe(1);
+  });
+
+  it("boosters et Potodex : refus du serveur lisibles, publication réservée aux admins", async () => {
+    await signIn(MEMBER_ID);
+    // solde à 0 : l'achat est refusé avec le message de TcgShopError
+    expect(await buyBoosterAction()).toEqual({
+      ok: false,
+      error: expect.stringMatching(/Solde insuffisant/),
+    });
+    expect(await buyCardAction("inconnue")).toEqual({ ok: false, error: "Carte introuvable." });
+    await expect(setPublishedAction("S1", true)).rejects.toBeInstanceOf(ForbiddenError);
+    await signIn(ADMIN_ID);
+    expect(await setPublishedAction("S9", true)).toEqual({
+      ok: false,
+      error: "Set S9 introuvable.",
+    });
   });
 
   it("collectEmerald ramasse une émeraude une fois, et refuse un objet inconnu", async () => {

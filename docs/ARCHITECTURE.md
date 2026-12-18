@@ -211,7 +211,11 @@ passe d'une partie à l'autre sans rechargement.
 - `TcgDesignVote` : designId, userId, stars (0 à 5 ; 0 = commentaire sans note ou note retirée),
   comment?, createdAt, updatedAt. Une note par membre et par design (`(design_id, user_id)`
   unique). Les designs eux-mêmes sont dans le code (`games/tcg/src/designs.ts`), pas en base.
-- `TcgSet` : code (unique, `S1`), name, createdAt. Une édition de cartes.
+- `TcgSet` : code (unique, `S1`), name, createdAt, publishedAt? (publié : ouvert aux membres ; null,
+  brouillon réservé aux admins ; `setSetPublished`). Une édition de cartes. Les membres voient le set
+  sous son nom public (`PUBLIC_SET_NAMES` : S1 = « Set de base »), le nom en base ne change pas.
+  Migration `20261218100100_tcg_set_published` : ajout de la colonne, et MODIFIE une ligne (le set
+  de code S1 marqué publié).
 - `TcgCard` : setId?, number? (`(set_id, number)` unique ; contrainte `cards_set_number_check` : un
   numéro si et seulement si la carte est dans un set, sinon elle est dans la réserve), name, rarity (enum `TcgRarity` :
   common, uncommon, rare, epic, legendary, sr, ssr), type, family?, cost (0 à 8), power,
@@ -261,11 +265,25 @@ passe d'une partie à l'autre sans rechargement.
   supprimée avec la carte. Les cartes trouvées d'un joueur (Potodex), version par version, et leur
   nombre d'exemplaires.
 - `TcgBoosterOpening` (`booster_openings`) : userId, setId, cardIds (les 5 ids, dans l'ordre du
-  paquet), hasSsr, hasSrPlus (SR ou SSR dans le paquet), isTest (paquet de test de l'admin, ignoré
+  paquet), hasSsr, hasSrPlus (SR ou SSR dans le paquet), hasSr (une SR dans le paquet : seule
+  elle remet à zéro la garantie SR des membres), isTest (paquet de test de l'admin, ignoré
   par les garanties), createdAt. Index `(user_id, set_id,
 created_at)`, supprimé avec le set. Journal des paquets ouverts, qui sert aussi aux garanties
-  (SR ou mieux, SSR). Migration `tcg_booster_sr_pity` : ajout de `has_sr_plus`, calculé pour
-  les paquets déjà ouverts.
+  (SR ou mieux pour les paquets admin, SR pour ceux des membres, SSR). Migration
+  `tcg_booster_sr_pity` : ajout de `has_sr_plus`, calculé pour les paquets déjà ouverts ;
+  migration `20261218100200_tcg_booster_openings_has_sr` : ajout de `has_sr` (défaut false), rempli
+  pour les paquets déjà ouverts qui contiennent une carte aujourd'hui SR.
+- `TcgBoosterCredit` (`booster_credits`) : inventaire des boosters à ouvrir des membres. id, userId,
+  kind (enum `TcgBoosterCreditKind` : DAILY, BONUS, PURCHASE), period (jour de Paris `YYYY-MM-DD`
+  pour DAILY et BONUS, semaine ISO de Paris `2026-W51` pour PURCHASE), seq (rang dans la période :
+  0, ou 0 et 1 pour les achats), createdAt, openedAt? (ouvert), openingId? (unique, le paquet ouvert
+  avec ; mis à null si le journal est vidé). Unique `(user_id, kind, period, seq)` : un seul gratuit
+  et un seul bonus par jour, deux achats par semaine au plus, même en parallèle. Index
+  `(user_id, opened_at)`. Migration `20261218100300_tcg_booster_credits` : ajout seul.
+- `TcgFavoriteCard` (`favorite_cards`) : userId, cardId, createdAt ; clé primaire
+  `(user_id, card_id)`, index sur `card_id`, supprimée avec la carte. Cartes favorites d'un membre
+  (3 au plus, `MAX_FAVORITES`), en tête du petit Potodex de l'accueil (`getMiniPotodex`). Migration
+  `20261218100000_tcg_favorite_cards` : ajout seul.
 - `TcgPendingBooster` (`pending_boosters`) : le prochain paquet d'un joueur, déjà tiré. userId,
   setId, isTest, cards (JSON : `[{ id, rarity, version }]`, dans l'ordre du paquet), poolKey
   (empreinte du tirage, `poolKey`), createdAt. Unique `(user_id, set_id, is_test)`, supprimé avec
@@ -275,9 +293,9 @@ created_at)`, supprimé avec le set. Journal des paquets ouverts, qui sert aussi
   `card_id`, sans relation vers `cards` (une carte supprimée garde son historique). Ajout seul :
   écrite par `recordCardGains` dans la même transaction que chaque gain de carte (aujourd'hui
   l'ouverture de booster, `openBooster` ; demain don ou échange : appeler `recordCardGains`),
-  `total_obtained + n` et `first_at` gardé ; jamais décrémentée (le désenchantement à venir ne
-  touchera que `owned_cards.count`, la remise à zéro de la collection de test de l'admin ne la vide
-  pas). Vidée seulement par `resetCardHistory` (au démarrage des hauts-faits,
+  `total_obtained + n` et `first_at` gardé ; jamais décrémentée (le désenchantement ne
+  touche que `owned_cards.count`, la remise à zéro de la collection de test de l'admin ne la vide
+  pas). Écrite aussi par l'achat d'une carte manquante (`buyMissingCard`). Vidée seulement par `resetCardHistory` (au démarrage des hauts-faits,
   `startAchievementTracking` : une carte obtenue avant ne compte jamais) et par la migration de
   remise à zéro du 14/12. Aucune reprise de `owned_cards` ni de `booster_openings` (rien de
   rétroactif). `statsFor` (statistiques des hauts-faits) lit cette table, jamais `owned_cards`.
@@ -600,7 +618,15 @@ vers une URL GET présignée valable 5 min. Toute autre personne reçoit un 403.
   un nom déclaré dans l'union `AppIconName` (`registry.ts`) et associé à une icône lucide dans
   `ICONS` (`packages/core/ui/AppGrid.tsx`) : une nouvelle icône demande les deux. Elle sert aux
   apps sans illustration.
-- Grille de l'accueil (`AppGrid`, classe `.app-grid` de `packages/ui/theme.css`) : calcul en CSS (container queries + `round()`) du nombre de tuiles d'au moins 10 rem qui tiennent dans le bloc, puis des lignes équilibrées (9 apps : 5 + 4, jamais 8 + 1) ; les tuiles remplissent la largeur, 18 rem au plus, 3 colonnes sur téléphone.
+- Accueil (`apps/web/app/(platform)/page.tsx`, proposition K retenue le 2026-12-18) : les apps en
+  tuiles fixes de 176 × 176 (`AppsParCategorie`, `apps/web/components/Accueil.tsx`), groupées par
+  catégorie sans titre (`APP_CATEGORIES` : DAILY = TROIS, DOUZE, Pose ; VERSUS = Agents Doubles,
+  Morpion ; puis le reste), groupes côte à côte ; une app sans catégorie va à la fin du dernier
+  groupe (`groupApps`, testé), le vote des designs de cartes n'y est plus (`HIDDEN_ON_HOME`,
+  toujours ouvert par `/cartes`). Dessous, la place entière à sa taille normale (au moins
+  31 rem : la scène dessine ses arbres du bas à partir de 400 px). Les icônes lucide des apps
+  sans illustration sont aussi dans `ICONS` de `Accueil.tsx`.
+- Grille `AppGrid` (classe `.app-grid` de `packages/ui/theme.css`, plus utilisée par l'accueil) : calcul en CSS (container queries + `round()`) du nombre de tuiles d'au moins 10 rem qui tiennent dans le bloc, puis des lignes équilibrées (9 apps : 5 + 4, jamais 8 + 1) ; les tuiles remplissent la largeur, 18 rem au plus, 3 colonnes sur téléphone.
 - `art` (facultatif) : chemin d'une illustration carrée de `apps/web/public/apps/`, qui remplit
   toute la tuile à la place de l'icône et du nom (le nom reste l'`aria-label` du lien). Toutes les
   apps actuelles en ont une (`apps/<id>.webp`, 480 px, recadrées sur leur cadre néon : même
@@ -660,7 +686,9 @@ décors.
   de son Stand, jeu de mots sur son pseudo calqué sur un vrai Stand des parties 3 à 6 (108 noms ;
   un clic en tire un autre au hasard, gardé sur l'appareil, `StandName` ; les 7 émeraudes
   débloquent les deux Requiem), « Manieur », son avatar dans une aura, et l'hexagone des six
-  capacités notées de A à E d'après ses vraies données (calculées par le layout) : Puissance =
+  capacités notées de A à E d'après ses vraies données (calculées par le layout ; fiche compacte
+  depuis le 2026-12-18 : deux colonnes, bouton STAND, nom et manieur à gauche, hexagone de 128 px
+  à droite, `.jojo-stand*` en fin de `packages/ui/theme.css`) : Puissance =
   solde, Vitesse = essais moyens à TROIS, Portée = parties d'Agents Doubles (`countGames`),
   Endurance = plus longue série TROIS, Précision = journées TROIS parfaites (`getStats` de
   `@app/trois`), Potentiel = émeraudes ; un clic sur une capacité ouvre une bulle qui l'explique.
@@ -963,7 +991,7 @@ est préchargé à l'ouverture du menu des thèmes (`ThemeSwitcher`), pas à cha
   la server action `collectEmerald` (`app/actions/inventory.ts`), qui rafraîchit le layout.
 - Page `/inventaire` (« Mon inventaire », dans le menu sous « Mon avatar ») : « Chaos Emerald »,
   les 7 pierres disposées comme sur l'image d'origine (six en cercle autour de la bleue), en noir
-  tant qu'elles ne sont pas trouvées ; puis les hauts faits (à venir).
+  tant qu'elles ne sont pas trouvées (les hauts-faits ont leur propre page, `/hauts-faits`).
 - Les 7 réunies, « Sceller le pouvoir » / « Libérer le pouvoir » (`EmeraldCircle`, réglage gardé
   sur l'appareil, `ui/superSonic.ts`) : scellées, les pierres sont ternes et Sonic reste Sonic de
   base. La bascule passe d'une pierre à l'autre en vague (libéré : de la bleue vers le cercle,
@@ -1572,8 +1600,90 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   petite (relevé du 16/11) : `~/OpenBot/Shared/potopia/cartes/images-trop-petites-2026-11-16.md`
   (hors dépôt).
 
-**Boosters et Potodex** (en test : admins seulement, `/admin/boosters` et `/admin/potodex`,
-module `games/tcg`, `src/boosters.ts`). Décidé le 2026-11-13 :
+**Boosters des membres** (sortie officielle, réglages retenus le 13/12/2026 ; module `games/tcg`,
+`src/boosters.ts` pour le tirage, `src/member-boosters.ts` pour l'inventaire, `src/card-shop.ts`
+pour l'achat de cartes et le désenchantement). Tout membre connecté, sets publiés seulement
+(`TcgSet.publishedAt`, `listVisibleSets`, `assertVisibleSet` ; un admin voit et ouvre tous les sets).
+Tout est vérifié côté serveur, en transaction, entrées validées par zod :
+
+- **Tirage** (`drawMemberPack`, pur et testé ; `MEMBER_SLOTS`) : cartes 1 à 3 de toute rareté
+  (PC 35 %, R 13 %, É 4 %, L 1 %, SR 0,2 %, SSR 0,1 %, commune le reste), carte 4 rare ou mieux
+  (É 35 %, L 12 %, SR 1,5 %, SSR 0,3 %, rare le reste), carte 5 épique ou mieux (L 22 %, SR 4 %,
+  SSR 1,5 %, épique le reste). Garanties (`MEMBER_PITY`, `memberForced`) : SR exactement au 20e
+  paquet d'un set sans SR (seule une SR remet le compteur à zéro, colonne `has_sr` ; une SSR non),
+  SSR au 40e sans SSR, la SSR passe avant ; une SR/SSR des cartes 1 à 4 compte. Full art
+  (`MEMBER_FULL_ART`) : 2 % cartes 1 à 4, 8 % carte 5, 50 % pour une SR/SSR dont la normale est
+  possédée. Une SR/SSR jamais eue (aucune version) pèse ×2 (`NEVER_OWNED_HIGH_WEIGHT`). Une carte qui
+  n'existe qu'en full art tombe comme les autres de sa rareté (poids 1, pas `drawWeight`), sans jet
+  de version, et se reçoit en full art (règle générique, sur `hasNormal`/`hasFullArt`). Le paquet
+  suivant est tiré d'avance comme pour les admins (`peekMemberBooster`) ; son empreinte ne dépend pas
+  de la collection (acheter une carte ne le fait pas retirer).
+- **Inventaire** (`booster_credits`) : 1 booster gratuit par jour de Paris (DAILY) et 1 bonus par
+  jour (BONUS) si le membre a fini sa journée de TROIS (`BONUS_BOOSTER_SOURCES` : événement
+  d'activité `trois`/`day_completed` publié depuis minuit à Paris, lu par `hasEventSince` de
+  `@app/core`), donnés à la première lecture (`getBoosterStatus`, ou à l'ouverture), sans doublon
+  possible (unique). Un jour sans visite ne donne rien ; les boosters non ouverts restent.
+  `openMemberBooster` consomme le plus ancien (mise à jour conditionnelle `opened_at IS NULL`, une
+  ligne exactement), ouvre le paquet (collection, historique, journal) et relie le booster au
+  paquet (`opening_id`), le tout dans une transaction, sous le verrou du joueur.
+- **Achat de boosters** (`buyBooster`) : `BOOSTER_PRICE` = 10 000, `WEEKLY_PURCHASE_LIMIT` = 2 par
+  semaine ISO de Paris (du lundi au dimanche, `parisWeekKey`). Débit `@app/economy` (`debit`, clé
+  d'idempotence `booster:<userId>:<semaine>:<rang>`) dans la transaction qui ajoute le booster ;
+  l'unicité `(user_id, kind, period, seq)` rend un 3e achat impossible même en parallèle.
+- **Achat d'une carte manquante** (`buyMissingCard`, `CARD_PRICES`) : la version normale d'une
+  carte numérotée d'un set publié que le membre n'a pas en normale (refus pour une carte qui n'existe
+  qu'en full art) : C 200, PC 400, R 1 000, É 2 400, L 6 000, SR 15 000, SSR 40 000. Débit, carte et
+  historique dans une transaction.
+- **Désenchantement** (`disenchantCard`, `DISENCHANT_VALUES`) : un doublon d'une version (2
+  exemplaires ou plus) devient C 15, PC 30, R 75, É 180, L 450, SR 1 125, SSR 3 000 ; full art ×4
+  (`FULL_ART_DISENCHANT_FACTOR`). Jamais sous 1 exemplaire (mise à jour conditionnelle
+  `count >= 2`). Crédit `@app/economy` avec une clé d'idempotence unique par opération.
+- Refus typés : `TcgShopError` (hérite de `CardInputError`), `code` NO_BOOSTER, WEEKLY_LIMIT,
+  INSUFFICIENT_FUNDS, NOT_FOR_SALE, ALREADY_OWNED, NO_DUPLICATE et `status` 402/404/409, message en
+  français. Sons de victoire SR/SSR (`drawVictorySounds`) et onglet « Sons » du Potodex
+  (`getVictorySoundsDex`) ouverts à tous les membres ; leur gestion reste aux admins.
+
+**Interface des membres** (`apps/web`, retenue le 2026-12-18 d'après le prototype validé ; rien
+n'est gardé dans le navigateur, tout vient du serveur) :
+
+- **Colonne de gauche** (layout `(platform)`) : sous le profil, sur une ligne, le bloc Boosters
+  étroit (`LigneCompte`, `components/Boosters.tsx` : dos de carte + nombre à ouvrir, lien vers
+  `/boosters`) et le solde (PotoCoin + montant, lien vers `/wallet` ; plus d'entrée « Ma monnaie »
+  au menu). Menu : Accueil, Mon avatar, Potodex, Hauts-faits (si visibles), Mon inventaire,
+  Administration (admins). Le layout lit `getBoosterStatus` (qui donne les boosters gratuits du
+  jour à la 1re lecture ; une panne affiche 0 sans casser le site). Sur l'accueil seulement,
+  `BoostersDuJour` sous le compte : le quotidien et le bonus (« À ouvrir », « Ouvert ✓ »,
+  « 🔒 Finis TROIS »), qui brillent tant qu'ils sont à ouvrir. Activité récente compacte
+  (`ActivityFeed compact` : lignes serrées, petit avatar, date courte `formatShort`, 16 lignes).
+- **`/boosters`** : achat en haut (« Acheter », prix, « x/2 cette semaine » ; bouton grisé à la
+  limite ou sans le solde), puis « À ouvrir : N » et la vraie ouverture (`BoosterOpener`, partagé
+  avec l'admin : action `openMemberBoosterAction`, `remaining` = boosters à ouvrir, plus de bouton
+  « encore » à 0), à la taille de la fenêtre (`.boosters-page .tcg-opening`, `globals.css`). Sets
+  publiés seulement (le premier par défaut, `?set=` sinon, sous leur nom public). Le préchauffage
+  ne reçoit que les cartes que le membre connaît (trouvées, prochain paquet).
+- **`/potodex`** : le Potodex des sets publiés (un admin y voit ce que voit un membre), S1 affiché
+  « Set de base ». Sous une carte possédée : l'étoile des favorites (une par carte) et, pour une
+  version en 2 exemplaires ou plus, « Désenchanter · +gain » (`disenchantValue`). Sous une case
+  normale pas encore eue : « Acheter · prix », d'après `listCardOffers` (cartes du set sans leur
+  normale ; le prix laisse deviner la rareté, choix de l'interface). Confirmation avant achat et
+  désenchantement ; refus du serveur (`TcgShopError`) affichés en français sous le bouton. Onglet
+  « Sons » des sons de victoire découverts.
+- **Server actions** (chacune commence par `actionMember()`, entrées validées par zod, refus
+  attendus renvoyés `{ ok: false, error }`) : `openMemberBoosterAction`, `buyBoosterAction`
+  (`app/(platform)/boosters/actions.ts`), `toggleFavoriteAction`, `buyCardAction`,
+  `disenchantAction` (`app/(platform)/potodex/actions.ts`) ; `setPublishedAction`
+  (`actionAdmin()`, `app/(platform)/admin/potodex/actions.ts`). Elles rafraîchissent le layout
+  (solde, compteur).
+- **Images des membres** (`lib/member-cards.ts`) : `cardFaces` lit les idées et les auteurs
+  (admins seulement) ; pour un membre, `memberCardFaces` / `memberPackOf` présignent (URLs courtes,
+  `presignGetStable`) les seules clés des cartes reçues des fonctions membres (`getPotodex`,
+  `openMemberBooster`, `peekMemberBooster` : sets publiés). Jamais l'image d'une idée, jamais
+  « idée de … » (boîte noire), note d'admin et lien d'idée retirés (`memberSafeCard`, testé). Sons
+  de victoire des SR/SSR tirés pour le membre à l'ouverture (`withVictorySounds`), comme pour un
+  admin.
+
+**Boosters et Potodex des admins** (`/admin/boosters` et `/admin/potodex`, module `games/tcg`,
+`src/boosters.ts` ; règles d'origine, gardées pour les essais). Décidé le 2026-11-13 :
 
 - Un paquet donne 5 cartes d'un set (`BOOSTER_SLOTS`) : 3 cartes de base (commune 75 %, peu
   commune 25 %), 1 peu commune ou mieux (peu commune 70 %, rare 25 %, épique 5 %) et 1 carte
@@ -1797,7 +1907,9 @@ module `games/tcg`, `src/boosters.ts`). Décidé le 2026-11-13 :
 - `/admin/potodex` : toutes les cartes du set, chaque version à part (case « AA » pour l'Alt
   Art), celles trouvées avec leur nombre d'exemplaires, les autres en noir avec seulement leur
   numéro (et « AA » pour une Alt Art) ; compteur « versions trouvées/total », paquets ouverts,
-  bouton « Remettre à zéro ». Paginé : 12 cases par page (`POTODEX_PAGE_SIZE`, 24 avant le 27/11 ; `?page=`, `paginate`,
+  bouton « Remettre à zéro ». Bouton de publication du set affiché (`PublishButton`,
+  `setSetPublished`, après confirmation) : « Publié (visible des membres) · retirer » ou « Non
+  publié (admins seulement) · publier » ; les brouillons portent « (brouillon) » dans les onglets. Paginé : 12 cases par page (`POTODEX_PAGE_SIZE`, 24 avant le 27/11 ; `?page=`, `paginate`,
   barre `Pagination` de l'admin des cartes avec `prefetchNeighbours` : pages voisines préchargées en
   entier, le clic n'attend plus le serveur), et seules les illustrations de la page affichée sont signées ; cases de
   220 px. Miniatures et grande carte passent par `Scaled` : boîte à la

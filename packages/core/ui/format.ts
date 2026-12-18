@@ -23,3 +23,17 @@ export function formatRelative(date: Date, now = new Date()): string {
   }
   return "à l'instant";
 }
+
+/** Date courte de l'activité compacte : « 5 min », « 3 h », « 2 j », puis « 12/11 ». */
+export function formatShort(date: Date, now = new Date()): string {
+  const min = Math.max(0, Math.round((now.getTime() - date.getTime()) / 60_000));
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `${min} min`;
+  if (min < 24 * 60) return `${Math.round(min / 60)} h`;
+  if (min < 7 * 24 * 60) return `${Math.round(min / (24 * 60))} j`;
+  return date.toLocaleDateString(BRAND.locale, {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: BRAND.timeZone,
+  });
+}

@@ -114,8 +114,11 @@ describe("onglet Sons du Potodex", () => {
     expect(showVictorySoundsTab(await getVictorySoundsDex(ADMIN))).toBe(false);
   });
 
-  it("réservé aux admins", async () => {
-    await expect(getVictorySoundsDex(MEMBER)).rejects.toThrow();
+  it("ouvert aux membres (tirage et onglet) ; l'aperçu de tous les sons reste aux admins", async () => {
+    await seed(["vic-a"]);
+    await drawVictorySounds(MEMBER, 1);
+    expect((await getVictorySoundsDex(MEMBER)).sounds.map((s) => s.id)).toEqual(["vic-a"]);
+    await expect(getVictorySoundsDex(MEMBER, { all: true })).rejects.toThrow();
   });
 });
 

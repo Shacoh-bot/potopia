@@ -19,6 +19,7 @@
     "@app/config": "workspace:*",
     "@app/core": "workspace:*",
     "@app/db": "workspace:*",
+    "@app/economy": "workspace:*",
     "@app/storage": "workspace:*",
     "@app/ui": "workspace:*",
     "@react-three/fiber": "9.8.2",

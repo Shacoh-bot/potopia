@@ -163,6 +163,8 @@ Pour chaque étape, les critères de fin incluent toujours que `pnpm lint`, `pnp
 - `presignGet({ key, expiresIn })` et `headObject(key)`.
 - `presignGetStable(key)` : URL GET identique pendant 5 min (valable 15 min), que le navigateur
   peut garder en cache.
+- Previews Vercel (`VERCEL_ENV=preview`) en lecture seule : elles partagent le stockage de la
+  production, donc `presignPut`, `putObject` et `deleteObject` y lèvent une erreur (lecture permise).
 - Aucune logique métier : les modules décident qui a le droit de faire quoi.
 
 **ui**
@@ -193,8 +195,9 @@ Pour chaque étape, les critères de fin incluent toujours que `pnpm lint`, `pnp
   - layout `(platform)`, qui exécute `requireMember()` et affiche le header (marque depuis
     `brand.ts`, cloche, avatar) ;
   - `/` : le dashboard.
-    - Colonne gauche : compte, solde, menu (Accueil, Mon avatar, Mon inventaire, Ma monnaie,
-      Administration pour les admins), puis le fil d'activité.
+    - Colonne gauche : compte, bloc Boosters et solde (lien vers `/wallet`), menu (Accueil, Mon
+      avatar, Potodex, Hauts-faits si visibles, Mon inventaire, Administration pour les admins),
+      boosters du jour (accueil), puis le fil d'activité compact (depuis le 2026-12-18).
     - Centre : grille de tuiles, puis la place des avatars.
     - Tuiles illustrées pour toutes les apps (la mascotte en GOTY, agent, Wordle, pose JoJo,
       idées, cartes, admin) : au survol, cadre tournant (couleurs de Wordle, ou du thème pour
@@ -646,8 +649,20 @@ catalogue, admin des cartes). Détails : section « Cartes du jeu » de [ARCHITE
       français reformulé pour chacune (`snap-effects.ts`), nouveaux moments (activation,
       défaussée, déplacement, début de partie, début de tour, objectif) ; choix de l'effet dans la
       fiche par recherche et filtres (moment, coût).
-- [ ] Boosters pour les membres : stock par set, achat et gains, revente des doublons, Potodex
-      dans le menu de gauche (sous l'inventaire), tirages SR et SSR dans l'activité ; lieux.
+- [x] Boosters pour les membres, partie serveur (réglages retenus le 13/12/2026) : sets publiés
+      (`published_at`, S1 publié par migration), tirage des membres (`drawMemberPack`, garanties
+      SR 20 / SSR 40, seule une SR remet la garantie SR), inventaire (`booster_credits` : 1 gratuit
+      par jour + 1 bonus après la journée de TROIS, achats à 10 000, 2 par semaine), achat d'une
+      carte manquante, désenchantement des doublons, cartes favorites, sons de victoire pour tous ;
+      migration de remise à zéro des parties de TROIS du jour du déploiement.
+- [x] Boosters pour les membres, interface (2026-12-18, d'après le prototype validé) : nouvel
+      accueil (proposition K : tuiles 176 px par catégorie, place entière), bloc Boosters et solde
+      cliquable dans le cadre avatar, boosters du jour sous le compte, activité compacte, page
+      `/boosters` (achat, ouverture), `/potodex` pour tous (sets publiés, favorites, achat des
+      cartes manquantes, désenchantement), publication des sets par les admins, images des
+      membres présignées sans identité d'admin (`lib/member-cards.ts`), thème JoJo compact,
+      stockage en lecture seule sur les previews.
+- [ ] Tirages SR et SSR dans l'activité ; lieux.
 - [ ] Decks, défis, moteur de résolution des tours, page de partie.
 - [ ] Crédits des illustrations libres (CC BY, CC BY-SA : auteur et licence) sur la page
       Crédits, dès que les cartes seront visibles des membres.

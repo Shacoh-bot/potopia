@@ -1,5 +1,6 @@
-// Domaine tcg : jeu de cartes, en préparation. Seul le vote des designs est ouvert aux membres ;
-// les cartes, les boosters et le Potodex ne servent qu'aux admins pour l'instant (test).
+// Domaine tcg : jeu de cartes. Ouverts aux membres : le vote des designs, et pour les sets publiés,
+// les boosters (gratuits du jour et achetés), le Potodex, l'achat de cartes manquantes et le
+// désenchantement. La gestion des cartes et des sets reste aux admins.
 // `userId` référence core.users sans relation.
 
 // Note d'un membre sur une proposition de design de carte (une par membre et par design).
@@ -40,10 +41,13 @@ enum TcgCardLayout {
 
 // Une édition de cartes.
 model TcgSet {
-  id        String   @id @default(uuid(7))
-  code      String   @unique
-  name      String
-  createdAt DateTime @default(now()) @map("created_at")
+  id          String    @id @default(uuid(7))
+  code        String    @unique
+  name        String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  // Publié : visible des membres (Potodex, boosters, achat de cartes) ; null = brouillon, admins
+  // seulement (`setSetPublished`).
+  publishedAt DateTime? @map("published_at")
 
   cards    TcgCard[]
   openings TcgBoosterOpening[]
@@ -132,6 +136,7 @@ model TcgCard {
   duplicateOf   TcgCard?              @relation("TcgCardDuplicate", fields: [duplicateOfId], references: [id], onDelete: SetNull)
   duplicates    TcgCard[]             @relation("TcgCardDuplicate")
   owners        TcgOwnedCard[]
+  favorites     TcgFavoriteCard[]
 
   @@unique([setId, number])
   @@index([ideaId])
@@ -216,13 +221,16 @@ model TcgBoosterOpening {
   setId     String   @map("set_id")
   cardIds   String[] @map("card_ids")
   hasSsr    Boolean  @map("has_ssr")
-  // Le paquet avait une SR ou une SSR : remet à zéro la garantie « SR ou mieux ».
+  // Le paquet avait une SR ou une SSR : remet à zéro la garantie « SR ou mieux » (paquets admin).
   hasSrPlus Boolean  @default(false) @map("has_sr_plus")
+  // Le paquet avait une SR (une SSR ne compte pas) : remet à zéro la garantie SR des membres.
+  hasSr     Boolean  @default(false) @map("has_sr")
   // Paquet de test de l'admin (une carte de chaque rareté haute) : hors garanties et hors taux.
   isTest    Boolean  @default(false) @map("is_test")
   createdAt DateTime @default(now()) @map("created_at")
 
-  set TcgSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  set    TcgSet            @relation(fields: [setId], references: [id], onDelete: Cascade)
+  credit TcgBoosterCredit?
 
   @@index([userId, setId, createdAt])
   @@map("booster_openings")
@@ -285,5 +293,52 @@ model TcgHeardVictorySound {
   @@id([userId, soundId])
   @@index([soundId])
   @@map("heard_victory_sounds")
+  @@schema("tcg")
+}
+
+// Cartes favorites d'un membre (3 au plus, règle dans favorites.ts) : en tête du petit Potodex de
+// l'accueil.
+model TcgFavoriteCard {
+  userId    String   @map("user_id")
+  cardId    String   @map("card_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  card TcgCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@id([userId, cardId])
+  @@index([cardId])
+  @@map("favorite_cards")
+  @@schema("tcg")
+}
+
+// Origine d'un booster à ouvrir : gratuit du jour, bonus du jour (partie terminée) ou acheté.
+enum TcgBoosterCreditKind {
+  DAILY
+  BONUS
+  PURCHASE
+
+  @@schema("tcg")
+}
+
+// Booster à ouvrir d'un membre (son inventaire, voir member-boosters.ts). `period` : jour de Paris
+// (YYYY-MM-DD) pour DAILY et BONUS, semaine ISO de Paris (2026-W51) pour PURCHASE ; `seq` : rang
+// dans la période (0, ou 0 et 1 pour les achats). L'unicité (membre, origine, période, rang) rend
+// impossible un 2e gratuit le même jour ou un 3e achat la même semaine, même en parallèle.
+// Ouvert : `openedAt` posé, `openingId` = le paquet ouvert avec (null si ce journal est vidé).
+model TcgBoosterCredit {
+  id        String               @id @default(uuid(7))
+  userId    String               @map("user_id")
+  kind      TcgBoosterCreditKind
+  period    String
+  seq       Int                  @default(0)
+  createdAt DateTime             @default(now()) @map("created_at")
+  openedAt  DateTime?            @map("opened_at")
+  openingId String?              @unique @map("opening_id")
+
+  opening TcgBoosterOpening? @relation(fields: [openingId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, kind, period, seq])
+  @@index([userId, openedAt])
+  @@map("booster_credits")
   @@schema("tcg")
 }

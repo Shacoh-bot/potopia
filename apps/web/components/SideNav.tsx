@@ -1,7 +1,7 @@
 "use client";
 
 import { cx } from "@app/ui";
-import { Backpack, Coins, House, Medal, Shield, Shirt, type LucideIcon } from "lucide-react";
+import { Backpack, BookOpen, House, Medal, Shield, Shirt, type LucideIcon } from "lucide-react";
 import { HoverLink as Link } from "@/components/HoverLink";
 import { usePathname } from "next/navigation";
 
@@ -17,9 +17,11 @@ type Item = {
 const ITEMS: Item[] = [
   { href: "/", label: "Accueil", icon: House },
   { href: "/avatar", label: "Mon avatar", icon: Shirt },
-  { href: "/inventaire", label: "Mon inventaire", icon: Backpack },
-  { href: "/wallet", label: "Ma monnaie", icon: Coins },
+  // le Potodex des membres (sets publiés)
+  { href: "/potodex", label: "Potodex", icon: BookOpen },
   { href: "/hauts-faits", label: "Hauts-faits", icon: Medal, achievements: true },
+  { href: "/inventaire", label: "Mon inventaire", icon: Backpack },
+  // pas d'entrée « Ma monnaie » : le solde de la colonne de gauche ouvre /wallet
   { href: "/admin", label: "Administration", icon: Shield, adminOnly: true },
 ];
 
