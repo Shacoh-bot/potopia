@@ -1,3 +1,4 @@
+import { formatCurrency } from "@app/config/brand";
 import { z } from "zod";
 
 /*
@@ -63,6 +64,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 }
 
 export const PATCH_NOTES = parsePatchNotes([
+  {
+    date: "2026-12-18",
+    title: "Boosters pour tous, nouvel accueil et Potodex",
+    items: [
+      `Les boosters sont ouverts à tous : 1 gratuit par jour, 1 de plus en finissant TROIS, et 2 à acheter par semaine (${formatCurrency(10_000)}). Nouvel accueil. Potodex pour tout le monde, avec 3 cartes favorites, l'achat des cartes manquantes et le désenchantement des doublons.`,
+    ],
+  },
   {
     date: "2026-12-14",
     title: "Hauts-faits remis à zéro, recherche et filtre (admins)",

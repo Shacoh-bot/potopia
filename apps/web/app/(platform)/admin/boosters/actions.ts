@@ -7,7 +7,9 @@ import { trackAchievements } from "@/lib/achievements";
 import { actionAdmin } from "@/lib/session";
 import { type Pack, packOf, withVictorySounds } from "./pack";
 
-export type OpenResult = ({ ok: true; next: Pack } & Pack) | { ok: false; error: string };
+/** Résultat d'une ouverture ; `toOpen` : boosters qui restent à ouvrir (membres). */
+export type OpenResult =
+  ({ ok: true; next: Pack; toOpen?: number } & Pack) | { ok: false; error: string };
 
 /**
  * Ouvre un paquet de test du set (admin : gratuit, illimité, une carte de chaque rareté haute,

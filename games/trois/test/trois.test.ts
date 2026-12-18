@@ -12,7 +12,7 @@ import {
   practiceGuess,
   TroisError,
 } from "../src/index";
-import { parisMidnight, resetWordsCache, todayParis, wordsFor } from "../src/words";
+import { parisMidnight, RETIRED_SLOT, resetWordsCache, todayParis, wordsFor } from "../src/words";
 
 const ME = "user-me";
 const OTHER = "user-other";
@@ -99,6 +99,25 @@ describe("mots du jour", () => {
     const [a, b] = await Promise.all([wordsFor("2026-03-02"), wordsFor("2026-03-02")]);
     expect(a).toEqual(b);
     expect(await db.troisDailyWord.count()).toBe(3);
+  });
+
+  it("remise à zéro du jour : 3 nouveaux mots, ni les retirés ni ceux d'un autre jour", async () => {
+    const date = "2026-03-04";
+    const before = await wordsFor(date);
+    const tomorrow = await wordsFor("2026-03-05");
+    // même requête que la migration 20261218100400 (date fixée ici)
+    await db.$executeRaw`UPDATE "trois"."daily_words" SET "slot" = "slot" + ${RETIRED_SLOT}
+      WHERE "date" = ${date} AND "slot" < ${RETIRED_SLOT}`;
+    resetWordsCache();
+    const after = await wordsFor(date);
+    expect(after).toHaveLength(3);
+    for (const w of after) {
+      expect(before).not.toContain(w);
+      expect(tomorrow).not.toContain(w);
+    }
+    resetWordsCache();
+    expect(await wordsFor("2026-03-05")).toEqual(tomorrow);
+    expect(await db.troisDailyWord.count({ where: { date } })).toBe(6);
   });
 
   it("ne ressert pas un mot tant qu'il en reste de jamais sortis", async () => {

@@ -2,6 +2,7 @@ import { achievementsVisible } from "@app/achievements";
 import { countGames } from "@app/agents";
 import { countUnread, listNotifications } from "@app/core";
 import { AccountPanel, ActivityFeed, Header, NotificationBell } from "@app/core/ui";
+import { formatCurrency } from "@app/config/brand";
 import { getBalance } from "@app/economy";
 import { BalanceCard } from "@app/economy/ui";
 import { countEmeralds, hasAllEmeralds, listItems } from "@app/inventory";
@@ -17,7 +18,9 @@ import {
   WantedPoster,
 } from "@app/ui";
 import { getStats } from "@app/trois";
+import { getBoosterStatus } from "@app/tcg";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/actions/auth";
 import { collectEmerald } from "@/app/actions/inventory";
@@ -27,6 +30,7 @@ import {
   sendTestNotification,
 } from "@/app/actions/notifications";
 import { AchievementToasterHost } from "@/components/AchievementToasterHost";
+import { BoostersDuJour, LigneCompte } from "@/components/Boosters";
 import { LuffyRun } from "@/components/LuffyRun";
 import { MobileMenu } from "@/components/MobileMenu";
 import { PatchNotes } from "@/components/PatchNotes";
@@ -52,15 +56,22 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   // qu'ils sont fermés), décidé ici côté serveur.
   const showAchievements = achievementsVisible({ isAdmin: user.role === "admin" });
   const theme = resolveTheme((await cookies()).get(THEME_COOKIE)?.value);
-  const [notifications, unreadCount, balance, feed, items, trois, agentsGames] = await Promise.all([
-    listNotifications(user.id, 15),
-    countUnread(user.id),
-    getBalance(user.id),
-    getActivityFeed(),
-    listItems(user.id),
-    getStats(user.id),
-    countGames(user.id),
-  ]);
+  const [notifications, unreadCount, balance, feed, items, trois, agentsGames, boosters] =
+    await Promise.all([
+      listNotifications(user.id, 15),
+      countUnread(user.id),
+      getBalance(user.id),
+      getActivityFeed(),
+      listItems(user.id),
+      getStats(user.id),
+      countGames(user.id),
+      // inventaire des boosters ; la 1re lecture du jour donne les boosters gratuits du jour.
+      // Une panne ne casse pas le site : le bloc affiche alors 0.
+      getBoosterStatus(user).catch((error: unknown) => {
+        console.error("Boosters :", error);
+        return null;
+      }),
+    ]);
   // Fiche de Stand (thème JoJo) : ses six notes viennent des vraies données du membre.
   const standStats = {
     balance,
@@ -74,8 +85,20 @@ export default async function PlatformLayout({ children }: { children: ReactNode
     emeralds: countEmeralds(items),
   };
 
-  // Colonne de gauche (compte puis activité) : fixe sur grand écran, où l'activité prend la hauteur
-  // restante de l'écran ; dans le menu latéral sur mobile, où elle garde ses 10 lignes.
+  // Solde : la PotoCoin et le montant ouvrent « Ma monnaie » (/wallet, plus d'entrée de menu).
+  const monnaie = (
+    <Link
+      href="/wallet"
+      aria-label={`Ma monnaie : ${formatCurrency(balance)}`}
+      className="theme-balance block rounded-full transition-transform hover:scale-[1.03]"
+    >
+      <BalanceCard balance={balance} />
+    </Link>
+  );
+
+  // Colonne de gauche (compte, boosters du jour sur l'accueil, puis activité compacte) : fixe sur
+  // grand écran, où l'activité prend la hauteur restante de l'écran ; dans le menu latéral sur
+  // mobile, où elle garde ses lignes.
   const sidePanels = (fill: boolean) => (
     <div className={fill ? "flex h-full flex-col gap-4" : "flex flex-col gap-4"}>
       <AccountPanel user={{ ...profile, role: user.role }}>
@@ -90,16 +113,19 @@ export default async function PlatformLayout({ children }: { children: ReactNode
           image={profile.image}
           stats={{ wordsFound: trois.wordsFound, agentsGames, balance }}
         />
-        <div className="theme-balance">
-          <BalanceCard balance={balance} />
-        </div>
+        {/* bloc Boosters étroit (nombre à ouvrir) et monnaie sur la même ligne */}
+        <LigneCompte toOpen={boosters?.toOpen ?? 0} monnaie={monnaie} />
         <SideNav isAdmin={user.role === "admin"} showAchievements={showAchievements} />
       </AccountPanel>
+      {boosters && <BoostersDuJour etat={boosters} />}
       <Card
         title="Activité récente"
-        className={fill ? "flex min-h-40 flex-1 flex-col overflow-hidden" : undefined}
+        // sans activité, pas de grande hauteur réservée
+        className={
+          fill && feed.length > 0 ? "flex min-h-40 flex-1 flex-col overflow-hidden" : undefined
+        }
       >
-        <ActivityFeed items={feed} fill={fill} />
+        <ActivityFeed items={feed} fill={fill && feed.length > 0} compact />
       </Card>
     </div>
   );

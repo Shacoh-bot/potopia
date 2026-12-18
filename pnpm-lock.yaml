@@ -350,6 +350,9 @@ importers:
       '@app/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@app/economy':
+        specifier: workspace:*
+        version: link:../../packages/economy
       '@app/storage':
         specifier: workspace:*
         version: link:../../packages/storage

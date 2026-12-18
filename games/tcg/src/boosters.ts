@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isAdmin } from "@app/core";
 import { db, type DbTx, withTx } from "@app/db";
 import { z } from "zod";
 import {
@@ -15,16 +16,29 @@ import {
   isAltArt,
   isDuplicateNote,
 } from "./card-rules";
-import { type Admin, assertAdmin, CardInputError, toCard, withSet } from "./cards";
+import {
+  type Admin,
+  assertAdmin,
+  CardInputError,
+  isSetPublished,
+  publicSetName,
+  toCard,
+  withSet,
+} from "./cards";
 import { recordCardGains } from "./history";
 import { resetHeardVictorySounds } from "./victory-sounds";
 
 /*
- * Boosters et Potodex, en test : seuls les admins ouvrent des paquets (gratuits, illimités) et
- * consultent leur Potodex. Un paquet donne 5 cartes d'un set, tirées selon la rareté de chaque
- * emplacement, puis sa version (normale, ou Alt Art plus rarement, voir `drawVersion`) ; chaque
- * carte tirée entre dans la collection du joueur (`owned_cards`, une ligne par version), et le
- * paquet est noté dans le journal (`booster_openings`), qui sert aussi aux garanties.
+ * Boosters et Potodex. Un paquet donne 5 cartes d'un set, tirées selon la rareté de chaque
+ * emplacement, puis sa version (normale, ou full art plus rarement) ; chaque carte tirée entre dans
+ * la collection du joueur (`owned_cards`, une ligne par version), et le paquet est noté dans le
+ * journal (`booster_openings`), qui sert aussi aux garanties.
+ *
+ * Deux règles de tirage :
+ * - paquets des MEMBRES (`MEMBER_SLOTS`, réglages retenus le 13/12/2026), sets publiés seulement :
+ *   chaque ouverture consomme un booster de l'inventaire du membre (member-boosters.ts) ;
+ * - paquets des ADMINS (`BOOSTER_SLOTS`, page admin des boosters, gratuits et illimités, et paquets
+ *   de test) : anciennes règles, gardées telles quelles pour les essais.
  *
  * Le prochain paquet est tiré d'avance (`pending_boosters`, un par joueur, set et type de paquet) :
  * la page des boosters connaît ses cartes avant le clic et précharge leurs illustrations ;
@@ -279,12 +293,15 @@ async function findSet(tx: DbTx, setCode: string): Promise<CardSet> {
   return set;
 }
 
-/** Paquets ouverts dans ce set depuis le dernier qui avait une SSR (`hasSsr`) ou une SR ou mieux. */
+/**
+ * Paquets ouverts dans ce set depuis le dernier qui avait une SSR (`hasSsr`), une SR ou mieux
+ * (`hasSrPlus`, règles admin) ou une SR (`hasSr`, règles des membres : une SSR ne compte pas).
+ */
 async function boostersSince(
   tx: DbTx,
   userId: string,
   setId: string,
-  mark: "hasSsr" | "hasSrPlus",
+  mark: "hasSsr" | "hasSrPlus" | "hasSr",
 ): Promise<number> {
   const last = await tx.tcgBoosterOpening.findFirst({
     where: { userId, setId, isTest: false, [mark]: true },
@@ -297,10 +314,13 @@ async function boostersSince(
   });
 }
 
-/** Paquets ouverts dans ce set depuis la dernière SR ou mieux, et depuis la dernière SSR. */
-async function pityCounters(tx: DbTx, userId: string, setId: string) {
+/**
+ * Paquets ouverts dans ce set depuis la dernière SR ou mieux (règles admin) ou la dernière SR
+ * (`member` : règles des membres, seule une SR remet ce compteur à zéro), et depuis la dernière SSR.
+ */
+async function pityCounters(tx: DbTx, userId: string, setId: string, member = false) {
   const [sinceSr, sinceSsr] = await Promise.all([
-    boostersSince(tx, userId, setId, "hasSrPlus"),
+    boostersSince(tx, userId, setId, member ? "hasSr" : "hasSrPlus"),
     boostersSince(tx, userId, setId, "hasSsr"),
   ]);
   return { sinceSr, sinceSsr };
@@ -327,6 +347,24 @@ export async function boosterPity(
   return {
     untilSr: Math.max(1, SR_PITY - sinceSr),
     untilSsr: SSR_PITY === null ? null : Math.max(1, SSR_PITY - sinceSsr),
+  };
+}
+
+/**
+ * Où en sont les garanties d'un MEMBRE dans un set publié (règles des membres) : nombre de paquets
+ * au plus (le prochain compris) avant la SR garantie, et avant la SSR garantie.
+ */
+export async function memberBoosterPity(
+  player: Player,
+  input: z.input<typeof setInput>,
+): Promise<{ untilSr: number; untilSsr: number }> {
+  const { setCode } = setInput.parse(input);
+  const set = await findSet(db, setCode);
+  await assertVisibleSet(player, set);
+  const { sinceSr, sinceSsr } = await pityCounters(db, player.id, set.id, true);
+  return {
+    untilSr: Math.max(1, MEMBER_PITY.sr - sinceSr),
+    untilSsr: Math.max(1, MEMBER_PITY.ssr - sinceSsr),
   };
 }
 
@@ -391,6 +429,131 @@ function drawPack(
   }));
 }
 
+/*
+ * Paquets des MEMBRES, réglages retenus le 13/12/2026 (fichier de réglages de l'économie des
+ * boosters) : cartes 1 à 3 de toute rareté, carte 4 rare ou mieux, carte 5 épique ou mieux ; SR
+ * garantie au 20e paquet d'un set sans SR (seule une SR remet ce compteur à zéro), SSR au 40e sans
+ * SSR (une SR/SSR des cartes 1 à 4 compte aussi) ; full art 2 % (cartes 1 à 4) et 8 % (carte 5),
+ * 50 % pour une SR/SSR dont la normale est déjà possédée ; une SR/SSR jamais eue pèse ×2 au tirage.
+ * Une carte qui n'existe qu'en full art tombe comme les autres de sa rareté (même poids, pas le
+ * poids réduit des paquets admin), sans jet de full art, et se reçoit en full art.
+ */
+
+/** Poids des raretés (en %) des 5 cartes d'un paquet de membre. */
+export const MEMBER_SLOTS: readonly SlotWeights[] = [
+  ...Array.from({ length: 3 }, () => ({
+    common: 46.7,
+    uncommon: 35,
+    rare: 13,
+    epic: 4,
+    legendary: 1,
+    sr: 0.2,
+    ssr: 0.1,
+  })),
+  { rare: 51.2, epic: 35, legendary: 12, sr: 1.5, ssr: 0.3 },
+  { epic: 72.5, legendary: 22, sr: 4, ssr: 1.5 },
+];
+
+/** Garanties des membres : SR au plus tard au 20e paquet d'un set sans SR, SSR au 40e sans SSR. */
+export const MEMBER_PITY = { sr: 20, ssr: 40 } as const;
+
+/**
+ * Chance (sur 1) de full art d'une carte tirée qui a ses deux versions, par carte du paquet ;
+ * `ownedHigh` : pour une SR/SSR dont le membre a déjà la normale.
+ */
+export const MEMBER_FULL_ART = { slots: [0.02, 0.02, 0.02, 0.02, 0.08], ownedHigh: 0.5 } as const;
+
+/** Poids au tirage d'une SR/SSR que le membre n'a jamais eue (aucune version), les autres : 1. */
+export const NEVER_OWNED_HIGH_WEIGHT = 2;
+
+/** Garantie du prochain paquet d'un membre : la SSR passe avant. */
+export function memberForced(sinceSr: number, sinceSsr: number): Forced {
+  if (sinceSsr >= MEMBER_PITY.ssr - 1) return "ssr";
+  if (sinceSr >= MEMBER_PITY.sr - 1) return "sr";
+  return null;
+}
+
+const isHigh = (c: { rarity: CardRarityId }) => c.rarity === "sr" || c.rarity === "ssr";
+
+/**
+ * Tire un paquet de membre (raretés, cartes puis versions), fonction pure. `forced` : la carte 5
+ * est exactement une SR ou une SSR. `owned` : versions déjà possédées par le membre, par carte.
+ */
+export function drawMemberPack(
+  pool: readonly PoolEntry[],
+  forced: Forced,
+  owned: ReadonlyMap<string, ReadonlySet<CardLayout>>,
+  rnd: () => number = Math.random,
+): Drawn {
+  if (pool.length === 0) throw new CardInputError("Ce set n'a aucune carte à tirer.");
+  return MEMBER_SLOTS.map((weights, i) => {
+    const last = i === MEMBER_SLOTS.length - 1;
+    const rarity = last && forced ? forced : pickRarity(weights, rnd);
+    const choices = candidates([...pool], rarity);
+    const w = choices.map((c) => (isHigh(c) && !owned.has(c.id) ? NEVER_OWNED_HIGH_WEIGHT : 1));
+    let left = rnd() * w.reduce((a, b) => a + b, 0);
+    let card = choices.at(-1);
+    for (const [j, c] of choices.entries()) {
+      left -= w[j] ?? 1;
+      if (left < 0) {
+        card = c;
+        break;
+      }
+    }
+    if (!card) throw new CardInputError("Ce set n'a aucune carte à tirer.");
+    const chance =
+      isHigh(card) && owned.get(card.id)?.has("normal")
+        ? MEMBER_FULL_ART.ownedHigh
+        : (MEMBER_FULL_ART.slots[i] ?? MEMBER_FULL_ART.slots[0]);
+    // une carte en full art seule ne fait pas de jet : `drawVersion` la donne en full art
+    return { id: card.id, rarity: card.rarity, version: drawVersion(card, rnd, chance) };
+  });
+}
+
+/** Un set que ce joueur peut ouvrir ou voir : tous pour un admin, les publiés sinon. */
+export async function assertVisibleSet(player: Admin, set: CardSet, tx: DbTx = db): Promise<void> {
+  if (!isAdmin(player.discordId) && !(await isSetPublished(set.id, { tx }))) {
+    throw new CardInputError(`Set ${set.code} introuvable.`);
+  }
+}
+
+/** Le set tel que ce joueur le voit : sous son nom public pour un membre. */
+export function shownSet(player: Admin, set: CardSet): CardSet {
+  return isAdmin(player.discordId) ? set : { ...set, name: publicSetName(set) };
+}
+
+/**
+ * Le prochain tirage d'un joueur : son empreinte, et de quoi le tirer (sans rien tirer d'avance).
+ * L'empreinte d'un paquet de membre ne dépend pas de sa collection : acheter une carte ne fait pas
+ * retirer le paquet qui attend (il garde les poids du moment où il a été tiré).
+ */
+async function drawPlan(
+  tx: DbTx,
+  userId: string,
+  setId: string,
+  pool: PoolEntry[],
+  test: boolean,
+  member: boolean,
+  rnd: (() => number) | undefined,
+): Promise<{ key: string; draw: () => Drawn }> {
+  if (member) {
+    const { sinceSr, sinceSsr } = await pityCounters(tx, userId, setId, true);
+    const forced = memberForced(sinceSr, sinceSsr);
+    const rows = await tx.tcgOwnedCard.findMany({
+      where: { userId, card: { setId } },
+      select: { cardId: true, version: true },
+    });
+    const owned = new Map<string, Set<CardLayout>>();
+    for (const r of rows) owned.set(r.cardId, (owned.get(r.cardId) ?? new Set()).add(r.version));
+    return {
+      key: `membre1:${poolKey(pool, forced)}`,
+      draw: () => drawMemberPack(pool, forced, owned, rnd),
+    };
+  }
+  const forced = test ? "test" : await nextForced(tx, userId, setId);
+  return { key: poolKey(pool, forced), draw: () => drawPack(pool, forced, rnd) };
+}
+
 /** Clé du paquet tiré d'avance d'un joueur, pour un set et un type de paquet. */
 const pendingWhere = (userId: string, setId: string, isTest: boolean) => ({
   userId_setId_isTest: { userId, setId, isTest },
@@ -422,14 +585,14 @@ async function pendingPack(
   setId: string,
   test: boolean,
   rnd: (() => number) | undefined,
+  member = false,
 ): Promise<{ pool: PoolEntry[]; drawn: Drawn }> {
   const pool = await loadPool(tx, setId, test);
-  const forced = test ? "test" : await nextForced(tx, userId, setId);
-  const key = poolKey(pool, forced);
+  const { key, draw } = await drawPlan(tx, userId, setId, pool, test, member, rnd);
   const row = await tx.tcgPendingBooster.findUnique({ where: pendingWhere(userId, setId, test) });
   const kept = row?.poolKey === key ? drawnSchema.safeParse(row.cards) : null;
   if (kept?.success) return { pool, drawn: kept.data };
-  const drawn = drawPack(pool, forced, rnd);
+  const drawn = draw();
   await savePending(tx, userId, setId, test, drawn, key);
   return { pool, drawn };
 }
@@ -447,8 +610,11 @@ async function cardsOf(tx: DbTx, drawn: Drawn): Promise<Card[]> {
   });
 }
 
-/** Un paquet à la fois par joueur : les garanties comptent les paquets précédents. */
-async function lockPlayer(tx: DbTx, userId: string) {
+/**
+ * Un paquet à la fois par joueur : les garanties comptent les paquets précédents. Sert aussi aux
+ * achats de boosters et de cartes et au désenchantement (une opération à la fois par membre).
+ */
+export async function lockPlayer(tx: DbTx, userId: string) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`tcg-booster-${userId}`}))`;
 }
 
@@ -489,43 +655,98 @@ export async function openBooster(
   return withTx(async (tx) => {
     await lockPlayer(tx, player.id);
     const set = await findSet(tx, setCode);
-    const { pool, drawn } = await pendingPack(tx, player.id, set.id, test, opts?.rnd);
-
-    const counts = new Map<string, { cardId: string; version: CardLayout; n: number }>();
-    for (const c of drawn) {
-      const key = `${c.id}:${c.version}`;
-      const seen = counts.get(key);
-      if (seen) seen.n += 1;
-      else counts.set(key, { cardId: c.id, version: c.version, n: 1 });
-    }
-    for (const { cardId, version, n } of counts.values()) {
-      await tx.tcgOwnedCard.upsert({
-        where: { userId_cardId_version: { userId: player.id, cardId, version } },
-        create: { userId: player.id, cardId, version, count: n },
-        update: { count: { increment: n } },
-      });
-    }
-    // historique « obtenue un jour » des hauts-faits, dans la même transaction
-    await recordCardGains({ userId: player.id, gains: [...counts.values()] }, { tx });
-    await tx.tcgBoosterOpening.create({
-      data: {
-        userId: player.id,
-        setId: set.id,
-        cardIds: drawn.map((c) => c.id),
-        hasSsr: drawn.some((c) => c.rarity === "ssr"),
-        hasSrPlus: drawn.some((c) => c.rarity === "sr" || c.rarity === "ssr"),
-        isTest: test,
-      },
+    const { cards, next } = await openPack(tx, player.id, set.id, {
+      test,
+      member: false,
+      rnd: opts?.rnd,
     });
-
-    // Paquet consommé : le suivant le remplace aussitôt, garanties à jour (ce paquet compte déjà).
-    const forced = test ? "test" : await nextForced(tx, player.id, set.id);
-    const next = drawPack(pool, forced, opts?.rnd);
-    await savePending(tx, player.id, set.id, test, next, poolKey(pool, forced));
-
-    const [cards, nextCards] = await Promise.all([cardsOf(tx, drawn), cardsOf(tx, next)]);
-    return { set, cards, next: nextCards };
+    return { set, cards, next };
   }, opts);
+}
+
+/**
+ * Prochain paquet d'un MEMBRE dans ce set (règles des membres, set publié), déjà tiré : comme
+ * `peekBooster`, sans rien consommer. Tout membre connecté.
+ */
+export async function peekMemberBooster(
+  player: Player,
+  input: z.input<typeof setInput>,
+  opts?: { tx?: DbTx; rnd?: () => number },
+): Promise<{ set: CardSet; cards: Card[] }> {
+  const { setCode } = setInput.parse(input);
+  return withTx(async (tx) => {
+    await lockPlayer(tx, player.id);
+    const set = await findSet(tx, setCode);
+    await assertVisibleSet(player, set, tx);
+    const { drawn } = await pendingPack(tx, player.id, set.id, false, opts?.rnd, true);
+    return { set: shownSet(player, set), cards: await cardsOf(tx, drawn) };
+  }, opts);
+}
+
+/**
+ * Set ouvrable par ce membre (publié, ou tout set pour un admin), lu dans la transaction de
+ * l'appelant. Pour member-boosters.ts.
+ */
+export async function findMemberSet(
+  tx: DbTx,
+  player: Admin,
+  input: z.input<typeof setInput>,
+): Promise<CardSet> {
+  const { setCode } = setInput.parse(input);
+  const set = await findSet(tx, setCode);
+  await assertVisibleSet(player, set, tx);
+  return set;
+}
+
+/**
+ * Ouvre le paquet tiré d'avance (règles des membres si `member`), dans la transaction de
+ * l'appelant, sous le verrou du joueur (`lockPlayer`) : cartes ajoutées à la collection et à
+ * l'historique, paquet noté au journal, paquet suivant tiré. Renvoie l'id du paquet noté.
+ */
+export async function openPack(
+  tx: DbTx,
+  userId: string,
+  setId: string,
+  { test, member, rnd }: { test: boolean; member: boolean; rnd: (() => number) | undefined },
+): Promise<{ openingId: string; cards: Card[]; next: Card[] }> {
+  const { pool, drawn } = await pendingPack(tx, userId, setId, test, rnd, member);
+
+  const counts = new Map<string, { cardId: string; version: CardLayout; n: number }>();
+  for (const c of drawn) {
+    const key = `${c.id}:${c.version}`;
+    const seen = counts.get(key);
+    if (seen) seen.n += 1;
+    else counts.set(key, { cardId: c.id, version: c.version, n: 1 });
+  }
+  for (const { cardId, version, n } of counts.values()) {
+    await tx.tcgOwnedCard.upsert({
+      where: { userId_cardId_version: { userId, cardId, version } },
+      create: { userId, cardId, version, count: n },
+      update: { count: { increment: n } },
+    });
+  }
+  // historique « obtenue un jour » des hauts-faits, dans la même transaction
+  await recordCardGains({ userId, gains: [...counts.values()] }, { tx });
+  const opening = await tx.tcgBoosterOpening.create({
+    data: {
+      userId,
+      setId,
+      cardIds: drawn.map((c) => c.id),
+      hasSsr: drawn.some((c) => c.rarity === "ssr"),
+      hasSrPlus: drawn.some((c) => c.rarity === "sr" || c.rarity === "ssr"),
+      hasSr: drawn.some((c) => c.rarity === "sr"),
+      isTest: test,
+    },
+    select: { id: true },
+  });
+
+  // Paquet consommé : le suivant le remplace aussitôt, garanties à jour (ce paquet compte déjà).
+  const plan = await drawPlan(tx, userId, setId, pool, test, member, rnd);
+  const next = plan.draw();
+  await savePending(tx, userId, setId, test, next, plan.key);
+
+  const [cards, nextCards] = await Promise.all([cardsOf(tx, drawn), cardsOf(tx, next)]);
+  return { openingId: opening.id, cards, next: nextCards };
 }
 
 /**
@@ -616,9 +837,12 @@ async function readPotodex(
   input: z.input<typeof setInput>,
   complete: boolean,
 ): Promise<Potodex> {
-  assertAdmin(player);
+  // aperçu « tout débloqué » : admins ; vrai Potodex : tout membre, sets publiés seulement
+  if (complete) assertAdmin(player);
   const { setCode } = setInput.parse(input);
-  const set = await findSet(db, setCode);
+  const found = await findSet(db, setCode);
+  await assertVisibleSet(player, found);
+  const set = shownSet(player, found);
   const [rows, owned, boosters] = await Promise.all([
     db.tcgCard.findMany({
       where: { setId: set.id, deletedAt: null, number: { not: null } },

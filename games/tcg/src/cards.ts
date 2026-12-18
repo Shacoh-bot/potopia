@@ -506,6 +506,70 @@ function shared(card: Stats) {
   };
 }
 
+/**
+ * Nom d'un set affiché aux membres, par code : un libellé seulement, le nom en base ne change pas
+ * (les admins voient toujours le vrai nom).
+ */
+export const PUBLIC_SET_NAMES: Readonly<Record<string, string>> = { S1: "Set de base" };
+
+/** Nom d'un set tel que les membres le voient. */
+export function publicSetName(set: { code: string; name: string }): string {
+  return PUBLIC_SET_NAMES[set.code] ?? set.name;
+}
+
+/**
+ * Sets que ce joueur peut voir et ouvrir : tous pour un admin (sous leur vrai nom), les seuls sets
+ * publiés sinon (sous leur nom public). Du plus ancien au plus récent.
+ */
+export async function listVisibleSets(
+  player: Admin,
+): Promise<(CardSet & { published: boolean })[]> {
+  const admin = isAdmin(player.discordId);
+  const rows = await db.tcgSet.findMany({
+    where: admin ? {} : { publishedAt: { not: null } },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, code: true, name: true, publishedAt: true },
+  });
+  return rows.map(({ publishedAt, ...set }) => ({
+    ...set,
+    name: admin ? set.name : publicSetName(set),
+    published: publishedAt !== null,
+  }));
+}
+
+/** Un set est-il publié (ouvert aux membres) ? */
+export async function isSetPublished(setId: string, opts?: { tx?: DbTx }): Promise<boolean> {
+  const client = opts?.tx ?? db;
+  return (await client.tcgSet.count({ where: { id: setId, publishedAt: { not: null } } })) > 0;
+}
+
+const publishInput = z.object({
+  setCode: z.string().trim().min(1).max(12),
+  published: z.boolean(),
+});
+
+/** Publie un set (ouvert aux membres) ou le repasse en brouillon (admins seulement). */
+export async function setSetPublished(
+  admin: Admin,
+  input: z.input<typeof publishInput>,
+  opts?: { tx?: DbTx },
+): Promise<void> {
+  assertAdmin(admin);
+  const { setCode, published } = publishInput.parse(input);
+  const client = opts?.tx ?? db;
+  const set = await client.tcgSet.findUnique({
+    where: { code: setCode },
+    select: { publishedAt: true },
+  });
+  if (!set) throw new CardInputError(`Set ${setCode} introuvable.`);
+  // déjà dans l'état demandé : la date de publication d'origine est gardée
+  if ((set.publishedAt !== null) === published) return;
+  await client.tcgSet.update({
+    where: { code: setCode },
+    data: { publishedAt: published ? new Date() : null },
+  });
+}
+
 /** Les sets, du plus ancien au plus récent. */
 export async function listSets(admin: Admin): Promise<CardSet[]> {
   assertAdmin(admin);

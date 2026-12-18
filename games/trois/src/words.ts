@@ -23,6 +23,13 @@ export function parisMidnight(date: string): number {
 
 export { dayNumber } from "./game";
 
+/**
+ * Premier slot des mots RETIRÉS d'une date (remise à zéro de TROIS à la sortie des boosters,
+ * migration 20261218100400) : les mots déjà joués passent au slot `RETIRED_SLOT + slot`, et le
+ * jeu en tire 3 nouveaux, jamais sortis, au prochain affichage.
+ */
+export const RETIRED_SLOT = 100;
+
 // Les mots d'une date ne changent plus une fois tirés : on les garde en mémoire.
 const cache = new Map<string, string[]>();
 
@@ -41,12 +48,17 @@ export async function wordsFor(date: string): Promise<string[]> {
   const hit = cache.get(date);
   if (hit) return hit;
 
-  let rows = await db.troisDailyWord.findMany({ where: { date }, orderBy: { slot: "asc" } });
+  // seulement les mots en jeu (slots 0-2) : les mots retirés d'une date (slot >= RETIRED_SLOT,
+  // remise à zéro du jour) restent en base mais ne sont plus joués
+  const current = { date, slot: { lt: WORDS_PER_DAY } };
+  let rows = await db.troisDailyWord.findMany({ where: current, orderBy: { slot: "asc" } });
   if (rows.length < WORDS_PER_DAY) {
+    // déjà sortis = tous les mots en base sauf ceux en jeu de cette date : autres jours (passés ou
+    // déjà tirés à l'avance) et mots retirés de cette date, qui ne doivent pas revenir
     const used = await db.troisDailyWord.groupBy({
       by: ["word"],
       _max: { date: true },
-      where: { date: { lt: date } },
+      where: { NOT: current },
     });
     const lastUsed = new Map(used.map((u) => [u.word, u._max.date ?? ""]));
     const fresh = POOL.filter((w) => !lastUsed.has(w));
@@ -68,7 +80,7 @@ export async function wordsFor(date: string): Promise<string[]> {
       data: picked.map((word, slot) => ({ date, slot, word })),
       skipDuplicates: true,
     });
-    rows = await db.troisDailyWord.findMany({ where: { date }, orderBy: { slot: "asc" } });
+    rows = await db.troisDailyWord.findMany({ where: current, orderBy: { slot: "asc" } });
   }
 
   const words = rows.map((r) => r.word);

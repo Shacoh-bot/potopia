@@ -2079,3 +2079,45 @@ html.fx-light .op-haki-glow {
     display: none;
   }
 }
+
+/* Thème JoJo plus compact (14/12) : la fiche de Stand passe sur deux colonnes (bouton STAND, nom du
+   Stand et manieur à gauche, hexagone des capacités à droite) : même fiche, moitié moins haute. */
+[data-theme="jojo"] .jojo-stand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  grid-template-areas: "toggle chart" "name chart" "user chart";
+  align-items: center;
+  column-gap: 6px;
+  padding: 8px 10px 6px;
+}
+[data-theme="jojo"] .jojo-stand-toggle {
+  grid-area: toggle;
+  justify-self: start;
+  margin: 0 0 4px 2px;
+  padding: 1px 9px 0;
+  font-size: 0.8rem;
+}
+[data-theme="jojo"] .jojo-stand-name {
+  grid-area: name;
+  font-size: 1rem;
+}
+[data-theme="jojo"] .jojo-stand-user {
+  grid-area: user;
+  margin-top: 4px;
+  gap: 8px;
+}
+[data-theme="jojo"] .jojo-stand-photo {
+  width: 30px;
+  height: 30px;
+}
+[data-theme="jojo"] .jojo-stand-owner {
+  font-size: 0.8rem;
+}
+[data-theme="jojo"] .jojo-stand-chart {
+  grid-area: chart;
+  width: 128px;
+  margin: 0;
+}
+[data-theme="jojo"] .jojo-stand-label {
+  font-size: 13px;
+}

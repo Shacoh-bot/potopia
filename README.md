@@ -192,7 +192,8 @@ games/
   goty/          GOTY Party : préparation, pronostics, cérémonie, archives et interface React/TV
   pose/          Pose JoJo, le pantin à mettre dans une pose célèbre, 3 poses par jour
   tcg/           jeu de cartes : vote du design (/cartes), cartes et effets (admin /admin/cartes),
-                 boosters et Potodex en test (/admin/boosters, /admin/potodex)
+                 boosters et Potodex des membres (/boosters, /potodex), en test pour les
+                 admins (/admin/boosters, /admin/potodex, publication des sets)
   trois/         TROIS, le Wordle à 3 mots par jour
 ```
 
@@ -248,7 +249,9 @@ Exemple pour un jeu `games/monjeu` :
    - ces routes et la page ajoutées à `test/access.test.ts`.
 6. **Tuile** : une entrée dans `packages/core/src/apps/registry.ts`. Son icône : un nom ajouté à
    l'union `AppIconName` du même fichier, et l'icône lucide correspondante dans `ICONS` de
-   `packages/core/ui/AppGrid.tsx`. Et une illustration carrée qui remplit la tuile :
+   `packages/core/ui/AppGrid.tsx` et dans `ICONS` de `apps/web/components/Accueil.tsx` (tuiles
+   de l'accueil). Sa place sur l'accueil : son id dans une catégorie de `APP_CATEGORIES` (même
+   fichier ; sans catégorie, elle va à la fin du dernier groupe). Et une illustration carrée qui remplit la tuile :
    champ `art`, image de 480 px dans `apps/web/public/apps/<id>.webp` (pour la remplacer, un
    nouveau nom de fichier : le navigateur garde l'ancienne un jour). Le fil d'Ariane reprend le nom de la tuile tout seul.
 7. `pnpm install`, puis redémarrer `pnpm dev`. Si Next ne trouve pas le package, vider
@@ -338,6 +341,13 @@ effet (reformulé, nombres et jetons réglables entre accolades : `{amount:2}`, 
 aussi ces stats : dans la fiche, mana et puissance se remplissent avec ceux de la carte Snap et
 suivent l'effet ; la case « Stats manuelles » les rend libres (règle appliquée aussi par le
 serveur, à la création, à la modification, à l'import et à la mise à jour en masse).
+
+Boosters des membres : le bloc **Boosters** du cadre avatar (dos de carte et nombre à ouvrir, à
+côté du solde) mène à `/boosters` : achat en haut (10 000, 2 par semaine), ouverture dessous ; 1
+booster gratuit par jour et 1 bonus en finissant TROIS, rappelés sous le compte sur l'accueil.
+**Potodex** (menu de gauche, `/potodex`) : sets publiés seulement, étoile des favorites (3 au
+plus), « Acheter » sous une carte pas encore eue en normale, « Désenchanter » sous un doublon. Un
+admin publie ou retire un set depuis **Administration › Potodex**.
 
 Pour tester les boosters (admins) : **Administration › Boosters** (chances et garanties affichées
 sous le paquet : SR ou mieux au 20e paquet, SSR au 90e ; réglage dans `BOOSTER_ODDS`,

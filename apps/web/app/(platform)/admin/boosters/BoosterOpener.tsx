@@ -28,7 +28,7 @@ import {
   rememberBoosterWarm as rememberWarm,
 } from "@/components/boosterWarmMemory";
 import { OrbWarmUp } from "@/components/SpinOrb";
-import { openBoosterAction } from "./actions";
+import { type OpenResult, openBoosterAction } from "./actions";
 import type { Pack } from "./pack";
 
 type Opened = { n: number; cards: OpenedCard[] | null; setSize?: number };
@@ -81,8 +81,14 @@ export function BoosterOpener({
   fonts,
   looks,
   next,
+  openAction = openBoosterAction,
+  remaining,
 }: {
   setCode: string;
+  /** Action d'ouverture : par défaut le paquet de test de l'admin ; les membres passent la leur. */
+  openAction?: (setCode: string) => Promise<OpenResult>;
+  /** Boosters à ouvrir (membres) ; absent : illimité (admin). À 0, plus d'ouverture. */
+  remaining?: number;
   fonts: string;
   /** Allures des cartes du set, dessinées d'avance par le préchauffage (`BoosterWarmUp`). */
   looks: WarmUpLook[];
@@ -157,11 +163,13 @@ export function BoosterOpener({
   // Temps mort (cartes toutes retournées, ou écran fermé) : le paquet suivant est décodé.
   const decodeNext = useCallback(() => void decodeCardImages(imagesOf(nextPack.current)), []);
 
+  const empty = remaining !== undefined && remaining <= 0;
   function open() {
+    if (empty) return;
     setError(null);
     const n = (opened?.n ?? 0) + 1;
     setOpened({ n, cards: null });
-    void openBoosterAction(setCode).then((result) => {
+    void openAction(setCode).then((result) => {
       if (!result.ok) {
         setError(result.error);
         setOpened(null);
@@ -218,7 +226,8 @@ export function BoosterOpener({
             setOpened(null);
             decodeNext();
           }}
-          onAgain={open}
+          // plus de booster à ouvrir : pas de bouton « encore »
+          onAgain={empty ? undefined : open}
           onDone={decodeNext}
         />
       ) : (
@@ -226,7 +235,7 @@ export function BoosterOpener({
           type="button"
           className={`${buttonClasses()} relative self-start overflow-hidden`}
           onClick={open}
-          disabled={preparing}
+          disabled={preparing || empty}
           aria-busy={preparing || undefined}
           data-preparing={preparing ? "" : undefined}
         >

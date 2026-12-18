@@ -98,15 +98,18 @@ describe("nouveautés selon le compte", () => {
     expect(latestPatchNote([])).toBe("");
   });
 
-  it("contenu réel : aucun détail des cartes pour un non-admin, au plus une ligne vague", () => {
-    const sent = JSON.stringify(notesFor(PATCH_NOTES, false)).toLowerCase();
+  it("contenu réel : avant la sortie des boosters (18/12), aucun détail des cartes pour un non-admin", () => {
+    // le 18/12/2026, boosters et Potodex sont ouverts à tous : leur entrée est publique
+    const before = notesFor(PATCH_NOTES, false).filter((n) => n.date < "2026-12-18");
+    const sent = JSON.stringify(before).toLowerCase();
     for (const word of ["booster", "potodex", "sr ou mieux", "look", "full art", "paquet"]) {
       expect(sent, word).not.toContain(word);
     }
-    const vague = notesFor(PATCH_NOTES, false)
-      .flatMap((n) => n.items)
-      .filter((item) => /carte/i.test(item));
+    const vague = before.flatMap((n) => n.items).filter((item) => /carte/i.test(item));
     expect(vague).toEqual(["En coulisses, les admins préparent les cartes Potopia."]);
+    // la sortie, elle, est annoncée à tous
+    const release = notesFor(PATCH_NOTES, false).find((n) => n.date === "2026-12-18");
+    expect(JSON.stringify(release)).toContain("boosters");
     // l'admin, lui, a le détail
     expect(JSON.stringify(notesFor(PATCH_NOTES, true))).toContain("Potodex");
   });

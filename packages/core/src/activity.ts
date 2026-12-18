@@ -28,6 +28,30 @@ export async function publishEvent(
   });
 }
 
+const hasEventSinceInput = z.object({
+  userId: z.string().min(1),
+  app: z.string().min(1).max(50),
+  type: z.string().min(1).max(50),
+  since: z.date(),
+});
+
+/**
+ * Le membre a-t-il publié un événement `app`/`type` depuis `since` (inclus) ? Sert aux autres
+ * modules (booster bonus du jour après une partie terminée…) sans lire la table d'activité.
+ * `opts.tx` : lit dans la transaction de l'appelant.
+ */
+export async function hasEventSince(
+  input: z.input<typeof hasEventSinceInput>,
+  opts?: { tx?: DbTx },
+): Promise<boolean> {
+  const { userId, app, type, since } = hasEventSinceInput.parse(input);
+  const found = await (opts?.tx ?? db).activityEvent.findFirst({
+    where: { userId, app, type, createdAt: { gte: since } },
+    select: { id: true },
+  });
+  return found !== null;
+}
+
 /** Nombre maximal d'événements renvoyés, quelle que soit la limite demandée. */
 export const MAX_RECENT_EVENTS = 50;
 

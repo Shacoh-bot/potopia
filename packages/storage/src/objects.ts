@@ -30,6 +30,16 @@ const presignPutInput = z.object({
 });
 
 /**
+ * Les previews Vercel (`VERCEL_ENV=preview`) partagent le stockage de la production : elles le
+ * lisent, elles n'y écrivent jamais (envoi, écriture, suppression refusés).
+ */
+function lectureSeule(): void {
+  if (process.env.VERCEL_ENV === "preview") {
+    throw new Error("Stockage en lecture seule sur cet aperçu de test.");
+  }
+}
+
+/**
  * URL PUT présignée. Content-Type et Content-Length font partie de la signature :
  * le navigateur doit envoyer exactement ce type et cette taille, sinon le stockage refuse.
  */
@@ -37,6 +47,7 @@ export async function presignPut(
   input: z.input<typeof presignPutInput>,
   storage: Storage = getStorage(),
 ): Promise<string> {
+  lectureSeule();
   const { key, contentType, contentLength, expiresIn } = presignPutInput.parse(input);
   const command = new PutObjectCommand({
     Bucket: storage.bucket,
@@ -117,6 +128,7 @@ export async function putObject(
   input: z.input<typeof putObjectInput>,
   storage: Storage = getStorage(),
 ): Promise<void> {
+  lectureSeule();
   const { key, body, contentType, cacheControl } = putObjectInput.parse(input);
   await storage.s3.send(
     new PutObjectCommand({
@@ -132,6 +144,7 @@ export async function putObject(
 
 /** Supprime un objet (sans erreur s'il n'existe pas). */
 export async function deleteObject(key: string, storage: Storage = getStorage()): Promise<void> {
+  lectureSeule();
   await storage.s3.send(
     new DeleteObjectCommand({ Bucket: storage.bucket, Key: keySchema.parse(key) }),
   );

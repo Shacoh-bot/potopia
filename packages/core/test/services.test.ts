@@ -6,6 +6,7 @@ import {
   EVENT_COMMIT_GRACE_MS,
   getUsersByIds,
   getVisibleApps,
+  hasEventSince,
   listEventsSince,
   listNotifications,
   listRecentEvents,
@@ -163,6 +164,30 @@ describe("activité", () => {
       ],
     });
     expect((await listEventsSince(since)).map((e) => e.type)).toEqual(["late"]);
+  });
+
+  it("hasEventSince : seulement ce membre, cette app, ce type, depuis la date donnée (incluse)", async () => {
+    const userId = await createUser("100000000000000002");
+    const other = await createUser("100000000000000003");
+    const since = new Date("2026-12-17T23:00:00Z");
+    await db.activityEvent.createMany({
+      data: [
+        {
+          userId,
+          app: "trois",
+          type: "day_completed",
+          createdAt: new Date("2026-12-17T22:59:59Z"),
+        },
+        { userId: other, app: "trois", type: "day_completed", createdAt: since },
+        { userId, app: "douze", type: "day_completed", createdAt: since },
+      ],
+    });
+    const input = { userId, app: "trois", type: "day_completed", since };
+    expect(await hasEventSince(input)).toBe(false);
+    await db.activityEvent.create({
+      data: { userId, app: "trois", type: "day_completed", createdAt: since },
+    });
+    expect(await hasEventSince(input)).toBe(true);
   });
 
   it("publishEvent respecte la transaction passée en option", async () => {
