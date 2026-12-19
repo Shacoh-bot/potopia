@@ -65,7 +65,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
       listItems(user.id),
       getStats(user.id),
       countGames(user.id),
-      // inventaire des boosters ; la 1re lecture du jour donne les boosters gratuits du jour.
+      // inventaire des boosters, en lecture seule (les gratuits du jour se prennent d'un clic).
       // Une panne ne casse pas le site : le bloc affiche alors 0.
       getBoosterStatus(user).catch((error: unknown) => {
         console.error("Boosters :", error);
@@ -96,7 +96,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
     </Link>
   );
 
-  // Colonne de gauche (compte, boosters du jour sur l'accueil, puis activité compacte) : fixe sur
+  // Colonne de gauche (compte, boosters du jour sur toutes les pages, puis activité compacte) : fixe sur
   // grand écran, où l'activité prend la hauteur restante de l'écran ; dans le menu latéral sur
   // mobile, où elle garde ses lignes.
   const sidePanels = (fill: boolean) => (

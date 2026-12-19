@@ -9,10 +9,10 @@
 import { formatCurrency } from "@app/config/brand";
 import { CardBack, type WarmUpLook } from "@app/tcg/ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ReactNode, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useState, useTransition } from "react";
 import {
   buyBoosterAction,
+  bonusDebloqueAction,
   claimFreeBoosterAction,
   openMemberBoosterAction,
 } from "@/app/(platform)/boosters/actions";
@@ -76,21 +76,38 @@ export type BoostersDuJourEtat = {
 };
 
 /**
- * Les 2 boosters gratuits du jour, sous le compte, sur l'accueil seulement : « Du jour » et
- * « Bonus » (débloqué en finissant un jeu du jour : DOUZE, TROIS ou Pose JoJo). Un clic sur une
+ * Les 2 boosters gratuits du jour, dans la colonne de gauche entre le compte et l'activité, sur
+ * toutes les pages : « Du jour » et « Bonus » (débloqué en finissant un jeu du jour : DOUZE, TROIS
+ * ou Pose JoJo, relu après chaque coup joué, événement `potopia:partie-jouee`). Un clic sur une
  * tuile disponible ajoute le booster au stock (bloc Boosters du cadre avatar, +1) sans l'ouvrir ni
  * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent.
  */
 export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
-  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   // pris à l'instant : grisé sans attendre le rafraîchissement du serveur
   const [prisIci, setPrisIci] = useState<FreeBoosterKind[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
-  if (pathname !== "/") return null;
+  // débloqué à l'instant (partie du jour finie sur cette page) : la colonne de gauche n'est pas
+  // rechargée par un coup joué, on relit le bonus après chaque coup tant qu'il est verrouillé
+  const [debloqueIci, setDebloqueIci] = useState(false);
+  const verrouille = !etat.bonusUnlocked && !etat.bonusTaken && !debloqueIci;
+  useEffect(() => {
+    if (!verrouille) return;
+    const relire = () => {
+      void bonusDebloqueAction()
+        .then((ok) => ok && setDebloqueIci(true))
+        .catch(() => {});
+    };
+    window.addEventListener("potopia:partie-jouee", relire);
+    return () => window.removeEventListener("potopia:partie-jouee", relire);
+  }, [verrouille]);
   const pris = (k: FreeBoosterKind, serveur: boolean) => serveur || prisIci.includes(k);
   const jour = pris("DAILY", etat.dailyTaken) ? "pris" : "dispo";
-  const bonus = pris("BONUS", etat.bonusTaken) ? "pris" : etat.bonusUnlocked ? "dispo" : "verrou";
+  const bonus = pris("BONUS", etat.bonusTaken)
+    ? "pris"
+    : etat.bonusUnlocked || debloqueIci
+      ? "dispo"
+      : "verrou";
   const prendre = (k: FreeBoosterKind) =>
     startTransition(async () => {
       setErreur(null);

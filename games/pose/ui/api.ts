@@ -12,5 +12,10 @@ export async function api<T = any>(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error ?? "Erreur"), { status: res.status });
+  // coup joué : le bloc « Boosters du jour » (colonne de gauche du site) relit tout de suite le
+  // bonus du jour, sans attendre un rechargement de la page
+  if (init?.body && typeof window !== "undefined") {
+    window.dispatchEvent(new Event("potopia:partie-jouee"));
+  }
   return data as T;
 }
