@@ -8,18 +8,26 @@ import { z } from "zod";
  * après chacune d'elles (`balance_after` du ledger).
  */
 export type EconomyStats = {
-  /** Crédits reçus (opérations positives) depuis `since`. */
+  /** Crédits reçus depuis `since`, hors hauts-faits et hors admin (anti-boucle, 19/12). */
   credits: number;
-  /** Somme des crédits reçus depuis `since` (« Tirelire » : monnaie gagnée depuis le lancement). */
+  /** Monnaie gagnée depuis `since`, hors hauts-faits et hors admin (« Tirelire », anti-boucle). */
   earned: number;
+  /** Monnaie gagnée en jouant depuis `since` : `earned` sans le désenchantement (« Chasseur de primes »). */
+  earnedFromPlay: number;
   /** Un solde palindrome d'au moins 3 chiffres (121, 1331…) atteint juste après une opération datée de `since` ou après. */
   palindromeBalance: boolean;
   /** Monnaie reçue des hauts-faits (raison `achievement`) : 0 tant que les récompenses sont fermées. */
   fromAchievements: number;
 };
 
-/** Raison des crédits de hauts-faits (quand ils seront ouverts). */
+/** Raison des crédits de hauts-faits. */
 export const ACHIEVEMENT_REASON = "achievement";
+
+/** Raison de la transaction du rééquilibrage des hauts-faits du 19/12 (packages/achievements/sql). */
+export const ACHIEVEMENT_REBALANCE_REASON = "achievement_rebalance";
+
+/** Gains qui ne viennent pas du jeu (raison écrite par games/tcg/src/card-shop.ts). */
+const NOT_PLAY_REASONS = ["Désenchantement d'une carte"];
 
 /** Palindrome d'au moins 3 chiffres (121, 1331…). */
 export function isPalindromeBalance(balance: number): boolean {
@@ -36,9 +44,24 @@ export async function statsFor(
   const since = z.date().parse(opts.since);
   const client = opts.tx ?? db;
   const after = { userId, amount: { gt: 0 }, createdAt: { gte: since } };
-  const [credits, earned, fromAchievements, balances] = await Promise.all([
-    client.transaction.count({ where: after }),
-    client.transaction.aggregate({ where: after, _sum: { amount: true } }),
+  // Anti-boucle (19/12) : les hauts-faits de monnaie ne comptent jamais les pièces versées par les
+  // hauts-faits (ni le rééquilibrage, ni les dons d'un admin) ; sinon chaque palier payé en débloque d'autres.
+  const outside = {
+    ...after,
+    reason: { notIn: [ACHIEVEMENT_REASON, ACHIEVEMENT_REBALANCE_REASON] },
+    actorId: null,
+    NOT: { idempotencyKey: { startsWith: "admin:" } },
+  };
+  const [credits, earned, fromPlay, fromAchievements, balances] = await Promise.all([
+    client.transaction.count({ where: outside }),
+    client.transaction.aggregate({ where: outside, _sum: { amount: true } }),
+    client.transaction.aggregate({
+      where: {
+        ...outside,
+        AND: [{ reason: { notIn: NOT_PLAY_REASONS } }],
+      },
+      _sum: { amount: true },
+    }),
     client.transaction.aggregate({
       where: { ...after, reason: ACHIEVEMENT_REASON },
       _sum: { amount: true },
@@ -53,6 +76,7 @@ export async function statsFor(
   return {
     credits,
     earned: earned._sum.amount ?? 0,
+    earnedFromPlay: fromPlay._sum.amount ?? 0,
     palindromeBalance: balances.some((b) => isPalindromeBalance(b.balanceAfter)),
     fromAchievements: fromAchievements._sum.amount ?? 0,
   };

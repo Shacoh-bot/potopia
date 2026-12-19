@@ -211,7 +211,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
 
   // ─── PotoCoins (lecture seule : aucun crédit ici) ───
   "coins-premier": rule(["economy"], (s) => s.economy.credits > 0),
-  "coins-gagnes": rule(["economy"], (s) => s.economy.fromAchievements),
+  "coins-gagnes": rule(["economy"], (s) => s.economy.earnedFromPlay, { anyTrigger: true }),
   // monnaie GAGNÉE depuis le lancement (somme des crédits), pas le solde actuel ; évalué à chaque
   // action (les gains viennent des jeux, pas seulement du déclencheur economy)
   "coins-solde": rule(["economy"], (s) => s.economy.earned, { anyTrigger: true }),

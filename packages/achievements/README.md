@@ -110,11 +110,18 @@ portent sur des noms de rubriques).
   `recentUnlocks(userId, n = 5)`, `getProgress(userId)` → `AchievementProgressView[]` (paliers
   débloqués, valeur du compteur, part des membres).
 - `ACHIEVEMENT_COINS_ENABLED = true` (`src/rewards.ts`, ouvert le 19/12) : chaque palier débloqué
-  crédite son barème (`proposedCoins` × `ACHIEVEMENT_COIN_MULTIPLIER` = 10) par le ledger, dans la même transaction que le déblocage
-  (`evaluate`), raison `achievement`, clé `ach:<membre>:<haut-fait>:<palier>` (`rewardKey`) ;
+  crédite son barème (`proposedCoins`, PotoCoins finaux depuis le rééquilibrage du 19/12) par le ledger, dans la même transaction que le déblocage
+  (`evaluate`), raison `achievement`, clé `ach:v2:<membre>:<haut-fait>:<palier>` (`rewardKey` ; `ach:<membre>:…` = ancien barème) ;
   `unlocks.reward_tx_id` pointe la transaction. Rejouer ne verse rien de plus. Les déblocages
   d'avant l'ouverture sont rattrapés par la migration `20261219120000_achievements_pieces`
-  (même clé, barème recopié et vérifié par `test/recompenses.test.ts`).
+  (barème ×10 d'alors).
+- Rééquilibrage du 19/12 (`sql/reequilibrage-2026-12-19.sql`, PAS une migration : lancé à la main une
+  fois, après feu vert, juste après le déploiement ; lecture préalable `…-lecture.sql`, mêmes calculs) :
+  paliers encore atteints au nouveau barème gardés, les autres supprimés ; une transaction par membre
+  (raison `achievement_rebalance`, clé `ach-rebalance:<membre>:2026-12-19`) reprend reçu − cible,
+  plafonnée au solde. Second passage refusé (clé `reequilibrage_2026_12_19` dans `achievements.meta`).
+- Anti-boucle : les hauts-faits de monnaie (`coins-premier`, `coins-solde`, `coins-gagnes`) ne comptent
+  jamais les pièces des hauts-faits, du rééquilibrage ni des dons d'admin (`@app/economy` `statsFor`).
 - Toast en temps réel (`apps/web/components/AchievementToasterHost.tsx`) : après chaque écriture
   du site envoyée par `fetch` (routes /api, server actions), le host relit
   `GET /api/achievements/unseen` ; aussi à chaque navigation et au retour sur l'onglet.

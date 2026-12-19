@@ -83,8 +83,8 @@ describe("PotoCoins : Tirelire (gagnés depuis le lancement) et solde miroir", (
     // solde 300 atteint avant le lancement : pas un palindrome de toute façon
     expect(tiersOf(views, "coins-palindrome")).toEqual([]);
 
-    // 60 gagnés après : palier 50 seulement, malgré un solde de 360
-    await op(MEMBER.id, 60);
+    // 1 000 gagnés après : palier 1 000 seulement, malgré un solde de 1 300 (barème du 19/12)
+    await op(MEMBER.id, 1000);
     views = await evaluateTwice(MEMBER.id, "douze");
     expect(tiersOf(views, "coins-solde")).toEqual([0]);
   });
