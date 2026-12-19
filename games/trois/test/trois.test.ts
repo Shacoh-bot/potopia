@@ -186,7 +186,6 @@ describe("partie", () => {
   });
 
   it("la journée du jour terminée rapporte 100 PotoCoins, une seule fois", async () => {
-    await setAnswers();
     await playFullDay(ME);
     expect(await getBalance(ME)).toBe(100);
     await expectTroisError(playGuess({ userId: ME, guess: "chose" }), 409);
