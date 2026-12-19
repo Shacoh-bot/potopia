@@ -781,7 +781,7 @@
     transition: opacity 0.3s ease;
   }
   .app-art:is(:hover, :focus-visible) {
-    animation: art-glow 1.4s ease-in-out infinite alternate;
+    animation: art-glow 2.8s ease-in-out infinite;
   }
   .app-art:is(:hover, :focus-visible)::before {
     opacity: 1;
@@ -918,10 +918,21 @@
       font-size: 1.25rem;
     }
   }
+  /* Tuiles de 176 px de l'accueil (Accueil.tsx, hors conteneur) : cadre et lettres à leur échelle. */
+  .app-tiles .app-art::before {
+    padding: 3px;
+  }
+  .app-tiles .app-art-pops > span {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 0.4rem;
+    border-width: 2px;
+    font-size: 1rem;
+  }
   .app-art-cell:is(:hover, :focus-within) .app-art-pops > span {
     animation:
       art-pop 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) var(--d, 0s) forwards,
-      art-bob 1.6s ease-in-out calc(var(--d, 0s) + 0.6s) infinite alternate;
+      art-bob 3.2s ease-in-out calc(var(--d, 0s) + 0.6s) infinite;
   }
 
   /* Apparition en cascade : enfants directs (.stagger) ou blocs d'une page (.page-stagger). */
@@ -1787,12 +1798,13 @@
   }
 }
 @keyframes art-glow {
-  from {
+  0%,
+  100% {
     box-shadow:
       0 14px 28px -12px color-mix(in srgb, var(--art-glow-1) 55%, transparent),
       0 0 14px -4px color-mix(in srgb, var(--art-glow-2) 45%, transparent);
   }
-  to {
+  50% {
     box-shadow:
       0 18px 34px -10px color-mix(in srgb, var(--art-glow-1) 80%, transparent),
       0 0 26px -2px color-mix(in srgb, var(--art-glow-2) 70%, transparent);
@@ -1805,11 +1817,12 @@
   }
 }
 @keyframes art-bob {
-  from {
+  0%,
+  100% {
     opacity: 1;
     transform: var(--pop) scale(1);
   }
-  to {
+  50% {
     opacity: 1;
     transform: var(--pop) translateY(-3px) scale(1.06);
   }
@@ -2100,6 +2113,18 @@ html.fx-light .op-haki-glow {
 [data-theme="jojo"] .jojo-stand-name {
   grid-area: name;
   font-size: 1rem;
+  /* nom en entier (19/12) : il passe à la ligne au lieu de finir en « … » ; deux ou trois lignes
+     tiennent dans la hauteur de l'hexagone, la fiche ne grandit pas */
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  line-height: 1.08;
+}
+/* Thème JoJo : pas de bordure jaune autour des tuiles de l'accueil (19/12). */
+[data-theme="jojo"] .app-tiles .app-tile {
+  border-color: transparent;
 }
 [data-theme="jojo"] .jojo-stand-user {
   grid-area: user;

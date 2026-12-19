@@ -68,6 +68,7 @@ export const PATCH_NOTES = parsePatchNotes([
     date: "2026-12-19",
     title: "Booster bonus et illustrations des cartes",
     items: [
+      "Accueil : les tuiles des jeux retrouvent leurs effets au survol (lettres de TROIS, cadre de couleurs qui tourne, lueur). Thème JoJo : plus de cadre jaune autour des jeux, et la fiche de Stand montre le nom du Stand en entier.",
       "Le booster bonus du jour ne se débloque plus tout seul : il faut finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo. Un seul bonus par jour, même si tu finis les trois.",
       "Boosters du jour : un clic sur « Du jour » ou « Bonus » ajoute le paquet à tes boosters à ouvrir, sans l'ouvrir ; la tuile se grise (« Déjà pris ») jusqu'au lendemain.",
       "Boosters du jour : le bloc reste visible sur toutes les pages, sous ton cadre avatar. Le Bonus se débloque dès la fin de ta partie du jour, sans recharger la page.",
