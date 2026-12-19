@@ -3,7 +3,7 @@ import { truncateTestDb } from "@app/db/testing";
 import { createCard, ensureSet } from "@app/tcg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { evaluate, getAchievement, type UnlockView } from "../src/index";
-import { setAchievementCatchup } from "../src/catchup";
+import { ACHIEVEMENT_CATCHUP_DEFAULT, setAchievementCatchup } from "../src/catchup";
 
 /*
  * Correctifs du 19/12 : (1) les parties du jour comptent au jour de la partie (heure de Paris),
@@ -48,7 +48,7 @@ beforeEach(async () => {
   setAchievementCatchup(true);
 });
 
-afterEach(() => setAchievementCatchup(false));
+afterEach(() => setAchievementCatchup(ACHIEVEMENT_CATCHUP_DEFAULT));
 
 /** Les trois parties du jour d'un membre pour `date`, aux heures données (UTC). */
 async function playDay(date: string, at: { trois: Date; douze: Date; pose: Date }) {
