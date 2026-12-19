@@ -1624,7 +1624,7 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
   membre dans ce set (`booster_openings.card_ids`). Garanties (`MEMBER_PITY`, `memberForced`) : SR exactement au 20e
   paquet d'un set sans SR (seule une SR remet le compteur à zéro, colonne `has_sr` ; une SSR non),
   SSR au 40e sans SSR, la SSR passe avant ; une SR/SSR des cartes 1 à 4 compte. Full art
-  (`MEMBER_FULL_ART`) : 2 % cartes 1 à 4, 8 % carte 5, 50 % pour une SR/SSR dont la normale est
+  (`MEMBER_FULL_ART`, 19/12) : 5 % cartes 1 à 4, 10 % carte 5 (≈ 1 paquet sur 4), 50 % pour une SR/SSR dont la normale est
   possédée. Une SR/SSR jamais eue (aucune version) pèse ×2 (`NEVER_OWNED_HIGH_WEIGHT`). Une carte qui
   n'existe qu'en full art tombe comme les autres de sa rareté (poids 1, pas `drawWeight`), sans jet
   de version, et se reçoit en full art (règle générique, sur `hasNormal`/`hasFullArt`). Le paquet
