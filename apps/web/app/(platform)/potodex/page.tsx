@@ -13,6 +13,7 @@ import {
 import { CARD_HEIGHT, CARD_WIDTH, GameCard, GameCardDefs, VictorySounds } from "@app/tcg/ui";
 import { buttonClasses, Card, cx, EmptyState } from "@app/ui";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { HoverLink as Link } from "@/components/HoverLink";
 import { memberCardFaces, memberSafeCard } from "@/lib/member-cards";
 import { getCurrentMember } from "@/lib/session";
@@ -23,6 +24,8 @@ import { PotodexCard } from "../admin/potodex/PotodexCard";
 import { Scaled } from "../admin/potodex/Scaled";
 import { designFonts } from "../cartes/fonts";
 import { CardShopButton, FavoriteStar } from "./PotodexButtons";
+import { PotodexControls } from "./PotodexControls";
+import { parseSort, POTODEX_SORT_COOKIE, potodexHref, searchAndSortDex } from "./tri";
 
 export const metadata: Metadata = { title: "Potodex" };
 
@@ -38,14 +41,16 @@ const SLOT = 220;
  * carte pas encore eue en normale : « Acheter » avec son prix (`listCardOffers`). Paginé comme le
  * Potodex des admins ; seules les illustrations de la page sont présignées, et seulement celles des
  * cartes trouvées (`memberCardFaces`). `?onglet=sons` : les sons de victoire découverts.
+ * `?q=` : recherche (cartes trouvées seulement) ; `?tri=` : tri (`tri.ts`), sinon celui gardé
+ * dans le cookie de session, sinon le numéro.
  */
 export default async function PotodexPage({
   searchParams,
 }: {
-  searchParams: Promise<{ set?: string; page?: string; onglet?: string }>;
+  searchParams: Promise<{ set?: string; page?: string; onglet?: string; q?: string; tri?: string }>;
 }) {
   const user = await getCurrentMember();
-  const { set: code, page: pageParam, onglet } = await searchParams;
+  const { set: code, page: pageParam, onglet, q = "", tri } = await searchParams;
   const [visible, sounds] = await Promise.all([listVisibleSets(user), getVictorySoundsDex(user)]);
   const sets = visible.filter((s) => s.published);
   const soundsTab = showVictorySoundsTab(sounds);
@@ -88,10 +93,12 @@ export default async function PotodexPage({
   ]);
   const favorites = new Set(favoriteIds);
   const offerOf = new Map(offers.map((o) => [o.number, o]));
-  const { page, pageCount, shown } = paginate(dex.entries, pageParam, POTODEX_PAGE_SIZE);
+  const sort = parseSort(tri, (await cookies()).get(POTODEX_SORT_COOKIE)?.value);
+  const list = searchAndSortDex(dex.entries, q, sort);
+  const { page, pageCount, shown } = paginate(list, pageParam, POTODEX_PAGE_SIZE);
   const found = shown.flatMap((e) => (e.found ? [e.card] : []));
   const faces = new Map((await memberCardFaces(found, dex.size)).map((f) => [imageId(f.card), f]));
-  const pageHref = (p: number) => `/potodex?set=${current.code}${p > 1 ? `&page=${p}` : ""}`;
+  const pageHref = (p: number) => potodexHref(current.code, { q, sort, page: p });
   const pager = <Pagination page={page} count={pageCount} href={pageHref} prefetchNeighbours />;
   const pad = (n: number) => String(n).padStart(2, "0");
   const percent = dex.total ? Math.round((dex.found / dex.total) * 100) : 0;
@@ -106,7 +113,7 @@ export default async function PotodexPage({
             {sets.map((s) => (
               <Link
                 key={s.id}
-                href={`/potodex?set=${s.code}`}
+                href={potodexHref(s.code, { q, sort })}
                 className={cx(
                   "rounded-full border px-3 py-1 text-sm",
                   s.id === current.id ? "border-accent text-accent" : "border-border text-muted",
@@ -142,16 +149,32 @@ export default async function PotodexPage({
           </div>
         </div>
 
+        {dex.total > 0 && (
+          <PotodexControls
+            key={current.code}
+            set={current.code}
+            q={q}
+            sort={sort}
+            shown={list.length}
+          />
+        )}
+
         {dex.total === 0 ? (
           <EmptyState title="Set vide" description="Ce set n'a encore aucune carte." />
+        ) : list.length === 0 ? (
+          <EmptyState
+            title="Aucune carte trouvée"
+            description="La recherche porte sur les cartes déjà trouvées : nom, type ou texte d'effet."
+          />
         ) : (
           <>
             <GameCardDefs />
             {pageCount > 1 && (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-muted text-sm tabular-nums">
-                  Cartes {pad(shown[0]?.number ?? 0)} à {pad(shown.at(-1)?.number ?? 0)} sur{" "}
-                  {dex.total}
+                  {sort === "numero" && !q.trim()
+                    ? `Cartes ${pad(shown[0]?.number ?? 0)} à ${pad(shown.at(-1)?.number ?? 0)} sur ${dex.total}`
+                    : `${(page - 1) * POTODEX_PAGE_SIZE + 1} à ${(page - 1) * POTODEX_PAGE_SIZE + shown.length} sur ${list.length}`}
                 </span>
                 {pager}
               </div>
