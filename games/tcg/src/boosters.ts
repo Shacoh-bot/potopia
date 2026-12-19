@@ -462,9 +462,10 @@ export const MEMBER_PITY = { sr: 20, ssr: 40 } as const;
 
 /**
  * Chance (sur 1) de full art d'une carte tirée qui a ses deux versions, par carte du paquet ;
- * `ownedHigh` : pour une SR/SSR dont le membre a déjà la normale.
+ * `ownedHigh` : pour une SR/SSR dont le membre a déjà la normale. 19/12, choix de l'utilisateur :
+ * 5 % par carte et 10 % sur la 5e (avant : 2 % et 8 %), soit ≈ 1 paquet sur 4 avec une full art.
  */
-export const MEMBER_FULL_ART = { slots: [0.02, 0.02, 0.02, 0.02, 0.08], ownedHigh: 0.5 } as const;
+export const MEMBER_FULL_ART = { slots: [0.05, 0.05, 0.05, 0.05, 0.1], ownedHigh: 0.5 } as const;
 
 /** Poids au tirage d'une SR/SSR que le membre n'a jamais eue (aucune version), les autres : 1. */
 export const NEVER_OWNED_HIGH_WEIGHT = 2;
@@ -608,8 +609,9 @@ async function drawPlan(
     });
     const recent = new Set(lastPacks.flatMap((p) => p.cardIds));
     return {
-      // membre2 (19/12) : les paquets tirés d'avance avec les anciens réglages sont retirés
-      key: `membre2:${poolKey(pool, forced)}`,
+      // membre3 (19/12) : les paquets tirés d'avance avec les anciens réglages (dont le taux de
+      // full art d'avant) sont retirés
+      key: `membre3:${poolKey(pool, forced)}`,
       draw: () => drawMemberPack(pool, forced, owned, rnd, recent),
     };
   }

@@ -58,6 +58,7 @@ function simulate(packs: number, rnd: () => number) {
   const last: string[][] = [];
   let dupPacks = 0;
   let prevAny = 0;
+  let fullArtPacks = 0;
   let sinceSr = 0;
   let sinceSsr = 0;
   for (let p = 0; p < packs; p++) {
@@ -65,6 +66,7 @@ function simulate(packs: number, rnd: () => number) {
     const drawn = drawMemberPack(pool, memberForced(sinceSr, sinceSsr), owned, rnd, recent);
     const ids = drawn.map((c) => c.id);
     if (new Set(ids).size < ids.length) dupPacks += 1;
+    if (drawn.some((c) => c.version === "fullart")) fullArtPacks += 1;
     const previous = last.at(-1);
     if (previous && ids.some((id) => previous.includes(id))) prevAny += 1;
     drawn.forEach((c, i) => {
@@ -76,7 +78,13 @@ function simulate(packs: number, rnd: () => number) {
     sinceSsr = drawn.some((c) => c.rarity === "ssr") ? 0 : sinceSsr + 1;
     last.push(ids);
   }
-  return { freq, rarity, dupPacks, prevAny: prevAny / (packs - 1) };
+  return {
+    freq,
+    rarity,
+    dupPacks,
+    prevAny: prevAny / (packs - 1),
+    fullArtPacks: fullArtPacks / packs,
+  };
 }
 
 /** Valeur moyenne d'un paquet entièrement désenchanté (raretés et full art de base, sans garantie). */
@@ -97,7 +105,23 @@ function packValue(
 
 describe("tirage des membres : anti-répétition et cartes 4-5 du 19/12", () => {
   const N = 10_000;
-  const { freq, rarity, dupPacks, prevAny } = simulate(N, seeded(19_12));
+  const { freq, rarity, dupPacks, prevAny, fullArtPacks } = simulate(N, seeded(19_12));
+  it("full art : 5 % par carte, 10 % sur la 5e (choix du 19/12) → ≈ 26-27 % des paquets en ont une", () => {
+    expect(MEMBER_FULL_ART.slots).toEqual([0.05, 0.05, 0.05, 0.05, 0.1]);
+    // membre qui n'a encore aucune SR/SSR : 1 − 0,95⁴ × 0,9 ≈ 26,7 %
+    const rnd = seeded(1912);
+    let fresh = 0;
+    for (let p = 0; p < N; p++) {
+      const drawn = drawMemberPack(pool, null, new Map(), rnd);
+      if (drawn.some((c) => c.version === "fullart")) fresh += 1;
+    }
+    expect(fresh / N).toBeGreaterThan(0.25);
+    expect(fresh / N).toBeLessThan(0.285);
+    // gros collectionneur (10 000 paquets) : un peu plus, car une SR/SSR dont il a la normale
+    // sort en full art une fois sur deux (`ownedHigh`)
+    expect(fullArtPacks).toBeGreaterThan(fresh / N);
+    expect(fullArtPacks).toBeLessThan(0.34);
+  });
 
   it("poids d'une carte : déjà eue ×0,5, SR/SSR jamais eue ×2, récente ×0,25 en plus", () => {
     const none = new Map<string, unknown>();
