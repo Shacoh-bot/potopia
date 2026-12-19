@@ -59,6 +59,9 @@ beforeEach(async () => {
     { id: "auteur-1", name: "Nom d'origine" },
   ])
     await db.user.create({ data: { ...u, email: `${u.id}@example.test` } });
+  await db.ideaUpload.create({
+    data: { key: "ideas/idee.webp", userId: "auteur-1", contentType: "image/webp", size: 1 },
+  });
   await db.ideaAuthorAlias.create({ data: { userId: "auteur-1", displayName: "Nom choisi" } });
   const ideaId = (
     await db.idea.create({
