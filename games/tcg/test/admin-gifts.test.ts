@@ -123,10 +123,12 @@ describe("activité récente : SR, SSR et Full art tirées", () => {
     expect(events.length).toBeGreaterThanOrEqual(rareNormal);
     expect(events.length).toBeGreaterThan(0);
     for (const e of events) {
-      const p = e.payload as { rarity: string; fullArt: boolean; set: string; name: string };
+      const p = e.payload as { rarity: string; fullArt: boolean; set: string };
       expect(e.userId).toBe(MEMBER.id);
       expect(p.set).toBe("S1");
-      expect(p.name).not.toBe("");
+      // jamais le nom ni l'image de la carte (règle du 19/12)
+      expect(p).not.toHaveProperty("name");
+      expect(p).not.toHaveProperty("cardId");
       expect(p.fullArt || p.rarity === "sr" || p.rarity === "ssr").toBe(true);
     }
   });

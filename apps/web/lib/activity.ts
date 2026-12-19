@@ -56,11 +56,14 @@ const DESCRIPTIONS: Record<string, (payload: Payload, nameOf: NameOf) => string>
       ? `a pris la pose à ${title} : ${percent} % ゴゴゴ`
       : `a fini ${title} : ${percent} %`;
   },
+  // Jamais le nom ni l'image de la carte (règle de l'utilisateur, 19/12) : qui a sorti quelle
+  // rareté, rien de plus. Les lignes écrites avant cette règle gardent un `name` : il est ignoré.
   "tcg/rare_card": (payload) => {
-    const name = stringField(payload, "name") || "une carte";
+    if (field(payload, "fullArt") === true) return "a sorti une Full art ✨";
     const rarity = (stringField(payload, "rarity") ?? "").toUpperCase();
-    if (field(payload, "fullArt") === true) return `a eu la Full art de ${name} ✨`;
-    return rarity === "SSR" || rarity === "SR" ? `a eu ${name} (${rarity}) ✨` : `a eu ${name} ✨`;
+    return rarity === "SSR" || rarity === "SR"
+      ? `a sorti une ${rarity} ✨`
+      : "a sorti une carte rare ✨";
   },
   "trois/day_completed": (payload) => {
     const found = numberField(payload, "found");
