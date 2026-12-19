@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACHIEVEMENT_COIN_MULTIPLIER,
   ACHIEVEMENT_COINS_ENABLED,
   ACHIEVEMENTS,
   achievementsVisible,
   getAchievement,
   RULES,
   rankOf,
+  rewardCoins,
   SERVER_ACHIEVEMENTS,
 } from "../src/index";
 
@@ -52,8 +54,11 @@ describe("catalogue des hauts-faits", () => {
     expect(text).not.toMatch(/\{(marque|monnaie|monnaies)\}/);
   });
 
-  it("récompenses fermées et drapeau d'affichage réservé aux admins", () => {
-    expect(ACHIEVEMENT_COINS_ENABLED).toBe(false);
+  it("récompenses ouvertes (barème × 10) et drapeau d'affichage réservé aux admins", () => {
+    expect(ACHIEVEMENT_COINS_ENABLED).toBe(true);
+    expect(ACHIEVEMENT_COIN_MULTIPLIER).toBe(10);
+    const premier = getAchievement("douze-premier");
+    expect(premier && rewardCoins(premier, 0)).toBe((premier?.proposedCoins ?? 0) * 10);
     const before = process.env.ACHIEVEMENTS_OPEN;
     try {
       delete process.env.ACHIEVEMENTS_OPEN;

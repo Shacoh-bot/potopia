@@ -24,16 +24,7 @@ export async function trackAchievements(
   trigger: Trigger,
 ): Promise<UnlockView[]> {
   const ids = [...new Set(typeof userIds === "string" ? [userIds] : userIds)].filter(Boolean);
-  const results = await Promise.all(
-    ids.map(async (id) => {
-      const unlocks = await evaluateSafely(id, trigger);
-      // PotoCoins versés : le solde a changé, les hauts-faits de monnaie sont réévalués
-      if (trigger !== "economy" && unlocks.some((u) => u.coins > 0)) {
-        unlocks.push(...(await evaluateSafely(id, "economy")));
-      }
-      return unlocks;
-    }),
-  );
+  const results = await Promise.all(ids.map((id) => evaluateSafely(id, trigger)));
   return results.flat();
 }
 

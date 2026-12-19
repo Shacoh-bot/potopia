@@ -160,17 +160,21 @@ export async function evaluate(
         skipDuplicates: true,
         select: UNLOCK_SELECT,
       });
+      let paid = false;
       for (const row of inserted) {
         const def = BY_ID.get(row.achievementId);
-        if (def) await payReward(tx, { ...row, userId: input.userId }, def);
+        if (def && (await payReward(tx, { ...row, userId: input.userId }, def))) paid = true;
       }
-      return inserted;
+      // Les PotoCoins versés sont des crédits : ils peuvent débloquer des hauts-faits de monnaie
+      // (« premier crédit », « Tirelire », « gagnés par les hauts-faits »…). Réévaluation dans la
+      // même transaction jusqu'à ce que rien ne bouge (fini : chaque passage ajoute des lignes
+      // uniques ou s'arrête), pour qu'un second appel n'ajoute rien.
+      const cascade = paid ? await evaluate(input.userId, "economy", { tx, now }) : [];
+      return [...inserted.flatMap((row) => toUnlockView(row) ?? []), ...cascade];
     },
     { tx: opts?.tx },
   );
-  return rows
-    .flatMap((row) => toUnlockView(row) ?? [])
-    .sort((a, b) => a.achievementId.localeCompare(b.achievementId) || a.tier - b.tier);
+  return rows.sort((a, b) => a.achievementId.localeCompare(b.achievementId) || a.tier - b.tier);
 }
 
 /**

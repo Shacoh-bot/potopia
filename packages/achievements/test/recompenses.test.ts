@@ -41,7 +41,12 @@ describe("PotoCoins des hauts-faits", () => {
     const views = await evaluate(MEMBER.id, "avatar");
     const phrase = views.find((v) => v.achievementId === "avatar-phrase");
     expect(phrase?.coins).toBe(50); // catalogue 5 × 10
-    expect(await getBalance(MEMBER.id)).toBe(50);
+    // le versement est un crédit : il débloque aussi des hauts-faits de monnaie, payés à leur tour
+    expect(views.some((v) => v.achievementId === "coins-premier")).toBe(true);
+    const rewards = views.reduce((sum, v) => sum + v.coins, 0);
+    expect(await getBalance(MEMBER.id)).toBe(rewards);
+    const txCount = await db.transaction.count({ where: { userId: MEMBER.id } });
+    expect(txCount).toBe(views.filter((v) => v.coins > 0).length);
 
     const unlock = await db.achievementUnlock.findFirstOrThrow({
       where: { userId: MEMBER.id, achievementId: "avatar-phrase" },
@@ -53,8 +58,10 @@ describe("PotoCoins des hauts-faits", () => {
     expect(tx.amount).toBe(50);
 
     // rejouer (même déclencheur ou recalcul complet) ne verse rien de plus
-    await evaluate(MEMBER.id, "avatar");
-    await evaluate(MEMBER.id, "all");
+    expect(await evaluate(MEMBER.id, "avatar")).toEqual([]);
+    expect(await evaluate(MEMBER.id, "all")).toEqual([]);
+    expect(await getBalance(MEMBER.id)).toBe(rewards);
+    expect(await db.transaction.count({ where: { userId: MEMBER.id } })).toBe(txCount);
     expect(
       await db.transaction.count({
         where: { userId: MEMBER.id, idempotencyKey: rewardKey(MEMBER.id, "avatar-phrase", 0) },

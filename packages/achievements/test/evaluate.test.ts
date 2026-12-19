@@ -1,6 +1,6 @@
 import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
-import { credit } from "@app/economy";
+import { credit, getBalance } from "@app/economy";
 import { createCard, ensureSet, openBooster } from "@app/tcg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -12,8 +12,10 @@ import {
   listUnseenUnlocks,
   markUnlocksSeen,
   recentUnlocks,
+  getAchievement,
   recomputeAll,
   registerStatsProvider,
+  rewardCoins,
   type UnlockView,
 } from "../src/index";
 
@@ -89,7 +91,14 @@ describe("règles : seuils et paliers", () => {
     expect(tiersOf(views, "douze-parfait")).toEqual([]);
     expect(tiersOf(views, "douze-serie")).toEqual([]);
     const jours = views.find((v) => v.achievementId === "douze-jours" && v.tier === 1);
-    expect(jours).toMatchObject({ tierName: expect.any(String), tierCount: 9, coins: 0 });
+    // PotoCoins du palier « 7 journées » : barème du catalogue × 10
+    const def = getAchievement("douze-jours");
+    expect(def?.tiers[1]?.proposedCoins).toBeGreaterThan(0);
+    expect(jours).toMatchObject({
+      tierName: expect.any(String),
+      tierCount: 9,
+      coins: (def?.tiers[1]?.proposedCoins ?? 0) * 10,
+    });
   });
 
   it("palier à seuil dynamique : tous les sons actifs entendus", async () => {
@@ -335,24 +344,48 @@ describe("idempotence", () => {
   });
 });
 
-describe("affichage et récompenses fermés", () => {
-  it("membre non admin : rien de visible, 0 crédité, aucun appel au ledger", async () => {
+describe("affichage fermé, récompenses versées", () => {
+  it("membre non admin : rien de visible ; chaque déblocage verse son barème une fois", async () => {
     delete process.env.ACHIEVEMENTS_OPEN;
     expect(achievementsVisible({ isAdmin: false })).toBe(false);
     await credit({ userId: MEMBER.id, amount: 121, reason: "test", idempotencyKey: "k1" });
     const views = await evaluate(MEMBER.id, "economy", { now: NOW });
     expect(tiersOf(views, "coins-premier")).toEqual([0]);
-    // « Tirelire » : 121 gagnés depuis le lancement (paliers 50 et 100) ; solde 121 atteint après
-    // une opération postérieure : palindrome
-    expect(tiersOf(views, "coins-solde")).toEqual([0, 1]);
+    // solde 121 atteint après une opération postérieure au lancement : palindrome
     expect(tiersOf(views, "coins-palindrome")).toEqual([0]);
-    expect(tiersOf(views, "coins-gagnes")).toEqual([]);
-    expect(views.every((v) => v.coins === 0)).toBe(true);
-    await recomputeAll({ now: NOW });
-    // seul le crédit du test existe : aucun crédit de haut-fait
-    expect(await db.transaction.count()).toBe(1);
+
+    // chaque vue annonce le barème × 10 de son palier
+    const coinsOf = (id: string, tier: number) => {
+      const def = getAchievement(id);
+      if (!def) throw new Error(`haut-fait inconnu : ${id}`);
+      return rewardCoins(def, tier);
+    };
+    for (const v of views) expect(v.coins).toBe(coinsOf(v.achievementId, v.tier));
+    const rewards = views.reduce((sum, v) => sum + v.coins, 0);
+    expect(rewards).toBeGreaterThan(0);
+
+    // les récompenses sont des crédits : « Tirelire » (gagnés) et « gagnés par les hauts-faits »
+    // suivent les montants versés, recalculés ici depuis les seuils du catalogue
+    const reachedTiers = (id: string, value: number) =>
+      (getAchievement(id)?.tiers ?? []).flatMap((t, i) => (value >= t.threshold ? [i] : []));
+    expect(tiersOf(views, "coins-solde")).toEqual(reachedTiers("coins-solde", 121 + rewards));
+    expect(tiersOf(views, "coins-gagnes")).toEqual(reachedTiers("coins-gagnes", rewards));
+    expect(await getBalance(MEMBER.id)).toBe(121 + rewards);
+
+    // une transaction du ledger par déblocage payant, liée par reward_tx_id
     const rows = await db.achievementUnlock.findMany();
-    expect(rows.every((r) => r.rewardTxId === null)).toBe(true);
+    const paying = rows.filter((r) => coinsOf(r.achievementId, r.tier) > 0);
+    expect(paying.every((r) => r.rewardTxId !== null)).toBe(true);
+    expect(
+      rows.filter((r) => coinsOf(r.achievementId, r.tier) === 0).every((r) => !r.rewardTxId),
+    ).toBe(true);
+    const txCount = await db.transaction.count();
+    expect(txCount).toBe(1 + paying.length);
+
+    // déblocages déjà enregistrés : le recalcul n'appelle plus le ledger
+    await recomputeAll({ now: NOW });
+    expect(await db.transaction.count()).toBe(txCount);
+    expect(await getBalance(MEMBER.id)).toBe(121 + rewards);
   });
 });
 
