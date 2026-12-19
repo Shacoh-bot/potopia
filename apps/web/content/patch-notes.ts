@@ -96,6 +96,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Page Boosters : le nombre de boosters que tu as ouverts au total, à côté de « À ouvrir », et en petit le nombre de paquets avant ta SR garantie dans ce set.",
       "Potodex : les cartes s'affichent 16 par 16, avec les flèches et les numéros de page en haut et en bas. La recherche et le tri portent sur tout le set, puis la page 1 revient.",
       "Fabriquer une carte manquante coûte plus cher : commune 2 000, peu commune 4 000, rare 6 000, épique 10 000, légendaire 20 000, SR 40 000 et SSR 80 000 PotoCoins.",
+      "Boosters : jamais deux fois la même carte dans un paquet ; tes cartes déjà eues ou vues dans tes 2 derniers paquets sortent moins. Cartes 4 et 5 : plus de rares, moins d'épiques et de légendaires. Doublons désenchantés : 25 % de PotoCoins en plus.",
     ],
   },
   {

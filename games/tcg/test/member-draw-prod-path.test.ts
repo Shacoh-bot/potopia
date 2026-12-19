@@ -5,8 +5,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   type CardRarityId,
   createCard,
+  disenchantValue,
   drawMemberPack,
   ensureSet,
+  MEMBER_ANTI_REPEAT,
   MEMBER_SLOTS,
   memberForced,
   openMemberBooster,
@@ -23,7 +25,9 @@ import {
  * muchacho, en full art seule : il sort comme une SR, sans tirage de version ; Bubulove, la
  * commune, a sa version normale). Mesure,
  * place par place : raretés, répétition avec le paquet précédent, doublons dans un paquet,
- * fréquence de chaque carte ; comparées aux réglages du 13/12 (`MEMBER_SLOTS`). Nombre de paquets :
+ * fréquence de chaque carte ; comparées aux réglages (`MEMBER_SLOTS`). 19/12 : anti-répétition
+ * (aucun doublon dans un paquet, ≈ 14 % des paquets qui reprennent une carte du paquet d'avant),
+ * cartes 4 et 5 revues, valeur moyenne d'un paquet désenchanté. Nombre de paquets :
  * `TIRAGE_PAQUETS` (1 000 en CI, 10 000 pour la mesure complète, ≈ 16 min en local).
  */
 
@@ -45,6 +49,8 @@ type Stats = {
   rarity: Record<string, number>[];
   repeats: number[];
   dupPacks: number;
+  prevAny: number;
+  coins: number;
   seen: Map<string, number>[];
 };
 
@@ -53,12 +59,18 @@ function newStats(): Stats {
     rarity: MEMBER_SLOTS.map(() => ({})),
     repeats: MEMBER_SLOTS.map(() => 0),
     dupPacks: 0,
+    prevAny: 0,
+    coins: 0,
     seen: MEMBER_SLOTS.map(() => new Map()),
   };
 }
 
-function add(stats: Stats, pack: { id: string; rarity: string }[], prev: string[] | null) {
+type Got = { id: string; rarity: CardRarityId; version: CardLayout };
+
+function add(stats: Stats, pack: Got[], prev: string[] | null) {
+  if (prev && pack.some((c) => prev.includes(c.id))) stats.prevAny += 1;
   pack.forEach((c, i) => {
+    stats.coins += disenchantValue(c.rarity, c.version);
     const r = stats.rarity[i] ?? {};
     r[c.rarity] = (r[c.rarity] ?? 0) + 1;
     if (prev?.[i] === c.id) stats.repeats[i] = (stats.repeats[i] ?? 0) + 1;
@@ -78,6 +90,8 @@ function summary(label: string, s: Stats, n: number): string {
     `${label} (${n} paquets)`,
     ...lines,
     `  paquets avec doublon : ${pct(s.dupPacks, n)}`,
+    `  paquets qui reprennent une carte du paquet d'avant : ${pct(s.prevAny, n - 1)}`,
+    `  paquet entièrement désenchanté : ${(s.coins / n).toFixed(0)} PotoCoins en moyenne`,
   ].join("\n");
 }
 
@@ -127,7 +141,11 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
     let prev: string[] | null = null;
     for (let k = 0; k < N; k++) {
       const { cards } = await openMemberBooster(MEMBER, { setCode: "S1" });
-      add(prod, cards, prev);
+      add(
+        prod,
+        cards.map((c) => ({ id: c.id, rarity: c.rarity, version: c.layout })),
+        prev,
+      );
       prev = cards.map((c) => c.id);
     }
     // référence : la fonction de tirage seule, même set, 10 × plus de paquets
@@ -141,9 +159,18 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
     let sinceSr = 0;
     let sinceSsr = 0;
     prev = null;
+    const last: string[][] = [];
     for (let k = 0; k < 10 * N; k++) {
-      const pack = drawMemberPack(pool, memberForced(sinceSr, sinceSsr), owned);
+      const recent = new Set(last.slice(-MEMBER_ANTI_REPEAT.recentPacks).flat());
+      const pack = drawMemberPack(
+        pool,
+        memberForced(sinceSr, sinceSsr),
+        owned,
+        Math.random,
+        recent,
+      );
       add(ref, pack, prev);
+      last.push(pack.map((c) => c.id));
       for (const c of pack) owned.set(c.id, (owned.get(c.id) ?? new Set()).add(c.version));
       sinceSr = pack.some((c) => c.rarity === "sr") ? 0 : sinceSr + 1;
       // comme le journal (`hasSsr`) : seule une SSR remet la garantie SSR à zéro
@@ -160,12 +187,12 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
     }
   }, 1_800_000);
 
-  it("raretés de chaque place = réglages du 13/12 (carte 4 : rare 51,2 %, épique 35 %)", () => {
+  it("raretés de chaque place = réglages (carte 4 : rare 75 %, épique 18 %, légendaire 5,5 %)", () => {
     MEMBER_SLOTS.forEach((weights, i) => {
       const total = Object.values(weights).reduce((a, b) => a + (b ?? 0), 0);
       for (const [rarity, w] of Object.entries(weights)) {
-        // carte 5 : les garanties (SR au 20e paquet, SSR au 40e) déplacent les taux (SR ≈ 6,5 %,
-        // SSR ≈ 3 %, épique ≈ 70 %) : comparée à la fonction de tirage seule, garanties comprises
+        // carte 5 : les garanties (SR au 20e paquet, SSR au 40e) déplacent les taux (SR ≈ 6 %,
+        // SSR ≈ 2,5 %) : comparée à la fonction de tirage seule, garanties comprises
         const last = i === MEMBER_SLOTS.length - 1;
         const q = last ? (ref.rarity[i]?.[rarity] ?? 0) / (10 * N) : (w ?? 0) / total;
         const f = (prod.rarity[i]?.[rarity] ?? 0) / N;
@@ -181,8 +208,13 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
       const p = (ref.repeats[i] ?? 0) / (10 * N - 1);
       expect(Math.abs(r / (N - 1) - p), `carte ${i + 1}`).toBeLessThan(tol(p));
     });
-    const d = ref.dupPacks / (10 * N);
-    expect(Math.abs(prod.dupPacks / N - d)).toBeLessThan(tol(d));
+    expect(prod.dupPacks).toBe(0);
+    expect(ref.dupPacks).toBe(0);
+    const p = ref.prevAny / (10 * N - 1);
+    expect(Math.abs(prod.prevAny / (N - 1) - p)).toBeLessThan(tol(p));
+    // proposition « Les deux » du simulateur : ≈ 14 % (37 % avant l'anti-répétition)
+    expect(prod.prevAny / (N - 1)).toBeGreaterThan(0.1);
+    expect(prod.prevAny / (N - 1)).toBeLessThan(0.18);
   });
 
   it("chaque carte non SR/SSR sort à sa fréquence, à chaque place", () => {

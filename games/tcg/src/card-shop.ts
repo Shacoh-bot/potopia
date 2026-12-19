@@ -30,15 +30,19 @@ export const CARD_PRICES: Readonly<Record<CardRarityId, number>> = {
   ssr: 80_000,
 };
 
-/** Gain du désenchantement d'un exemplaire en version normale, par rareté. */
+/**
+ * Gain du désenchantement d'un exemplaire en version normale, par rareté. 19/12 : tout ×1,25
+ * (arrondi à 5) quand les cartes 4 et 5 ont perdu des épiques et des légendaires, pour garder la
+ * valeur moyenne d'un paquet désenchanté (≈ 729 avant, ≈ 588 sans ajustement, ≈ 740 après).
+ */
 export const DISENCHANT_VALUES: Readonly<Record<CardRarityId, number>> = {
-  common: 15,
-  uncommon: 30,
-  rare: 75,
-  epic: 180,
-  legendary: 450,
-  sr: 1_125,
-  ssr: 3_000,
+  common: 20,
+  uncommon: 40,
+  rare: 95,
+  epic: 225,
+  legendary: 560,
+  sr: 1_400,
+  ssr: 3_750,
 };
 
 /** Une full art se désenchante ce multiple de la version normale. */

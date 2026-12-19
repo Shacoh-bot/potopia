@@ -1608,8 +1608,12 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
 
 - **Tirage** (`drawMemberPack`, pur et testé ; `MEMBER_SLOTS`) : cartes 1 à 3 de toute rareté
   (PC 35 %, R 13 %, É 4 %, L 1 %, SR 0,2 %, SSR 0,1 %, commune le reste), carte 4 rare ou mieux
-  (É 35 %, L 12 %, SR 1,5 %, SSR 0,3 %, rare le reste), carte 5 épique ou mieux (L 22 %, SR 4 %,
-  SSR 1,5 %, épique le reste). Garanties (`MEMBER_PITY`, `memberForced`) : SR exactement au 20e
+  (É 18 %, L 5,5 %, SR 1,2 %, SSR 0,3 %, rare le reste), carte 5 rare ou mieux (R 40 %, É 40 %,
+  L 15 %, SR 4 %, SSR 1 % ; 19/12). Anti-répétition (19/12, `MEMBER_ANTI_REPEAT`,
+  `memberCardWeight`) : jamais deux fois la même carte dans un paquet (rareté voisine si toutes
+  celles de la rareté tirée y sont déjà) ; dans sa rareté, une carte déjà possédée pèse ×0,5, une
+  SR/SSR jamais eue ×2, les autres ×1, puis ×0,25 si elle est sortie dans les 2 derniers paquets du
+  membre dans ce set (`booster_openings.card_ids`). Garanties (`MEMBER_PITY`, `memberForced`) : SR exactement au 20e
   paquet d'un set sans SR (seule une SR remet le compteur à zéro, colonne `has_sr` ; une SSR non),
   SSR au 40e sans SSR, la SSR passe avant ; une SR/SSR des cartes 1 à 4 compte. Full art
   (`MEMBER_FULL_ART`) : 2 % cartes 1 à 4, 8 % carte 5, 50 % pour une SR/SSR dont la normale est
@@ -1640,7 +1644,8 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
   (barème C du 19/12, test `card-prices.test.ts`). Débit, carte et
   historique dans une transaction.
 - **Désenchantement** (`disenchantCard`, `DISENCHANT_VALUES`) : un doublon d'une version (2
-  exemplaires ou plus) devient C 15, PC 30, R 75, É 180, L 450, SR 1 125, SSR 3 000 ; full art ×4
+  exemplaires ou plus) devient C 20, PC 40, R 95, É 225, L 560, SR 1 400, SSR 3 750 (×1,25 le 19/12,
+  pour garder la valeur moyenne d'un paquet malgré les cartes 4 et 5 revues) ; full art ×4
   (`FULL_ART_DISENCHANT_FACTOR`). Jamais sous 1 exemplaire (mise à jour conditionnelle
   `count >= 2`). Crédit `@app/economy` avec une clé d'idempotence unique par opération.
 - Refus typés : `TcgShopError` (hérite de `CardInputError`), `code` NO_BOOSTER, WEEKLY_LIMIT,
