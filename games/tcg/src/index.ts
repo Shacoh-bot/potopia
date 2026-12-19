@@ -137,7 +137,14 @@ export {
   type Forced,
   type PotodexEntry,
 } from "./boosters";
-export { type BoosterGift, giftBoosters, listBoosterGifts, MAX_BOOSTER_GIFT } from "./admin-gifts";
+export {
+  type BoosterGift,
+  giftBoosters,
+  listBoosterGifts,
+  listMemberBoosterCounts,
+  MAX_BOOSTER_GIFT,
+  type MemberBoosterCount,
+} from "./admin-gifts";
 export { recordCardGains, resetCardHistory, statsFor, type TcgStats } from "./history";
 export {
   createVictorySoundUpload,
