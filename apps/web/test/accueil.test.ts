@@ -1,6 +1,6 @@
 import type { Card } from "@app/tcg";
 import { describe, expect, it } from "vitest";
-import { groupApps } from "@/components/Accueil";
+import { appSections, groupApps } from "@/components/Accueil";
 import { memberSafeCard } from "@/lib/member-cards";
 
 const app = (id: string) => ({ id });
@@ -20,6 +20,15 @@ describe("apps de l'accueil", () => {
     expect(groupApps(apps).map((g) => g.map((a) => a.id))).toEqual([
       ["trois"],
       ["ideas", "nouvelle"],
+    ]);
+  });
+
+  it("chaque groupe garde son titre de section (DAILY, VERSUS, APPS)", () => {
+    const apps = ["trois", "morpion", "goty"].map(app);
+    expect(appSections(apps).map((s) => s.title)).toEqual(["DAILY", "VERSUS", "APPS"]);
+    expect(appSections(["agents", "ideas"].map(app)).map((s) => s.title)).toEqual([
+      "VERSUS",
+      "APPS",
     ]);
   });
 });

@@ -37,7 +37,7 @@ function Paquet({ gris, className }: { gris?: boolean; className: string }) {
 // ---------------------------------------------------------------- cadre avatar
 
 /**
- * Cadre avatar : le bloc Boosters, étroit (dos de carte + nombre à ouvrir, lien vers /boosters), et
+ * Cadre avatar : le bloc Boosters, étroit (nombre à ouvrir écrit sur le dos de carte, lien vers /boosters), et
  * la monnaie (PotoCoin cliquable vers /wallet + montant) sur la même ligne.
  */
 export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: ReactNode }) {
@@ -53,9 +53,19 @@ export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: Reac
         }
         className="hover:border-accent/70 flex flex-none items-center gap-2 rounded-full border border-(--frame) py-1 pr-3 pl-1.5"
       >
+        {/* nombre à ouvrir au milieu du dos de carte (atténué pour que le chiffre ressorte) :
+            16 px demi-gras, chiffres à chasse fixe ; plus petit à partir de 10 pour tenir */}
         <span className="relative">
-          <Paquet className="h-7 w-5 rounded-[2px]" />
-          <span className="bg-accent text-bg absolute -top-1.5 -right-2 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-black">
+          <Paquet className="h-7 w-5 rounded-[2px] brightness-[0.65]" />
+          <span
+            className={`absolute inset-0 grid place-items-center leading-none font-semibold text-white tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.85)] ${
+              toOpen >= 100
+                ? "text-[8px]"
+                : toOpen >= 10
+                  ? "text-[11px] tracking-tighter"
+                  : "text-base"
+            }`}
+          >
             {toOpen}
           </span>
         </span>
@@ -76,8 +86,8 @@ export type BoostersDuJourEtat = {
 };
 
 /**
- * Les 2 boosters gratuits du jour, dans la colonne de gauche entre le compte et l'activité, sur
- * toutes les pages : « Du jour » et « Bonus » (débloqué en finissant un jeu du jour : DOUZE, TROIS
+ * Les 2 boosters gratuits, dans la colonne de gauche entre le compte et l'activité, sur toutes les
+ * pages : « Daily » et « Défi » (débloqué en finissant un jeu du jour : DOUZE, TROIS
  * ou Pose JoJo, relu après chaque coup joué, événement `potopia:partie-jouee`). Un clic sur une
  * tuile disponible ajoute le booster au stock (bloc Boosters du cadre avatar, +1) sans l'ouvrir ni
  * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent.
@@ -115,14 +125,20 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
       if (r.ok) setPrisIci((l) => [...l, k]);
       else setErreur(r.error);
     });
-  const case_ = (nom: string, k: FreeBoosterKind, e: "dispo" | "pris" | "verrou", aide: string) => {
+  const case_ = (
+    nom: string,
+    sous: string,
+    k: FreeBoosterKind,
+    e: "dispo" | "pris" | "verrou",
+    aide: string,
+  ) => {
     const contenu = (
       <>
         <Paquet gris={e !== "dispo"} className="h-11 w-8 rounded-[3px]" />
         <span className="min-w-0">
           <b className="block">{nom}</b>
           <small className="text-muted block text-xs">
-            {e === "dispo" ? "À prendre" : e === "pris" ? "Déjà pris ✓" : "🔒 Finis un jeu du jour"}
+            {e === "pris" ? "Déjà pris ✓" : e === "verrou" ? `🔒 ${sous}` : sous}
           </small>
         </span>
       </>
@@ -148,16 +164,18 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   return (
     <section className="theme-frame rounded-theme shrink-0 p-4">
       {/* titre seul, sans icône (choix de l'utilisateur) */}
-      <div className="mb-2 text-sm font-bold">Boosters du jour</div>
+      <div className="mb-2 text-sm font-bold">Boosters gratuits</div>
       <div className="flex gap-2">
         {case_(
-          "Du jour",
+          "Daily",
+          "Offert chaque jour",
           "DAILY",
           jour,
           "Un booster gratuit chaque jour : un clic l'ajoute à tes boosters",
         )}
         {case_(
-          "Bonus",
+          "Défi",
+          "Finis DOUZE, TROIS ou Pose JoJo",
           "BONUS",
           bonus,
           "Débloqué en finissant la partie du jour de DOUZE, TROIS ou Pose JoJo",
