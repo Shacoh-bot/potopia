@@ -66,9 +66,10 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-19",
-    title: "Booster bonus : finis un jeu du jour",
+    title: "Booster bonus et illustrations des cartes",
     items: [
       "Le booster bonus du jour ne se débloque plus tout seul : il faut finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo. Un seul bonus par jour, même si tu finis les trois.",
+      "Dans le Potodex et les boosters, les cartes dont l'image vient de leur idée (comme Creepy IRL) montrent de nouveau leur illustration au lieu de « Illustration à venir ».",
     ],
   },
   {
