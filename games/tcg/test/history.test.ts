@@ -96,7 +96,7 @@ describe("card_history (cartes obtenues un jour)", () => {
 });
 
 describe("rien de rétroactif : statsFor ne compte que depuis `since`", () => {
-  it("cartes, paquets et sons d'avant la date de départ ne comptent pas", async () => {
+  it("paquets et sons d'avant la date de départ ne comptent pas ; la collection, si", async () => {
     await openBooster(ADMIN, { setCode: "S1" }, { test: false, rnd: () => 0 });
     await db.tcgVictorySound.create({
       data: { id: "vic-01", title: "Son", soundKey: "sons/vic-01.mp3", bytes: 1 },
@@ -104,7 +104,8 @@ describe("rien de rétroactif : statsFor ne compte que depuis `since`", () => {
     await db.tcgHeardVictorySound.create({ data: { userId: ADMIN.id, soundId: "vic-01" } });
     const later = new Date(Date.now() + 3_600_000);
     const stats = await statsFor(ADMIN.id, { since: later });
-    expect(stats.totalObtained).toBe(0);
+    // cartes encore dans la collection, d'un paquet de membre : comptent (rattrapage du 19/12)
+    expect(stats.totalObtained).toBe(5);
     expect(stats.boosters.opened).toBe(0);
     expect(stats.victorySounds.distinct).toBe(0);
     // le paquet suivant, ouvert après la date de départ, compte ; le précédent reste un contexte
