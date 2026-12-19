@@ -522,18 +522,9 @@ describe("boosters des membres (base)", () => {
   it("achat d'une carte manquante : prix de sa rareté, refus si déjà eue ou full art seule", async () => {
     const [rare] = await addCards("rare", 1);
     const [fa] = await addCards("sr", 1, fullArtOnly);
-    await setBalance(1_500);
+    await setBalance(CARD_PRICES.rare + 500);
     const bought = await buyMissingCard(MEMBER, { cardId: rare ?? "" });
     expect(bought).toMatchObject({ price: CARD_PRICES.rare, balance: 500, version: "normal" });
-    expect(CARD_PRICES).toEqual({
-      common: 200,
-      uncommon: 400,
-      rare: 1000,
-      epic: 2400,
-      legendary: 6000,
-      sr: 15000,
-      ssr: 40000,
-    });
     const owned = await db.tcgOwnedCard.findMany({ where: { userId: MEMBER.id } });
     expect(owned).toMatchObject([{ cardId: rare, version: "normal", count: 1 }]);
     expect(await db.tcgCardHistory.count({ where: { userId: MEMBER.id, cardId: rare } })).toBe(1);

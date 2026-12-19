@@ -16,15 +16,18 @@ import { TcgShopError } from "./shop-errors";
  * même transaction que la collection (`owned_cards`) et l'historique (`card_history`).
  */
 
-/** Prix d'achat d'une carte manquante (sa version normale), par rareté. */
+/**
+ * Prix d'achat d'une carte manquante (sa version normale), par rareté. Barème C choisi par
+ * l'utilisateur le 19/12 (avant : 200 / 400 / 1 000 / 2 400 / 6 000 / 15 000 / 40 000).
+ */
 export const CARD_PRICES: Readonly<Record<CardRarityId, number>> = {
-  common: 200,
-  uncommon: 400,
-  rare: 1_000,
-  epic: 2_400,
-  legendary: 6_000,
-  sr: 15_000,
-  ssr: 40_000,
+  common: 2_000,
+  uncommon: 4_000,
+  rare: 6_000,
+  epic: 10_000,
+  legendary: 20_000,
+  sr: 40_000,
+  ssr: 80_000,
 };
 
 /** Gain du désenchantement d'un exemplaire en version normale, par rareté. */
