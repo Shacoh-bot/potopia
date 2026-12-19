@@ -71,6 +71,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Jeux du jour : finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo rapporte +100 PotoCoins, une fois par jeu et par jour (jusqu'à +300). Rejouer ou finir la partie de la veille ne rapporte rien.",
       "Cadre avatar : ton solde de PotoCoins bouge à l'instant où il change (haut-fait débloqué, partie du jour finie, booster, craft, désenchantement, don), sans recharger la page ni en changer. La notification de haut-fait s'affiche aussi tout de suite, même en pleine partie de DOUZE, TROIS ou Pose JoJo.",
       "TROIS : les règles s'affichent maintenant à gauche de la grille (sur téléphone : au-dessus du jeu, à déplier), avec la règle d'or : jamais deux fois la même lettre dans un mot.",
+      "TROIS, grand écran : les règles ont leur propre colonne tout à gauche, à côté du podium du jour ; sur un écran moins large elles restent au-dessus du podium.",
       {
         text: "Admin, page « Dons aux membres » : tableau des boosters de chaque membre, à ouvrir et déjà ouverts (hors essais). Il se met à jour après chaque don.",
         admin: true,
