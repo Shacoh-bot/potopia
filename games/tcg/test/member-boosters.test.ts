@@ -545,7 +545,7 @@ describe("boosters des membres (base)", () => {
   it("offres du Potodex : cartes sans leur normale, au prix de leur rareté, sets visibles", async () => {
     const [rare = "", epic = ""] = [...(await addCards("rare", 1)), ...(await addCards("epic", 1))];
     await addCards("sr", 1, fullArtOnly);
-    await setBalance(1_000);
+    await setBalance(CARD_PRICES.rare);
     expect(
       (await listCardOffers(MEMBER, { setCode: "S1" })).map((o) => [o.cardId, o.price]),
     ).toEqual([
