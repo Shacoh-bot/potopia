@@ -3,6 +3,7 @@ import { truncateTestDb } from "@app/db/testing";
 import { credit, getBalance } from "@app/economy";
 import { createCard, ensureSet, openBooster } from "@app/tcg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ACHIEVEMENT_CATCHUP_DEFAULT, setAchievementCatchup } from "../src/catchup";
 import {
   achievementsVisible,
   bumpCounter,
@@ -239,6 +240,9 @@ describe("règles : seuils et paliers", () => {
 });
 
 describe("rien de rétroactif : date de départ (achievements.meta)", () => {
+  // mode strict (heure exacte de la date de départ) : le rattrapage du 19/12 est testé à part
+  beforeEach(() => setAchievementCatchup(false));
+  afterEach(() => setAchievementCatchup(ACHIEVEMENT_CATCHUP_DEFAULT));
   it("une action antérieure à tracking_start ne débloque rien ; la même action après débloque", async () => {
     const start = new Date("2026-12-12T00:00:00Z");
     await setTrackingStart(start);

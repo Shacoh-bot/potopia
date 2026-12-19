@@ -1,7 +1,8 @@
 import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
 import { recordCardGains } from "@app/tcg";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ACHIEVEMENT_CATCHUP_DEFAULT, setAchievementCatchup } from "../src/catchup";
 import {
   bumpCounter,
   evaluate,
@@ -91,6 +92,9 @@ describe("interrupteur éteint (pas de tracking_start)", () => {
 });
 
 describe("startAchievementTracking (bouton « Démarrer les hauts-faits »)", () => {
+  // mode strict (heure exacte de la date de départ) : le rattrapage du 19/12 est testé à part
+  beforeEach(() => setAchievementCatchup(false));
+  afterEach(() => setAchievementCatchup(ACHIEVEMENT_CATCHUP_DEFAULT));
   it("vide l'historique des cartes puis pose la date de départ ; un 2e appel ne change rien", async () => {
     // cartes obtenues avant l'allumage : elles ne compteront jamais
     await recordCardGains({
