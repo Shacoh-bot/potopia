@@ -704,7 +704,7 @@ const RARE_ACTIVITY: readonly CardRarityId[] = ["sr", "ssr"];
 /**
  * Activité récente : une ligne `tcg/rare_card` par SR, SSR ou full art (AA) tirée dans un vrai
  * booster de membre (jamais les paquets d'essai de l'admin). Payload : carte, rareté, version et
- * set (lien vers le Potodex), sans rien de privé.
+ * set (lien vers le Potodex), id de l'ouverture, sans rien de privé.
  */
 async function publishRareCards(
   tx: DbTx,
@@ -712,6 +712,7 @@ async function publishRareCards(
   setId: string,
   drawn: Drawn,
   cards: Card[],
+  openingId: string,
 ): Promise<void> {
   const rare = drawn.filter((c) => c.version === "fullart" || RARE_ACTIVITY.includes(c.rarity));
   if (rare.length === 0) return;
@@ -732,6 +733,8 @@ async function publishRareCards(
           rarity: c.rarity,
           fullArt: c.version === "fullart",
           set: set?.code ?? "",
+          // ouverture d'origine : le rattrapage des ouvertures d'avant #196 s'en sert contre les doublons
+          openingId,
         },
       },
       { tx },
@@ -788,7 +791,7 @@ export async function openPack(
   await savePending(tx, userId, setId, test, next, plan.key);
 
   const [cards, nextCards] = await Promise.all([cardsOf(tx, drawn), cardsOf(tx, next)]);
-  if (member && !test) await publishRareCards(tx, userId, setId, drawn, cards);
+  if (member && !test) await publishRareCards(tx, userId, setId, drawn, cards, opening.id);
   return { openingId: opening.id, cards, next: nextCards };
 }
 
