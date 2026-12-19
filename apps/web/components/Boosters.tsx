@@ -77,7 +77,8 @@ export type BoostersDuJourEtat = {
 };
 
 /**
- * Les 2 boosters gratuits du jour, sous le compte, sur l'accueil seulement : « Du jour » et
+ * Les 2 boosters gratuits du jour, dans la colonne de gauche sous le compte, sur toutes les pages
+ * qui l'ont (ajout 10, 19/12 ; avant : accueil seulement) : « Du jour » et
  * « Bonus » (débloqué en finissant un jeu du jour : DOUZE, TROIS ou Pose JoJo). Un clic sur une
  * tuile disponible ajoute le booster au stock (bloc Boosters du cadre avatar, +1) sans l'ouvrir ni
  * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent.
@@ -88,14 +89,13 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   // pris à l'instant : grisé sans attendre le rafraîchissement du serveur
   const [prisIci, setPrisIci] = useState<FreeBoosterKind[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
-  // Relu à chaque arrivée sur l'accueil : le layout (et donc `etat`) n'est pas re-rendu par une
+  // Relu à chaque changement de page : le layout (et donc `etat`) n'est pas re-rendu par une
   // navigation dans le site ; sans ça, le bonus débloqué par un jeu fini restait verrouillé
   // jusqu'au rechargement de la page (ajout 9, 19/12). Un nouvel `etat` du serveur reprend la main.
   const [frais, setFrais] = useState<{ pour: BoostersDuJourEtat; etat: BoostersDuJourEtat } | null>(
     null,
   );
   useEffect(() => {
-    if (pathname !== "/") return;
     let annule = false;
     boostersDuJourAction()
       .then((e) => !annule && setFrais({ pour: etat, etat: e }))
@@ -105,7 +105,6 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
     };
   }, [pathname, etat]);
   const actuel = frais?.pour === etat ? frais.etat : etat;
-  if (pathname !== "/") return null;
   const pris = (k: FreeBoosterKind, serveur: boolean) => serveur || prisIci.includes(k);
   const jour = pris("DAILY", actuel.dailyTaken) ? "pris" : "dispo";
   const bonus = pris("BONUS", actuel.bonusTaken)

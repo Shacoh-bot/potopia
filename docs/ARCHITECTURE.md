@@ -1653,7 +1653,7 @@ n'est gardé dans le navigateur, tout vient du serveur) :
   `/boosters`) et le solde (PotoCoin + montant, lien vers `/wallet` ; plus d'entrée « Ma monnaie »
   au menu). Menu : Accueil, Mon avatar, Potodex, Hauts-faits (si visibles), Mon inventaire,
   Administration (admins). Le layout lit `getBoosterStatus` (qui donne les boosters gratuits du
-  jour à la 1re lecture ; une panne affiche 0 sans casser le site). Sur l'accueil seulement,
+  jour à la 1re lecture ; une panne affiche 0 sans casser le site). Sur toutes les pages à colonne de gauche,
   `BoostersDuJour` sous le compte : le quotidien et le bonus (« À ouvrir », « Ouvert ✓ »,
   « 🔒 Finis un jeu du jour ») : un clic ajoute le paquet au stock du cadre avatar sans l'ouvrir,
   la tuile reste grisée « Déjà pris » jusqu'au lendemain. Activité récente compacte
