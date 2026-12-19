@@ -116,7 +116,7 @@ describe("Cartes : la vraie collection compte, hors paquets de test", () => {
     expect(need).toBeGreaterThan(1);
     const setId = (await ensureSet(ADMIN, { code: "S1", name: "Set de test" })).id;
     const ids: string[] = [];
-    for (let i = 0; i < need; i++) {
+    for (let i = 0; i <= need; i++) {
       const card = await createCard(ADMIN, {
         name: `Commune ${i}`,
         rarity: "common",
@@ -141,16 +141,16 @@ describe("Cartes : la vraie collection compte, hors paquets de test", () => {
           createdAt: new Date("2026-12-18T23:00:00Z"),
         },
       });
-    // need - 2 communes d'un paquet de membre (historique vidé au lancement), 1 d'un paquet de test
-    const real = ids.slice(0, need - 2);
-    const fromTest = ids[need - 2] as string;
-    const last = ids[need - 1] as string;
+    // need - 1 communes d'un paquet de membre (historique vidé au lancement), 1 d'un paquet de test
+    const real = ids.slice(0, need - 1);
+    const fromTest = ids[need - 1] as string;
+    const last = ids[need] as string;
     for (const id of [...real, fromTest]) await own(id);
     await opening(real, false);
     await opening([fromTest], true);
     expect(tiersOf(await evaluateTwice(MEMBER.id), "tcg-communes")).toEqual([]);
 
-    // la dernière commune distincte, d'un paquet de membre : 1er palier
+    // une commune de plus, d'un paquet de membre : `need` distinctes, 1er palier
     await own(last);
     await opening([last], false);
     expect(tiersOf(await evaluateTwice(MEMBER.id), "tcg-communes")).toEqual([0]);
