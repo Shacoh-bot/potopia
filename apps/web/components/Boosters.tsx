@@ -54,15 +54,15 @@ export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: Reac
         className="hover:border-accent/70 flex flex-none items-center gap-2 rounded-full border border-(--frame) py-1 pr-3 pl-1.5"
       >
         {/* nombre à ouvrir au milieu du dos de carte (atténué pour que le chiffre ressorte) :
-            16 px demi-gras, chiffres à chasse fixe ; plus petit à partir de 10 pour tenir */}
+            16 px demi-gras, chiffres à chasse fixe ; 13 px puis 10 px resserrés à 10 et 100 */}
         <span className="relative">
           <Paquet className="h-7 w-5 rounded-[2px] brightness-[0.65]" />
           <span
             className={`absolute inset-0 grid place-items-center leading-none font-semibold text-white tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.85)] ${
               toOpen >= 100
-                ? "text-[8px]"
+                ? "text-[10px] tracking-tighter"
                 : toOpen >= 10
-                  ? "text-[11px] tracking-tighter"
+                  ? "text-[13px] tracking-tighter"
                   : "text-base"
             }`}
           >
