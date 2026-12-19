@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Boosters" };
 /**
  * Boosters du membre connecté (tout membre), ouverts par le bloc « Boosters » du cadre avatar :
  * l'achat en haut (10 000, 2 par semaine), l'ouverture dessous, à la taille de la fenêtre. Tout
- * vient du serveur : inventaire (`getBoosterStatus`, qui donne aussi les boosters gratuits du jour),
+ * vient du serveur : inventaire (`getBoosterStatus` ; les boosters gratuits du jour se prennent sur l'accueil),
  * solde, prochain paquet tiré d'avance (`peekMemberBooster`). Sets publiés seulement (le premier
  * par défaut, le Set de base ; `?set=` pour un autre). Seules les cartes que le membre connaît
  * (trouvées, ou du prochain paquet) servent au préchauffage : rien d'autre du set n'est envoyé.

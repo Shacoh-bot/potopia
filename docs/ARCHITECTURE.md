@@ -1622,7 +1622,8 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
   jour (BONUS) si le membre a fini la partie du jour d'au moins un jeu du jour, DOUZE, TROIS ou
   Pose JoJo (`BONUS_BOOSTER_SOURCES` : événement d'activité `douze`, `trois` ou
   `pose`/`day_completed` publié depuis minuit à Paris, lu par `hasEventSince` de
-  `@app/core`), donnés à la première lecture (`getBoosterStatus`, ou à l'ouverture), sans doublon
+  `@app/core`), pris d'un clic sur leur tuile de l'accueil (`claimFreeBooster`, jamais donnés tout seuls ;
+  le bonus refusé `BONUS_LOCKED` tant qu'aucun jeu du jour n'est fini), sans doublon
   possible (unique). Un jour sans visite ne donne rien ; les boosters non ouverts restent.
   `openMemberBooster` consomme le plus ancien (mise à jour conditionnelle `opened_at IS NULL`, une
   ligne exactement), ouvre le paquet (collection, historique, journal) et relie le booster au
@@ -1654,7 +1655,8 @@ n'est gardé dans le navigateur, tout vient du serveur) :
   Administration (admins). Le layout lit `getBoosterStatus` (qui donne les boosters gratuits du
   jour à la 1re lecture ; une panne affiche 0 sans casser le site). Sur l'accueil seulement,
   `BoostersDuJour` sous le compte : le quotidien et le bonus (« À ouvrir », « Ouvert ✓ »,
-  « 🔒 Finis un jeu du jour »), qui brillent tant qu'ils sont à ouvrir. Activité récente compacte
+  « 🔒 Finis un jeu du jour ») : un clic ajoute le paquet au stock du cadre avatar sans l'ouvrir,
+  la tuile reste grisée « Déjà pris » jusqu'au lendemain. Activité récente compacte
   (`ActivityFeed compact` : lignes serrées, petit avatar, date courte `formatShort`, 16 lignes).
 - **`/boosters`** : achat en haut (« Acheter », prix, « x/2 cette semaine » ; bouton grisé à la
   limite ou sans le solde), puis « À ouvrir : N » et la vraie ouverture (`BoosterOpener`, partagé

@@ -11,7 +11,12 @@ import { CardBack, type WarmUpLook } from "@app/tcg/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
-import { buyBoosterAction, openMemberBoosterAction } from "@/app/(platform)/boosters/actions";
+import {
+  buyBoosterAction,
+  claimFreeBoosterAction,
+  openMemberBoosterAction,
+} from "@/app/(platform)/boosters/actions";
+import type { FreeBoosterKind } from "@app/tcg";
 import { BoosterOpener } from "@/app/(platform)/admin/boosters/BoosterOpener";
 import type { Pack } from "@/app/(platform)/admin/boosters/pack";
 
@@ -65,27 +70,42 @@ export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: Reac
 
 /** Où en sont les deux boosters gratuits du jour (lu par `getBoosterStatus`). */
 export type BoostersDuJourEtat = {
-  dailyClaimed: boolean;
-  bonusEarned: boolean;
-  bonusOpened: boolean;
+  dailyTaken: boolean;
+  bonusUnlocked: boolean;
+  bonusTaken: boolean;
 };
 
 /**
- * Les 2 boosters gratuits du jour, sous le compte, sur l'accueil seulement : le quotidien (donné
- * d'office) et le bonus (en finissant un jeu du jour : DOUZE, TROIS ou Pose JoJo). À ouvrir : il brille et mène à /boosters.
+ * Les 2 boosters gratuits du jour, sous le compte, sur l'accueil seulement : « Du jour » et
+ * « Bonus » (débloqué en finissant un jeu du jour : DOUZE, TROIS ou Pose JoJo). Un clic sur une
+ * tuile disponible ajoute le booster au stock (bloc Boosters du cadre avatar, +1) sans l'ouvrir ni
+ * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent.
  */
 export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
-  if (usePathname() !== "/") return null;
-  const jour = etat.dailyClaimed ? "ouvert" : "dispo";
-  const bonus = !etat.bonusEarned ? "verrou" : etat.bonusOpened ? "ouvert" : "dispo";
-  const case_ = (nom: string, e: "dispo" | "ouvert" | "verrou", aide: string) => {
+  const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
+  // pris à l'instant : grisé sans attendre le rafraîchissement du serveur
+  const [prisIci, setPrisIci] = useState<FreeBoosterKind[]>([]);
+  const [erreur, setErreur] = useState<string | null>(null);
+  if (pathname !== "/") return null;
+  const pris = (k: FreeBoosterKind, serveur: boolean) => serveur || prisIci.includes(k);
+  const jour = pris("DAILY", etat.dailyTaken) ? "pris" : "dispo";
+  const bonus = pris("BONUS", etat.bonusTaken) ? "pris" : etat.bonusUnlocked ? "dispo" : "verrou";
+  const prendre = (k: FreeBoosterKind) =>
+    startTransition(async () => {
+      setErreur(null);
+      const r = await claimFreeBoosterAction(k);
+      if (r.ok) setPrisIci((l) => [...l, k]);
+      else setErreur(r.error);
+    });
+  const case_ = (nom: string, k: FreeBoosterKind, e: "dispo" | "pris" | "verrou", aide: string) => {
     const contenu = (
       <>
         <Paquet gris={e !== "dispo"} className="h-11 w-8 rounded-[3px]" />
         <span className="min-w-0">
           <b className="block">{nom}</b>
           <small className="text-muted block text-xs">
-            {e === "dispo" ? "À ouvrir" : e === "ouvert" ? "Ouvert ✓" : "🔒 Finis un jeu du jour"}
+            {e === "dispo" ? "À prendre" : e === "pris" ? "Déjà pris ✓" : "🔒 Finis un jeu du jour"}
           </small>
         </span>
       </>
@@ -93,13 +113,15 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
     const classes =
       "text-text flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-(--frame) p-2 text-left text-sm";
     return e === "dispo" ? (
-      <Link
-        href="/boosters"
+      <button
+        type="button"
         title={aide}
-        className={`${classes} booster-brille transition-transform hover:-translate-y-0.5`}
+        disabled={pending}
+        onClick={() => prendre(k)}
+        className={`${classes} booster-brille cursor-pointer transition-transform hover:-translate-y-0.5 disabled:cursor-wait`}
       >
         {contenu}
-      </Link>
+      </button>
     ) : (
       <div title={aide} className={`${classes} opacity-60`}>
         {contenu}
@@ -111,13 +133,20 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
       {/* titre seul, sans icône (choix de l'utilisateur) */}
       <div className="mb-2 text-sm font-bold">Boosters du jour</div>
       <div className="flex gap-2">
-        {case_("Du jour", jour, "Un booster gratuit chaque jour, à ouvrir dans Boosters")}
+        {case_(
+          "Du jour",
+          "DAILY",
+          jour,
+          "Un booster gratuit chaque jour : un clic l'ajoute à tes boosters",
+        )}
         {case_(
           "Bonus",
+          "BONUS",
           bonus,
           "Débloqué en finissant la partie du jour de DOUZE, TROIS ou Pose JoJo",
         )}
       </div>
+      {erreur && <p className="mt-2 text-xs text-red-400">{erreur}</p>}
     </section>
   );
 }
