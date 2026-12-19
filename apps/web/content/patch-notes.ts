@@ -68,6 +68,7 @@ export const PATCH_NOTES = parsePatchNotes([
     date: "2026-12-19",
     title: "Booster bonus et illustrations des cartes",
     items: [
+      "Cadre avatar : ton solde de PotoCoins bouge à l'instant où il change (haut-fait débloqué, partie du jour finie, booster, craft, désenchantement, don), sans recharger la page ni en changer. La notification de haut-fait s'affiche aussi tout de suite, même en pleine partie de DOUZE, TROIS ou Pose JoJo.",
       "TROIS : les règles s'affichent maintenant à gauche de la grille (sur téléphone : au-dessus du jeu, à déplier), avec la règle d'or : jamais deux fois la même lettre dans un mot.",
       {
         text: "Admin, page « Dons aux membres » : tableau des boosters de chaque membre, à ouvrir et déjà ouverts (hors essais). Il se met à jour après chaque don.",
