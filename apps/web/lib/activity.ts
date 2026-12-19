@@ -1,6 +1,6 @@
 import { AGENTS_NAME } from "@app/agents";
 import { getUsersByIds, listRecentEvents, MAX_RECENT_EVENTS, type ActivityEvent } from "@app/core";
-import type { ActivityItem } from "@app/core/ui";
+import type { ActivityItem, RareKind } from "@app/core/ui";
 
 type Payload = ActivityEvent["payload"];
 
@@ -84,6 +84,17 @@ function linkOf(app: string, type: string, payload: Payload): string | undefined
 }
 
 /**
+ * Rareté d'une carte très rare tirée (SR, SSR, Full art), pour sa ligne mise en scène ; undefined
+ * pour les autres événements ou une rareté inconnue. Jamais le nom de la carte.
+ */
+export function rareOf(app: string, type: string, payload: Payload): RareKind | undefined {
+  if (app !== "tcg" || type !== "rare_card") return undefined;
+  if (field(payload, "fullArt") === true) return "fullart";
+  const rarity = (stringField(payload, "rarity") ?? "").toLowerCase();
+  return rarity === "ssr" || rarity === "sr" ? rarity : undefined;
+}
+
+/**
  * Exploit mis en avant en or dans le fil : une SR, SSR ou Full art tirée, un 3 sur 3 à TROIS, 90 % ou plus à Pose JoJo, 120 points
  * ou plus (ou 12 pile) à DOUZE.
  */
@@ -107,6 +118,22 @@ export function describeEvent(
   return DESCRIPTIONS[`${app}/${type}`]?.(payload, nameOf) ?? "a été actif sur la plateforme";
 }
 
+/**
+ * Phrase et rareté d'une ligne du fil. Carte très rare : la rareté va dans le badge, la phrase
+ * reste neutre (« a sorti une carte ») ; jamais le nom de la carte.
+ */
+export function lineOf(
+  app: string,
+  type: string,
+  payload: Payload = {},
+  nameOf: NameOf = () => undefined,
+): { text: string; rare?: RareKind } {
+  const rare = rareOf(app, type, payload);
+  return rare
+    ? { text: "a sorti une carte", rare }
+    : { text: describeEvent(app, type, payload, nameOf) };
+}
+
 export async function getActivityFeed(limit = MAX_RECENT_EVENTS): Promise<ActivityItem[]> {
   const events = await listRecentEvents(limit);
   const ids = events.flatMap((e) => {
@@ -117,10 +144,12 @@ export async function getActivityFeed(limit = MAX_RECENT_EVENTS): Promise<Activi
   const nameOf: NameOf = (id) => (id ? users.get(id)?.name : undefined);
   return events.map((event) => {
     const user = users.get(event.userId);
+    const { text, rare } = lineOf(event.app, event.type, event.payload, nameOf);
     return {
       id: event.id,
       user: user ? { name: user.name, image: user.image } : null,
-      text: describeEvent(event.app, event.type, event.payload, nameOf),
+      text,
+      rare,
       highlight: isFeat(event.app, event.type, event.payload),
       href: linkOf(event.app, event.type, event.payload),
       createdAt: event.createdAt,

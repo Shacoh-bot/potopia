@@ -2740,3 +2740,111 @@ html.time-stop body > :not(.za-layer, .jojo-fx) *::after {
 .boosters-page .tcg-opening {
   max-height: calc(100dvh - 19rem);
 }
+
+/* Activité récente : ligne d'une carte très rare (SR, SSR, Full art), choix B du 19/12.
+   Fond sombre teinté (lisible sur tous les thèmes), bord dégradé qui tourne lentement autour de
+   la ligne (toujours dans le même sens), petit dos de carte lumineux, gros badge de rareté.
+   Couleurs : SR violet, SSR irisé, Full art or. Calques décoratifs sans souris. */
+@property --rare-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.activity-rare {
+  --rare-ring: #ff5f6d, #ffc371, #fff27a, #5eead4, #60a5fa, #c084fc, #ff5f6d;
+  --rare-tint: #24183a;
+  --rare-glow: rgb(196 160 255 / 0.75);
+  --rare-badge: linear-gradient(110deg, #ffb3c1, #fff3a3, #a7f3d0, #a5c8ff, #e9b5ff);
+  --rare-badge-text: #1a1026;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.4rem -0.5rem;
+  padding: 0.6rem 0.55rem;
+  border-width: 0;
+  border-radius: 0.65rem;
+  background: linear-gradient(120deg, var(--rare-tint), #0c0a14 85%);
+  color: #f7f4ff;
+  box-shadow: 0 0 16px -5px var(--rare-glow);
+}
+.activity-rare--sr {
+  --rare-ring: #6d28d9, #c084fc, #f0abfc, #a855f7, #6d28d9;
+  --rare-tint: #2e1450;
+  --rare-glow: rgb(168 85 247 / 0.8);
+  --rare-badge: linear-gradient(135deg, #d8b4fe, #8b5cf6 55%, #6d28d9);
+  --rare-badge-text: #fff;
+}
+.activity-rare--fullart {
+  --rare-ring: #a16207, #fde68a, #f59e0b, #fff7d6, #b45309, #a16207;
+  --rare-tint: #3a2706;
+  --rare-glow: rgb(245 183 46 / 0.75);
+  --rare-badge: linear-gradient(135deg, #fff1b8, #f5b72e 55%, #c98a12);
+  --rare-badge-text: #2a1a00;
+}
+.activity-rare::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--rare-angle), var(--rare-ring));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: activity-rare-spin 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes activity-rare-spin {
+  to {
+    --rare-angle: 360deg;
+  }
+}
+.activity-rare__back {
+  position: relative;
+  width: 1.15rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 3px var(--rare-glow)) drop-shadow(0 0 7px var(--rare-glow));
+  pointer-events: none;
+}
+.activity-rare__back-fallback {
+  display: block;
+  aspect-ratio: 360 / 504;
+  border: 1px solid #f5d27a;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #2b1a5a, #0e0a24);
+}
+.activity-rare__text {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.activity-rare__text a {
+  color: inherit;
+}
+.activity-rare__badge {
+  flex-shrink: 0;
+  padding: 0.12rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--rare-badge);
+  color: var(--rare-badge-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 0 10px -1px var(--rare-glow);
+}
+.activity-rare__time {
+  color: rgb(255 255 255 / 0.68);
+  font-size: 0.72rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-rare::before {
+    animation: none;
+  }
+}

@@ -7,6 +7,7 @@ import { getBalance } from "@app/economy";
 import { BalanceCard } from "@app/economy/ui";
 import { hasAllEmeralds, listItems } from "@app/inventory";
 import { EmeraldsProvider } from "@app/inventory/ui";
+import { CardBack } from "@app/tcg/ui";
 import {
   Card,
   resolveTheme,
@@ -117,7 +118,12 @@ export default async function PlatformLayout({ children }: { children: ReactNode
           fill && feed.length > 0 ? "flex min-h-40 flex-1 flex-col overflow-hidden" : undefined
         }
       >
-        <ActivityFeed items={feed} fill={fill && feed.length > 0} compact />
+        <ActivityFeed
+          items={feed}
+          fill={fill && feed.length > 0}
+          compact
+          rareCardBack={<CardBack animated={false} />}
+        />
       </Card>
     </div>
   );
