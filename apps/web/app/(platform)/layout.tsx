@@ -5,7 +5,7 @@ import { AccountPanel, ActivityFeed, Header, NotificationBell } from "@app/core/
 import { formatCurrency } from "@app/config/brand";
 import { getBalance } from "@app/economy";
 import { BalanceCard } from "@app/economy/ui";
-import { countEmeralds, hasAllEmeralds, listItems } from "@app/inventory";
+import { hasAllEmeralds, listItems } from "@app/inventory";
 import { EmeraldsProvider } from "@app/inventory/ui";
 import {
   Card,
@@ -72,19 +72,6 @@ export default async function PlatformLayout({ children }: { children: ReactNode
         return null;
       }),
     ]);
-  // Fiche de Stand (thème JoJo) : ses six notes viennent des vraies données du membre.
-  const standStats = {
-    balance,
-    avgTries: trois.wordsFound
-      ? trois.dist.reduce((sum: number, n: number, i: number) => sum + n * (i + 1), 0) /
-        trois.wordsFound
-      : null,
-    agentsGames,
-    maxStreak: trois.maxStreak,
-    perfectDays: trois.perfectDays,
-    emeralds: countEmeralds(items),
-  };
-
   // Solde : la PotoCoin et le montant ouvrent « Ma monnaie » (/wallet, plus d'entrée de menu).
   const monnaie = (
     <Link
@@ -106,7 +93,12 @@ export default async function PlatformLayout({ children }: { children: ReactNode
             alors la ligne du profil et le solde, theme-identity / theme-balance) */}
         <WantedPoster name={profile.name} image={profile.image} bounty={balance} />
         {/* thème JoJo : la fiche de Stand du membre (elle remplace la ligne du profil) */}
-        <StandCard userId={user.id} name={profile.name} image={profile.image} stats={standStats} />
+        <StandCard
+          userId={user.id}
+          name={profile.name}
+          image={profile.image}
+          requiem={hasAllEmeralds(items)}
+        />
         {/* thème Apothicaire : le registre du Palais intérieur (il remplace le profil et le solde) */}
         <PalaceRecord
           name={profile.name}

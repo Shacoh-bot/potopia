@@ -8,7 +8,7 @@ export { JojoDecor } from "./JojoDecor";
 export { APOTHICAIRE_EVENT, apothicaire } from "./apothicaire";
 export { ApothicaireDecor } from "./ApothicaireDecor";
 export { PalaceRecord, type PalaceStats } from "./PalaceRecord";
-export { StandCard, type StandStats } from "./StandCard";
+export { StandCard } from "./StandCard";
 export { DON_EVENT, don } from "./don";
 export { EmptyState } from "./EmptyState";
 export { Input, Label, Select, Textarea } from "./fields";

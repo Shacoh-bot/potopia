@@ -1,9 +1,11 @@
-import { StandName } from "./StandName";
+"use client";
+
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
 
 // Noms de Stand en jeu de mots sur le pseudo (« * » = le pseudo), calqués sur les vrais Stands des
 // parties 3 à 6 de JoJo (de Stardust Crusaders à Stone Ocean ; rien de Steel Ball Run ni après).
-// Le membre en reçoit un par défaut, toujours le même (tiré de son identifiant) ; un clic sur le
-// nom en tire un autre au hasard.
+// Le membre en reçoit un par défaut, toujours le même (tiré de son identifiant) ; un clic sur la
+// fiche en tire un autre au hasard.
 const PUNS = [
   // Partie 3 : Stardust Crusaders
   "* Platinum", // Star Platinum
@@ -119,70 +121,40 @@ const PUNS = [
   "Under *", // Under World
 ];
 
-/** Les vraies données du membre dont viennent les notes. */
-export type StandStats = {
-  /** Puissance : solde de Potocoins. */
-  balance: number;
-  /** Vitesse : essais moyens par mot trouvé à TROIS (null sans mot trouvé). */
-  avgTries: number | null;
-  /** Portée : parties d'Agents Doubles. */
-  agentsGames: number;
-  /** Endurance : plus longue série de journées TROIS terminées. */
-  maxStreak: number;
-  /** Précision : journées TROIS parfaites (tous les mots trouvés). */
-  perfectDays: number;
-  /** Potentiel : émeraudes du Chaos trouvées (sur 7). */
-  emeralds: number;
-};
+// Nom tiré par le membre, gardé sur l'appareil (le nom lui-même : la liste peut changer).
+const KEY = "potopia:jojo-stand-name";
 
-type Thresholds = [d: number, c: number, b: number, a: number];
-/** Note de 0 (E) à 4 (A) : le nombre de seuils atteints (seuils de D à A, croissants). */
-const grade = (value: number, t: Thresholds) => t.filter((x) => value >= x).length;
+const RELANCE = " Note tirée au hasard : un clic sur la fiche relance toutes les notes et le nom.";
 
 /*
- * Les six capacités des fiches de l'anime, dans l'ordre de l'hexagone (en partant du haut) : d'où
- * vient chaque note, et l'explication montrée quand on clique dessus (bulle, `JojoFx` de l'app).
+ * Les six capacités des fiches de l'anime, dans l'ordre de l'hexagone (en partant du haut), et
+ * l'explication montrée quand on clique dessus (bulle, `JojoFx` de l'app). Les notes sont tirées au
+ * hasard (elles ne viennent plus des données du membre).
  */
-const STATS: { label: string; help: string; grade: (s: StandStats) => number }[] = [
-  {
-    label: "Puissance",
-    help: "Ton solde de Potocoins. D dès 50, C dès 200, B dès 500, A dès 1 000.",
-    grade: (s) => grade(s.balance, [50, 200, 500, 1000]),
-  },
-  {
-    label: "Vitesse",
-    help: "À TROIS, tes essais moyens pour trouver un mot : moins il t'en faut, plus tu es rapide. D sous 4,5 essais, C sous 3,5, B sous 3, A sous 2,5.",
-    // moins d'essais = plus rapide : on note l'inverse (6 essais au plus)
-    grade: (s) => (s.avgTries === null ? 0 : grade(6 - s.avgTries, [1.5, 2.5, 3, 3.5])),
-  },
-  {
-    label: "Portée",
-    help: "Tes parties d'Agents Doubles. D dès 2, C dès 6, B dès 15, A dès 30.",
-    grade: (s) => grade(s.agentsGames, [2, 6, 15, 30]),
-  },
-  {
-    label: "Endurance",
-    help: "Ta plus longue série de journées TROIS terminées. D dès 3 jours, C dès 7, B dès 14, A dès 30.",
-    grade: (s) => grade(s.maxStreak, [3, 7, 14, 30]),
-  },
-  {
-    label: "Précision",
-    help: "Tes journées TROIS parfaites, tous les mots trouvés. D dès 1, C dès 4, B dès 10, A dès 20.",
-    grade: (s) => grade(s.perfectDays, [1, 4, 10, 20]),
-  },
+const STATS: { label: string; help: string }[] = [
+  { label: "Puissance", help: "La force brute du Stand : la puissance de ses coups." },
+  { label: "Vitesse", help: "La rapidité de ses attaques et de ses mouvements." },
+  { label: "Portée", help: "La distance à laquelle il peut s'éloigner de son manieur et agir." },
+  { label: "Endurance", help: "Combien de temps son pouvoir tient sans faiblir." },
+  { label: "Précision", help: "La justesse de ses coups et de son pouvoir." },
   {
     label: "Potentiel",
-    help: "Les émeraudes du Chaos que tu as trouvées. D dès 1, C dès 3, B dès 5, A avec les 7 : deux noms Requiem se débloquent (clic sur le nom de ton Stand).",
-    grade: (s) => grade(s.emeralds, [1, 3, 5, 7]),
+    help: "Sa capacité à grandir et à évoluer. Les 7 émeraudes du Chaos débloquent deux noms Requiem.",
   },
 ];
-const GRADES = ["E", "D", "C", "B", "A"] as const;
+export const STAND_GRADES = ["E", "D", "C", "B", "A"] as const;
+const GRADES = STAND_GRADES;
 
 /** Nombre pseudo-aléatoire stable tiré d'un texte (même résultat côté serveur et client). */
 function hash(text: string): number {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return (h >>> 0) / 4294967296;
+}
+
+/** Une note de 0 (E) à 4 (A) pour chacune des six capacités, tirée avec `random` (0 ≤ x < 1). */
+export function rollStandGrades(random: () => number = Math.random): number[] {
+  return STATS.map(() => Math.min(GRADES.length - 1, Math.floor(random() * GRADES.length)));
 }
 
 /** Sommet `i` (sur 6) d'un hexagone de rayon `r`, centré en (0, 0), pointe en haut. */
@@ -193,43 +165,90 @@ function vertex(i: number, r: number): [number, number] {
 const ring = (r: number) => STATS.map((_, i) => vertex(i, r).join(",")).join(" ");
 
 type Props = {
-  /** Identifiant du membre : choisit la forme du nom de son Stand, toujours la même. */
+  /** Identifiant du membre : choisit le premier nom et les premières notes, toujours les mêmes. */
   userId: string;
   name: string;
   image: string | null;
-  stats: StandStats;
+  /** Les 7 émeraudes du Chaos trouvées : les deux noms Requiem s'ajoutent à la liste. */
+  requiem: boolean;
 };
 
 /**
  * Fiche de Stand du membre (thème JoJo), comme les fiches de l'anime : nom du Stand (jeu de mots
  * sur son pseudo ; les 7 émeraudes débloquent les deux Requiem), « Manieur », avatar dans son aura, et
- * l'hexagone des six capacités notées de A à E d'après ses vraies données (un clic sur une
- * capacité l'explique, un clic sur le nom en propose un autre). Le bouton « STAND » l'invoque : Star Platinum flotte alors autour de la
- * souris (`JojoFx` de l'app). Rendue pour tous les thèmes mais affichée seulement par celui-ci
- * (theme.css), où elle remplace la ligne du profil.
+ * l'hexagone des six capacités notées de A à E au hasard. Un clic sur la fiche (sauf le bouton
+ * « STAND ») tire de nouvelles notes et un autre nom ; un clic sur une capacité l'explique aussi.
+ * Premier rendu tiré de l'identifiant (même rendu serveur et client, pas d'écart d'hydratation), puis
+ * le nom gardé sur l'appareil s'applique. Le bouton « STAND » l'invoque : Star Platinum flotte alors
+ * autour de la souris (`JojoFx` de l'app). Rendue pour tous les thèmes mais affichée seulement par
+ * celui-ci (theme.css), où elle remplace la ligne du profil.
  */
-export function StandCard({ userId, name, image, stats }: Props) {
+export function StandCard({ userId, name, image, requiem }: Props) {
   const first = name.trim().split(/\s+/)[0] || name;
   // les deux seuls Stands Requiem de JoJo, débloqués par les 7 émeraudes, à la fin de la liste
-  const names = [
-    ...PUNS.map((pun) => pun.replace("*", first)),
-    ...(stats.emeralds >= 7 ? [`${first} Experience Requiem`, `Silver ${first} Requiem`] : []),
-  ];
-  const initial = Math.floor(hash(userId) * PUNS.length);
-  const stand = names[initial] ?? first;
-  const notes = STATS.map((s) => s.grade(stats));
+  const names = useMemo(
+    () => [
+      ...PUNS.map((pun) => pun.replace("*", first)),
+      ...(requiem ? [`${first} Experience Requiem`, `Silver ${first} Requiem`] : []),
+    ],
+    [first, requiem],
+  );
+  const [index, setIndex] = useState(() => Math.floor(hash(userId) * PUNS.length));
+  const [notes, setNotes] = useState(() =>
+    rollStandGrades(
+      (() => {
+        let n = 0;
+        return () => hash(`${userId}:stat:${n++}`);
+      })(),
+    ),
+  );
+
+  useEffect(() => {
+    try {
+      const saved = names.indexOf(window.localStorage.getItem(KEY) ?? "");
+      if (saved >= 0) setIndex(saved);
+    } catch {
+      /* navigation privée : le nom par défaut reste */
+    }
+  }, [names]);
+
+  const reroll = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.target instanceof Element && e.target.closest("[data-stand-toggle]")) return;
+    setNotes(rollStandGrades());
+    // au hasard, mais jamais le même nom deux fois de suite
+    const i = (index + 1 + Math.floor(Math.random() * (names.length - 1))) % names.length;
+    setIndex(i);
+    try {
+      window.localStorage.setItem(KEY, names[i] ?? "");
+    } catch {
+      /* navigation privée : le choix ne survivra pas au rechargement */
+    }
+  };
+
+  const stand = names[index] ?? first;
   // petit hexagone, mais textes à leur taille : le dessin est rendu à l'échelle 1 (theme.css)
   const R = 40;
   const shape = notes.map((g, i) => vertex(i, (R * (g + 1)) / GRADES.length).join(",")).join(" ");
   const summary = STATS.map((s, i) => `${s.label} ${GRADES[notes[i] ?? 0]}`).join(", ");
 
   return (
-    <div className="jojo-stand">
-      <span className="sr-only">{`Stand : ${stand}, manieur ${name}. ${summary}.`}</span>
+    // clic souris en plus : le nom (vrai bouton) fait la même chose au clavier
+    <div
+      className="jojo-stand"
+      onClick={reroll}
+      title="Clic : nouvelles notes et nouveau nom, au hasard"
+      style={{ cursor: "pointer" }}
+    >
+      <span
+        className="sr-only"
+        aria-live="polite"
+      >{`Stand : ${stand}, manieur ${name}. ${summary}.`}</span>
       <button type="button" className="jojo-stand-toggle" data-stand-toggle aria-pressed="false">
         STAND
       </button>
-      <StandName names={names} initial={initial} />
+      <button type="button" className="jojo-stand-name" aria-label={`${stand} : nouveau tirage`}>
+        {stand}
+      </button>
       <span className="jojo-stand-user" aria-hidden>
         <span className="jojo-stand-photo">
           {image ? <img src={image} alt="" /> : name.slice(0, 1).toUpperCase()}
@@ -256,7 +275,7 @@ export function StandCard({ userId, name, image, stats }: Props) {
           const [x, y] = vertex(i, R + 28);
           const [gx, gy] = vertex(i, R + 9);
           return (
-            <g key={stat.label} className="jojo-stand-stat" data-stand-help={stat.help}>
+            <g key={stat.label} className="jojo-stand-stat" data-stand-help={stat.help + RELANCE}>
               <text x={x} y={y} className="jojo-stand-label">
                 {stat.label}
               </text>
