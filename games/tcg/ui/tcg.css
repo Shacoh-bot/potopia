@@ -380,7 +380,9 @@
   opacity: 0;
 }
 .tcg-tilt:hover .tcg-glitch-slice,
-.tcg-still[data-live] .tcg-glitch-slice {
+.tcg-still[data-live] .tcg-glitch-slice,
+/* ouverture des boosters : effets en mouvement sans survol (Tilt.tsx, `AUTO_HOST`) */
+.tcg-tilt[data-auto] .tcg-glitch-slice {
   opacity: 1;
   animation: tcg-glitch 0.7s steps(1) infinite;
 }

@@ -1,4 +1,4 @@
-import { listCardIdeaImageUrls } from "@app/ideas";
+import { listCardIdeaAuthorNames, listCardIdeaImageUrls } from "@app/ideas";
 import { presignGetStable } from "@app/storage";
 import { type Card, imageKeyFor, revealSoundKeyFor, smallImageKeyFor } from "@app/tcg";
 import type { Pack } from "@/app/(platform)/admin/boosters/pack";
@@ -10,7 +10,8 @@ import type { CardFace } from "@/app/(platform)/admin/cartes/images";
  * des fonctions membres de @app/tcg (`getPotodex`, `openMemberBooster`, `peekMemberBooster`) : elles
  * ne renvoient que des cartes des sets publiés. Seules les clés de ces cartes sont présignées
  * (URLs courtes, `presignGetStable`). Une carte sans illustration propre montre l'image de son idée,
- * comme chez les admins (`cardFaces`) : seule l'image, jamais le texte ni l'auteur de l'idée.
+ * comme chez les admins (`cardFaces`), et le pied « Idée de … » avec le nom affiché de son auteur
+ * (nom choisi par un admin, sinon le sien) : seuls cette image et ce nom, jamais le texte de l'idée.
  */
 
 /** Une carte telle qu'un membre la reçoit : sans note d'admin, sans lien vers son idée. */
@@ -34,9 +35,13 @@ async function memberImage(
 /** Cartes prêtes à afficher pour un membre ; `setSize` : cartes numérotées du set (« 07/44 »). */
 export async function memberCardFaces(cards: Card[], setSize?: number): Promise<CardFace[]> {
   // sans illustration propre, la carte emprunte celle de son idée (avant que l'id ne soit retiré)
-  const borrowed = await listCardIdeaImageUrls(
-    cards.flatMap((c) => (!imageKeyFor(c, c.layout) && c.ideaId ? [c.ideaId] : [])),
-  );
+  const [borrowed, authors] = await Promise.all([
+    listCardIdeaImageUrls(
+      cards.flatMap((c) => (!imageKeyFor(c, c.layout) && c.ideaId ? [c.ideaId] : [])),
+    ),
+    // « Idée de … » comme sur la carte agrandie de l'admin (ajout 9, 19/12)
+    listCardIdeaAuthorNames(cards.flatMap((c) => (c.ideaId ? [c.ideaId] : []))),
+  ]);
   return Promise.all(
     cards.map(async (raw) => {
       const card = memberSafeCard(raw);
@@ -46,7 +51,11 @@ export async function memberCardFaces(cards: Card[], setSize?: number): Promise<
         soundKey ? presignGetStable(soundKey) : null,
       ]);
       return {
-        card: { ...card, author: null, imageUrlLarge: image.large },
+        card: {
+          ...card,
+          author: (raw.ideaId && authors.get(raw.ideaId)) ?? null,
+          imageUrlLarge: image.large,
+        },
         imageUrl: image.url,
         revealSoundUrl,
         setSize,
