@@ -1652,11 +1652,13 @@ n'est gardé dans le navigateur, tout vient du serveur) :
   étroit (`LigneCompte`, `components/Boosters.tsx` : dos de carte + nombre à ouvrir, lien vers
   `/boosters`) et le solde (PotoCoin + montant, lien vers `/wallet` ; plus d'entrée « Ma monnaie »
   au menu). Menu : Accueil, Mon avatar, Potodex, Hauts-faits (si visibles), Mon inventaire,
-  Administration (admins). Le layout lit `getBoosterStatus` (qui donne les boosters gratuits du
-  jour à la 1re lecture ; une panne affiche 0 sans casser le site). Sur l'accueil seulement,
-  `BoostersDuJour` sous le compte : le quotidien et le bonus (« À ouvrir », « Ouvert ✓ »,
-  « 🔒 Finis un jeu du jour ») : un clic ajoute le paquet au stock du cadre avatar sans l'ouvrir,
-  la tuile reste grisée « Déjà pris » jusqu'au lendemain. Activité récente compacte
+  Administration (admins). Le layout lit `getBoosterStatus` (lecture seule ; une panne affiche 0
+  sans casser le site). Sur toutes les pages, `BoostersDuJour` entre le compte et l'activité : le
+  quotidien et le bonus (« À prendre », « Déjà pris ✓ », « 🔒 Finis un jeu du jour ») : un clic
+  ajoute le paquet au stock du cadre avatar sans l'ouvrir, la tuile reste grisée « Déjà pris »
+  jusqu'au lendemain. Le layout n'est pas rechargé par une partie jouée : chaque POST d'un jeu du
+  jour (`games/{trois,douze,pose}/ui/api.ts`) émet `potopia:partie-jouee` et, tant que le bonus
+  est verrouillé, le bloc relit `bonusDebloqueAction` (bonus disponible dès la fin du jeu). Activité récente compacte
   (`ActivityFeed compact` : lignes serrées, petit avatar, date courte `formatShort`, 16 lignes).
 - **`/boosters`** : achat en haut (« Acheter », prix, « x/2 cette semaine » ; bouton grisé à la
   limite ou sans le solde), puis « À ouvrir : N » et la vraie ouverture (`BoosterOpener`, partagé

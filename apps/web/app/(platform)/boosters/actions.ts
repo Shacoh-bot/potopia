@@ -4,6 +4,7 @@ import {
   buyBooster,
   CardInputError,
   claimFreeBooster,
+  getBoosterStatus,
   type FreeBoosterKind,
   getPotodex,
   openMemberBooster,
@@ -67,6 +68,16 @@ export async function claimFreeBoosterAction(kind: FreeBoosterKind): Promise<Sho
     if (error instanceof ZodError) return { ok: false, error: "Booster inconnu." };
     throw error;
   }
+}
+
+/**
+ * Bonus du jour débloqué pour ce membre (une partie du jour finie) : relu par le bloc « Boosters du
+ * jour » après chaque coup d'un jeu du jour, la colonne de gauche n'étant pas rechargée par une
+ * partie jouée. Lecture seule.
+ */
+export async function bonusDebloqueAction(): Promise<boolean> {
+  const member = await actionMember();
+  return (await getBoosterStatus(member)).bonusUnlocked;
 }
 
 export async function buyBoosterAction(): Promise<ShopResult> {
