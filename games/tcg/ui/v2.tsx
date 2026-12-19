@@ -35,6 +35,10 @@ export function Shell({
         tabIndex={0}
         aria-label={`${card.title}, coût ${card.cost}, puissance ${card.power}. ${card.effect}`}
         style={{
+          // La carte ne prend rien de son conteneur : dans un bouton (ouverture des boosters,
+          // Potodex), le texte héritait de son centrage, alors que la carte agrandie l'a à gauche
+          // (ajout 7, 19/12 : petite carte = carte agrandie en réduit).
+          textAlign: "left",
           width: W,
           height: H,
           position: "relative",
