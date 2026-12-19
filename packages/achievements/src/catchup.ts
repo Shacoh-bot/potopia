@@ -1,12 +1,12 @@
 /*
  * Rattrapage du 19/12 (Triathlon au jour de la partie, cartes / collection / Potodex sur la vraie
- * collection) : DÉSACTIVÉ. Il ferait verser d'un coup les paliers déjà atteints ; il attend le
- * nouveau barème (PR suivante, après accord de l'utilisateur). Activé, les parties du jour du jour
- * du lancement comptent en entier et la collection actuelle (hors paquets de test) compte ; le
- * rattrapage réel passe alors par « Recalculer pour tous » (idempotent : clé `ach:<user>:<id>:<tier>`).
- * Désactivé, le déblocage au fil de l'eau reste celui d'avant (historique et heure exacte).
+ * collection) : ACTIVÉ le 19/12 après la reprise du rééquilibrage et l'accord de l'utilisateur
+ * (lecture prod : 21 paliers, 1 600 pièces, 7 membres, au barème de #220). Les parties du jour du
+ * jour du lancement comptent en entier et la collection actuelle (hors paquets de test) compte ;
+ * chaque membre est rattrapé à sa prochaine action, ou tous d'un coup par « Recalculer pour tous »
+ * (idempotent : clé `ach:v2:<user>:<id>:<tier>`, un palier déjà payé ne l'est jamais deux fois).
  */
-export const ACHIEVEMENT_CATCHUP_DEFAULT = false;
+export const ACHIEVEMENT_CATCHUP_DEFAULT = true;
 
 let enabled = ACHIEVEMENT_CATCHUP_DEFAULT;
 
