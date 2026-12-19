@@ -1,5 +1,5 @@
 import { getUser } from "@app/core";
-import { getIdea } from "@app/ideas";
+import { getAuthorAliases, getIdea } from "@app/ideas";
 import { CARD_LIMITS, CARD_RARITIES, listCards, listSets, listVisualEffects } from "@app/tcg";
 import { CardEditor, type CardFields } from "@app/tcg/ui";
 import { Card } from "@app/ui";
@@ -40,7 +40,14 @@ export default async function NewCardPage({
     idee ? getIdea(admin, idee) : null,
   ]);
   if (idee && !idea) notFound();
-  const author = idea ? await getUser(idea.authorId) : null;
+  // « Idée de … » : le nom choisi par un admin, comme sur la carte enregistrée et chez les joueurs
+  const [authorUser, aliases] = idea
+    ? await Promise.all([getUser(idea.authorId), getAuthorAliases(admin, [idea.authorId])])
+    : [null, new Map<string, string>()];
+  const author = authorUser && {
+    ...authorUser,
+    name: aliases.get(authorUser.id) ?? authorUser.name,
+  };
   const ideaCards = idea ? cards.filter((c) => c.ideaId === idea.id) : [];
   const setSizes = Object.fromEntries(
     sets.map((s) => [s.id, cards.filter((c) => c.setId === s.id).length]),

@@ -1,8 +1,7 @@
 import { listCardIdeaAuthorNames, listCardIdeaImageUrls } from "@app/ideas";
-import { presignGetStable } from "@app/storage";
-import { type Card, imageKeyFor, revealSoundKeyFor, smallImageKeyFor } from "@app/tcg";
+import type { Card } from "@app/tcg";
 import type { Pack } from "@/app/(platform)/admin/boosters/pack";
-import type { CardFace } from "@/app/(platform)/admin/cartes/images";
+import { buildCardFaces, type CardFace } from "@/lib/card-face";
 
 /*
  * Affichage des cartes pour un MEMBRE (Potodex, boosters) : l'équivalent sûr de `cardFaces` (qui
@@ -19,49 +18,19 @@ export function memberSafeCard<T extends Card>(card: T): T {
   return { ...card, adminNote: null, ideaId: null };
 }
 
-/** Illustration (petite et grande) d'une carte dans sa version, présignée pour un membre. */
-async function memberImage(
-  card: Card,
-  borrowed: string | null,
-): Promise<{ url: string | null; large: string | null }> {
-  const key = imageKeyFor(card, card.layout);
-  if (!key) return { url: borrowed, large: null };
-  const small = smallImageKeyFor(card, card.layout);
-  return small
-    ? { url: await presignGetStable(small), large: await presignGetStable(key) }
-    : { url: await presignGetStable(key), large: null };
-}
-
-/** Cartes prêtes à afficher pour un membre ; `setSize` : cartes numérotées du set (« 07/44 »). */
+/**
+ * Cartes prêtes à afficher pour un membre ; `setSize` : cartes numérotées du set (« 07/44 »). Même
+ * règle que l'aperçu admin (`buildCardFaces`) ; seules les lectures sont celles sûres pour un membre.
+ */
 export async function memberCardFaces(cards: Card[], setSize?: number): Promise<CardFace[]> {
-  // sans illustration propre, la carte emprunte celle de son idée (avant que l'id ne soit retiré)
-  const [borrowed, authors] = await Promise.all([
-    listCardIdeaImageUrls(
-      cards.flatMap((c) => (!imageKeyFor(c, c.layout) && c.ideaId ? [c.ideaId] : [])),
-    ),
-    // « Idée de … » comme sur la carte agrandie de l'admin (ajout 9, 19/12)
-    listCardIdeaAuthorNames(cards.flatMap((c) => (c.ideaId ? [c.ideaId] : []))),
-  ]);
-  return Promise.all(
-    cards.map(async (raw) => {
-      const card = memberSafeCard(raw);
-      const soundKey = revealSoundKeyFor(card, card.layout);
-      const [image, revealSoundUrl] = await Promise.all([
-        memberImage(card, (raw.ideaId && borrowed.get(raw.ideaId)) ?? null),
-        soundKey ? presignGetStable(soundKey) : null,
-      ]);
-      return {
-        card: {
-          ...card,
-          author: (raw.ideaId && authors.get(raw.ideaId)) ?? null,
-          imageUrlLarge: image.large,
-        },
-        imageUrl: image.url,
-        revealSoundUrl,
-        setSize,
-      };
-    }),
-  );
+  const faces = await buildCardFaces(cards, {
+    ideaImages: listCardIdeaImageUrls,
+    authorNames: listCardIdeaAuthorNames,
+    setSizes: async (ids) =>
+      new Map(setSize === undefined ? [] : ids.map((id) => [id, setSize] as const)),
+  });
+  // sans note d'admin ni lien vers l'idée, une fois l'image et l'auteur de l'idée trouvés
+  return faces.map((face) => ({ ...face, card: memberSafeCard(face.card) }));
 }
 
 /** Paquet d'un membre prêt à afficher (même forme que celui des admins, `packOf`). */
