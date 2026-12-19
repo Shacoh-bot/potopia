@@ -1,8 +1,9 @@
 import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
 import { createCard, ensureSet } from "@app/tcg";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { evaluate, type UnlockView } from "../src/index";
+import { setAchievementCatchup } from "../src/catchup";
 
 /*
  * Correctifs du 19/12 : (1) les parties du jour comptent au jour de la partie (heure de Paris),
@@ -43,7 +44,11 @@ beforeEach(async () => {
     });
   }
   await db.achievementMeta.create({ data: { key: "tracking_start", value: LAUNCH } });
+  // rattrapage du 19/12 : désactivé en production, activé ici pour en vérifier le calcul
+  setAchievementCatchup(true);
 });
+
+afterEach(() => setAchievementCatchup(false));
 
 /** Les trois parties du jour d'un membre pour `date`, aux heures données (UTC). */
 async function playDay(date: string, at: { trois: Date; douze: Date; pose: Date }) {
@@ -67,6 +72,18 @@ async function playDay(date: string, at: { trois: Date; douze: Date; pose: Date 
     });
   }
 }
+
+describe("rattrapage désactivé par défaut : aucune pièce en masse au déploiement", () => {
+  it("TROIS joué 5 min avant le lancement : rien tant que le rattrapage est coupé", async () => {
+    setAchievementCatchup(false);
+    await playDay("2026-12-19", {
+      trois: new Date("2026-12-18T23:27:38Z"),
+      douze: new Date("2026-12-18T23:37:47Z"),
+      pose: new Date("2026-12-19T00:32:50Z"),
+    });
+    expect(tiersOf(await evaluateTwice(MEMBER.id), "jeux-triathlon")).toEqual([]);
+  });
+});
 
 describe("Triathlon quotidien : jour de la partie, heure de Paris", () => {
   it("TROIS joué 5 min avant le lancement, DOUZE et Pose après : Triathlon 1/7", async () => {

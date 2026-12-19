@@ -33,20 +33,31 @@ export type TroisStats = {
  */
 export async function statsFor(
   userId: string,
-  opts: { since: Date; tx?: DbTx },
+  opts: {
+    since: Date;
+    tx?: DbTx;
+    /**
+     * Rattrapage du 19/12 (désactivé tant que le nouveau barème n'est pas validé) : vrai, comptent
+     * les parties du jour datées du jour de `since` (heure de Paris) ou après ; faux, seules celles
+     * jouées depuis l'heure exacte de `since`.
+     */
+    launchDay?: boolean;
+  },
 ): Promise<TroisStats> {
   z.string().min(1).parse(userId);
   const since = z.date().parse(opts.since);
   const startDay = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(since);
   const rows = await (opts.tx ?? db).troisGame.findMany({
-    where: { userId, date: { gte: startDay } },
+    where: { userId, ...(opts.launchDay ? { date: { gte: startDay } } : {}) },
     select: {
       date: true,
       status: true,
-      guesses: { select: { marks: true }, orderBy: { attempt: "asc" } },
+      guesses: { select: { marks: true, createdAt: true }, orderBy: { attempt: "asc" } },
     },
   });
-  const games = rows.filter((g) => g.guesses.length > 0);
+  const games = rows.filter(
+    (g) => g.guesses.length > 0 && (opts.launchDay || g.guesses.every((x) => x.createdAt >= since)),
+  );
   const byDate = new Map<string, typeof games>();
   for (const g of games) byDate.set(g.date, [...(byDate.get(g.date) ?? []), g]);
   const days = [...byDate.keys()].filter((d) => byDate.get(d)?.some((g) => g.guesses.length > 0));

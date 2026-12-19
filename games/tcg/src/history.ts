@@ -174,7 +174,16 @@ const statsInput = z.object({ userId: z.string().min(1), since: z.date() });
  */
 export async function statsFor(
   userId: string,
-  opts: { since: Date; tx?: DbTx; ideaIds?: readonly string[] },
+  opts: {
+    since: Date;
+    tx?: DbTx;
+    ideaIds?: readonly string[];
+    /**
+     * Rattrapage du 19/12 (désactivé tant que le nouveau barème n'est pas validé) : vrai, la
+     * collection actuelle compte aussi (`obtainedCards`) ; faux, l'historique seul.
+     */
+    collection?: boolean;
+  },
 ): Promise<TcgStats> {
   const { since } = statsInput.parse({ userId, since: opts.since });
   const client = opts.tx ?? db;
@@ -185,10 +194,12 @@ export async function statsFor(
       select: { cardId: true, version: true, totalObtained: true },
     }),
     // collection actuelle (Potodex du membre), quelle que soit la date d'obtention
-    client.tcgOwnedCard.findMany({
-      where: { userId, count: { gt: 0 } },
-      select: { cardId: true, version: true, count: true },
-    }),
+    opts.collection
+      ? client.tcgOwnedCard.findMany({
+          where: { userId, count: { gt: 0 } },
+          select: { cardId: true, version: true, count: true },
+        })
+      : [],
     client.tcgBoosterOpening.findMany({
       where: { userId },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],

@@ -42,7 +42,17 @@ function longestStreak(dates: readonly string[]): number {
  */
 export async function statsFor(
   userId: string,
-  opts: { since: Date; tx?: DbTx; now?: Date },
+  opts: {
+    since: Date;
+    tx?: DbTx;
+    now?: Date;
+    /**
+     * Rattrapage du 19/12 (désactivé tant que le nouveau barème n'est pas validé) : vrai, comptent
+     * les parties du jour datées du jour de `since` (heure de Paris) ou après ; faux, seules celles
+     * jouées depuis l'heure exacte de `since`.
+     */
+    launchDay?: boolean;
+  },
 ): Promise<PoseStats> {
   z.string().min(1).parse(userId);
   const since = z.date().parse(opts.since);
@@ -50,7 +60,9 @@ export async function statsFor(
   const today = dayKey(opts.now ?? new Date());
   const startDay = dayKey(since);
   const mine = await client.poseRound.findMany({
-    where: { userId, date: { gte: startDay } },
+    where: opts.launchDay
+      ? { userId, date: { gte: startDay } }
+      : { userId, createdAt: { gte: since } },
     select: { date: true, percent: true },
   });
   const byDay = new Map<string, number[]>();
@@ -64,7 +76,7 @@ export async function statsFor(
     closed.length === 0
       ? []
       : await client.poseRound.findMany({
-          where: { date: { in: closed } },
+          where: { date: { in: closed }, ...(opts.launchDay ? {} : { createdAt: { gte: since } }) },
           select: { userId: true, date: true, percent: true },
         });
   let dayWins = 0;
