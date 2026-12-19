@@ -37,7 +37,7 @@ function Paquet({ gris, className }: { gris?: boolean; className: string }) {
 // ---------------------------------------------------------------- cadre avatar
 
 /**
- * Cadre avatar : le bloc Boosters, étroit (dos de carte + nombre à ouvrir, lien vers /boosters), et
+ * Cadre avatar : le bloc Boosters, étroit (nombre à ouvrir écrit sur le dos de carte, lien vers /boosters), et
  * la monnaie (PotoCoin cliquable vers /wallet + montant) sur la même ligne.
  */
 export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: ReactNode }) {
@@ -53,9 +53,19 @@ export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: Reac
         }
         className="hover:border-accent/70 flex flex-none items-center gap-2 rounded-full border border-(--frame) py-1 pr-3 pl-1.5"
       >
+        {/* nombre à ouvrir au milieu du dos de carte (atténué pour que le chiffre ressorte) :
+            16 px demi-gras, chiffres à chasse fixe ; plus petit à partir de 10 pour tenir */}
         <span className="relative">
-          <Paquet className="h-7 w-5 rounded-[2px]" />
-          <span className="bg-accent text-bg absolute -top-1.5 -right-2 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-black">
+          <Paquet className="h-7 w-5 rounded-[2px] brightness-[0.65]" />
+          <span
+            className={`absolute inset-0 grid place-items-center leading-none font-semibold text-white tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.85)] ${
+              toOpen >= 100
+                ? "text-[8px]"
+                : toOpen >= 10
+                  ? "text-[11px] tracking-tighter"
+                  : "text-base"
+            }`}
+          >
             {toOpen}
           </span>
         </span>
