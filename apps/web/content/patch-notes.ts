@@ -72,6 +72,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Accueil : les titres « Daily », « Versus » et « Apps » sont de retour au-dessus de leurs groupes de jeux, sur tous les thèmes.",
       "Boosters du jour renommés « Boosters gratuits » : « Daily » (offert chaque jour) et « Défi » (finis DOUZE, TROIS ou Pose JoJo pour le débloquer).",
       "Cadre avatar : le nombre de boosters à ouvrir s'affiche en grand au milieu du petit paquet, plus lisible.",
+      "Ma monnaie : l'historique dit en clair d'où vient chaque gain ou dépense (« Haut-fait : nom — palier », achat d'un booster, fabrication, désenchantement, cadeau ou reprise d'un admin). Un clic sur un haut-fait ouvre la page des hauts-faits, placée sur lui.",
       "Thème JoJo : les six notes de la fiche de Stand sont tirées au hasard (de A à E). Un clic sur la fiche relance toutes les notes et le nom du Stand.",
       "Activité récente : une SR, une SSR ou une Full art sortie ressort nettement : ligne plus haute dans un cadre arc-en-ciel qui tourne doucement, petit dos de carte lumineux et gros badge de rareté (violet pour SR, irisé pour SSR, or pour Full art). Toujours sans le nom ni l'image de la carte.",
       "Activité récente : on y voit seulement qui a sorti une SR, une SSR ou une Full art, sans le nom ni l'image de la carte. Celles tirées avant l'arrivée de ces lignes (dont la SSR du 18/12 au soir) y apparaissent aussi, à l'heure de l'ouverture du booster.",
