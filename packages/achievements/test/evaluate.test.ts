@@ -366,15 +366,12 @@ describe("affichage fermé, récompenses versées", () => {
     const rewards = views.reduce((sum, v) => sum + v.coins, 0);
     expect(rewards).toBeGreaterThan(0);
 
-    // pas de boucle : « Tirelire » ne compte pas les pièces des hauts-faits, « Chasseur de prime »
-    // pas celles des hauts-faits de monnaie (coins-*) : ici, rien que les 121 du test
+    // les récompenses sont des crédits : « Tirelire » (gagnés) et « gagnés par les hauts-faits »
+    // suivent les montants versés, recalculés ici depuis les seuils du catalogue
     const reachedTiers = (id: string, value: number) =>
       (getAchievement(id)?.tiers ?? []).flatMap((t, i) => (value >= t.threshold ? [i] : []));
-    const otherRewards = views
-      .filter((v) => !v.achievementId.startsWith("coins-"))
-      .reduce((sum, v) => sum + v.coins, 0);
-    expect(tiersOf(views, "coins-solde")).toEqual(reachedTiers("coins-solde", 121));
-    expect(tiersOf(views, "coins-gagnes")).toEqual(reachedTiers("coins-gagnes", otherRewards));
+    expect(tiersOf(views, "coins-solde")).toEqual(reachedTiers("coins-solde", 121 + rewards));
+    expect(tiersOf(views, "coins-gagnes")).toEqual(reachedTiers("coins-gagnes", rewards));
     expect(await getBalance(MEMBER.id)).toBe(121 + rewards);
 
     // une transaction du ledger par déblocage payant, liée par reward_tx_id
