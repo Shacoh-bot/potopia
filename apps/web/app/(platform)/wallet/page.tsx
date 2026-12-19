@@ -1,3 +1,4 @@
+import { ACHIEVEMENTS } from "@app/achievements";
 import { BRAND } from "@app/config/brand";
 import { getBalance, getHistory } from "@app/economy";
 import { BalanceCard, TransactionList } from "@app/economy/ui";
@@ -8,6 +9,7 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { trackWalletVisit } from "@/lib/achievements";
 import { getCurrentMember } from "@/lib/session";
+import { describeTransaction } from "@/lib/transaction-label";
 
 export const metadata: Metadata = { title: "Ma monnaie" };
 
@@ -34,7 +36,13 @@ export default async function WalletPage({
           Chaque gain ou dépense de {BRAND.currency.plural}, du plus récent au plus ancien, avec ton
           solde après l&apos;opération. <HiddenEmerald color="red" className="align-middle" />
         </p>
-        <TransactionList transactions={history.items} showBalance />
+        <TransactionList
+          transactions={history.items.map((t) => ({
+            ...t,
+            ...describeTransaction(t, ACHIEVEMENTS),
+          }))}
+          showBalance
+        />
         {(cursor || history.nextCursor) && (
           <div className="mt-3 flex gap-2">
             {cursor && (

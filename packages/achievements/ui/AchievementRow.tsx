@@ -29,9 +29,11 @@ export function AchievementRow({ row }: { row: AchievementRowModel }) {
   return (
     <li
       className={cx(
-        "border-border rounded-theme flex gap-3 border p-3",
+        "border-border rounded-theme target:ring-accent flex scroll-mt-24 gap-3 border p-3 target:ring-2",
         row.locked && "border-dashed",
       )}
+      // Ancre visée par l'historique de /wallet (apps/web/lib/transaction-label.ts).
+      id={`hf-${row.id}`}
       data-achievement={row.id}
       data-locked={row.locked ? "" : undefined}
     >

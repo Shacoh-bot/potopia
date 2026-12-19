@@ -7,6 +7,10 @@ export type TransactionItem = {
   reason: string;
   balanceAfter: number;
   createdAt: Date;
+  /** Libellé lisible (calculé côté web) ; à défaut, `reason` est affiché. */
+  label?: string;
+  /** Page liée à l'opération (haut-fait, boosters, Potodex…). */
+  href?: string;
 };
 
 type Props = {
@@ -32,7 +36,16 @@ export function TransactionList({ transactions, showBalance = false }: Props) {
       {transactions.map((t) => (
         <li key={t.id} className="flex items-center gap-3 py-2">
           <div className="min-w-0 flex-1">
-            <p className="text-text truncate text-sm">{t.reason}</p>
+            {t.href ? (
+              <a
+                href={t.href}
+                className="text-text hover:text-accent block truncate text-sm underline-offset-2 hover:underline"
+              >
+                {t.label ?? t.reason}
+              </a>
+            ) : (
+              <p className="text-text truncate text-sm">{t.label ?? t.reason}</p>
+            )}
             <p className="text-muted text-xs">{date.format(t.createdAt)}</p>
           </div>
           <div className="text-right">

@@ -1,0 +1,65 @@
+import type { AchievementDef } from "@app/achievements";
+import { describe, expect, it } from "vitest";
+import { describeTransaction } from "@/lib/transaction-label";
+
+const catalog = [
+  {
+    id: "douze-jours",
+    name: "Le Douzième Homme",
+    tiers: [{ name: "Échauffement" }, { name: "Une semaine douze" }],
+  },
+  { id: "douze-premier", name: "Douze-moi ta main", tiers: [] },
+] as unknown as AchievementDef[];
+
+const line = (reason: string, over: Partial<Parameters<typeof describeTransaction>[0]> = {}) =>
+  describeTransaction(
+    { amount: 10, reason, idempotencyKey: "k:1", actorId: null, ...over },
+    catalog,
+  );
+
+describe("describeTransaction (historique /wallet)", () => {
+  it("haut-fait à paliers : nom + palier, lien ancré", () => {
+    expect(line("achievement", { idempotencyKey: "ach:u1:douze-jours:1" })).toEqual({
+      label: "Haut-fait : Le Douzième Homme — Une semaine douze",
+      href: "/hauts-faits#hf-douze-jours",
+    });
+  });
+  it("haut-fait simple : nom seul ; haut-fait inconnu : libellé générique", () => {
+    expect(line("achievement", { idempotencyKey: "ach:u1:douze-premier:0" }).label).toBe(
+      "Haut-fait : Douze-moi ta main",
+    );
+    expect(line("achievement", { idempotencyKey: "ach:u1:disparu:0" })).toEqual({
+      label: "Haut-fait débloqué",
+      href: "/hauts-faits",
+    });
+  });
+  it("achat de booster, fabrication, désenchantement", () => {
+    expect(line("Achat d'un booster", { amount: -100 })).toEqual({
+      label: "Achat d'un booster",
+      href: "/boosters",
+    });
+    expect(line("Achat d'une carte manquante", { amount: -50 })).toEqual({
+      label: "Fabrication d'une carte manquante",
+      href: "/potodex",
+    });
+    expect(line("Désenchantement d'une carte")).toEqual({
+      label: "Désenchantement d'une carte",
+      href: "/potodex",
+    });
+  });
+  it("cadeau et reprise d'un admin : motif gardé, sans lien", () => {
+    expect(line("Bravo pour le tournoi", { actorId: "adm" })).toEqual({
+      label: "Cadeau d'un admin : Bravo pour le tournoi",
+    });
+    expect(line("Erreur", { amount: -5, idempotencyKey: "admin:x" }).label).toBe(
+      "Reprise par un admin : Erreur",
+    );
+  });
+  it("type inconnu : libellé générique, jamais le code brut", () => {
+    const gain = line("mystery_code");
+    expect(gain.label).toMatch(/^Gain de /);
+    expect(gain.label).not.toContain("mystery_code");
+    expect(gain.href).toBeUndefined();
+    expect(line("mystery_code", { amount: -1 }).label).toMatch(/^Dépense de /);
+  });
+});

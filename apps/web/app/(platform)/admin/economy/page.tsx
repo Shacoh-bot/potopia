@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ACHIEVEMENTS } from "@app/achievements";
 import { BRAND } from "@app/config/brand";
 import { getUser, listUsers } from "@app/core";
 import { getBalances, getHistory } from "@app/economy";
@@ -6,6 +7,7 @@ import { AdminAdjustForm, CurrencyIcon, TransactionList } from "@app/economy/ui"
 import { Avatar, buttonClasses, Card, cx } from "@app/ui";
 import type { Metadata } from "next";
 import { getCurrentAdmin } from "@/lib/session";
+import { describeTransaction } from "@/lib/transaction-label";
 import { adjustBalance } from "./actions";
 
 export const metadata: Metadata = { title: "Monnaie" };
@@ -55,7 +57,13 @@ export default async function AdminEconomyPage({
 
         {selected && history && (
           <Card title={`Historique de ${selected.name}`}>
-            <TransactionList transactions={history.items} showBalance />
+            <TransactionList
+              transactions={history.items.map((t) => ({
+                ...t,
+                ...describeTransaction(t, ACHIEVEMENTS),
+              }))}
+              showBalance
+            />
             {(cursor || history.nextCursor) && (
               <div className="mt-3 flex gap-2">
                 {cursor && (
