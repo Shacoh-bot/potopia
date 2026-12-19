@@ -222,6 +222,10 @@ describe("boosters des membres (base)", () => {
 
   beforeEach(async () => {
     await truncateTestDb();
+    // membre en base : une SR/SSR/full art tirée publie un événement d'activité (clé étrangère)
+    await db.user.create({
+      data: { id: MEMBER.id, name: "Membre", email: "membre@example.test" },
+    });
     setId = (await ensureSet(ADMIN, { code: "S1", name: "Set de test" })).id;
     await setSetPublished(ADMIN, { setCode: "S1", published: true });
   });
@@ -274,12 +278,6 @@ describe("boosters des membres (base)", () => {
       db.activityEvent.create({
         data: { userId: MEMBER.id, app, type: "day_completed", createdAt },
       });
-
-    beforeEach(async () => {
-      await db.user.create({
-        data: { id: MEMBER.id, name: "Membre", email: "membre@example.test" },
-      });
-    });
 
     it("rien joué aujourd'hui : bonus verrouillé (ni partie d'hier, ni autre événement)", async () => {
       await finish("trois", new Date(Date.now() - 2 * 86_400_000));

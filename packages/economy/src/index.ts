@@ -11,6 +11,7 @@ export {
   getBalance,
   getBalances,
   getHistory,
+  listAdminAdjustments,
   MAX_AMOUNT,
   type OperationInput,
   type Transaction,

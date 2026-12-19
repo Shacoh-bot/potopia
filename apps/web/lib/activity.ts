@@ -56,6 +56,12 @@ const DESCRIPTIONS: Record<string, (payload: Payload, nameOf: NameOf) => string>
       ? `a pris la pose à ${title} : ${percent} % ゴゴゴ`
       : `a fini ${title} : ${percent} %`;
   },
+  "tcg/rare_card": (payload) => {
+    const name = stringField(payload, "name") || "une carte";
+    const rarity = (stringField(payload, "rarity") ?? "").toUpperCase();
+    if (field(payload, "fullArt") === true) return `a eu la Full art de ${name} ✨`;
+    return rarity === "SSR" || rarity === "SR" ? `a eu ${name} (${rarity}) ✨` : `a eu ${name} ✨`;
+  },
   "trois/day_completed": (payload) => {
     const found = numberField(payload, "found");
     const day = numberField(payload, "number");
@@ -66,10 +72,20 @@ const DESCRIPTIONS: Record<string, (payload: Payload, nameOf: NameOf) => string>
 };
 
 /**
- * Exploit mis en avant en or dans le fil : un 3 sur 3 à TROIS, 90 % ou plus à Pose JoJo, 120 points
+ * Lien d'un événement : une carte rare tirée mène au Potodex de son set.
+ */
+function linkOf(app: string, type: string, payload: Payload): string | undefined {
+  if (app !== "tcg" || type !== "rare_card") return undefined;
+  const set = stringField(payload, "set");
+  return set ? `/potodex?set=${encodeURIComponent(set)}` : "/potodex";
+}
+
+/**
+ * Exploit mis en avant en or dans le fil : une SR, SSR ou Full art tirée, un 3 sur 3 à TROIS, 90 % ou plus à Pose JoJo, 120 points
  * ou plus (ou 12 pile) à DOUZE.
  */
 function isFeat(app: string, type: string, payload: Payload): boolean {
+  if (app === "tcg" && type === "rare_card") return true;
   if (type !== "day_completed") return false;
   if (app === "pose") return (numberField(payload, "percent") ?? 0) >= 90;
   if (app === "douze") {
@@ -103,6 +119,7 @@ export async function getActivityFeed(limit = MAX_RECENT_EVENTS): Promise<Activi
       user: user ? { name: user.name, image: user.image } : null,
       text: describeEvent(event.app, event.type, event.payload, nameOf),
       highlight: isFeat(event.app, event.type, event.payload),
+      href: linkOf(event.app, event.type, event.payload),
       createdAt: event.createdAt,
     };
   });

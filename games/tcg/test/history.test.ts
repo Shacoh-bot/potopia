@@ -73,10 +73,10 @@ describe("card_history (cartes obtenues un jour)", () => {
     expect(after).toEqual(before);
   });
 
-  it("paquets de test : cartes dans l'historique, mais hors compteurs de boosters", async () => {
+  it("paquets de test : cartes d'essai hors historique et hors compteurs de boosters", async () => {
     await openBooster(ADMIN, { setCode: "S1" }, { test: true, rnd: () => 0 });
     const stats = await statsFor(ADMIN.id, { since: EPOCH });
-    expect(stats.totalObtained).toBe(5);
+    expect(stats.totalObtained).toBe(0);
     expect(stats.boosters.opened).toBe(0);
     expect(stats.boosters.doubleSrPlus).toBe(false);
   });

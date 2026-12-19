@@ -173,3 +173,16 @@ export async function getHistory(
   const items = rows.slice(0, take);
   return { items, nextCursor: rows.length > take ? (items.at(-1)?.id ?? null) : null };
 }
+
+/**
+ * Derniers ajustements faits par un admin (crédits et débits avec `actorId`), tous membres
+ * confondus, du plus récent au plus ancien : journal de la page admin « Dons aux membres ».
+ */
+export async function listAdminAdjustments(limit = 20): Promise<Transaction[]> {
+  return db.transaction.findMany({
+    where: { actorId: { not: null } },
+    orderBy: { seq: "desc" },
+    omit: { seq: true },
+    take: Math.min(Math.max(limit, 1), 100),
+  });
+}
