@@ -69,7 +69,7 @@ export const PATCH_NOTES = parsePatchNotes([
     title: "Booster bonus et illustrations des cartes",
     items: [
       "Thème JoJo : les six notes de la fiche de Stand sont tirées au hasard (de A à E). Un clic sur la fiche relance toutes les notes et le nom du Stand.",
-      "Activité récente : les SR, SSR et Full art tirées avant l'arrivée de ces lignes (dont la SSR du 18/12 au soir) y apparaissent aussi, à l'heure de l'ouverture du booster.",
+      "Activité récente : on y voit seulement qui a sorti une SR, une SSR ou une Full art, sans le nom ni l'image de la carte. Celles tirées avant l'arrivée de ces lignes (dont la SSR du 18/12 au soir) y apparaissent aussi, à l'heure de l'ouverture du booster.",
       "Accueil : les tuiles des jeux retrouvent leurs effets au survol (lettres de TROIS, cadre de couleurs qui tourne, lueur). Thème JoJo : plus de cadre jaune autour des jeux, et la fiche de Stand montre le nom du Stand en entier.",
       "Le booster bonus du jour ne se débloque plus tout seul : il faut finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo. Un seul bonus par jour, même si tu finis les trois.",
       "Boosters du jour : un clic sur « Du jour » ou « Bonus » ajoute le paquet à tes boosters à ouvrir, sans l'ouvrir ; la tuile se grise (« Déjà pris ») jusqu'au lendemain.",
@@ -84,7 +84,7 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Hauts-faits : la notification arrive tout de suite, sur la page où tu es (dans un jeu, le Potodex, les boosters…), sans revenir à l'accueil. Chaque haut-fait débloqué verse ses PotoCoins, et ceux déjà débloqués depuis le démarrage ont été rattrapés.",
         admin: true,
       },
-      "Activité récente : une SR, une SSR ou une Full art tirée dans un booster s'affiche (qui, quelle carte), avec un lien vers le Potodex.",
+      "Activité récente : une SR, une SSR ou une Full art tirée dans un booster s'affiche (qui et quelle rareté, sans le nom de la carte), avec un lien vers le Potodex.",
       {
         text: "Administration : page « Dons aux membres » pour donner des boosters (hors limite d'achat) ou donner et reprendre des PotoCoins, avec le journal des dons. Potodex des admins vidés des cartes d'essai.",
         admin: true,

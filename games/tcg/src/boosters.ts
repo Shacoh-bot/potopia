@@ -703,15 +703,15 @@ const RARE_ACTIVITY: readonly CardRarityId[] = ["sr", "ssr"];
 
 /**
  * Activité récente : une ligne `tcg/rare_card` par SR, SSR ou full art (AA) tirée dans un vrai
- * booster de membre (jamais les paquets d'essai de l'admin). Payload : carte, rareté, version et
- * set (lien vers le Potodex), id de l'ouverture, sans rien de privé.
+ * booster de membre (jamais les paquets d'essai de l'admin). Payload : rareté, version (full art),
+ * set (lien vers le Potodex) et id de l'ouverture ; jamais le nom ni l'image de la carte (règle de
+ * l'utilisateur, 19/12).
  */
 async function publishRareCards(
   tx: DbTx,
   userId: string,
   setId: string,
   drawn: Drawn,
-  cards: Card[],
   openingId: string,
 ): Promise<void> {
   const rare = drawn.filter((c) => c.version === "fullart" || RARE_ACTIVITY.includes(c.rarity));
@@ -720,7 +720,6 @@ async function publishRareCards(
   // supprimé), pas de ligne d'activité, plutôt qu'une ouverture de booster annulée.
   if (!(await getUser(userId))) return;
   const set = await tx.tcgSet.findUnique({ where: { id: setId }, select: { code: true } });
-  const names = new Map(cards.map((c) => [c.id, c.name]));
   for (const c of rare) {
     await publishEvent(
       {
@@ -728,8 +727,6 @@ async function publishRareCards(
         app: "tcg",
         type: "rare_card",
         payload: {
-          cardId: c.id,
-          name: names.get(c.id) ?? "",
           rarity: c.rarity,
           fullArt: c.version === "fullart",
           set: set?.code ?? "",
@@ -791,7 +788,7 @@ export async function openPack(
   await savePending(tx, userId, setId, test, next, plan.key);
 
   const [cards, nextCards] = await Promise.all([cardsOf(tx, drawn), cardsOf(tx, next)]);
-  if (member && !test) await publishRareCards(tx, userId, setId, drawn, cards, opening.id);
+  if (member && !test) await publishRareCards(tx, userId, setId, drawn, opening.id);
   return { openingId: opening.id, cards, next: nextCards };
 }
 

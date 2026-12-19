@@ -121,16 +121,12 @@ describe("rattrapage de l'activité récente (ouvertures d'avant #196)", () => {
     expect(payloads).toEqual(
       expect.arrayContaining([
         {
-          cardId: ids.ssr,
-          name: "La SSR",
           rarity: "ssr",
           fullArt: false,
           set: "S1",
           openingId: opening.id,
         },
         {
-          cardId: ids.fullArtOnly,
-          name: "Full art seule",
           rarity: "common",
           fullArt: true,
           set: "S1",
@@ -138,6 +134,16 @@ describe("rattrapage de l'activité récente (ouvertures d'avant #196)", () => {
         },
       ]),
     );
+  });
+
+  it("jamais le nom de la carte dans la ligne rattrapée", async () => {
+    await oldOpening([ids.ssr]);
+    await rattrapage();
+    for (const e of await rareEvents()) {
+      expect(e.payload).not.toHaveProperty("name");
+      expect(e.payload).not.toHaveProperty("cardId");
+      expect(JSON.stringify(e.payload)).not.toContain("La SSR");
+    }
   });
 
   it("2e exécution : rien de plus", async () => {

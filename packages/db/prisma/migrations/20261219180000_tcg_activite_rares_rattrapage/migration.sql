@@ -9,6 +9,7 @@
 -- - ouvertures depuis la sortie des boosters (fusion #191, 18/12/2026 22:51 UTC) : avant, essais ;
 -- - membre présent dans core.users (clé étrangère) ;
 -- - heure de la ligne = heure de l'ouverture (created_at) ;
+-- - jamais le nom ni l'image de la carte (règle du 19/12) : rareté, full art, set, ouverture ;
 -- - full art : la version tirée n'est pas notée dans l'ouverture. Full art sûre si la carte n'a
 --   que cette version, sinon si l'historique des cartes (card_history) note la full art obtenue
 --   pour la 1re fois à cette ouverture (± 10 s). Une SR/SSR sort toujours (rareté de la carte).
@@ -21,8 +22,6 @@ SELECT
   'tcg',
   'rare_card',
   jsonb_build_object(
-    'cardId', c."id",
-    'name', c."name",
     'rarity', c."rarity"::text,
     'fullArt', fa.full_art,
     'set', s."code",
