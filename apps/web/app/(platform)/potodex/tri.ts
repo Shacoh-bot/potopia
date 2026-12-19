@@ -1,5 +1,6 @@
 import { CARD_RARITIES, type PotodexEntry } from "@app/tcg";
-import type { PotodexSort } from "./tri-options";
+import { paginate } from "../admin/potodex/paginate";
+import { MEMBER_POTODEX_PAGE_SIZE, type PotodexSort } from "./tri-options";
 
 /**
  * Recherche et tri du Potodex membre (demande du 19/12). Le tri par défaut est l'ordre du set
@@ -8,6 +9,7 @@ import type { PotodexSort } from "./tri-options";
  * fin, dans l'ordre des numéros.
  */
 export {
+  MEMBER_POTODEX_PAGE_SIZE,
   parseSort,
   POTODEX_SORT_COOKIE,
   POTODEX_SORT_LABELS,
@@ -54,4 +56,19 @@ export function searchAndSortDex(
     }
     return byNumber(a, b);
   });
+}
+
+/**
+ * Page `pageParam` du Potodex membre : la recherche et le tri d'abord (`searchAndSortDex`, sur les
+ * cases du set choisi), puis la découpe en pages de `MEMBER_POTODEX_PAGE_SIZE` cases ; une page
+ * invalide ou hors limites tombe sur la première ou la dernière. `list` : toutes les cases retenues.
+ */
+export function pageOfDex(
+  entries: readonly PotodexEntry[],
+  query: string,
+  sort: PotodexSort,
+  pageParam: string | undefined,
+) {
+  const list = searchAndSortDex(entries, query, sort);
+  return { list, ...paginate(list, pageParam, MEMBER_POTODEX_PAGE_SIZE) };
 }

@@ -92,6 +92,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "« Idée de … » revient en bas des cartes pour tout le monde (avec le nom choisi par les admins).",
       "Potodex : une barre de recherche (nom, type ou texte d'effet des cartes que tu as trouvées) et un tri par numéro, par rareté (SSR d'abord ou commune d'abord) ou par ordre alphabétique. Ton tri reste choisi pendant toute ta visite.",
       "Page Boosters : le nombre de boosters que tu as ouverts au total, à côté de « À ouvrir », et en petit le nombre de paquets avant ta SR garantie dans ce set.",
+      "Potodex : les cartes s'affichent 16 par 16, avec les flèches et les numéros de page en haut et en bas. La recherche et le tri portent sur tout le set, puis la page 1 revient.",
     ],
   },
   {
