@@ -93,10 +93,20 @@ export function TroisApp({
     <div className="trois flex justify-center gap-6">
       <Boobzilla />
 
-      {/* très grand écran : règles et podium à gauche du jeu */}
+      {/* écran assez large pour trois colonnes : les règles tout à gauche, à côté du podium */}
+      <aside className="hidden w-64 shrink-0 2xl:block">
+        <div className="sticky top-20">
+          <Rules variant="panel" />
+        </div>
+      </aside>
+
+      {/* très grand écran : podium à gauche du jeu (et les règles au-dessus s'il n'y a pas la place
+          pour une colonne de plus) */}
       <aside className="hidden w-72 shrink-0 xl:block">
         <div className="sticky top-20 flex flex-col items-center gap-6">
-          <Rules variant="panel" />
+          <div className="w-full 2xl:hidden">
+            <Rules variant="panel" />
+          </div>
           <div className="w-full">
             <Podium entries={dayEntries(players)} />
           </div>

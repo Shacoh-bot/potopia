@@ -69,6 +69,7 @@ export const PATCH_NOTES = parsePatchNotes([
     title: "Booster bonus et illustrations des cartes",
     items: [
       "TROIS : les règles s'affichent maintenant à gauche de la grille (sur téléphone : au-dessus du jeu, à déplier), avec la règle d'or : jamais deux fois la même lettre dans un mot.",
+      "TROIS, grand écran : les règles ont leur propre colonne tout à gauche, à côté du podium du jour ; sur un écran moins large elles restent au-dessus du podium.",
       {
         text: "Admin, page « Dons aux membres » : tableau des boosters de chaque membre, à ouvrir et déjà ouverts (hors essais). Il se met à jour après chaque don.",
         admin: true,
