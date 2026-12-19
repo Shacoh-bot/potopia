@@ -20,6 +20,10 @@ Jeu intégré au portail : page `/trois`, routes `/api/trois/*`, tuile dans le r
 - **Classement** : jour, semaine (depuis lundi) ou mois, avec tous les joueurs (couleurs uniquement)
   et un podium. Pour la semaine et le mois, un mot trouvé rapporte 6 points en 1 essai, puis un de
   moins par essai, jusqu'à 1 point en 6 essais.
+- **Règles** : encart « Règles » (`ui/Rules.tsx`, valeurs tirées de `src/game.ts`) dans la colonne
+  de gauche sur très grand écran, au-dessus du podium ; ailleurs, repliable au-dessus du jeu. Il dit
+  que chaque lettre n'apparaît qu'une fois dans un mot à trouver (garanti par `test/rules.test.ts`
+  sur `data/solutions.json`).
 - **Mascotte** : sur très grand écran (au-delà de 1280 px), le podium du jour est aussi à gauche du
   jeu, avec la mascotte du portail en dessous (prop `belowPodium` de `TroisApp`, remplie par la
   page). Elle saute de joie quand un mot est trouvé et s'affaisse quand il est perdu (`onOutcome`

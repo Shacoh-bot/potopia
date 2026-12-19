@@ -8,6 +8,7 @@ import { Game } from "./Game";
 import { Leaderboard, type Player } from "./Leaderboard";
 import { dayEntries, Podium } from "./Podium";
 import { Profile, type Stats } from "./Profile";
+import { Rules } from "./Rules";
 import { setMuted, sfx, useMuted } from "./sound";
 
 /** Le joueur connecté au portail (compte Discord). */
@@ -92,9 +93,10 @@ export function TroisApp({
     <div className="trois flex justify-center gap-6">
       <Boobzilla />
 
-      {/* très grand écran : podium à gauche du jeu */}
+      {/* très grand écran : règles et podium à gauche du jeu */}
       <aside className="hidden w-72 shrink-0 xl:block">
         <div className="sticky top-20 flex flex-col items-center gap-6">
+          <Rules variant="panel" />
           <div className="w-full">
             <Podium entries={dayEntries(players)} />
           </div>
@@ -104,79 +106,85 @@ export function TroisApp({
 
       {/* data-fx-anchor : les effets qui surgissent en cours de partie (Mao Mao, To Be
           Continued…) se placent à côté de cette fenêtre, jamais dessus */}
-      <div
-        data-fx-anchor
-        className="flex w-full max-w-lg flex-col rounded-2xl border border-zinc-800 bg-[#0c0c10]"
-      >
-        <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-          <h1 className="text-2xl font-black tracking-[0.2em]">
-            TROI<span className="text-good">S</span>
-          </h1>
-          <div className="flex items-center gap-2">
-            <nav className="flex gap-1 rounded-full bg-zinc-900 p-1">
-              {(["jeu", "classement", "profil"] as Tab[]).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => {
-                    sfx.click();
-                    setTab(t);
-                  }}
-                  className={`rounded-full px-2.5 py-1.5 text-xs capitalize transition sm:px-3 sm:text-sm ${
-                    tab === t
-                      ? "bg-zinc-100 font-semibold text-zinc-900"
-                      : "text-zinc-400 hover:text-zinc-100"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </nav>
-            <button
-              onClick={() => {
-                setMuted(!muted);
-                if (muted) sfx.click();
-              }}
-              title={muted ? "Activer les sons" : "Couper les sons"}
-              className="grid h-8 w-8 place-items-center rounded-full bg-zinc-900 text-sm text-zinc-400 hover:text-zinc-100"
-            >
-              {muted ? "🔇" : "🔊"}
-            </button>
-          </div>
-        </header>
-
-        {/* pas de <main> : le layout du portail en a déjà un */}
-        <section className="flex min-h-128 flex-1 flex-col">
-          {error && !day && (
-            <p className="m-auto p-4 text-center text-zinc-400">
-              Impossible de charger la partie.{" "}
+      <div className="flex w-full max-w-lg flex-col gap-3">
+        {/* ailleurs : règles repliables au-dessus du jeu */}
+        <div className="xl:hidden">
+          <Rules variant="fold" />
+        </div>
+        <div
+          data-fx-anchor
+          className="flex w-full max-w-lg flex-col rounded-2xl border border-zinc-800 bg-[#0c0c10]"
+        >
+          <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+            <h1 className="text-2xl font-black tracking-[0.2em]">
+              TROI<span className="text-good">S</span>
+            </h1>
+            <div className="flex items-center gap-2">
+              <nav className="flex gap-1 rounded-full bg-zinc-900 p-1">
+                {(["jeu", "classement", "profil"] as Tab[]).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => {
+                      sfx.click();
+                      setTab(t);
+                    }}
+                    className={`rounded-full px-2.5 py-1.5 text-xs capitalize transition sm:px-3 sm:text-sm ${
+                      tab === t
+                        ? "bg-zinc-100 font-semibold text-zinc-900"
+                        : "text-zinc-400 hover:text-zinc-100"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </nav>
               <button
-                onClick={() => load()}
-                className="text-good underline-offset-4 hover:underline"
+                onClick={() => {
+                  setMuted(!muted);
+                  if (muted) sfx.click();
+                }}
+                title={muted ? "Activer les sons" : "Couper les sons"}
+                className="grid h-8 w-8 place-items-center rounded-full bg-zinc-900 text-sm text-zinc-400 hover:text-zinc-100"
               >
-                Réessayer
+                {muted ? "🔇" : "🔊"}
               </button>
-            </p>
-          )}
-          {!error && !day && <p className="m-auto text-zinc-400">Chargement…</p>}
-          {tab === "jeu" && day && (
-            // nouvelle journée = nouveau composant : mot affiché, saisie et mode test repartent de zéro
-            <Game
-              key={day.date}
-              day={day}
-              onUpdate={(d, s) => {
-                setDay(d);
-                if (s) setStats(s);
-                loadPlayers();
-              }}
-              onNewDay={load}
-              onSkipToToday={() => load(true)}
-              onShowLeaderboard={() => setTab("classement")}
-              onOutcome={setReaction}
-            />
-          )}
-          {tab === "classement" && day && <Leaderboard players={players} reload={loadPlayers} />}
-          {tab === "profil" && stats && <Profile me={me} stats={stats} />}
-        </section>
+            </div>
+          </header>
+
+          {/* pas de <main> : le layout du portail en a déjà un */}
+          <section className="flex min-h-128 flex-1 flex-col">
+            {error && !day && (
+              <p className="m-auto p-4 text-center text-zinc-400">
+                Impossible de charger la partie.{" "}
+                <button
+                  onClick={() => load()}
+                  className="text-good underline-offset-4 hover:underline"
+                >
+                  Réessayer
+                </button>
+              </p>
+            )}
+            {!error && !day && <p className="m-auto text-zinc-400">Chargement…</p>}
+            {tab === "jeu" && day && (
+              // nouvelle journée = nouveau composant : mot affiché, saisie et mode test repartent de zéro
+              <Game
+                key={day.date}
+                day={day}
+                onUpdate={(d, s) => {
+                  setDay(d);
+                  if (s) setStats(s);
+                  loadPlayers();
+                }}
+                onNewDay={load}
+                onSkipToToday={() => load(true)}
+                onShowLeaderboard={() => setTab("classement")}
+                onOutcome={setReaction}
+              />
+            )}
+            {tab === "classement" && day && <Leaderboard players={players} reload={loadPlayers} />}
+            {tab === "profil" && stats && <Profile me={me} stats={stats} />}
+          </section>
+        </div>
       </div>
     </div>
   );
