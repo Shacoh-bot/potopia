@@ -279,7 +279,6 @@ describe("boosters des membres (base)", () => {
         data: { userId: MEMBER.id, app, type: "day_completed", createdAt },
       });
 
-
     it("rien joué aujourd'hui : bonus verrouillé (ni partie d'hier, ni autre événement)", async () => {
       await finish("trois", new Date(Date.now() - 2 * 86_400_000));
       await db.activityEvent.create({
