@@ -17,6 +17,7 @@
     "@app/config": "workspace:*",
     "@app/core": "workspace:*",
     "@app/db": "workspace:*",
+    "@app/economy": "workspace:*",
     "@app/ui": "workspace:*",
     "zod": "4.6.7"
   },

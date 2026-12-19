@@ -1,4 +1,5 @@
 import { publishEvent } from "@app/core";
+import { creditDailyGame } from "@app/economy";
 import { db, Prisma, withTx, type DbTx } from "@app/db";
 import { z, ZodError } from "zod";
 import { dayKey, dayNumber } from "./daily";
@@ -66,7 +67,7 @@ const playInput = z.object({
 export async function playRound(
   input: { userId: string; date: unknown; slot: unknown; answer: unknown },
   opts?: Options & { tx?: DbTx },
-): Promise<{ round: Round; score: TrialScore; day: DayView }> {
+): Promise<{ round: Round; score: TrialScore; day: DayView; coins: number }> {
   const parsed = playInput.safeParse(input);
   if (!parsed.success) throw new DouzeError(400, "Réponse invalide");
   const { date, slot } = parsed.data;
@@ -92,6 +93,7 @@ export async function playRound(
   }
   const round: Round = { slot, kind: trial.kind, points: score.points };
 
+  let coins = 0;
   try {
     await withTx(async (tx) => {
       await tx.douzeRound.create({ data: { userId, date, ...round } });
@@ -111,6 +113,10 @@ export async function playRound(
           },
           { tx },
         );
+        coins = await creditDailyGame(
+          { userId, game: "douze", date, number: dayNumber(date) },
+          { tx, now },
+        );
       }
     }, opts);
   } catch (error) {
@@ -119,5 +125,5 @@ export async function playRound(
     }
     throw error;
   }
-  return { round, score, day: await getDay(userId, { now }) };
+  return { round, score, day: await getDay(userId, { now }), coins };
 }

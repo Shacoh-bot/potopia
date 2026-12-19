@@ -1,4 +1,5 @@
 import { publishEvent } from "@app/core";
+import { creditDailyGame } from "@app/economy";
 import { Prisma, withTx, type DbTx } from "@app/db";
 import valid from "../data/valid.json";
 import { computeStats, dayView, encodeMarks, loadGames } from "./day";
@@ -76,7 +77,7 @@ export async function getToday(
 export async function playGuess(
   input: { userId: string; guess: unknown; slot?: unknown; date?: unknown },
   opts?: { tx?: DbTx; now?: Date },
-): Promise<{ slot: number; marks: Mark[]; day: DayView; stats: Stats }> {
+): Promise<{ slot: number; marks: Mark[]; day: DayView; stats: Stats; coins: number }> {
   const { userId } = input;
   const guess = checkWord(input.guess);
   const parsed = dateInput.safeParse(input.date);
@@ -110,6 +111,7 @@ export async function playGuess(
   const attempt = (games.find((g) => g.slot === slot)?.guesses.length ?? 0) + 1;
   const status = guess === answer ? "WON" : attempt >= MAX_TRIES ? "LOST" : "PLAYING";
 
+  let coins = 0;
   try {
     await withTx(async (tx) => {
       const game = await tx.troisGame.upsert({
@@ -136,6 +138,10 @@ export async function playGuess(
           },
           { tx },
         );
+        coins = await creditDailyGame(
+          { userId, game: "trois", date, number: dayNumber(date) },
+          { tx, now },
+        );
       }
     }, opts);
   } catch (error) {
@@ -146,7 +152,13 @@ export async function playGuess(
   }
 
   const after = await loadGames(userId, date);
-  return { slot, marks, day: await dayView(date, after), stats: await computeStats(userId, now) };
+  return {
+    slot,
+    marks,
+    day: await dayView(date, after),
+    stats: await computeStats(userId, now),
+    coins,
+  };
 }
 
 /**

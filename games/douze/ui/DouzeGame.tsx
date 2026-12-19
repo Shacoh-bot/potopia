@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCurrency } from "@app/config/brand";
 import { Button, Card, cx } from "@app/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { dayKey, shiftDate } from "../src/daily";
@@ -81,6 +82,8 @@ type Phase =
  */
 export function DouzeGame({ allowPractice = false }: { allowPractice?: boolean }) {
   const [day, setDay] = useState<DayView | null>(null);
+  // PotoCoins gagnés en finissant la partie du jour (montrés sur l'écran de fin)
+  const [coins, setCoins] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -180,11 +183,15 @@ export function DouzeGame({ allowPractice = false }: { allowPractice?: boolean }
         setPhase({ kind: "result", index, score });
         return;
       }
-      const res = await api<{ round: Round; score: TrialScore; day: DayView }>("/api/douze/play", {
-        body: { date: day.date, slot: index, answer: value },
-      });
+      const res = await api<{ round: Round; score: TrialScore; day: DayView; coins: number }>(
+        "/api/douze/play",
+        {
+          body: { date: day.date, slot: index, answer: value },
+        },
+      );
       writeStarted(null);
       setDay(res.day);
+      if (res.coins > 0) setCoins(res.coins);
       setVersion((v) => v + 1);
       sounds.result(res.score.points);
       setPhase({ kind: "result", index, score: res.score });
@@ -283,6 +290,11 @@ export function DouzeGame({ allowPractice = false }: { allowPractice?: boolean }
             <span> / {MAX_DAY_POINTS}</span>
           </p>
           <p className="font-display text-accent text-center">{dayTitle(total)}</p>
+          {!practice && coins > 0 && (
+            <p className="font-display text-center text-lg text-amber-300">
+              +{formatCurrency(coins)} 🪙
+            </p>
+          )}
           <ol className="douze-recap">
             {rounds.map((r) => (
               <li key={r.slot}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCurrency } from "@app/config/brand";
 import { maoMao, maoMaoSoon, preloadImages, toBeContinued } from "@app/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -116,6 +117,8 @@ export function Game({
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // PotoCoins gagnés en finissant la partie du jour (montrés sur l'écran de fin)
+  const [coins, setCoins] = useState(0);
   const [revealing, setRevealing] = useState<{ slot: number; row: number } | null>(null);
   const [practice, setPractice] = useState<Practice | null>(null);
   const [dancing, setDancing] = useState<{ slot: number; row: number } | null>(null);
@@ -208,6 +211,7 @@ export function Game({
       setRevealing({ slot: r.slot, row });
       setInput("");
       onUpdate(r.day, r.stats);
+      if (r.coins > 0) setCoins(r.coins);
       playReveal(r.marks);
       const w = r.day.words[r.slot];
       const perfect = r.day.over && r.day.words.every((x: WordView) => x.status === "won");
@@ -448,6 +452,12 @@ export function Game({
             ? ` en ${word.tries} essai${word.tries > 1 ? "s" : ""}`
             : " — raté"}
           {practice && " (test)"}
+        </p>
+      )}
+
+      {day.over && !practice && coins > 0 && (
+        <p className="font-display text-center text-lg text-amber-300">
+          +{formatCurrency(coins)} 🪙
         </p>
       )}
 

@@ -28,6 +28,7 @@ des apps. Pas encore de récompense en monnaie.
 - Répliques du résultat (`src/verdicts.ts`) : de 9 à 12 par note, tirées au hasard, références des
   parties 1 à 6 seulement ; celle du résultat du jour ne dépend que du total (elle ne change pas
   d'une visite à l'autre).
+  Finir la partie du jour rapporte +100 PotoCoins (une fois par jour, `creditDailyGame` de `@app/economy`, montré sur l'écran de fin).
 
 ## Le classement
 

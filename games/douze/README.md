@@ -89,6 +89,7 @@ hasard chaque jour.
   Sur la place, l'avatar dit « Douze. » (confettis à 144).
 - Fin de journée : total sur 144, un titre par tranche de 12 points (`src/titles.ts`, un titre à
   part pour 12 pile), le détail des 12 épreuves et le temps avant les suivantes.
+  Finir la partie du jour rapporte +100 PotoCoins (une fois par jour, `creditDailyGame` de `@app/economy`, montré sur l'écran de fin).
 
 ## Le classement
 

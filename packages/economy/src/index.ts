@@ -1,5 +1,15 @@
 export { adminAdjust } from "./admin";
 export {
+  creditDailyGame,
+  DAILY_GAME_COINS,
+  DAILY_GAME_REASON,
+  DAILY_GAMES,
+  dailyGameKey,
+  dailyGameRef,
+  parisDate,
+  type DailyGame,
+} from "./daily";
+export {
   BalanceLimitError,
   IdempotencyConflictError,
   InsufficientFundsError,

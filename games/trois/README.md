@@ -125,6 +125,7 @@ supprimé, une fois, les parties du jour du déploiement de la sortie des booste
 par cascade) pour que chacun puisse rejouer ce jour-là, et retiré les 3 mots déjà joués ce jour-là
 (slot + `RETIRED_SLOT`, gardés en base) : le jeu en tire 3 nouveaux parmi les mots jamais sortis.
 Autres jours et fil d'activité intacts.
+Finir la partie du jour rapporte +100 PotoCoins (une fois par jour, `creditDailyGame` de `@app/economy`, montré sur l'écran de fin).
 
 ## Hauts-faits
 

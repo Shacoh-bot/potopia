@@ -63,3 +63,33 @@ describe("describeTransaction (historique /wallet)", () => {
     expect(line("mystery_code", { amount: -1 }).label).toMatch(/^Dépense de /);
   });
 });
+
+describe("jeux du jour", () => {
+  const line = (idempotencyKey: string) => ({
+    amount: 100,
+    reason: "daily_game",
+    idempotencyKey,
+    actorId: null,
+  });
+
+  it("nomme le jeu, avec un lien vers la page du jeu", () => {
+    expect(describeTransaction(line("daily:trois:user-1:2026-12-19"), catalog)).toEqual({
+      label: "Jeu du jour terminé : TROIS",
+      href: "/trois",
+    });
+    expect(describeTransaction(line("daily:pose:user-1:2026-12-20"), catalog).label).toBe(
+      "Jeu du jour terminé : Pose JoJo",
+    );
+  });
+
+  it("DOUZE : lien vers /douze", () => {
+    expect(describeTransaction(line("daily:douze:user-1:2026-12-19"), catalog)).toEqual({
+      label: "Jeu du jour terminé : DOUZE",
+      href: "/douze",
+    });
+  });
+
+  it("clé inconnue : libellé générique", () => {
+    expect(describeTransaction(line("autre"), catalog)).toEqual({ label: "Jeu du jour terminé" });
+  });
+});

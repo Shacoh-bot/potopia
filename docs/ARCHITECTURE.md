@@ -197,6 +197,11 @@ passe d'une partie à l'autre sans rechargement.
   idempotencyKey (unique), balanceAfter, actorId? (l'admin à l'origine de l'opération), createdAt.
 - **Ledger en ajout seul** : un trigger SQL lève une erreur sur tout UPDATE ou DELETE de
   `transactions`. Une correction se fait par une transaction inverse.
+- Jeux du jour (`packages/economy/src/daily.ts`) : finir la partie du jour de DOUZE, TROIS ou Pose
+  JoJo crédite `DAILY_GAME_COINS` (100) dans la transaction de l'événement `day_completed`
+  (`creditDailyGame`, appelé par `games/*/src/play.ts`). `reason = "daily_game"`,
+  `ref = <jeu>:<date>:<numéro>`, clé `daily:<jeu>:<membre>:<date>` : une fois par jeu et par jour de
+  Paris ; une partie d'un autre jour (TROIS après minuit) ne rapporte rien. Pas de rattrapage.
 
 ### ideas
 
