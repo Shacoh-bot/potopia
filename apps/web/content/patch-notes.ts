@@ -79,6 +79,7 @@ export const PATCH_NOTES = parsePatchNotes([
       },
       "Accueil : les titres « Daily », « Versus » et « Apps » sont de retour au-dessus de leurs groupes de jeux, sur tous les thèmes.",
       "Boosters du jour renommés « Boosters gratuits » : « Daily » (offert chaque jour) et « Défi » (finis DOUZE, TROIS ou Pose JoJo pour le débloquer).",
+      "Boosters gratuits : un petit « ? » à côté du titre explique comment ils marchent (au survol, au toucher ou au clavier) : « Daily » offert chaque jour, « Défi » en finissant DOUZE, TROIS ou Pose JoJo, tous deux de retour à minuit (heure de Paris).",
       "Cadre avatar : le nombre de boosters à ouvrir s'affiche en grand au milieu du petit paquet, plus lisible.",
       "Ma monnaie : l'historique dit en clair d'où vient chaque gain ou dépense (« Haut-fait : nom — palier », achat d'un booster, fabrication, désenchantement, cadeau ou reprise d'un admin). Un clic sur un haut-fait ouvre la page des hauts-faits, placée sur lui.",
       "Thème JoJo : les six notes de la fiche de Stand sont tirées au hasard (de A à E). Un clic sur la fiche relance toutes les notes et le nom du Stand.",

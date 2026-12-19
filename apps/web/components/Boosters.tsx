@@ -9,7 +9,18 @@
 import { formatCurrency } from "@app/config/brand";
 import { CardBack, type WarmUpLook } from "@app/tcg/ui";
 import Link from "next/link";
-import { type ReactNode, useEffect, useState, useTransition } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
+import { createPortal } from "react-dom";
 import {
   buyBoosterAction,
   bonusDebloqueAction,
@@ -79,6 +90,142 @@ export function LigneCompte({ toOpen, monnaie }: { toOpen: number; monnaie: Reac
 // ---------------------------------------------------------------- boosters du jour (accueil)
 
 /** Où en sont les deux boosters gratuits du jour (lu par `getBoosterStatus`). */
+/** Aide des boosters gratuits : bulle du « ? » à côté du titre et title des tuiles. */
+export const AIDE_BOOSTERS_GRATUITS = {
+  daily: "un booster offert chaque jour. Revient à minuit (heure de Paris).",
+  defi: "finis un des 3 jeux du jour (DOUZE, TROIS ou Pose JoJo) pour le débloquer. Revient à minuit (heure de Paris).",
+  clic: "Un clic sur un booster disponible l'ajoute à tes boosters.",
+} as const;
+
+type AideEtat = { ouvert: boolean; epingle: boolean };
+type AideEvenement = "survol" | "sortie" | "focus" | "blur" | "clic" | "echap" | "dehors";
+
+/**
+ * Ouverture de la bulle d'aide : le survol, le focus clavier ou le toucher l'ouvrent, un clic
+ * l'épingle (un second la ferme) ; Échap, un clic ailleurs ou la perte du focus la ferment.
+ */
+export function aideSuivante(e: AideEtat, ev: AideEvenement): AideEtat {
+  switch (ev) {
+    case "survol":
+    case "focus":
+      return { ...e, ouvert: true };
+    case "sortie":
+      return e.epingle ? e : { ...e, ouvert: false };
+    case "clic":
+      return e.epingle ? { ouvert: false, epingle: false } : { ouvert: true, epingle: true };
+    default:
+      return { ouvert: false, epingle: false };
+  }
+}
+
+/** La bulle elle-même (couleurs du thème) : 3 lignes, Daily, Défi et le clic. */
+export function BulleAideBoosters({
+  id,
+  style,
+  ref,
+}: {
+  id?: string;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
+}) {
+  return (
+    <div
+      ref={ref}
+      id={id}
+      role="tooltip"
+      style={style}
+      className="bg-bg text-text fixed z-[1000] w-72 max-w-[calc(100vw-1rem)] space-y-1.5 rounded-lg border border-(--frame) p-3 text-left text-xs leading-snug font-normal shadow-lg"
+    >
+      <p>
+        <b>Daily</b> : {AIDE_BOOSTERS_GRATUITS.daily}
+      </p>
+      <p>
+        <b>Défi</b> : {AIDE_BOOSTERS_GRATUITS.defi}
+      </p>
+      <p className="text-muted">{AIDE_BOOSTERS_GRATUITS.clic}</p>
+    </div>
+  );
+}
+
+/**
+ * Petit « ? » à côté du titre « Boosters gratuits » (demande du 19/12). La bulle passe par un
+ * portail dans <body>, en position fixe sous le bouton : le cadre ne peut pas la couper.
+ */
+function AideBoostersGratuits() {
+  const [etat, envoyer] = useReducer(aideSuivante, { ouvert: false, epingle: false });
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
+  const bulle = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const placer = () => {
+    const r = bouton.current?.getBoundingClientRect();
+    if (!r) return;
+    const largeur = Math.min(288, window.innerWidth - 16);
+    setPos({
+      top: r.bottom + 6,
+      left: Math.max(8, Math.min(r.left - 12, window.innerWidth - largeur - 8)),
+    });
+  };
+  const ouvrir = (ev: AideEvenement) => {
+    placer();
+    envoyer(ev);
+  };
+  useEffect(() => {
+    if (!etat.ouvert) return;
+    const suivre = () => {
+      const r = bouton.current?.getBoundingClientRect();
+      if (!r) return;
+      const largeur = Math.min(288, window.innerWidth - 16);
+      setPos({
+        top: r.bottom + 6,
+        left: Math.max(8, Math.min(r.left - 12, window.innerWidth - largeur - 8)),
+      });
+    };
+    const touche = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") envoyer("echap");
+    };
+    const pointeur = (ev: PointerEvent) => {
+      const t = ev.target as Node;
+      if (!bouton.current?.contains(t) && !bulle.current?.contains(t)) envoyer("dehors");
+    };
+    window.addEventListener("scroll", suivre, true);
+    window.addEventListener("resize", suivre);
+    document.addEventListener("keydown", touche);
+    document.addEventListener("pointerdown", pointeur);
+    return () => {
+      window.removeEventListener("scroll", suivre, true);
+      window.removeEventListener("resize", suivre);
+      document.removeEventListener("keydown", touche);
+      document.removeEventListener("pointerdown", pointeur);
+    };
+  }, [etat.ouvert]);
+  return (
+    <>
+      <button
+        ref={bouton}
+        type="button"
+        aria-label="Comment marchent les boosters gratuits ?"
+        aria-expanded={etat.ouvert}
+        aria-describedby={etat.ouvert ? id : undefined}
+        onMouseEnter={() => ouvrir("survol")}
+        onMouseLeave={() => envoyer("sortie")}
+        onFocus={() => ouvrir("focus")}
+        onBlur={() => envoyer("blur")}
+        onClick={() => ouvrir("clic")}
+        className="text-muted hover:text-text inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full border border-current text-[10px] leading-none font-bold"
+      >
+        ?
+      </button>
+      {etat.ouvert &&
+        pos &&
+        createPortal(
+          <BulleAideBoosters ref={bulle} id={id} style={{ top: pos.top, left: pos.left }} />,
+          document.body,
+        )}
+    </>
+  );
+}
+
 export type BoostersDuJourEtat = {
   dailyTaken: boolean;
   bonusUnlocked: boolean;
@@ -90,7 +237,8 @@ export type BoostersDuJourEtat = {
  * pages : « Daily » et « Défi » (débloqué en finissant un jeu du jour : DOUZE, TROIS
  * ou Pose JoJo, relu après chaque coup joué, événement `potopia:partie-jouee`). Un clic sur une
  * tuile disponible ajoute le booster au stock (bloc Boosters du cadre avatar, +1) sans l'ouvrir ni
- * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent.
+ * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent. Un « ? »
+ * à côté du titre explique les deux boosters (survol, toucher ou clavier).
  */
 export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   const [pending, startTransition] = useTransition();
@@ -163,22 +311,25 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   };
   return (
     <section className="theme-frame rounded-theme shrink-0 p-4">
-      {/* titre seul, sans icône (choix de l'utilisateur) */}
-      <div className="mb-2 text-sm font-bold">Boosters gratuits</div>
+      {/* titre sans icône décorative (choix de l'utilisateur), suivi du « ? » d'aide (demande du 19/12) */}
+      <div className="mb-2 flex items-center gap-1.5 text-sm font-bold">
+        <span>Boosters gratuits</span>
+        <AideBoostersGratuits />
+      </div>
       <div className="flex gap-2">
         {case_(
           "Daily",
           "Offert chaque jour",
           "DAILY",
           jour,
-          "Un booster gratuit chaque jour : un clic l'ajoute à tes boosters",
+          `Daily : ${AIDE_BOOSTERS_GRATUITS.daily} ${AIDE_BOOSTERS_GRATUITS.clic}`,
         )}
         {case_(
           "Défi",
           "Finis DOUZE, TROIS ou Pose JoJo",
           "BONUS",
           bonus,
-          "Débloqué en finissant la partie du jour de DOUZE, TROIS ou Pose JoJo",
+          `Défi : ${AIDE_BOOSTERS_GRATUITS.defi} ${AIDE_BOOSTERS_GRATUITS.clic}`,
         )}
       </div>
       {erreur && <p className="mt-2 text-xs text-red-400">{erreur}</p>}
