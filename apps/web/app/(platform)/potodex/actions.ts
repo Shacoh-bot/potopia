@@ -9,6 +9,7 @@ import {
 } from "@app/tcg";
 import { revalidatePath } from "next/cache";
 import { z, ZodError } from "zod";
+import { trackAchievements } from "@/lib/achievements";
 import { actionMember } from "@/lib/session";
 
 const cardIdSchema = z.string().trim().min(1).max(64);
@@ -41,6 +42,8 @@ export async function buyCardAction(cardId: string): Promise<PotodexResult> {
   const member = await actionMember();
   try {
     await buyMissingCard(member, { cardId: cardIdSchema.parse(cardId) });
+    // hauts-faits cartes / Potodex (carte fabriquée), après l'achat ; ne lève jamais
+    await trackAchievements(member.id, "tcg");
     // solde de la colonne de gauche et Potodex
     revalidatePath("/", "layout");
     return { ok: true };
@@ -57,6 +60,8 @@ export async function disenchantAction(cardId: string, version: string): Promise
       cardId: cardIdSchema.parse(cardId),
       version: versionSchema.parse(version),
     });
+    // hauts-faits de monnaie (gain crédité) ; ne lève jamais
+    await trackAchievements(member.id, "economy");
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (error) {

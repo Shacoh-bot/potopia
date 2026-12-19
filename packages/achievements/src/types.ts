@@ -39,8 +39,6 @@ export interface AchievementDef {
   proposedCoins: number;
   /** Paliers (vide = haut-fait simple, tier 0). */
   tiers: readonly AchievementTier[];
-  /** « À revoir à la fin du set » : seuils liés au contenu actuel du set. */
-  reviewAtSetEnd: boolean;
   tracking: AchievementTracking;
 }
 

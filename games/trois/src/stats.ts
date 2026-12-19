@@ -27,8 +27,9 @@ export type TroisStats = {
 
 /**
  * Statistiques TROIS d'un membre pour les hauts-faits (parties du jour, pas l'entraînement), rien
- * d'antérieur à `since` (date de départ des hauts-faits) : seuls comptent les mots dont tous les
- * essais ont été joués depuis.
+ * d'antérieur au jour de `since` (date de départ des hauts-faits) : comptent les mots des parties
+ * du jour datées de ce jour (heure de Paris) ou après, même joués avant l'heure exacte du départ
+ * (Triathlon du 19/12 : TROIS joué à 00:27, départ à 00:32).
  */
 export async function statsFor(
   userId: string,
@@ -36,17 +37,16 @@ export async function statsFor(
 ): Promise<TroisStats> {
   z.string().min(1).parse(userId);
   const since = z.date().parse(opts.since);
+  const startDay = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(since);
   const rows = await (opts.tx ?? db).troisGame.findMany({
-    where: { userId },
+    where: { userId, date: { gte: startDay } },
     select: {
       date: true,
       status: true,
-      guesses: { select: { marks: true, createdAt: true }, orderBy: { attempt: "asc" } },
+      guesses: { select: { marks: true }, orderBy: { attempt: "asc" } },
     },
   });
-  const games = rows.filter(
-    (g) => g.guesses.length > 0 && g.guesses.every((x) => x.createdAt >= since),
-  );
+  const games = rows.filter((g) => g.guesses.length > 0);
   const byDate = new Map<string, typeof games>();
   for (const g of games) byDate.set(g.date, [...(byDate.get(g.date) ?? []), g]);
   const days = [...byDate.keys()].filter((d) => byDate.get(d)?.some((g) => g.guesses.length > 0));

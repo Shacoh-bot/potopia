@@ -15,7 +15,6 @@ function def(over: Partial<AchievementDef>): AchievementDef {
     hidden: false,
     proposedCoins: 10,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
     ...over,
   };
@@ -47,7 +46,7 @@ const progress: AchievementProgressView[] = [
     memberShare: 0,
   },
   {
-    def: def({ id: "tcg-x", category: "Boosters", tracking: "client", reviewAtSetEnd: true }),
+    def: def({ id: "tcg-x", category: "Boosters", tracking: "client" }),
     unlocked: [],
     value: null,
     memberShare: 0,
@@ -73,7 +72,7 @@ describe("page « Mes hauts-faits »", () => {
     expect(row).toMatchObject({ name: "???", description: "Cherche bien.", hiddenLocked: true });
   });
 
-  it("états : « Bientôt » (navigateur), « En pause », « À revoir à la fin du set »", () => {
+  it("états : « Bientôt » (navigateur), « En pause », sans « À revoir à la fin du set » (set sorti)", () => {
     expect(achievementRow(progress[2] as AchievementProgressView).status).toBe("Bientôt");
     expect(achievementRow(progress[3] as AchievementProgressView).status).toBe("En pause");
     const html = renderToStaticMarkup(
@@ -81,7 +80,7 @@ describe("page « Mes hauts-faits »", () => {
     );
     expect(html).toContain("Bientôt");
     expect(html).toContain("En pause");
-    expect(html).toContain("À revoir à la fin du set");
+    expect(html).not.toContain("À revoir");
     expect(html).toContain("???");
     expect(html).not.toContain("Vrai nom");
     expect(html).toContain(`${BRAND.currency.plural} gagnés : 0`);

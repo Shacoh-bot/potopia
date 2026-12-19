@@ -7,6 +7,7 @@ import {
   type CardRarityId,
   cardVersions,
   isAltArt,
+  type CardLayout,
 } from "./card-rules";
 import { forcedChance } from "./boosters";
 
@@ -129,12 +130,44 @@ const parisWeekday = new Intl.DateTimeFormat("en-US", {
 const isFriday13 = (at: Date) =>
   parisDate.format(at).endsWith("-13") && parisWeekday.format(at) === "Fri";
 
+type Obtained = { cardId: string; version: CardLayout; totalObtained: number };
+
+/**
+ * Cartes obtenues un jour : l'historique (`card_history`, depuis `since`) plus la collection
+ * actuelle (`owned_cards`, le Potodex du membre). La collection rattrape les cartes obtenues avant
+ * le démarrage des hauts-faits (boosters en ligne 40 min plus tôt, historique vidé au démarrage) et
+ * celles d'avant tout historique. Une carte possédée ne compte que si elle vient d'un paquet de
+ * membre (`isTest` faux) ou de l'historique (fabrication) : les cartes des paquets de test de
+ * l'admin restent hors hauts-faits. Exemplaires : le plus grand des deux nombres (le
+ * désenchantement baisse la collection, jamais l'historique).
+ */
+export function obtainedCards(
+  recorded: readonly Obtained[],
+  owned: readonly { cardId: string; version: CardLayout; count: number }[],
+  openings: readonly { cardIds: readonly string[]; isTest: boolean }[],
+): Obtained[] {
+  const real = new Set([
+    ...recorded.map((h) => h.cardId),
+    ...openings.filter((o) => !o.isTest).flatMap((o) => o.cardIds),
+  ]);
+  const byVersion = new Map<string, Obtained>();
+  for (const h of recorded) byVersion.set(`${h.cardId}:${h.version}`, { ...h });
+  for (const o of owned) {
+    if (!real.has(o.cardId)) continue;
+    const key = `${o.cardId}:${o.version}`;
+    const seen = byVersion.get(key);
+    if (seen) seen.totalObtained = Math.max(seen.totalObtained, o.count);
+    else byVersion.set(key, { cardId: o.cardId, version: o.version, totalObtained: o.count });
+  }
+  return [...byVersion.values()];
+}
+
 const statsInput = z.object({ userId: z.string().min(1), since: z.date() });
 
 /**
  * Statistiques d'un membre pour les hauts-faits, rien d'antérieur à `since` (date de départ des
  * hauts-faits : rien n'est rétroactif) : cartes obtenues un jour (`card_history`, lignes
- * apparues depuis `since`), paquets ouverts depuis `since` (les précédents servent seulement de
+ * apparues depuis `since`, plus la collection actuelle : `obtainedCards`), paquets ouverts depuis `since` (les précédents servent seulement de
  * contexte : cartes déjà vues, garanties) et sons de victoire découverts depuis `since`.
  * `ideaIds` : ses idées (lues par l'appelant dans le module ideas), pour les cartes nées de ses
  * idées.
@@ -146,10 +179,15 @@ export async function statsFor(
   const { since } = statsInput.parse({ userId, since: opts.since });
   const client = opts.tx ?? db;
   const ideaIds = [...new Set(opts.ideaIds ?? [])];
-  const [history, openings, heard, activeSounds, numbered] = await Promise.all([
+  const [recorded, owned, openings, heard, activeSounds, numbered] = await Promise.all([
     client.tcgCardHistory.findMany({
       where: { userId, firstAt: { gte: since } },
       select: { cardId: true, version: true, totalObtained: true },
+    }),
+    // collection actuelle (Potodex du membre), quelle que soit la date d'obtention
+    client.tcgOwnedCard.findMany({
+      where: { userId, count: { gt: 0 } },
+      select: { cardId: true, version: true, count: true },
     }),
     client.tcgBoosterOpening.findMany({
       where: { userId },
@@ -168,6 +206,7 @@ export async function statsFor(
     }),
   ]);
 
+  const history = obtainedCards(recorded, owned, openings);
   const cardIds = new Set([...history.map((h) => h.cardId), ...openings.flatMap((o) => o.cardIds)]);
   const cards = await client.tcgCard.findMany({
     where: { id: { in: [...cardIds] } },

@@ -817,7 +817,7 @@ Hauts-faits des membres (`packages/achievements`), en trois PR toutes fermées a
 - [ ] Démarrer les hauts-faits (bouton admin), avec les cartes, sur décision de l'utilisateur.
 - [ ] PR 2 : événements du navigateur (`reportClientEvent`, liste fermée, plafonds) pour les
       hauts-faits `tracking: "client"`.
-- [ ] Fin du set : recaler les hauts-faits « à revoir » (`reviewAtSetEnd`).
+- [x] Fin du set : mention « à revoir » retirée (set sorti, 19/12).
 - [ ] PR 3 : récompenses en PotoCoins par le ledger (crédit idempotent des déblocages déjà enregistrés), puis
       ouverture (`ACHIEVEMENTS_OPEN=1`) sur décision de l'utilisateur.
 

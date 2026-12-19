@@ -36,8 +36,9 @@ function longestStreak(dates: readonly string[]): number {
 }
 
 /**
- * Statistiques Pose JoJo d'un membre pour les hauts-faits, rien d'antérieur à `since` (date de
- * départ des hauts-faits : seules les poses faites depuis comptent, pour tous les joueurs).
+ * Statistiques Pose JoJo d'un membre pour les hauts-faits, rien d'antérieur au jour de `since`
+ * (date de départ des hauts-faits) : comptent les poses des parties du jour datées de ce jour
+ * (heure de Paris) ou après, pour tous les joueurs.
  */
 export async function statsFor(
   userId: string,
@@ -47,8 +48,9 @@ export async function statsFor(
   const since = z.date().parse(opts.since);
   const client = opts.tx ?? db;
   const today = dayKey(opts.now ?? new Date());
+  const startDay = dayKey(since);
   const mine = await client.poseRound.findMany({
-    where: { userId, createdAt: { gte: since } },
+    where: { userId, date: { gte: startDay } },
     select: { date: true, percent: true },
   });
   const byDay = new Map<string, number[]>();
@@ -62,7 +64,7 @@ export async function statsFor(
     closed.length === 0
       ? []
       : await client.poseRound.findMany({
-          where: { date: { in: closed }, createdAt: { gte: since } },
+          where: { date: { in: closed } },
           select: { userId: true, date: true, percent: true },
         });
   let dayWins = 0;
