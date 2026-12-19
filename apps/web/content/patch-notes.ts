@@ -87,6 +87,9 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Administration : page « Dons aux membres » pour donner des boosters (hors limite d'achat) ou donner et reprendre des PotoCoins, avec le journal des dons. Potodex des admins vidés des cartes d'essai.",
         admin: true,
       },
+      "À l'ouverture d'un booster, les effets des cartes (reflets, holo, vitrail…) bougent tout seuls, sans passer la souris, aussi sur mobile.",
+      "Les petites cartes (ouverture des boosters, Potodex) ont leur texte aligné à gauche, comme la carte agrandie.",
+      "« Idée de … » revient en bas des cartes pour tout le monde (avec le nom choisi par les admins).",
     ],
   },
   {
