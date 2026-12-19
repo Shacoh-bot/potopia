@@ -10,6 +10,7 @@ import {
   getBoosterStatus,
   giftBoosters,
   listBoosterGifts,
+  listMemberBoosterCounts,
   MAX_BOOSTER_GIFT,
   openBooster,
   openMemberBooster,
@@ -137,5 +138,33 @@ describe("activité récente : SR, SSR et Full art tirées", () => {
     await openBooster(ADMIN, { setCode: "S1" }, { test: true, rnd: seeded(1) });
     expect(await db.activityEvent.count({ where: { app: "tcg" } })).toBe(0);
     expect(await db.tcgCardHistory.count()).toBe(0);
+  });
+});
+
+describe("boosters par membre (page admin des dons)", () => {
+  it("non-admin refusé", async () => {
+    await expect(listMemberBoosterCounts(MEMBER)).rejects.toThrow(ForbiddenError);
+  });
+
+  it("à ouvrir = stock actuel, ouverts = hors essais, à jour après un don", async () => {
+    expect(await listMemberBoosterCounts(ADMIN)).toEqual([]);
+    await giftBoosters({ actor: ADMIN, userId: MEMBER.id, count: 3 });
+    const setId = (await ensureSet(ADMIN, { code: "S1", name: "Set de test" })).id;
+    await db.tcgBoosterOpening.createMany({
+      data: [
+        { userId: MEMBER.id, setId, cardIds: [], hasSsr: false },
+        { userId: MEMBER.id, setId, cardIds: [], hasSsr: false },
+        { userId: ADMIN.id, setId, cardIds: [], hasSsr: false, isTest: true },
+      ],
+    });
+    const first = await db.tcgBoosterCredit.findFirstOrThrow({ where: { userId: MEMBER.id } });
+    await db.tcgBoosterCredit.update({ where: { id: first.id }, data: { openedAt: new Date() } });
+    expect(await listMemberBoosterCounts(ADMIN)).toEqual([
+      { userId: MEMBER.id, toOpen: 2, opened: 2 },
+    ]);
+    await giftBoosters({ actor: ADMIN, userId: MEMBER.id, count: 1 });
+    expect(await listMemberBoosterCounts(ADMIN)).toEqual([
+      { userId: MEMBER.id, toOpen: 3, opened: 2 },
+    ]);
   });
 });

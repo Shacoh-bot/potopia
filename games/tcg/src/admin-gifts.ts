@@ -77,3 +77,40 @@ export async function listBoosterGifts(limit = 20): Promise<BoosterGift[]> {
     take: Math.min(Math.max(limit, 1), 100),
   });
 }
+
+const actorInput = z.object({ discordId: z.string().nullable() });
+
+/** Boosters d'un membre : à ouvrir (stock actuel) et déjà ouverts (hors ouvertures d'essai). */
+export type MemberBoosterCount = { userId: string; toOpen: number; opened: number };
+
+/**
+ * Nombre de boosters par membre pour la page admin des dons (admins seulement, revérifié ici côté
+ * serveur) : `toOpen` = boosters de l'inventaire pas encore ouverts, `opened` = ouvertures hors
+ * essais (`is_test`). Seuls les membres qui ont au moins un booster (à ouvrir ou ouvert) figurent.
+ */
+export async function listMemberBoosterCounts(
+  actor: z.input<typeof actorInput>,
+): Promise<MemberBoosterCount[]> {
+  if (!isAdmin(actorInput.parse(actor).discordId)) throw new ForbiddenError("Réservé aux admins.");
+  const [stock, openings] = await Promise.all([
+    db.tcgBoosterCredit.groupBy({
+      by: ["userId"],
+      where: { openedAt: null },
+      _count: { _all: true },
+    }),
+    db.tcgBoosterOpening.groupBy({
+      by: ["userId"],
+      where: { isTest: false },
+      _count: { _all: true },
+    }),
+  ]);
+  const counts = new Map<string, MemberBoosterCount>();
+  const entry = (userId: string) => {
+    const found = counts.get(userId) ?? { userId, toOpen: 0, opened: 0 };
+    counts.set(userId, found);
+    return found;
+  };
+  for (const row of stock) entry(row.userId).toOpen = row._count._all;
+  for (const row of openings) entry(row.userId).opened = row._count._all;
+  return [...counts.values()];
+}

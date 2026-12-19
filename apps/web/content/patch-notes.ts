@@ -69,6 +69,10 @@ export const PATCH_NOTES = parsePatchNotes([
     title: "Booster bonus et illustrations des cartes",
     items: [
       "TROIS : les règles s'affichent maintenant à gauche de la grille (sur téléphone : au-dessus du jeu, à déplier), avec la règle d'or : jamais deux fois la même lettre dans un mot.",
+      {
+        text: "Admin, page « Dons aux membres » : tableau des boosters de chaque membre, à ouvrir et déjà ouverts (hors essais). Il se met à jour après chaque don.",
+        admin: true,
+      },
       "Accueil : les titres « Daily », « Versus » et « Apps » sont de retour au-dessus de leurs groupes de jeux, sur tous les thèmes.",
       "Boosters du jour renommés « Boosters gratuits » : « Daily » (offert chaque jour) et « Défi » (finis DOUZE, TROIS ou Pose JoJo pour le débloquer).",
       "Cadre avatar : le nombre de boosters à ouvrir s'affiche en grand au milieu du petit paquet, plus lisible.",
