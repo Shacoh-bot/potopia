@@ -1,6 +1,13 @@
 "use server";
 
-import { buyBooster, CardInputError, getPotodex, openMemberBooster } from "@app/tcg";
+import {
+  buyBooster,
+  CardInputError,
+  claimFreeBooster,
+  type FreeBoosterKind,
+  getPotodex,
+  openMemberBooster,
+} from "@app/tcg";
 import { revalidatePath } from "next/cache";
 import { z, ZodError } from "zod";
 import { trackAchievements } from "@/lib/achievements";
@@ -45,6 +52,23 @@ export async function openMemberBoosterAction(setCode: string): Promise<OpenResu
 }
 
 /** Achète un booster (tout membre) : 10 000 au plus 2 fois par semaine, refus expliqués. */
+/**
+ * Prend le booster « Du jour » ou « Bonus » (tuiles de l'accueil) : il rejoint l'inventaire, le
+ * compteur du cadre avatar est rafraîchi. Pas d'ouverture. Refus (bonus verrouillé) en français.
+ */
+export async function claimFreeBoosterAction(kind: FreeBoosterKind): Promise<ShopResult> {
+  const member = await actionMember();
+  try {
+    await claimFreeBooster(member, kind);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof CardInputError) return { ok: false, error: error.message };
+    if (error instanceof ZodError) return { ok: false, error: "Booster inconnu." };
+    throw error;
+  }
+}
+
 export async function buyBoosterAction(): Promise<ShopResult> {
   const member = await actionMember();
   try {

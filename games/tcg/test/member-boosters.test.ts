@@ -1,6 +1,5 @@
 import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
-import { publishEvent } from "@app/core";
 import { credit, getBalance } from "@app/economy";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -16,6 +15,7 @@ import {
   disenchantValue,
   drawMemberPack,
   ensureSet,
+  claimFreeBooster,
   getBoosterStatus,
   getMiniPotodex,
   getPotodex,
@@ -239,21 +239,24 @@ describe("boosters des membres (base)", () => {
 
   it("booster du jour donné une fois, consommé à l'ouverture ; ensuite refus NO_BOOSTER", async () => {
     await fillSet();
-    const first = await getBoosterStatus(MEMBER);
-    expect(first).toMatchObject({
-      toOpen: 1,
+    // avant le clic : rien dans le stock, rien n'est donné tout seul
+    expect(await getBoosterStatus(MEMBER)).toMatchObject({
+      toOpen: 0,
       purchasesThisWeek: 0,
       purchaseLimit: 2,
       price: 10_000,
-      dailyClaimed: false,
-      bonusEarned: false,
+      dailyTaken: false,
+      bonusUnlocked: false,
+      bonusTaken: false,
     });
-    // rejouable : toujours un seul booster du jour
-    expect((await getBoosterStatus(MEMBER)).toOpen).toBe(1);
+    await rejectsWith(openMemberBooster(MEMBER, { setCode: "S1" }), "NO_BOOSTER");
+    // clic sur « Du jour » : +1 dans le stock, tuile prise ; rejouable : un seul booster du jour
+    expect(await claimFreeBooster(MEMBER, "DAILY")).toMatchObject({ toOpen: 1, dailyTaken: true });
+    expect((await claimFreeBooster(MEMBER, "DAILY")).toOpen).toBe(1);
     const opened = await openMemberBooster(MEMBER, { setCode: "S1" });
     expect(opened.cards).toHaveLength(5);
     expect(opened.toOpen).toBe(0);
-    expect((await getBoosterStatus(MEMBER)).dailyClaimed).toBe(true);
+    expect((await getBoosterStatus(MEMBER)).dailyTaken).toBe(true);
     await rejectsWith(openMemberBooster(MEMBER, { setCode: "S1" }), "NO_BOOSTER");
     // le booster consommé pointe vers le paquet noté au journal
     const credits = await db.tcgBoosterCredit.findMany({ where: { userId: MEMBER.id } });
@@ -265,27 +268,70 @@ describe("boosters des membres (base)", () => {
     expect(await db.tcgCardHistory.count({ where: { userId: MEMBER.id } })).toBeGreaterThan(0);
   });
 
-  it("booster bonus : seulement après une journée de TROIS terminée aujourd'hui, une fois", async () => {
-    await db.user.create({ data: { id: MEMBER.id, name: "Membre", email: "membre@example.test" } });
-    // terminée hier : ne compte pas
-    await db.activityEvent.create({
-      data: {
-        userId: MEMBER.id,
-        app: "trois",
-        type: "day_completed",
-        createdAt: new Date(Date.now() - 2 * 86_400_000),
-      },
+  describe("booster bonus : seulement après un jeu du jour fini (DOUZE, TROIS ou Pose JoJo)", () => {
+    // fin de partie du jour publiée par le jeu (événement d'activité `day_completed`)
+    const finish = (app: string, createdAt?: Date) =>
+      db.activityEvent.create({
+        data: { userId: MEMBER.id, app, type: "day_completed", createdAt },
+      });
+
+    beforeEach(async () => {
+      await db.user.create({
+        data: { id: MEMBER.id, name: "Membre", email: "membre@example.test" },
+      });
     });
-    expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 1, bonusEarned: false });
-    await publishEvent({ userId: MEMBER.id, app: "trois", type: "day_completed" });
-    expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 2, bonusEarned: true });
-    await publishEvent({ userId: MEMBER.id, app: "trois", type: "day_completed" });
-    expect((await getBoosterStatus(MEMBER)).toOpen).toBe(2);
+
+    it("rien joué aujourd'hui : bonus verrouillé (ni partie d'hier, ni autre événement)", async () => {
+      await finish("trois", new Date(Date.now() - 2 * 86_400_000));
+      await db.activityEvent.create({
+        data: { userId: MEMBER.id, app: "trois", type: "word_found" },
+      });
+      await finish("agents");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 0, bonusUnlocked: false });
+      await rejectsWith(claimFreeBooster(MEMBER, "BONUS"), "BONUS_LOCKED");
+      expect((await getBoosterStatus(MEMBER)).toOpen).toBe(0);
+    });
+
+    it("DOUZE fini : bonus débloqué mais pas donné tout seul ; le clic l'ajoute au stock", async () => {
+      await finish("douze");
+      expect(await getBoosterStatus(MEMBER)).toMatchObject({
+        toOpen: 0,
+        bonusUnlocked: true,
+        bonusTaken: false,
+      });
+      expect(await claimFreeBooster(MEMBER, "BONUS")).toMatchObject({
+        toOpen: 1,
+        bonusTaken: true,
+      });
+    });
+
+    it("Pose JoJo fini seul : 1 bonus", async () => {
+      await finish("pose");
+      expect((await claimFreeBooster(MEMBER, "BONUS")).toOpen).toBe(1);
+    });
+
+    it("les trois jeux finis : toujours 1 seul bonus ; le lendemain, tuiles à nouveau libres", async () => {
+      await finish("trois");
+      await finish("douze");
+      await finish("pose");
+      await claimFreeBooster(MEMBER, "DAILY");
+      expect((await claimFreeBooster(MEMBER, "BONUS")).toOpen).toBe(2);
+      expect((await claimFreeBooster(MEMBER, "BONUS")).toOpen).toBe(2);
+      // le lendemain : « Du jour » à prendre, bonus verrouillé tant qu'aucun jeu n'est fini
+      const now = new Date(Date.now() + 86_400_000);
+      expect(await getBoosterStatus(MEMBER, { now })).toMatchObject({
+        toOpen: 2,
+        dailyTaken: false,
+        bonusUnlocked: false,
+        bonusTaken: false,
+      });
+      expect((await claimFreeBooster(MEMBER, "DAILY", { now })).toOpen).toBe(3);
+    });
   });
 
   it("une ouverture consomme un seul booster, même avec deux ouvertures simultanées", async () => {
     await fillSet();
-    await getBoosterStatus(MEMBER);
+    await claimFreeBooster(MEMBER, "DAILY");
     const results = await Promise.allSettled([
       openMemberBooster(MEMBER, { setCode: "S1" }),
       openMemberBooster(MEMBER, { setCode: "S1" }),
@@ -303,7 +349,7 @@ describe("boosters des membres (base)", () => {
     expect(a.balance).toBe(15_000);
     const b = await buyBooster(MEMBER, { now });
     expect(b.balance).toBe(5_000);
-    expect(b.status).toMatchObject({ purchasesThisWeek: 2, toOpen: 3 });
+    expect(b.status).toMatchObject({ purchasesThisWeek: 2, toOpen: 2 });
     await rejectsWith(buyBooster(MEMBER, { now }), "WEEKLY_LIMIT");
     expect(await getBalance(MEMBER.id)).toBe(5_000);
     // semaine suivante : la limite repart, mais le solde ne suffit plus
@@ -345,7 +391,7 @@ describe("boosters des membres (base)", () => {
     expect((await boosterPity(MEMBER_AS_ADMIN, { setCode: "S1" })).untilSr).toBe(12);
     const peek = await peekMemberBooster(MEMBER, { setCode: "S1" }, { rnd: () => 0 });
     expect(peek.cards[4]?.rarity).toBe("sr");
-    await getBoosterStatus(MEMBER);
+    await claimFreeBooster(MEMBER, "DAILY");
     const opened = await openMemberBooster(MEMBER, { setCode: "S1" });
     expect(opened.cards[4]?.rarity).toBe("sr");
     const last = await db.tcgBoosterOpening.findFirst({
@@ -371,7 +417,7 @@ describe("boosters des membres (base)", () => {
     await addCards("common", 1);
     const [fullArtCard] = await addCards("sr", 1, fullArtOnly);
     await pastOpenings(Array.from({ length: 19 }, () => ({})));
-    await getBoosterStatus(MEMBER);
+    await claimFreeBooster(MEMBER, "DAILY");
     const opened = await openMemberBooster(MEMBER, { setCode: "S1" }, { rnd: () => 0 });
     expect(opened.cards[4]).toMatchObject({ id: fullArtCard, layout: "fullart" });
     const owned = await db.tcgOwnedCard.findMany({

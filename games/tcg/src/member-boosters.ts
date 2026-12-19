@@ -12,9 +12,11 @@ import { TcgShopError } from "./shop-errors";
 /*
  * Inventaire des boosters des membres (`booster_credits`, une ligne par booster à ouvrir), réglages
  * retenus le 13/12/2026 :
- * - 1 booster gratuit par jour (DAILY, jour de Paris), donné à la première lecture du jour ;
- * - 1 booster bonus par jour (BONUS) en finissant une partie du jour (`BONUS_BOOSTER_SOURCES`),
- *   donné à la première lecture qui suit ;
+ * - 1 booster gratuit par jour (DAILY, jour de Paris), pris d'un clic sur la tuile « Du jour »
+ *   (`claimFreeBooster`) : il rejoint l'inventaire, rien n'est donné tout seul ;
+ * - 1 booster bonus par jour (BONUS) en finissant une partie du jour de DOUZE, TROIS ou Pose JoJo
+ *   (`BONUS_BOOSTER_SOURCES`),
+ *   pris d'un clic sur la tuile « Bonus » une fois débloqué ;
  * - des boosters achetés (PURCHASE), `BOOSTER_PRICE` chacun, `WEEKLY_PURCHASE_LIMIT` par semaine
  *   (du lundi au dimanche, heure de Paris) au plus.
  * Les boosters non ouverts restent dans l'inventaire (ils s'accumulent) ; un jour sans visite ne
@@ -31,12 +33,16 @@ export const BOOSTER_PRICE = 10_000;
 export const WEEKLY_PURCHASE_LIMIT = 2;
 
 /**
- * Événements d'activité qui donnent le booster bonus du jour : finir la journée de TROIS. Un seul
- * bonus par jour, quelle que soit la source. Ajouter un jeu : une ligne ici (`app`, `type` de
- * l'événement publié par ce jeu à la fin d'une partie).
+ * Événements d'activité qui donnent le booster bonus du jour : finir la partie du jour de DOUZE, de
+ * TROIS ou de Pose JoJo (règle de l'utilisateur, 19/12), publiés par le serveur du jeu à la fin de
+ * la dernière manche. Condition obligatoire, vérifiée ici côté serveur ; un seul bonus par jour,
+ * même avec les trois jeux finis. Ajouter un jeu : une ligne ici (`app`, `type` de l'événement
+ * publié par ce jeu à la fin d'une partie).
  */
 export const BONUS_BOOSTER_SOURCES: readonly { app: string; type: string }[] = [
+  { app: "douze", type: "day_completed" },
   { app: "trois", type: "day_completed" },
+  { app: "pose", type: "day_completed" },
 ];
 
 /** Joueur : son id (inventaire) et son id Discord (droits). */
@@ -53,63 +59,48 @@ export type BoosterStatus = {
   purchaseLimit: number;
   /** Prix d'un booster acheté. */
   price: number;
-  /** Le booster gratuit du jour est déjà ouvert (il est donné d'office, à ouvrir sinon). */
-  dailyClaimed: boolean;
-  /** Le bonus du jour est gagné (partie du jour terminée) : dans l'inventaire ou déjà ouvert. */
-  bonusEarned: boolean;
-  /** Le bonus du jour est déjà ouvert. */
-  bonusOpened: boolean;
+  /** Le booster gratuit du jour est déjà pris (dans l'inventaire ou ouvert). */
+  dailyTaken: boolean;
+  /** Le bonus du jour est débloqué : une partie du jour d'un jeu de `BONUS_BOOSTER_SOURCES` finie. */
+  bonusUnlocked: boolean;
+  /** Le bonus du jour est déjà pris (dans l'inventaire ou ouvert). */
+  bonusTaken: boolean;
 };
 
-/**
- * Donne les boosters gratuits du jour pas encore donnés : le quotidien, et le bonus si une partie
- * du jour est terminée. Rejouable (rien de plus au 2e appel, même en parallèle).
- */
-async function grantFreeBoosters(tx: DbTx, userId: string, now: Date): Promise<void> {
-  const today = todayParis(now);
-  const since = parisMidnight(today);
-  let bonus = false;
+/** Le membre a fini aujourd'hui (Paris) la partie du jour d'un jeu de `BONUS_BOOSTER_SOURCES`. */
+async function bonusUnlocked(tx: DbTx, userId: string, now: Date): Promise<boolean> {
+  const since = parisMidnight(todayParis(now));
   for (const { app, type } of BONUS_BOOSTER_SOURCES) {
-    if (await hasEventSince({ userId, app, type, since }, { tx })) {
-      bonus = true;
-      break;
-    }
+    if (await hasEventSince({ userId, app, type, since }, { tx })) return true;
   }
-  await tx.tcgBoosterCredit.createMany({
-    data: [
-      { userId, kind: "DAILY", period: today, seq: 0 },
-      ...(bonus ? [{ userId, kind: "BONUS" as const, period: today, seq: 0 }] : []),
-    ],
-    skipDuplicates: true,
-  });
+  return false;
 }
 
 async function readStatus(tx: DbTx, userId: string, now: Date): Promise<BoosterStatus> {
   const today = todayParis(now);
-  const [toOpen, purchasesThisWeek, todays] = await Promise.all([
+  const [toOpen, purchasesThisWeek, todays, unlocked] = await Promise.all([
     tx.tcgBoosterCredit.count({ where: { userId, openedAt: null } }),
     tx.tcgBoosterCredit.count({ where: { userId, kind: "PURCHASE", period: parisWeekKey(now) } }),
     tx.tcgBoosterCredit.findMany({
       where: { userId, kind: { in: ["DAILY", "BONUS"] }, period: today },
-      select: { kind: true, openedAt: true },
+      select: { kind: true },
     }),
+    bonusUnlocked(tx, userId, now),
   ]);
-  const daily = todays.find((c) => c.kind === "DAILY");
-  const bonus = todays.find((c) => c.kind === "BONUS");
   return {
     toOpen,
     purchasesThisWeek,
     purchaseLimit: WEEKLY_PURCHASE_LIMIT,
     price: BOOSTER_PRICE,
-    dailyClaimed: Boolean(daily?.openedAt),
-    bonusEarned: bonus !== undefined,
-    bonusOpened: Boolean(bonus?.openedAt),
+    dailyTaken: todays.some((c) => c.kind === "DAILY"),
+    bonusUnlocked: unlocked,
+    bonusTaken: todays.some((c) => c.kind === "BONUS"),
   };
 }
 
 /**
- * Inventaire du membre (tout membre connecté). Donne au passage les boosters gratuits du jour pas
- * encore donnés. `now` : pour les tests.
+ * Inventaire du membre (tout membre connecté), en lecture seule : les boosters gratuits du jour se
+ * prennent d'un clic (`claimFreeBooster`). `now` : pour les tests.
  */
 export async function getBoosterStatus(
   player: Player,
@@ -117,11 +108,39 @@ export async function getBoosterStatus(
 ): Promise<BoosterStatus> {
   const { id: userId } = playerSchema.parse(player);
   const now = opts?.now ?? new Date();
-  // Pas de transaction interactive ni de verrou : l'octroi est un seul INSERT … ON CONFLICT DO
-  // NOTHING (idempotent), et la page comme le menu lisent l'inventaire en même temps à chaque
-  // affichage ; une transaction verrouillée les mettait en file (P2028 sous charge).
+  // Pas de transaction verrouillée : la page comme le menu lisent l'inventaire en même temps à
+  // chaque affichage ; une transaction verrouillée les mettait en file (P2028 sous charge).
+  return readStatus(opts?.tx ?? db, userId, now);
+}
+
+const freeKindInput = z.enum(["DAILY", "BONUS"]);
+
+/** Booster gratuit du jour : « Du jour » (DAILY) ou « Bonus » (BONUS). */
+export type FreeBoosterKind = z.infer<typeof freeKindInput>;
+
+/**
+ * Prend un booster gratuit du jour (tout membre connecté, clic sur sa tuile de l'accueil) : il
+ * rejoint l'inventaire, à ouvrir plus tard. « Du jour » chaque jour ; « Bonus » seulement après
+ * une partie du jour finie (`BONUS_BOOSTER_SOURCES`, vérifié ici), sinon refus `BONUS_LOCKED`
+ * (409). Un seul de chaque par jour de Paris (unicité de la table) : rejouable sans doublon, même
+ * en parallèle (un seul INSERT … ON CONFLICT DO NOTHING). Renvoie l'inventaire à jour.
+ */
+export async function claimFreeBooster(
+  player: Player,
+  kind: FreeBoosterKind,
+  opts?: { tx?: DbTx; now?: Date },
+): Promise<BoosterStatus> {
+  const { id: userId } = playerSchema.parse(player);
+  const parsedKind = freeKindInput.parse(kind);
+  const now = opts?.now ?? new Date();
   const client = opts?.tx ?? db;
-  await grantFreeBoosters(client, userId, now);
+  if (parsedKind === "BONUS" && !(await bonusUnlocked(client, userId, now))) {
+    throw new TcgShopError("BONUS_LOCKED", 409, "Finis un jeu du jour pour débloquer le bonus.");
+  }
+  await client.tcgBoosterCredit.createMany({
+    data: [{ userId, kind: parsedKind, period: todayParis(now), seq: 0 }],
+    skipDuplicates: true,
+  });
   return readStatus(client, userId, now);
 }
 
@@ -180,7 +199,6 @@ export async function buyBooster(
       }
       throw error;
     }
-    await grantFreeBoosters(tx, userId, now);
     return { status: await readStatus(tx, userId, now), balance };
   }, opts);
 }
@@ -207,7 +225,6 @@ export async function openMemberBooster(
   return withTx(async (tx) => {
     await lockPlayer(tx, userId);
     const set = await findMemberSet(tx, checked, parsed);
-    await grantFreeBoosters(tx, userId, now);
     const credit = await tx.tcgBoosterCredit.findFirst({
       where: { userId, openedAt: null },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],

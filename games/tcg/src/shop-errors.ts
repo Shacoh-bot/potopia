@@ -9,6 +9,7 @@ import { CardInputError } from "./cards";
  */
 export type TcgShopErrorCode =
   | "NO_BOOSTER"
+  | "BONUS_LOCKED"
   | "WEEKLY_LIMIT"
   | "INSUFFICIENT_FUNDS"
   | "NOT_FOR_SALE"
