@@ -1,7 +1,7 @@
-import { db, type DbTx } from "@app/db";
+import { db, type DbTx, withTx } from "@app/db";
 import { z } from "zod";
 import { ACHIEVEMENTS } from "./catalog";
-import { rewardCoins } from "./rewards";
+import { payReward, rewardCoins } from "./rewards";
 import { RULES, type Rule, type RuleContext } from "./rules";
 import {
   type Source,
@@ -101,7 +101,8 @@ const evaluateInput = z.object({
  * Évalue les hauts-faits d'un membre liés au déclencheur (`trigger` : module de l'action qui
  * vient d'avoir lieu ; `all` : tous, pour le recalcul). Lit les statistiques des modules par
  * leurs fonctions `statsFor`, insère les paliers atteints qui manquent (clé unique : rejouer ne
- * change rien) et renvoie les nouveaux déblocages. Aucune monnaie n'est créditée. Rien n'est
+ * change rien), verse leurs PotoCoins dans la même transaction (rewards.ts) et renvoie les
+ * nouveaux déblocages. Rien n'est
  * rétroactif : seules les actions postérieures à la date de départ (`getTrackingStart`)
  * comptent ; hauts-faits éteints (sans elle), rien n'est lu ni écrit.
  */
@@ -150,14 +151,30 @@ export async function evaluate(
     }
   }
   if (data.length === 0) return [];
-  const rows = await client.achievementUnlock.createManyAndReturn({
-    data,
-    skipDuplicates: true,
-    select: UNLOCK_SELECT,
-  });
-  return rows
-    .flatMap((row) => toUnlockView(row) ?? [])
-    .sort((a, b) => a.achievementId.localeCompare(b.achievementId) || a.tier - b.tier);
+  // Déblocage et versement des PotoCoins dans la même transaction : seules les lignes vraiment
+  // insérées (skipDuplicates) sont payées, et la clé d'idempotence du ledger empêche tout doublon.
+  const rows = await withTx(
+    async (tx) => {
+      const inserted = await tx.achievementUnlock.createManyAndReturn({
+        data,
+        skipDuplicates: true,
+        select: UNLOCK_SELECT,
+      });
+      let paid = false;
+      for (const row of inserted) {
+        const def = BY_ID.get(row.achievementId);
+        if (def && (await payReward(tx, { ...row, userId: input.userId }, def))) paid = true;
+      }
+      // Les PotoCoins versés sont des crédits : ils peuvent débloquer des hauts-faits de monnaie
+      // (« premier crédit », « Tirelire », « gagnés par les hauts-faits »…). Réévaluation dans la
+      // même transaction jusqu'à ce que rien ne bouge (fini : chaque passage ajoute des lignes
+      // uniques ou s'arrête), pour qu'un second appel n'ajoute rien.
+      const cascade = paid ? await evaluate(input.userId, "economy", { tx, now }) : [];
+      return [...inserted.flatMap((row) => toUnlockView(row) ?? []), ...cascade];
+    },
+    { tx: opts?.tx },
+  );
+  return rows.sort((a, b) => a.achievementId.localeCompare(b.achievementId) || a.tier - b.tier);
 }
 
 /**

@@ -2,6 +2,7 @@ import {
   achievementsVisible,
   getProgress,
   getTrackingStart,
+  rewardCoins,
   recentUnlocks,
 } from "@app/achievements";
 import { AchievementsView } from "@app/achievements/ui";
@@ -28,9 +29,11 @@ export default async function AchievementsPage() {
     recentUnlocks(user.id, 5),
     getTrackingStart(),
   ]);
-  // Récompenses fermées (ACHIEVEMENT_COINS_ENABLED = false) : rien n'est crédité. À l'ouverture
-  // (PR 3), ce total viendra du ledger.
-  const coinsEarned = 0;
+  // PotoCoins versés par les paliers débloqués (barème de rewards.ts, crédité au déblocage).
+  const coinsEarned = progress.reduce(
+    (sum, p) => sum + p.unlocked.reduce((s, u) => s + rewardCoins(p.def, u.tier), 0),
+    0,
+  );
   return (
     <div className="flex flex-col gap-4">
       <Breadcrumb />

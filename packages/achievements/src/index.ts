@@ -16,7 +16,12 @@ export {
   reachedTiers,
   SERVER_ACHIEVEMENTS,
 } from "./evaluate";
-export { ACHIEVEMENT_COINS_ENABLED, rewardCoins } from "./rewards";
+export {
+  ACHIEVEMENT_COIN_MULTIPLIER,
+  ACHIEVEMENT_COINS_ENABLED,
+  rewardCoins,
+  rewardKey,
+} from "./rewards";
 export { RULES, type Rule, type RuleContext } from "./rules";
 export {
   registerStatsProvider,

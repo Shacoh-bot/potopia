@@ -109,9 +109,15 @@ portent sur des noms de rubriques).
 - `listUnseenUnlocks(userId)`, `markUnlocksSeen(userId, unlockIds)` (seulement les siens),
   `recentUnlocks(userId, n = 5)`, `getProgress(userId)` → `AchievementProgressView[]` (paliers
   débloqués, valeur du compteur, part des membres).
-- `ACHIEVEMENT_COINS_ENABLED = false` (`src/rewards.ts`) : `coins` vaut 0 partout, aucun appel au
-  ledger. La PR 3 créditera par le ledger (`ach:<membre>:<haut-fait>:<palier>`) les déblocages
-  déjà enregistrés.
+- `ACHIEVEMENT_COINS_ENABLED = true` (`src/rewards.ts`, ouvert le 19/12) : chaque palier débloqué
+  crédite son barème (`proposedCoins` × `ACHIEVEMENT_COIN_MULTIPLIER` = 10) par le ledger, dans la même transaction que le déblocage
+  (`evaluate`), raison `achievement`, clé `ach:<membre>:<haut-fait>:<palier>` (`rewardKey`) ;
+  `unlocks.reward_tx_id` pointe la transaction. Rejouer ne verse rien de plus. Les déblocages
+  d'avant l'ouverture sont rattrapés par la migration `20261219120000_achievements_pieces`
+  (même clé, barème recopié et vérifié par `test/recompenses.test.ts`).
+- Toast en temps réel (`apps/web/components/AchievementToasterHost.tsx`) : après chaque écriture
+  du site envoyée par `fetch` (routes /api, server actions), le host relit
+  `GET /api/achievements/unseen` ; aussi à chaque navigation et au retour sur l'onglet.
 
 Côté app : `apps/web/lib/achievements.ts` (`trackAchievements`, appelé après chaque action serveur
 concernée, hors de sa transaction) et les server actions `apps/web/app/actions/achievements.ts`
