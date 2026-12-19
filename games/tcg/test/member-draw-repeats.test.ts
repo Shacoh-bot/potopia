@@ -108,9 +108,19 @@ describe("tirage des membres : anti-répétition et cartes 4-5 du 19/12", () => 
   const { freq, rarity, dupPacks, prevAny, fullArtPacks } = simulate(N, seeded(19_12));
   it("full art : 5 % par carte, 10 % sur la 5e (choix du 19/12) → ≈ 26-27 % des paquets en ont une", () => {
     expect(MEMBER_FULL_ART.slots).toEqual([0.05, 0.05, 0.05, 0.05, 0.1]);
-    // 1 − 0,95⁴ × 0,9 ≈ 26,7 %, un peu plus avec les SR/SSR dont la normale est déjà possédée
-    expect(fullArtPacks).toBeGreaterThan(0.25);
-    expect(fullArtPacks).toBeLessThan(0.29);
+    // membre qui n'a encore aucune SR/SSR : 1 − 0,95⁴ × 0,9 ≈ 26,7 %
+    const rnd = seeded(1912);
+    let fresh = 0;
+    for (let p = 0; p < N; p++) {
+      const drawn = drawMemberPack(pool, null, new Map(), rnd);
+      if (drawn.some((c) => c.version === "fullart")) fresh += 1;
+    }
+    expect(fresh / N).toBeGreaterThan(0.25);
+    expect(fresh / N).toBeLessThan(0.285);
+    // gros collectionneur (10 000 paquets) : un peu plus, car une SR/SSR dont il a la normale
+    // sort en full art une fois sur deux (`ownedHigh`)
+    expect(fullArtPacks).toBeGreaterThan(fresh / N);
+    expect(fullArtPacks).toBeLessThan(0.34);
   });
 
   it("poids d'une carte : déjà eue ×0,5, SR/SSR jamais eue ×2, récente ×0,25 en plus", () => {

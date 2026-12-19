@@ -160,7 +160,7 @@ describe("tirage des membres (pur)", () => {
     expect(fifth(ownsBoth)?.id).toBe("a-sr");
   });
 
-  it("full art : 8 % en carte 5, 2 % en cartes 1 à 4, 50 % pour une SR/SSR dont la normale est eue", () => {
+  it("full art : 10 % en carte 5, 5 % en cartes 1 à 4 (19/12), 50 % pour une SR/SSR dont la normale est eue", () => {
     type Entry = { id: string; rarity: CardRarityId; hasNormal: boolean; hasFullArt: boolean };
     const one: Entry[] = [{ id: "e", rarity: "epic", ...both }];
     const at = (slot: number, roll: number, p = one, owned = NONE) => {
@@ -168,10 +168,10 @@ describe("tirage des membres (pur)", () => {
       rolls[slot * 3 + 2] = roll;
       return drawMemberPack(p, null, owned, sequence(...rolls))[slot]?.version;
     };
-    expect(at(4, 0.07)).toBe("fullart");
-    expect(at(4, 0.09)).toBe("normal");
-    expect(at(0, 0.019)).toBe("fullart");
-    expect(at(0, 0.03)).toBe("normal");
+    expect(at(4, 0.09)).toBe("fullart");
+    expect(at(4, 0.11)).toBe("normal");
+    expect(at(0, 0.049)).toBe("fullart");
+    expect(at(0, 0.06)).toBe("normal");
     const sr = [{ id: "s", rarity: "sr" as const, ...both }];
     const ownsNormal = new Map([["s", new Set<CardLayout>(["normal"])]]);
     expect(at(0, 0.4, sr, ownsNormal)).toBe("fullart");
