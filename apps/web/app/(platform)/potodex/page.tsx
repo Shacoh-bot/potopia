@@ -19,13 +19,18 @@ import { memberCardFaces, memberSafeCard } from "@/lib/member-cards";
 import { getCurrentMember } from "@/lib/session";
 import { Pagination } from "../admin/cartes/Pagination";
 import { imageId } from "../admin/cartes/images";
-import { paginate, POTODEX_PAGE_SIZE } from "../admin/potodex/paginate";
 import { PotodexCard } from "../admin/potodex/PotodexCard";
 import { Scaled } from "../admin/potodex/Scaled";
 import { designFonts } from "../cartes/fonts";
 import { CardShopButton, FavoriteStar } from "./PotodexButtons";
 import { PotodexControls } from "./PotodexControls";
-import { parseSort, POTODEX_SORT_COOKIE, potodexHref, searchAndSortDex } from "./tri";
+import {
+  MEMBER_POTODEX_PAGE_SIZE,
+  pageOfDex,
+  parseSort,
+  POTODEX_SORT_COOKIE,
+  potodexHref,
+} from "./tri";
 
 export const metadata: Metadata = { title: "Potodex" };
 
@@ -38,8 +43,8 @@ const SLOT = 220;
  * de base »). Chaque version de chaque carte, dans l'ordre ; une version pas encore trouvée reste
  * noire (numéro et mention AA seulement). Sous une carte possédée : l'étoile des favorites (3 au
  * plus) et, pour une version en 2 exemplaires ou plus, « Désenchanter » avec le gain. Sous une
- * carte pas encore eue en normale : « Acheter » avec son prix (`listCardOffers`). Paginé comme le
- * Potodex des admins ; seules les illustrations de la page sont présignées, et seulement celles des
+ * carte pas encore eue en normale : « Acheter » avec son prix (`listCardOffers`). Paginé par 16
+ * (`MEMBER_POTODEX_PAGE_SIZE`, après la recherche et le tri ; `?page=`) ; seules les illustrations de la page sont présignées, et seulement celles des
  * cartes trouvées (`memberCardFaces`). `?onglet=sons` : les sons de victoire découverts.
  * `?q=` : recherche (cartes trouvées seulement) ; `?tri=` : tri (`tri.ts`), sinon celui gardé
  * dans le cookie de session, sinon le numéro.
@@ -94,8 +99,7 @@ export default async function PotodexPage({
   const favorites = new Set(favoriteIds);
   const offerOf = new Map(offers.map((o) => [o.number, o]));
   const sort = parseSort(tri, (await cookies()).get(POTODEX_SORT_COOKIE)?.value);
-  const list = searchAndSortDex(dex.entries, q, sort);
-  const { page, pageCount, shown } = paginate(list, pageParam, POTODEX_PAGE_SIZE);
+  const { list, page, pageCount, shown } = pageOfDex(dex.entries, q, sort, pageParam);
   const found = shown.flatMap((e) => (e.found ? [e.card] : []));
   const faces = new Map((await memberCardFaces(found, dex.size)).map((f) => [imageId(f.card), f]));
   const pageHref = (p: number) => potodexHref(current.code, { q, sort, page: p });
@@ -174,7 +178,7 @@ export default async function PotodexPage({
                 <span className="text-muted text-sm tabular-nums">
                   {sort === "numero" && !q.trim()
                     ? `Cartes ${pad(shown[0]?.number ?? 0)} à ${pad(shown.at(-1)?.number ?? 0)} sur ${dex.total}`
-                    : `${(page - 1) * POTODEX_PAGE_SIZE + 1} à ${(page - 1) * POTODEX_PAGE_SIZE + shown.length} sur ${list.length}`}
+                    : `${(page - 1) * MEMBER_POTODEX_PAGE_SIZE + 1} à ${(page - 1) * MEMBER_POTODEX_PAGE_SIZE + shown.length} sur ${list.length}`}
                 </span>
                 {pager}
               </div>

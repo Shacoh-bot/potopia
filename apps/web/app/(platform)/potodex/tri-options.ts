@@ -12,6 +12,12 @@ export const POTODEX_SORT_LABELS: Record<PotodexSort, string> = {
   alpha: "Ordre alphabétique",
 };
 
+/**
+ * Cases par page du Potodex membre : 16 (demande du 19/12 ; 12 avant). La recherche, le tri, le set
+ * choisi s'appliquent avant la mise en pages. Le Potodex des admins garde `POTODEX_PAGE_SIZE`.
+ */
+export const MEMBER_POTODEX_PAGE_SIZE = 16;
+
 /** Cookie de session (effacé à la fermeture du navigateur) qui garde le tri choisi. */
 export const POTODEX_SORT_COOKIE = "potodex_tri";
 
