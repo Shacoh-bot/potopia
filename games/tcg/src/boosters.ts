@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isAdmin, publishEvent } from "@app/core";
+import { getUser, isAdmin, publishEvent } from "@app/core";
 import { db, type DbTx, withTx } from "@app/db";
 import { z } from "zod";
 import {
@@ -715,6 +715,9 @@ async function publishRareCards(
 ): Promise<void> {
   const rare = drawn.filter((c) => c.version === "fullart" || RARE_ACTIVITY.includes(c.rarity));
   if (rare.length === 0) return;
+  // L'événement pointe vers core.users (clé étrangère) : sans compte (joueur de test, compte
+  // supprimé), pas de ligne d'activité, plutôt qu'une ouverture de booster annulée.
+  if (!(await getUser(userId))) return;
   const set = await tx.tcgSet.findUnique({ where: { id: setId }, select: { code: true } });
   const names = new Map(cards.map((c) => [c.id, c.name]));
   for (const c of rare) {
