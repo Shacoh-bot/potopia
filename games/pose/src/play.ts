@@ -97,7 +97,7 @@ export async function playPose(
             userId,
             app: "pose",
             type: "day_completed",
-            payload: { number: dayNumber(date), percent },
+            payload: { number: dayNumber(date), date, percent },
           },
           { tx },
         );

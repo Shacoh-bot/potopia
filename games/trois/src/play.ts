@@ -132,7 +132,7 @@ export async function playGuess(
             userId,
             app: "trois",
             type: "day_completed",
-            payload: { number: dayNumber(date), found },
+            payload: { number: dayNumber(date), date, found },
           },
           { tx },
         );

@@ -1622,7 +1622,9 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
   jour (BONUS) si le membre a fini la partie du jour d'au moins un jeu du jour, DOUZE, TROIS ou
   Pose JoJo (`BONUS_BOOSTER_SOURCES` : événement d'activité `douze`, `trois` ou
   `pose`/`day_completed` publié depuis minuit à Paris, lu par `hasEventSince` de
-  `@app/core`), pris d'un clic sur leur tuile de l'accueil (`claimFreeBooster`, jamais donnés tout seuls ;
+  `@app/core` ; `payload.date` = jour de la partie, doit être celui de Paris : une partie de la
+  veille finie après minuit ne compte pas ; un ancien événement sans `date` compte pour son jour
+  de publication), pris d'un clic sur leur tuile de l'accueil (`claimFreeBooster`, jamais donnés tout seuls ;
   le bonus refusé `BONUS_LOCKED` tant qu'aucun jeu du jour n'est fini), sans doublon
   possible (unique). Un jour sans visite ne donne rien ; les boosters non ouverts restent.
   `openMemberBooster` consomme le plus ancien (mise à jour conditionnelle `opened_at IS NULL`, une
