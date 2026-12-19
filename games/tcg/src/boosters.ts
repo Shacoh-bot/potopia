@@ -431,7 +431,9 @@ function drawPack(
 
 /*
  * Paquets des MEMBRES, réglages retenus le 13/12/2026 (fichier de réglages de l'économie des
- * boosters) : cartes 1 à 3 de toute rareté, carte 4 rare ou mieux, carte 5 épique ou mieux ; SR
+ * boosters), cartes 4 et 5 et anti-répétition revues le 19/12 (proposition « Les deux ») : cartes
+ * 1 à 3 de toute rareté, cartes 4 et 5 rare ou mieux ; jamais deux fois la même carte dans un
+ * paquet, une carte déjà possédée pèse ×0,5, une carte sortie dans les 2 derniers paquets ×0,25 ; SR
  * garantie au 20e paquet d'un set sans SR (seule une SR remet ce compteur à zéro), SSR au 40e sans
  * SSR (une SR/SSR des cartes 1 à 4 compte aussi) ; full art 2 % (cartes 1 à 4) et 8 % (carte 5),
  * 50 % pour une SR/SSR dont la normale est déjà possédée ; une SR/SSR jamais eue pèse ×2 au tirage.
@@ -450,8 +452,9 @@ export const MEMBER_SLOTS: readonly SlotWeights[] = [
     sr: 0.2,
     ssr: 0.1,
   })),
-  { rare: 51.2, epic: 35, legendary: 12, sr: 1.5, ssr: 0.3 },
-  { epic: 72.5, legendary: 22, sr: 4, ssr: 1.5 },
+  // 19/12 : carte 4 avec moins d'épiques et de légendaires, carte 5 à partir de rare
+  { rare: 75, epic: 18, legendary: 5.5, sr: 1.2, ssr: 0.3 },
+  { rare: 40, epic: 40, legendary: 15, sr: 4, ssr: 1 },
 ];
 
 /** Garanties des membres : SR au plus tard au 20e paquet d'un set sans SR, SSR au 40e sans SSR. */
@@ -466,6 +469,28 @@ export const MEMBER_FULL_ART = { slots: [0.02, 0.02, 0.02, 0.02, 0.08], ownedHig
 /** Poids au tirage d'une SR/SSR que le membre n'a jamais eue (aucune version), les autres : 1. */
 export const NEVER_OWNED_HIGH_WEIGHT = 2;
 
+/**
+ * Anti-répétition des membres (19/12, proposition « Les deux » du simulateur de réglages). Poids
+ * d'une carte dans sa rareté : `owned` (×0,5) si le membre en a une version, sinon 1 (ou
+ * `NEVER_OWNED_HIGH_WEIGHT` pour une SR/SSR jamais eue) ; puis × `recent` (0,25) si elle est sortie
+ * dans ses `recentPacks` derniers paquets de ce set ; 0 si elle est déjà dans ce paquet.
+ */
+export const MEMBER_ANTI_REPEAT = { owned: 0.5, recent: 0.25, recentPacks: 2 } as const;
+
+/** Poids au tirage d'une carte d'un paquet de membre (voir `MEMBER_ANTI_REPEAT`). */
+export function memberCardWeight(
+  card: { id: string; rarity: CardRarityId },
+  owned: ReadonlyMap<string, unknown>,
+  recent: ReadonlySet<string>,
+): number {
+  const base = owned.has(card.id)
+    ? MEMBER_ANTI_REPEAT.owned
+    : isHigh(card)
+      ? NEVER_OWNED_HIGH_WEIGHT
+      : 1;
+  return recent.has(card.id) ? base * MEMBER_ANTI_REPEAT.recent : base;
+}
+
 /** Garantie du prochain paquet d'un membre : la SSR passe avant. */
 export function memberForced(sinceSr: number, sinceSsr: number): Forced {
   if (sinceSsr >= MEMBER_PITY.ssr - 1) return "ssr";
@@ -476,21 +501,49 @@ export function memberForced(sinceSr: number, sinceSsr: number): Forced {
 const isHigh = (c: { rarity: CardRarityId }) => c.rarity === "sr" || c.rarity === "ssr";
 
 /**
+ * Cartes où tirer une carte de membre de cette rareté, sans celles déjà dans le paquet (`used`).
+ * Rareté absente du set : règle habituelle (`candidates`). Rareté épuisée par le paquet : la plus
+ * proche au-dessus, sinon en dessous. Set entier déjà dans le paquet : doublon permis.
+ */
+function memberCandidates<T extends PoolEntry>(
+  pool: readonly T[],
+  used: ReadonlySet<string>,
+  rarity: CardRarityId,
+): T[] {
+  const fresh = pool.filter((c) => !used.has(c.id));
+  if (fresh.length === 0) return candidates([...pool], rarity);
+  if (!pool.some((c) => c.rarity === rarity)) return candidates(fresh, rarity);
+  const rank = CARD_RARITIES.indexOf(rarity);
+  const order = [...CARD_RARITIES.slice(rank), ...CARD_RARITIES.slice(0, rank).reverse()];
+  for (const r of order) {
+    const found = fresh.filter((c) => c.rarity === r);
+    if (found.length) return found;
+  }
+  return [];
+}
+
+/**
  * Tire un paquet de membre (raretés, cartes puis versions), fonction pure. `forced` : la carte 5
  * est exactement une SR ou une SSR. `owned` : versions déjà possédées par le membre, par carte.
+ * `recent` : cartes de ses `MEMBER_ANTI_REPEAT.recentPacks` derniers paquets de ce set. Une carte
+ * déjà tirée dans ce paquet est écartée ; si toutes les cartes de la rareté tirée y sont déjà, la
+ * carte vient de la rareté au-dessus (sinon en dessous : une carte 4 ou 5 reste rare ou mieux), et
+ * seulement si le set entier y est déjà (moins de 5 cartes), un doublon est permis.
  */
 export function drawMemberPack(
   pool: readonly PoolEntry[],
   forced: Forced,
   owned: ReadonlyMap<string, ReadonlySet<CardLayout>>,
   rnd: () => number = Math.random,
+  recent: ReadonlySet<string> = new Set(),
 ): Drawn {
   if (pool.length === 0) throw new CardInputError("Ce set n'a aucune carte à tirer.");
+  const used = new Set<string>();
   return MEMBER_SLOTS.map((weights, i) => {
     const last = i === MEMBER_SLOTS.length - 1;
     const rarity = last && forced ? forced : pickRarity(weights, rnd);
-    const choices = candidates([...pool], rarity);
-    const w = choices.map((c) => (isHigh(c) && !owned.has(c.id) ? NEVER_OWNED_HIGH_WEIGHT : 1));
+    const choices = memberCandidates(pool, used, rarity);
+    const w = choices.map((c) => memberCardWeight(c, owned, recent));
     let left = rnd() * w.reduce((a, b) => a + b, 0);
     let card = choices.at(-1);
     for (const [j, c] of choices.entries()) {
@@ -501,6 +554,7 @@ export function drawMemberPack(
       }
     }
     if (!card) throw new CardInputError("Ce set n'a aucune carte à tirer.");
+    used.add(card.id);
     const chance =
       isHigh(card) && owned.get(card.id)?.has("normal")
         ? MEMBER_FULL_ART.ownedHigh
@@ -545,9 +599,18 @@ async function drawPlan(
     });
     const owned = new Map<string, Set<CardLayout>>();
     for (const r of rows) owned.set(r.cardId, (owned.get(r.cardId) ?? new Set()).add(r.version));
+    // derniers paquets du membre dans ce set (le paquet qui vient d'être ouvert compris)
+    const lastPacks = await tx.tcgBoosterOpening.findMany({
+      where: { userId, setId, isTest: false },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: MEMBER_ANTI_REPEAT.recentPacks,
+      select: { cardIds: true },
+    });
+    const recent = new Set(lastPacks.flatMap((p) => p.cardIds));
     return {
-      key: `membre1:${poolKey(pool, forced)}`,
-      draw: () => drawMemberPack(pool, forced, owned, rnd),
+      // membre2 (19/12) : les paquets tirés d'avance avec les anciens réglages sont retirés
+      key: `membre2:${poolKey(pool, forced)}`,
+      draw: () => drawMemberPack(pool, forced, owned, rnd, recent),
     };
   }
   const forced = test ? "test" : await nextForced(tx, userId, setId);

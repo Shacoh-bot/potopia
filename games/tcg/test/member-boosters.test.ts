@@ -76,14 +76,15 @@ async function rejectsWith(promise: Promise<unknown>, code: string) {
 describe("tirage des membres (pur)", () => {
   const pool = CARD_RARITIES.map((rarity) => ({ id: `x-${rarity}`, rarity, ...both }));
 
-  it("carte 4 rare ou mieux, carte 5 épique ou mieux, sur 3 000 paquets", () => {
+  it("cartes 4 et 5 rare ou mieux, jamais deux fois la même carte, sur 3 000 paquets", () => {
     const rnd = seeded(7);
     const seen = new Set<CardRarityId>();
     for (let i = 0; i < 3000; i++) {
       const pack = drawMemberPack(pool, null, NONE, rnd);
       expect(pack).toHaveLength(5);
       expect(rank(pack[3]?.rarity ?? "common")).toBeGreaterThanOrEqual(rank("rare"));
-      expect(rank(pack[4]?.rarity ?? "common")).toBeGreaterThanOrEqual(rank("epic"));
+      expect(rank(pack[4]?.rarity ?? "common")).toBeGreaterThanOrEqual(rank("rare"));
+      expect(new Set(pack.map((c) => c.id)).size).toBe(5);
       for (const c of pack.slice(0, 3)) seen.add(c.rarity);
     }
     // cartes 1 à 3 : toute rareté possible, la commune comprise
@@ -91,14 +92,13 @@ describe("tirage des membres (pur)", () => {
     expect(seen.has("legendary")).toBe(true);
   });
 
-  it("premières raretés de chaque carte avec des tirages à 0 : C, C, C, R, É", () => {
+  it("tirages à 0, une carte par rareté : C, C, C, R, R tirées, la rareté au-dessus prend le relais", () => {
     const pack = drawMemberPack(pool, null, NONE, sequence());
-    expect(pack.map((c) => c.rarity)).toEqual(["common", "common", "common", "rare", "epic"]);
+    expect(pack.map((c) => c.rarity)).toEqual(["common", "uncommon", "rare", "epic", "legendary"]);
   });
 
   it("garantie SR : la carte 5 est exactement une SR (jamais une SSR) ; garantie SSR : une SSR", () => {
-    const high = () => 0.9999;
-    expect(drawMemberPack(pool, "sr", NONE, high)[4]?.rarity).toBe("sr");
+    expect(drawMemberPack(pool, "sr", NONE, sequence())[4]?.rarity).toBe("sr");
     expect(drawMemberPack(pool, "ssr", NONE, sequence())[4]?.rarity).toBe("ssr");
   });
 
@@ -112,7 +112,14 @@ describe("tirage des membres (pur)", () => {
   });
 
   it("carte en full art seule : poids d'une SR normale, aucun jet de full art, reçue en full art", () => {
+    // 4 communes pour les cartes 1 à 4 (jamais deux fois la même carte dans un paquet)
+    const commons = ["c1", "c2", "c3", "c4"].map((id) => ({
+      id,
+      rarity: "common" as const,
+      ...both,
+    }));
     const srPool = [
+      ...commons,
       { id: "a-sr", rarity: "sr" as const, ...both },
       { id: "b-fa", rarity: "sr" as const, ...fullArtOnly },
     ];
@@ -120,7 +127,7 @@ describe("tirage des membres (pur)", () => {
       ["a-sr", new Set<CardLayout>(["normal"])],
       ["b-fa", new Set<CardLayout>(["fullart"])],
     ]);
-    // poids 1 et 1 (pas le poids réduit des paquets admin) : 0,6 tombe sur la 2e
+    // poids 0,5 et 0,5 (deux cartes eues ; pas le poids réduit des paquets admin) : 0,6 → la 2e
     let calls = 0;
     const values = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6];
     const rnd = () => {
@@ -133,15 +140,21 @@ describe("tirage des membres (pur)", () => {
     expect(calls).toBe(13);
   });
 
-  it("une SR/SSR jamais eue pèse ×2", () => {
+  it("une SR/SSR jamais eue pèse ×2, une déjà eue ×0,5", () => {
+    const commons = ["c1", "c2", "c3", "c4"].map((id) => ({
+      id,
+      rarity: "common" as const,
+      ...both,
+    }));
     const srPool = [
+      ...commons,
       { id: "a-sr", rarity: "sr" as const, ...both },
       { id: "b-sr", rarity: "sr" as const, ...both },
     ];
     const ownsA = new Map<string, Set<CardLayout>>([["a-sr", new Set<CardLayout>(["normal"])]]);
     const fifth = (owned: Map<string, Set<CardLayout>>) =>
       drawMemberPack(srPool, "sr", owned, sequence(...Array<number>(12).fill(0), 0.4, 0.9))[4];
-    // poids 1 et 2 : 0,4 × 3 = 1,2 → B ; à poids égaux (les deux eues) : 0,4 × 2 = 0,8 → A
+    // poids 0,5 et 2 : 0,4 × 2,5 = 1 → B ; à poids égaux (les deux eues) : 0,4 × 1 = 0,4 → A
     expect(fifth(ownsA)?.id).toBe("b-sr");
     const ownsBoth = new Map([...ownsA, ["b-sr", new Set<CardLayout>(["fullart"])]]);
     expect(fifth(ownsBoth)?.id).toBe("a-sr");
@@ -599,10 +612,10 @@ describe("boosters des membres (base)", () => {
     });
     await rejectsWith(disenchantCard(MEMBER, { cardId, version: "fullart" }), "NO_DUPLICATE");
     const done = await disenchantCard(MEMBER, { cardId, version: "normal" });
-    expect(done).toMatchObject({ count: 1, gained: 450, balance: 450 });
+    expect(done).toMatchObject({ count: 1, gained: 560, balance: 560 });
     await rejectsWith(disenchantCard(MEMBER, { cardId, version: "normal" }), "NO_DUPLICATE");
-    expect(disenchantValue("legendary", "fullart")).toBe(1800);
-    expect(disenchantValue("ssr", "normal")).toBe(3000);
+    expect(disenchantValue("legendary", "fullart")).toBe(2240);
+    expect(disenchantValue("ssr", "normal")).toBe(3750);
     await db.tcgOwnedCard.update({
       where: { userId_cardId_version: { userId: MEMBER.id, cardId, version: "fullart" } },
       data: { count: 3 },
@@ -610,6 +623,6 @@ describe("boosters des membres (base)", () => {
     // deux désenchantements de suite : deux opérations distinctes
     await disenchantCard(MEMBER, { cardId, version: "fullart" });
     const last = await disenchantCard(MEMBER, { cardId, version: "fullart" });
-    expect(last).toMatchObject({ count: 1, gained: 1800, balance: 450 + 3600 });
+    expect(last).toMatchObject({ count: 1, gained: 2240, balance: 560 + 4480 });
   });
 });
