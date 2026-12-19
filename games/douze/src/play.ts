@@ -104,6 +104,7 @@ export async function playRound(
             type: "day_completed",
             payload: {
               number: dayNumber(date),
+              date,
               points: all.reduce((n, r) => n + r.points, 0),
               perfect: all.filter((r) => r.points === MAX_TRIAL_POINTS).length,
             },

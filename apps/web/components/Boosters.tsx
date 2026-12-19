@@ -10,8 +10,9 @@ import { formatCurrency } from "@app/config/brand";
 import { CardBack, type WarmUpLook } from "@app/tcg/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useState, useTransition } from "react";
 import {
+  boostersDuJourAction,
   buyBoosterAction,
   claimFreeBoosterAction,
   openMemberBoosterAction,
@@ -87,10 +88,31 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   // pris à l'instant : grisé sans attendre le rafraîchissement du serveur
   const [prisIci, setPrisIci] = useState<FreeBoosterKind[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Relu à chaque arrivée sur l'accueil : le layout (et donc `etat`) n'est pas re-rendu par une
+  // navigation dans le site ; sans ça, le bonus débloqué par un jeu fini restait verrouillé
+  // jusqu'au rechargement de la page (ajout 9, 19/12). Un nouvel `etat` du serveur reprend la main.
+  const [frais, setFrais] = useState<{ pour: BoostersDuJourEtat; etat: BoostersDuJourEtat } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (pathname !== "/") return;
+    let annule = false;
+    boostersDuJourAction()
+      .then((e) => !annule && setFrais({ pour: etat, etat: e }))
+      .catch(() => undefined);
+    return () => {
+      annule = true;
+    };
+  }, [pathname, etat]);
+  const actuel = frais?.pour === etat ? frais.etat : etat;
   if (pathname !== "/") return null;
   const pris = (k: FreeBoosterKind, serveur: boolean) => serveur || prisIci.includes(k);
-  const jour = pris("DAILY", etat.dailyTaken) ? "pris" : "dispo";
-  const bonus = pris("BONUS", etat.bonusTaken) ? "pris" : etat.bonusUnlocked ? "dispo" : "verrou";
+  const jour = pris("DAILY", actuel.dailyTaken) ? "pris" : "dispo";
+  const bonus = pris("BONUS", actuel.bonusTaken)
+    ? "pris"
+    : actuel.bonusUnlocked
+      ? "dispo"
+      : "verrou";
   const prendre = (k: FreeBoosterKind) =>
     startTransition(async () => {
       setErreur(null);

@@ -76,7 +76,11 @@ describe("partie du jour", () => {
     await play(ME, 2, REST_POSE.angle);
     const [event] = await listRecentEvents(10);
     expect(event).toMatchObject({ userId: ME, app: "pose", type: "day_completed" });
-    expect(event?.payload).toEqual({ number: expect.any(Number), percent: expect.any(Number) });
+    expect(event?.payload).toEqual({
+      number: expect.any(Number),
+      date: expect.any(String),
+      percent: expect.any(Number),
+    });
   });
 });
 

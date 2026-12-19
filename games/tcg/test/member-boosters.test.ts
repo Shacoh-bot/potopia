@@ -292,6 +292,22 @@ describe("boosters des membres (base)", () => {
       expect((await getBoosterStatus(MEMBER)).toOpen).toBe(0);
     });
 
+    it("partie de la veille finie après minuit : ne compte pas pour le nouveau jour", async () => {
+      const yesterday = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(
+        new Date(Date.now() - 86_400_000),
+      );
+      await db.activityEvent.create({
+        data: {
+          userId: MEMBER.id,
+          app: "trois",
+          type: "day_completed",
+          payload: { date: yesterday },
+        },
+      });
+      expect((await getBoosterStatus(MEMBER)).bonusUnlocked).toBe(false);
+      await rejectsWith(claimFreeBooster(MEMBER, "BONUS"), "BONUS_LOCKED");
+    });
+
     it("DOUZE fini : bonus débloqué mais pas donné tout seul ; le clic l'ajoute au stock", async () => {
       await finish("douze");
       expect(await getBoosterStatus(MEMBER)).toMatchObject({

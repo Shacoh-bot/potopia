@@ -5,6 +5,7 @@ import {
   CardInputError,
   claimFreeBooster,
   type FreeBoosterKind,
+  getBoosterStatus,
   getPotodex,
   openMemberBooster,
 } from "@app/tcg";
@@ -67,6 +68,21 @@ export async function claimFreeBoosterAction(kind: FreeBoosterKind): Promise<Sho
     if (error instanceof ZodError) return { ok: false, error: "Booster inconnu." };
     throw error;
   }
+}
+
+/**
+ * État des boosters gratuits du jour, relu à chaque retour sur l'accueil : la colonne de gauche
+ * (layout) n'est pas re-rendue par une navigation dans le site, et le bonus débloqué en finissant
+ * un jeu du jour doit apparaître tout de suite, sans recharger la page.
+ */
+export async function boostersDuJourAction(): Promise<{
+  dailyTaken: boolean;
+  bonusUnlocked: boolean;
+  bonusTaken: boolean;
+}> {
+  const member = await actionMember();
+  const { dailyTaken, bonusUnlocked, bonusTaken } = await getBoosterStatus(member);
+  return { dailyTaken, bonusUnlocked, bonusTaken };
 }
 
 export async function buyBoosterAction(): Promise<ShopResult> {
