@@ -80,6 +80,11 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Hauts-faits : la notification arrive tout de suite, sur la page où tu es (dans un jeu, le Potodex, les boosters…), sans revenir à l'accueil. Chaque haut-fait débloqué verse ses PotoCoins, et ceux déjà débloqués depuis le démarrage ont été rattrapés.",
         admin: true,
       },
+      "Activité récente : une SR, une SSR ou une Full art tirée dans un booster s'affiche (qui, quelle carte), avec un lien vers le Potodex.",
+      {
+        text: "Administration : page « Dons aux membres » pour donner des boosters (hors limite d'achat) ou donner et reprendre des PotoCoins, avec le journal des dons. Potodex des admins vidés des cartes d'essai.",
+        admin: true,
+      },
     ],
   },
   {

@@ -13,6 +13,8 @@ export type ActivityItem = {
   text: string;
   /** Mise en avant dorée (exploit : 3 sur 3, record…). */
   highlight?: boolean;
+  /** Lien de la phrase (la carte tirée dans le Potodex…), facultatif. */
+  href?: string;
   createdAt: Date;
 };
 
@@ -43,9 +45,18 @@ export function ActivityFeed({ items, fill = false, compact = false }: Props) {
       <Avatar name={item.user?.name ?? "?"} src={item.user?.image} size={compact ? 20 : 28} />
       <p className={`text-text min-w-0 flex-1 ${compact ? "text-[13px] leading-snug" : "text-sm"}`}>
         <span className="font-medium">{item.user?.name ?? "Quelqu'un"}</span>{" "}
-        <span className={item.highlight ? "text-gradient font-semibold" : undefined}>
-          {item.text}
-        </span>
+        {item.href ? (
+          <a
+            href={item.href}
+            className={`hover:underline ${item.highlight ? "text-gradient font-semibold" : ""}`}
+          >
+            {item.text}
+          </a>
+        ) : (
+          <span className={item.highlight ? "text-gradient font-semibold" : undefined}>
+            {item.text}
+          </span>
+        )}
       </p>
       <time dateTime={item.createdAt.toISOString()} className="text-muted shrink-0 text-xs">
         {compact ? formatShort(item.createdAt) : formatRelative(item.createdAt)}

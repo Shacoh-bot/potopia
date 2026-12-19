@@ -316,6 +316,8 @@ enum TcgBoosterCreditKind {
   DAILY
   BONUS
   PURCHASE
+  // Donné par un admin (page « Dons aux membres ») : hors limite d'achat ; `period` = id du don.
+  ADMIN
 
   @@schema("tcg")
 }
@@ -340,5 +342,21 @@ model TcgBoosterCredit {
   @@unique([userId, kind, period, seq])
   @@index([userId, openedAt])
   @@map("booster_credits")
+  @@schema("tcg")
+}
+
+// Don de boosters par un admin (page /admin/dons) : journal des dons, une ligne par don. Les
+// boosters eux-mêmes sont `count` lignes ADMIN de `booster_credits` (période = id du don). Les dons
+// et retraits de PotoCoins sont au journal de l'économie (transactions avec `actor_id`).
+model TcgBoosterGift {
+  id        String   @id @default(uuid(7))
+  actorId   String   @map("actor_id")
+  userId    String   @map("user_id")
+  count     Int
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("booster_gifts")
   @@schema("tcg")
 }

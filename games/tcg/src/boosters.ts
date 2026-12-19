@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isAdmin } from "@app/core";
+import { isAdmin, publishEvent } from "@app/core";
 import { db, type DbTx, withTx } from "@app/db";
 import { z } from "zod";
 import {
@@ -698,6 +698,44 @@ export async function findMemberSet(
   return set;
 }
 
+/** Raretés qui apparaissent dans l'activité récente quand un membre les tire (avec toute full art). */
+const RARE_ACTIVITY: readonly CardRarityId[] = ["sr", "ssr"];
+
+/**
+ * Activité récente : une ligne `tcg/rare_card` par SR, SSR ou full art (AA) tirée dans un vrai
+ * booster de membre (jamais les paquets d'essai de l'admin). Payload : carte, rareté, version et
+ * set (lien vers le Potodex), sans rien de privé.
+ */
+async function publishRareCards(
+  tx: DbTx,
+  userId: string,
+  setId: string,
+  drawn: Drawn,
+  cards: Card[],
+): Promise<void> {
+  const rare = drawn.filter((c) => c.version === "fullart" || RARE_ACTIVITY.includes(c.rarity));
+  if (rare.length === 0) return;
+  const set = await tx.tcgSet.findUnique({ where: { id: setId }, select: { code: true } });
+  const names = new Map(cards.map((c) => [c.id, c.name]));
+  for (const c of rare) {
+    await publishEvent(
+      {
+        userId,
+        app: "tcg",
+        type: "rare_card",
+        payload: {
+          cardId: c.id,
+          name: names.get(c.id) ?? "",
+          rarity: c.rarity,
+          fullArt: c.version === "fullart",
+          set: set?.code ?? "",
+        },
+      },
+      { tx },
+    );
+  }
+}
+
 /**
  * Ouvre le paquet tiré d'avance (règles des membres si `member`), dans la transaction de
  * l'appelant, sous le verrou du joueur (`lockPlayer`) : cartes ajoutées à la collection et à
@@ -725,8 +763,9 @@ export async function openPack(
       update: { count: { increment: n } },
     });
   }
-  // historique « obtenue un jour » des hauts-faits, dans la même transaction
-  await recordCardGains({ userId, gains: [...counts.values()] }, { tx });
+  // historique « obtenue un jour » des hauts-faits, dans la même transaction ; pas pour un paquet
+  // de test de l'admin (cartes d'essai, hors hauts-faits)
+  if (!test) await recordCardGains({ userId, gains: [...counts.values()] }, { tx });
   const opening = await tx.tcgBoosterOpening.create({
     data: {
       userId,
@@ -746,6 +785,7 @@ export async function openPack(
   await savePending(tx, userId, setId, test, next, plan.key);
 
   const [cards, nextCards] = await Promise.all([cardsOf(tx, drawn), cardsOf(tx, next)]);
+  if (member && !test) await publishRareCards(tx, userId, setId, drawn, cards);
   return { openingId: opening.id, cards, next: nextCards };
 }
 

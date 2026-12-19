@@ -8,6 +8,7 @@ import {
   BookOpenCheck,
   Coins,
   FlaskConical,
+  Gift,
   Layers,
   Lightbulb,
   Medal,
@@ -34,6 +35,12 @@ const SECTIONS = (ideasCount: number) => [
     title: "Monnaie",
     description: `Soldes des membres, crédits et débits de ${BRAND.currency.plural}.`,
     icon: Coins,
+  },
+  {
+    href: "/admin/dons",
+    title: "Dons aux membres",
+    description: `Donner des boosters, donner ou reprendre des ${BRAND.currency.plural}, journal des dons.`,
+    icon: Gift,
   },
   {
     href: "/admin/ideas",
