@@ -3,6 +3,7 @@ import {
   getBoosterStatus,
   getPotodex,
   listVisibleSets,
+  memberBoosterPity,
   peekMemberBooster,
   publicSetName,
 } from "@app/tcg";
@@ -22,7 +23,8 @@ export const metadata: Metadata = { title: "Boosters" };
  * l'achat en haut (10 000, 2 par semaine), l'ouverture dessous, à la taille de la fenêtre. Tout
  * vient du serveur : inventaire (`getBoosterStatus` ; les boosters gratuits du jour se prennent sur l'accueil),
  * solde, prochain paquet tiré d'avance (`peekMemberBooster`). Sets publiés seulement (le premier
- * par défaut, le Set de base ; `?set=` pour un autre). Seules les cartes que le membre connaît
+ * par défaut, le Set de base ; `?set=` pour un autre). Compteurs : boosters ouverts au total, à
+ * ouvrir, et paquets au plus avant la SR garantie dans ce set (`memberBoosterPity`). Seules les cartes que le membre connaît
  * (trouvées, ou du prochain paquet) servent au préchauffage : rien d'autre du set n'est envoyé.
  */
 export default async function BoostersPage({
@@ -44,13 +46,15 @@ export default async function BoostersPage({
     ? await Promise.all([
         getPotodex(user, { setCode: set.code }),
         peekMemberBooster(user, { setCode: set.code }),
-      ]).then(async ([dex, peek]) => {
+        memberBoosterPity(user, { setCode: set.code }),
+      ]).then(async ([dex, peek, pity]) => {
         const known = dex.entries.flatMap((e) => (e.found ? [e.card] : []));
         return {
           setCode: set.code,
           fonts: designFonts,
           looks: warmUpLooks([...known, ...peek.cards]),
           next: await memberPackOf(peek.cards, dex.size),
+          untilSr: pity.untilSr,
         };
       })
     : null;
@@ -66,9 +70,22 @@ export default async function BoostersPage({
         limit={status.purchaseLimit}
       />
       <section className="theme-frame rounded-theme p-4">
-        <h2 className="font-display text-accent mb-3 text-sm font-semibold tracking-wider uppercase">
-          À ouvrir : {status.toOpen}
-        </h2>
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h2 className="font-display text-accent text-sm font-semibold tracking-wider uppercase">
+            À ouvrir : {status.toOpen}
+          </h2>
+          <p className="text-muted text-sm tabular-nums">
+            <span className="text-text font-semibold">{status.opened}</span> booster
+            {status.opened > 1 ? "s" : ""} ouvert{status.opened > 1 ? "s" : ""}
+            {opening && (
+              <span className="text-xs">
+                {" "}
+                · SR garantie{" "}
+                {opening.untilSr > 1 ? `dans ${opening.untilSr} paquets` : "au prochain paquet"}
+              </span>
+            )}
+          </p>
+        </div>
         {sets.length > 1 && (
           <nav className="mb-3 flex flex-wrap gap-2" aria-label="Sets">
             {sets.map((s) => (
@@ -86,7 +103,13 @@ export default async function BoostersPage({
           </nav>
         )}
         {opening ? (
-          <BoostersOpening {...opening} remaining={status.toOpen} />
+          <BoostersOpening
+            setCode={opening.setCode}
+            fonts={opening.fonts}
+            looks={opening.looks}
+            next={opening.next}
+            remaining={status.toOpen}
+          />
         ) : (
           <p className="text-muted text-sm">Aucun set ouvert pour l&apos;instant.</p>
         )}

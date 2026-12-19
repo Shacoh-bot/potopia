@@ -90,6 +90,8 @@ export const PATCH_NOTES = parsePatchNotes([
       "À l'ouverture d'un booster, les effets des cartes (reflets, holo, vitrail…) bougent tout seuls, sans passer la souris, aussi sur mobile.",
       "Les petites cartes (ouverture des boosters, Potodex) ont leur texte aligné à gauche, comme la carte agrandie.",
       "« Idée de … » revient en bas des cartes pour tout le monde (avec le nom choisi par les admins).",
+      "Potodex : une barre de recherche (nom, type ou texte d'effet des cartes que tu as trouvées) et un tri par numéro, par rareté (SSR d'abord ou commune d'abord) ou par ordre alphabétique. Ton tri reste choisi pendant toute ta visite.",
+      "Page Boosters : le nombre de boosters que tu as ouverts au total, à côté de « À ouvrir », et en petit le nombre de paquets avant ta SR garantie dans ce set.",
     ],
   },
   {

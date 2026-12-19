@@ -54,6 +54,8 @@ const playerSchema = z.object({ id: z.string().min(1), discordId: z.string().nul
 export type BoosterStatus = {
   /** Boosters à ouvrir (gratuits, bonus et achetés, non ouverts). */
   toOpen: number;
+  /** Boosters déjà ouverts par le membre, au total (tous sets, toutes origines). */
+  opened: number;
   /** Boosters achetés cette semaine (heure de Paris, semaine du lundi au dimanche). */
   purchasesThisWeek: number;
   purchaseLimit: number;
@@ -80,8 +82,9 @@ async function bonusUnlocked(tx: DbTx, userId: string, now: Date): Promise<boole
 
 async function readStatus(tx: DbTx, userId: string, now: Date): Promise<BoosterStatus> {
   const today = todayParis(now);
-  const [toOpen, purchasesThisWeek, todays, unlocked] = await Promise.all([
+  const [toOpen, opened, purchasesThisWeek, todays, unlocked] = await Promise.all([
     tx.tcgBoosterCredit.count({ where: { userId, openedAt: null } }),
+    tx.tcgBoosterCredit.count({ where: { userId, openedAt: { not: null } } }),
     tx.tcgBoosterCredit.count({ where: { userId, kind: "PURCHASE", period: parisWeekKey(now) } }),
     tx.tcgBoosterCredit.findMany({
       where: { userId, kind: { in: ["DAILY", "BONUS"] }, period: today },
@@ -91,6 +94,7 @@ async function readStatus(tx: DbTx, userId: string, now: Date): Promise<BoosterS
   ]);
   return {
     toOpen,
+    opened,
     purchasesThisWeek,
     purchaseLimit: WEEKLY_PURCHASE_LIMIT,
     price: BOOSTER_PRICE,

@@ -246,6 +246,7 @@ describe("boosters des membres (base)", () => {
     // avant le clic : rien dans le stock, rien n'est donné tout seul
     expect(await getBoosterStatus(MEMBER)).toMatchObject({
       toOpen: 0,
+      opened: 0,
       purchasesThisWeek: 0,
       purchaseLimit: 2,
       price: 10_000,
@@ -258,6 +259,8 @@ describe("boosters des membres (base)", () => {
     expect(await claimFreeBooster(MEMBER, "DAILY")).toMatchObject({ toOpen: 1, dailyTaken: true });
     expect((await claimFreeBooster(MEMBER, "DAILY")).toOpen).toBe(1);
     const opened = await openMemberBooster(MEMBER, { setCode: "S1" });
+    // compteur de la page Boosters : un ouvert au total, plus rien à ouvrir
+    expect(await getBoosterStatus(MEMBER)).toMatchObject({ toOpen: 0, opened: 1 });
     expect(opened.cards).toHaveLength(5);
     expect(opened.toOpen).toBe(0);
     expect((await getBoosterStatus(MEMBER)).dailyTaken).toBe(true);
