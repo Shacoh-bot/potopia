@@ -29,7 +29,8 @@ async function douzeDay(userId: string, createdAt = new Date()) {
   await db.douzeRound.createMany({
     data: Array.from({ length: 12 }, (_, slot) => ({
       userId,
-      date: "2026-12-14",
+      // partie du jour d'aujourd'hui (heure de Paris) : le jour du démarrage compte
+      date: new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()),
       slot,
       kind: "test",
       points: 5,

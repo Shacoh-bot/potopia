@@ -255,8 +255,9 @@ describe("rien de rétroactif : date de départ (achievements.meta)", () => {
     expect(await recomputeAll({ now: NOW })).toMatchObject({ unlocked: 0 });
     expect(await unlockedIds(MEMBER.id)).toEqual([]);
 
-    // les mêmes actions, faites après le déploiement
-    await db.douzeRound.updateMany({ data: { createdAt: after } });
+    // partie du jour datée du jour du lancement (heure de Paris) : compte, même jouée une minute
+    // avant l'heure exacte (Triathlon du 19/12) ; l'émeraude, elle, doit être trouvée après
+    await db.douzeRound.updateMany({ data: { date: "2026-12-12" } });
     await db.inventoryItem.updateMany({ data: { foundAt: after } });
     expect(tiersOf(await evaluate(MEMBER.id, "douze", { now: NOW }), "douze-premier")).toEqual([0]);
     expect(tiersOf(await evaluate(MEMBER.id, "inventory", { now: NOW }), "emeraude-verte")).toEqual(
