@@ -40,8 +40,8 @@ describe("PotoCoins des hauts-faits", () => {
 
     const views = await evaluate(MEMBER.id, "avatar");
     const phrase = views.find((v) => v.achievementId === "avatar-phrase");
-    expect(phrase?.coins).toBe(5);
-    expect(await getBalance(MEMBER.id)).toBe(5);
+    expect(phrase?.coins).toBe(50); // catalogue 5 × 10
+    expect(await getBalance(MEMBER.id)).toBe(50);
 
     const unlock = await db.achievementUnlock.findFirstOrThrow({
       where: { userId: MEMBER.id, achievementId: "avatar-phrase" },
@@ -50,7 +50,7 @@ describe("PotoCoins des hauts-faits", () => {
       where: { idempotencyKey: rewardKey(MEMBER.id, "avatar-phrase", 0) },
     });
     expect(unlock.rewardTxId).toBe(tx.id);
-    expect(tx.amount).toBe(5);
+    expect(tx.amount).toBe(50);
 
     // rejouer (même déclencheur ou recalcul complet) ne verse rien de plus
     await evaluate(MEMBER.id, "avatar");
@@ -90,7 +90,7 @@ describe("migration de rattrapage", () => {
       for (const statement of statements) await tx.$executeRawUnsafe(statement);
     });
 
-  it("reprend exactement le barème du catalogue", () => {
+  it("reprend exactement le barème versé par le code (catalogue × 10)", () => {
     const inSql = new Map(
       [...sql.matchAll(/\('([a-z0-9-]+)', (\d+), (\d+)\)/g)].map((m) => [
         `${m[1]}:${m[2]}`,
@@ -114,9 +114,9 @@ describe("migration de rattrapage", () => {
       data: { userId: MEMBER.id, achievementId: "avatar-phrase", tier: 0 },
     });
     await runMigration();
-    expect(await getBalance(MEMBER.id)).toBe(5);
+    expect(await getBalance(MEMBER.id)).toBe(50);
     await runMigration();
-    expect(await getBalance(MEMBER.id)).toBe(5);
+    expect(await getBalance(MEMBER.id)).toBe(50);
     const row = await db.achievementUnlock.findUniqueOrThrow({ where: { id: unlock.id } });
     expect(row.rewardTxId).not.toBeNull();
   });

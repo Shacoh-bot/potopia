@@ -110,7 +110,7 @@ portent sur des noms de rubriques).
   `recentUnlocks(userId, n = 5)`, `getProgress(userId)` → `AchievementProgressView[]` (paliers
   débloqués, valeur du compteur, part des membres).
 - `ACHIEVEMENT_COINS_ENABLED = true` (`src/rewards.ts`, ouvert le 19/12) : chaque palier débloqué
-  crédite son barème (`proposedCoins`) par le ledger, dans la même transaction que le déblocage
+  crédite son barème (`proposedCoins` × `ACHIEVEMENT_COIN_MULTIPLIER` = 10) par le ledger, dans la même transaction que le déblocage
   (`evaluate`), raison `achievement`, clé `ach:<membre>:<haut-fait>:<palier>` (`rewardKey`) ;
   `unlocks.reward_tx_id` pointe la transaction. Rejouer ne verse rien de plus. Les déblocages
   d'avant l'ouverture sont rattrapés par la migration `20261219120000_achievements_pieces`
