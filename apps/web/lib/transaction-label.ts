@@ -69,8 +69,7 @@ export function describeTransaction(
     const parsed = parseDailyKey(t.idempotencyKey);
     const name = parsed && DAILY_GAME_NAMES[parsed.game];
     if (!parsed || !name) return { label: "Jeu du jour terminé" };
-    const [, month, day] = parsed.date.split("-");
-    return { label: `Jeu du jour : ${name} du ${day}/${month}`, href: `/${parsed.game}` };
+    return { label: `Jeu du jour terminé : ${name}`, href: `/${parsed.game}` };
   }
   const known = KNOWN[t.reason];
   if (known) return known;

@@ -72,14 +72,21 @@ describe("jeux du jour", () => {
     actorId: null,
   });
 
-  it("nomme le jeu et la date, avec un lien vers le jeu", () => {
+  it("nomme le jeu, avec un lien vers la page du jeu", () => {
     expect(describeTransaction(line("daily:trois:user-1:2026-12-19"), catalog)).toEqual({
-      label: "Jeu du jour : TROIS du 19/12",
+      label: "Jeu du jour terminé : TROIS",
       href: "/trois",
     });
     expect(describeTransaction(line("daily:pose:user-1:2026-12-20"), catalog).label).toBe(
-      "Jeu du jour : Pose JoJo du 20/12",
+      "Jeu du jour terminé : Pose JoJo",
     );
+  });
+
+  it("DOUZE : lien vers /douze", () => {
+    expect(describeTransaction(line("daily:douze:user-1:2026-12-19"), catalog)).toEqual({
+      label: "Jeu du jour terminé : DOUZE",
+      href: "/douze",
+    });
   });
 
   it("clé inconnue : libellé générique", () => {
