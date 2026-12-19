@@ -15,7 +15,7 @@ export {
   type ExportedIdea,
   type Idea,
 } from "./admin";
-export { listCardIdeaImageUrls } from "./card-images";
+export { listCardIdeaAuthorNames, listCardIdeaImageUrls } from "./card-images";
 export {
   AUTHOR_ALIAS_MAX,
   authorAliasInput,

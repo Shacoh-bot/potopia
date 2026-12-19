@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@app/storage", () => ({ presignGetStable: async (key: string) => `signe:${key}` }));
 vi.mock("@app/ideas", () => ({
+  listCardIdeaAuthorNames: async (ids: string[]) =>
+    new Map(ids.filter((id) => id === "idee-1").map((id) => [id, "Vargas"])),
   listCardIdeaImageUrls: async (ids: string[]) => {
     mocks.asked.push(ids);
     return new Map(
@@ -45,7 +47,8 @@ describe("illustrations des cartes pour un membre", () => {
     expect(face?.imageUrl).toBe("signe:ideas/idee-1.webp");
     // l'idée reste une boîte noire : ni lien vers elle, ni auteur, ni note d'admin
     expect(face?.card.ideaId).toBeNull();
-    expect(face?.card.author).toBeNull();
+    // « Idée de … » : seulement le nom affiché de l'auteur (nom choisi par un admin)
+    expect(face?.card.author).toBe("Vargas");
     expect(face?.card.adminNote).toBeNull();
   });
 
