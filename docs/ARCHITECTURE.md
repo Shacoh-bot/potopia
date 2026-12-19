@@ -1636,7 +1636,8 @@ Tout est vérifié côté serveur, en transaction, entrées validées par zod :
   l'unicité `(user_id, kind, period, seq)` rend un 3e achat impossible même en parallèle.
 - **Achat d'une carte manquante** (`buyMissingCard`, `CARD_PRICES`) : la version normale d'une
   carte numérotée d'un set publié que le membre n'a pas en normale (refus pour une carte qui n'existe
-  qu'en full art) : C 200, PC 400, R 1 000, É 2 400, L 6 000, SR 15 000, SSR 40 000. Débit, carte et
+  qu'en full art) : C 2 000, PC 4 000, R 6 000, É 10 000, L 20 000, SR 40 000, SSR 80 000
+  (barème C du 19/12, test `card-prices.test.ts`). Débit, carte et
   historique dans une transaction.
 - **Désenchantement** (`disenchantCard`, `DISENCHANT_VALUES`) : un doublon d'une version (2
   exemplaires ou plus) devient C 15, PC 30, R 75, É 180, L 450, SR 1 125, SSR 3 000 ; full art ×4
