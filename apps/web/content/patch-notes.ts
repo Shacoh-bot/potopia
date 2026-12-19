@@ -68,6 +68,7 @@ export const PATCH_NOTES = parsePatchNotes([
     date: "2026-12-19",
     title: "Booster bonus et illustrations des cartes",
     items: [
+      "Cartes : vérification complète entre ce que règlent les admins et ce que tu vois. L'image, les effets visuels, les points lumineux, la rareté, les textes, « Idée de … » et le son de chaque version sont préparés par une seule et même règle pour l'aperçu admin, l'ouverture des boosters et le Potodex (petite carte et carte agrandie). Le numéro « S1 n/N » compte partout les mêmes cartes.",
       "Jeux du jour : finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo rapporte +100 PotoCoins, une fois par jeu et par jour (jusqu'à +300). Rejouer ou finir la partie de la veille ne rapporte rien.",
       "Hauts-faits rééquilibrés : paliers plus longs à atteindre, pièces revues pour suivre le prix des boosters, et les hauts-faits de pièces (Tirelire, Chasseur de primes) ne comptent plus les pièces des hauts-faits ; le trop-perçu est repris (ligne « Rééquilibrage des hauts-faits » dans « Ma monnaie »).",
       "Cadre avatar : ton solde de PotoCoins bouge à l'instant où il change (haut-fait débloqué, partie du jour finie, booster, craft, désenchantement, don), sans recharger la page ni en changer. La notification de haut-fait s'affiche aussi tout de suite, même en pleine partie de DOUZE, TROIS ou Pose JoJo.",

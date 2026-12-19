@@ -1281,10 +1281,13 @@ power?, statsManual?, effectKey?, effectParams?, effectText? }] }` (cost et powe
   compris. Les sets s'appellent S1, S2… : la mise en page ne prévoit que ce code court. Rien
   n'est coupé : `card-fit.ts` calcule sans mesure du DOM la taille du pied (8 px au plus) et du
   texte d'effet (13,5 px au plus), qui rapetissent pour tout faire tenir. **Source unique de l'affichage** : chaque écran qui montre une carte (menu « Cartes »,
-  fiche, booster, Potodex) la prépare avec `cardFaces` (`admin/cartes/images.ts`) : image de la
-  version (`cardImageUrls`), auteur de l'idée (`card.author`, que `GameCard` lit quand l'écran ne
-  passe pas `author`) et taille du set (`countSetCards`, hors corbeille). `cardImageUrls` et
-  `cardAuthors` ne sont plus exportés : un écran ne peut pas oublier une de ces données. Tout ce qui
+  fiche, booster, Potodex) la prépare avec `buildCardFaces` (`lib/card-face.ts`), via `cardFaces`
+  (`admin/cartes/images.ts`, lectures admin) ou `memberCardFaces` (`lib/member-cards.ts`, lectures
+  sûres pour un membre) : image de la version (propre, sinon celle de l'idée ; réduite + grande),
+  son de révélation, auteur de l'idée renommé par un admin (`card.author`, que `GameCard` lit quand
+  l'écran ne passe pas `author`) et taille du set (`countSetCards` = `getPotodex().size` : cartes
+  numérotées, hors corbeille). Une seule règle pour l'aperçu admin et les joueurs (audit du 19/12,
+  `test/cartes-parite.test.ts` : Potodex et booster = aperçu admin, champ par champ). Tout ce qui
   est dans la carte vient donc des mêmes règles ; seul l'autour reste propre à l'écran (aura et
   halo du booster, ×N et légendes du Potodex, case à cocher et lien de l'admin), ainsi que les
   options de `GameCard` qui ne masquent rien dans la carte : `still` (figée : planches, vignettes
@@ -1695,8 +1698,9 @@ n'est gardé dans le navigateur, tout vient du serveur) :
 - **Images des membres** (`lib/member-cards.ts`) : `cardFaces` lit les idées et les auteurs
   (admins seulement) ; pour un membre, `memberCardFaces` / `memberPackOf` présignent (URLs courtes,
   `presignGetStable`) les seules clés des cartes reçues des fonctions membres (`getPotodex`,
-  `openMemberBooster`, `peekMemberBooster` : sets publiés). Jamais l'image d'une idée, jamais
-  « idée de … » (boîte noire), note d'admin et lien d'idée retirés (`memberSafeCard`, testé). Sons
+  `openMemberBooster`, `peekMemberBooster` : sets publiés). D'une idée, seulement son image (carte
+  sans illustration propre) et le nom affiché de son auteur (« Idée de … »), jamais son texte ; note
+  d'admin et lien d'idée retirés (`memberSafeCard`, testé). Sons
   de victoire des SR/SSR tirés pour le membre à l'ouverture (`withVictorySounds`), comme pour un
   admin.
 

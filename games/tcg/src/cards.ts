@@ -580,8 +580,9 @@ export async function listSets(admin: Admin): Promise<CardSet[]> {
 }
 
 /**
- * Nombre de cartes de chacun de ces sets, par id de set : le « 44 » de « 07/44 ». Une carte à la
- * corbeille n'est dans aucun set. Un set sans carte : 0.
+ * Nombre de cartes de chacun de ces sets, par id de set : le « 44 » de « 07/44 ». Même compte
+ * que le Potodex des membres (cartes numérotées, hors corbeille) : l'aperçu admin et les joueurs
+ * affichent le même numéro (audit du 19/12). Un set sans carte : 0.
  */
 export async function countSetCards(admin: Admin, setIds: string[]): Promise<Map<string, number>> {
   assertAdmin(admin);
@@ -589,7 +590,8 @@ export async function countSetCards(admin: Admin, setIds: string[]): Promise<Map
   if (ids.length === 0) return new Map();
   const rows = await db.tcgCard.groupBy({
     by: ["setId"],
-    where: { setId: { in: ids } },
+    // comme le Potodex des membres (`readPotodex`) : cartes numérotées, hors corbeille
+    where: { setId: { in: ids }, deletedAt: null, number: { not: null } },
     _count: { _all: true },
   });
   const counts = new Map(ids.map((id) => [id, 0]));

@@ -1,13 +1,8 @@
 import { getUsersByIds } from "@app/core";
 import { getAuthorAliases, getIdeaAuthorIds, listIdeaImageUrls } from "@app/ideas";
 import { presignGetStable } from "@app/storage";
-import {
-  type Card,
-  countSetCards,
-  imageKeyFor,
-  revealSoundKeyFor,
-  smallImageKeyFor,
-} from "@app/tcg";
+import { type Card, countSetCards, imageKeyFor, smallImageKeyFor } from "@app/tcg";
+import { buildCardFaces, type CardFace } from "@/lib/card-face";
 
 import type { DuplicateCandidate } from "./forms";
 
@@ -49,14 +44,11 @@ async function cardImageUrls(
 }
 
 /**
- * Nom de l'auteur de l'idée de chaque carte (par id de carte), pour « idée de … » : le nom affiché
- * choisi par un admin, sinon son nom d'origine.
+ * Nom affiché de l'auteur de chaque idée (par id d'idée), pour « idée de … » : le nom choisi par un
+ * admin, sinon son nom d'origine.
  */
-async function cardAuthors(admin: Admin, cards: Card[]): Promise<Map<string, string>> {
-  const ideaAuthors = await getIdeaAuthorIds(
-    admin,
-    cards.flatMap((c) => (c.ideaId ? [c.ideaId] : [])),
-  );
+async function ideaAuthorNames(admin: Admin, ideaIds: string[]): Promise<Map<string, string>> {
+  const ideaAuthors = await getIdeaAuthorIds(admin, ideaIds);
   const authorIds = [...new Set(ideaAuthors.values())];
   // Le nom affiché choisi par un admin (/admin/ideas/auteurs) remplace le nom d'origine.
   const [users, aliases] = await Promise.all([
@@ -65,57 +57,28 @@ async function cardAuthors(admin: Admin, cards: Card[]): Promise<Map<string, str
   ]);
   const names = new Map(users.map((u) => [u.id, aliases.get(u.id) ?? u.name]));
   return new Map(
-    cards.flatMap((c) => {
-      const name = c.ideaId && names.get(ideaAuthors.get(c.ideaId) ?? "");
-      return name ? [[c.id, name] as const] : [];
+    [...ideaAuthors].flatMap(([ideaId, authorId]) => {
+      const name = names.get(authorId);
+      return name ? [[ideaId, name] as const] : [];
     }),
   );
 }
 
-/** Une carte prête à afficher : ses données avec l'auteur de son idée, son image, la taille du set. */
-export type CardFace = {
-  /** `imageUrlLarge` : la grande illustration, quand `imageUrl` est sa version réduite. */
-  card: Card & { author: string | null; imageUrlLarge: string | null };
-  imageUrl: string | null;
-  /** Son propre de la carte dans sa version, joué à son retournement ; null : bruitages de rareté. */
-  revealSoundUrl: string | null;
-  /** Nombre de cartes de son set (« 07/44 ») ; absent : carte hors set. */
-  setSize?: number;
-};
+export type { CardFace };
 
 /**
- * Source unique de l'affichage d'une carte : tous les écrans (menu « Cartes », fiche, booster,
- * Potodex) préparent leurs cartes ici, avec les règles du menu « Cartes ». Chaque carte dans sa
- * version (`layout`) reçoit son image (`cardImageUrls` : version réduite pour la petite carte, grande
- * quand elle s'affiche en grand), l'auteur de son idée pour le pied
- * « idée de … » (`cardAuthors`) et la taille de son set. Ce qui entoure la carte (aura, ×N,
- * légendes, case à cocher) reste à chaque écran ; `GameCard` dessine la carte, la même partout.
+ * Source unique de l'affichage d'une carte pour un admin : tous les écrans admin (menu « Cartes »,
+ * fiche, booster, Potodex) préparent leurs cartes ici, avec la MÊME règle que les membres
+ * (`buildCardFaces`, lib/card-face.ts) ; seules les lectures sont celles d'un admin. Ce qui entoure
+ * la carte (aura, ×N, légendes, case à cocher) reste à chaque écran ; `GameCard` dessine la carte,
+ * la même partout.
  */
-export async function cardFaces(admin: Admin, cards: Card[]): Promise<CardFace[]> {
-  const [images, authors, sizes, sounds] = await Promise.all([
-    cardImageUrls(admin, cards),
-    cardAuthors(admin, cards),
-    countSetCards(
-      admin,
-      cards.flatMap((c) => (c.setId ? [c.setId] : [])),
-    ),
-    Promise.all(
-      cards.map((c) => {
-        const key = revealSoundKeyFor(c, c.layout);
-        return key ? presignGetStable(key) : null;
-      }),
-    ),
-  ]);
-  return cards.map((card, i) => ({
-    card: {
-      ...card,
-      author: authors.get(card.id) ?? null,
-      imageUrlLarge: images.get(imageId(card))?.large ?? null,
-    },
-    imageUrl: images.get(imageId(card))?.url ?? null,
-    revealSoundUrl: sounds[i] ?? null,
-    setSize: card.setId ? sizes.get(card.setId) : undefined,
-  }));
+export function cardFaces(admin: Admin, cards: Card[]): Promise<CardFace[]> {
+  return buildCardFaces(cards, {
+    ideaImages: (ids) => listIdeaImageUrls(admin, ids),
+    authorNames: (ids) => ideaAuthorNames(admin, ids),
+    setSizes: (ids) => countSetCards(admin, ids),
+  });
 }
 
 /** Familles déjà utilisées, proposées dans l'éditeur. */
