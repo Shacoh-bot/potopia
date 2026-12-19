@@ -2,7 +2,7 @@ import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
 import { createCard, ensureSet } from "@app/tcg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { evaluate, type UnlockView } from "../src/index";
+import { evaluate, getAchievement, type UnlockView } from "../src/index";
 import { setAchievementCatchup } from "../src/catchup";
 
 /*
@@ -110,21 +110,23 @@ describe("Triathlon quotidien : jour de la partie, heure de Paris", () => {
 });
 
 describe("Cartes : la vraie collection compte, hors paquets de test", () => {
-  it("communes distinctes possédées (paquet de membre d'avant le lancement) : palier 5", async () => {
+  it("communes distinctes possédées (paquet de membre d'avant le lancement) : 1er palier", async () => {
+    // seuil du 1er palier lu dans le catalogue (le barème peut changer)
+    const need = getAchievement("tcg-communes")?.tiers[0]?.threshold ?? 0;
+    expect(need).toBeGreaterThan(1);
     const setId = (await ensureSet(ADMIN, { code: "S1", name: "Set de test" })).id;
-    const commons = [];
-    for (let i = 0; i < 6; i++) {
-      commons.push(
-        await createCard(ADMIN, {
-          name: `Commune ${i}`,
-          rarity: "common",
-          setId,
-          type: "Créature",
-          family: "Test",
-          cost: 1,
-          power: 1,
-        }),
-      );
+    const ids: string[] = [];
+    for (let i = 0; i < need; i++) {
+      const card = await createCard(ADMIN, {
+        name: `Commune ${i}`,
+        rarity: "common",
+        setId,
+        type: "Créature",
+        family: "Test",
+        cost: 1,
+        power: 1,
+      });
+      ids.push(card.id);
     }
     const own = (cardId: string) =>
       db.tcgOwnedCard.create({ data: { userId: MEMBER.id, cardId, count: 1 } });
@@ -139,24 +141,18 @@ describe("Cartes : la vraie collection compte, hors paquets de test", () => {
           createdAt: new Date("2026-12-18T23:00:00Z"),
         },
       });
-    const [c0, c1, c2, c3, c4, c5] = commons.map((c) => c.id) as [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-    ];
-    // 4 communes d'un paquet de membre (historique vidé au lancement), 1 d'un paquet de test
-    for (const id of [c0, c1, c2, c3, c4]) await own(id);
-    await opening([c0, c1, c2, c3], false);
-    await opening([c4], true);
+    // need - 2 communes d'un paquet de membre (historique vidé au lancement), 1 d'un paquet de test
+    const real = ids.slice(0, need - 2);
+    const fromTest = ids[need - 2] as string;
+    const last = ids[need - 1] as string;
+    for (const id of [...real, fromTest]) await own(id);
+    await opening(real, false);
+    await opening([fromTest], true);
     expect(tiersOf(await evaluateTwice(MEMBER.id), "tcg-communes")).toEqual([]);
 
-    // une 5e commune distincte, d'un paquet de membre : palier « 5 communes »
-    await own(c5);
-    await opening([c5], false);
-    const views = await evaluateTwice(MEMBER.id);
-    expect(tiersOf(views, "tcg-communes")).toEqual([0]);
+    // la dernière commune distincte, d'un paquet de membre : 1er palier
+    await own(last);
+    await opening([last], false);
+    expect(tiersOf(await evaluateTwice(MEMBER.id), "tcg-communes")).toEqual([0]);
   });
 });
