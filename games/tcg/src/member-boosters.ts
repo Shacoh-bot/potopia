@@ -69,9 +69,11 @@ export type BoosterStatus = {
 
 /** Le membre a fini aujourd'hui (Paris) la partie du jour d'un jeu de `BONUS_BOOSTER_SOURCES`. */
 async function bonusUnlocked(tx: DbTx, userId: string, now: Date): Promise<boolean> {
-  const since = parisMidnight(todayParis(now));
+  const day = todayParis(now);
+  const since = parisMidnight(day);
   for (const { app, type } of BONUS_BOOSTER_SOURCES) {
-    if (await hasEventSince({ userId, app, type, since }, { tx })) return true;
+    // `day` : la partie doit être celle du jour, pas celle de la veille finie après minuit
+    if (await hasEventSince({ userId, app, type, since, day }, { tx })) return true;
   }
   return false;
 }

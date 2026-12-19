@@ -33,23 +33,35 @@ const hasEventSinceInput = z.object({
   app: z.string().min(1).max(50),
   type: z.string().min(1).max(50),
   since: z.date(),
+  /**
+   * Jour de la partie (AAAA-MM-JJ, Paris) : seuls comptent les événements dont `payload.date` est
+   * ce jour (ou sans `payload.date`, publiés avant son ajout : comptés au jour
+   * de leur publication à Paris, déjà borné par `since`). Une partie de la veille finie après
+   * minuit ne compte donc pas pour le nouveau jour.
+   */
+  day: z.iso.date().optional(),
 });
 
 /**
- * Le membre a-t-il publié un événement `app`/`type` depuis `since` (inclus) ? Sert aux autres
- * modules (booster bonus du jour après une partie terminée…) sans lire la table d'activité.
- * `opts.tx` : lit dans la transaction de l'appelant.
+ * Le membre a-t-il publié un événement `app`/`type` depuis `since` (inclus), pour le jour `day`
+ * s'il est donné ? Sert aux autres modules (booster bonus du jour après une partie terminée…) sans
+ * lire la table d'activité. `opts.tx` : lit dans la transaction de l'appelant.
  */
 export async function hasEventSince(
   input: z.input<typeof hasEventSinceInput>,
   opts?: { tx?: DbTx },
 ): Promise<boolean> {
-  const { userId, app, type, since } = hasEventSinceInput.parse(input);
-  const found = await (opts?.tx ?? db).activityEvent.findFirst({
+  const { userId, app, type, since, day } = hasEventSinceInput.parse(input);
+  const events = await (opts?.tx ?? db).activityEvent.findMany({
     where: { userId, app, type, createdAt: { gte: since } },
-    select: { id: true },
+    select: { payload: true },
+    take: 20,
   });
-  return found !== null;
+  return events.some((e) => {
+    if (!day) return true;
+    const payload = e.payload as { date?: unknown } | null;
+    return payload?.date === undefined || payload.date === day;
+  });
 }
 
 /** Nombre maximal d'événements renvoyés, quelle que soit la limite demandée. */

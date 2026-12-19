@@ -75,6 +75,7 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Tirage des boosters vérifié par le vrai chemin d'ouverture (10 000 paquets, set de base réel) : raretés de chaque carte, répétitions et doublons conformes aux réglages du 13/12, aucun défaut trouvé.",
         admin: true,
       },
+      "Booster bonus : une partie de la veille finie après minuit ne débloque plus le bonus du nouveau jour ; seule la partie du jour compte.",
       "Dans le Potodex et les boosters, les cartes dont l'image vient de leur idée (comme Creepy IRL) montrent de nouveau leur illustration au lieu de « Illustration à venir ».",
       {
         text: "Hauts-faits : la notification arrive tout de suite, sur la page où tu es (dans un jeu, le Potodex, les boosters…), sans revenir à l'accueil. Chaque haut-fait débloqué verse ses PotoCoins, et ceux déjà débloqués depuis le démarrage ont été rattrapés.",
