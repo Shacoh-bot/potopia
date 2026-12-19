@@ -40,9 +40,11 @@ describe("PotoCoins des hauts-faits", () => {
 
     const views = await evaluate(MEMBER.id, "avatar");
     const phrase = views.find((v) => v.achievementId === "avatar-phrase");
-    expect(phrase?.coins).toBe(50); // catalogue 5 × 10
-    // le versement est un crédit : il débloque aussi des hauts-faits de monnaie, payés à leur tour
-    expect(views.some((v) => v.achievementId === "coins-premier")).toBe(true);
+    const def = ACHIEVEMENTS.find((a) => a.id === "avatar-phrase");
+    expect(phrase?.coins).toBe(def && rewardCoins(def, 0));
+    expect(phrase?.coins).toBeGreaterThan(0);
+    // anti-boucle (19/12) : le versement d'un haut-fait ne débloque aucun haut-fait de monnaie
+    expect(views.filter((v) => v.achievementId.startsWith("coins-"))).toEqual([]);
     const rewards = views.reduce((sum, v) => sum + v.coins, 0);
     expect(await getBalance(MEMBER.id)).toBe(rewards);
     const txCount = await db.transaction.count({ where: { userId: MEMBER.id } });
@@ -55,7 +57,7 @@ describe("PotoCoins des hauts-faits", () => {
       where: { idempotencyKey: rewardKey(MEMBER.id, "avatar-phrase", 0) },
     });
     expect(unlock.rewardTxId).toBe(tx.id);
-    expect(tx.amount).toBe(50);
+    expect(tx.amount).toBe(phrase?.coins);
 
     // rejouer (même déclencheur ou recalcul complet) ne verse rien de plus
     expect(await evaluate(MEMBER.id, "avatar")).toEqual([]);
@@ -97,24 +99,8 @@ describe("migration de rattrapage", () => {
       for (const statement of statements) await tx.$executeRawUnsafe(statement);
     });
 
-  it("reprend exactement le barème versé par le code (catalogue × 10)", () => {
-    const inSql = new Map(
-      [...sql.matchAll(/\('([a-z0-9-]+)', (\d+), (\d+)\)/g)].map((m) => [
-        `${m[1]}:${m[2]}`,
-        Number(m[3]),
-      ]),
-    );
-    const expected = new Map<string, number>();
-    for (const def of ACHIEVEMENTS) {
-      const tiers = def.tiers.length > 0 ? def.tiers.map((_, i) => i) : [0];
-      for (const tier of tiers) {
-        const coins = rewardCoins(def, tier);
-        if (coins > 0) expected.set(`${def.id}:${tier}`, coins);
-      }
-    }
-    expect(inSql).toEqual(expected);
-  });
-
+  // Son barème (×10 d'alors) n'est plus celui du catalogue depuis le rééquilibrage du 19/12 :
+  // test/reequilibrage.test.ts compare le SQL du rééquilibrage au catalogue.
   it("verse les déblocages déjà faits, sans doublon au second passage", async () => {
     await launchNow();
     const unlock = await db.achievementUnlock.create({

@@ -27,19 +27,20 @@ const DAILY_GAME_NAMES: Record<string, string> = {
   trois: "TROIS",
   pose: "Pose JoJo",
 };
+const ACHIEVEMENT_REBALANCE_REASON = "achievement_rebalance";
 const KNOWN: Record<string, TransactionLabel> = {
   "Achat d'un booster": { label: "Achat d'un booster", href: "/boosters" },
   "Achat d'une carte manquante": { label: "Fabrication d'une carte manquante", href: "/potodex" },
   "Désenchantement d'une carte": { label: "Désenchantement d'une carte", href: "/potodex" },
 };
 
-/** `ach:<membre>:<haut-fait>:<palier>` (packages/achievements/src/rewards.ts). */
-function parseAchievementKey(key: string): { id: string; tier: number } | null {
+/** `ach:v2:<membre>:<haut-fait>:<palier>` (packages/achievements/src/rewards.ts), ou `ach:<membre>:…` (ancien barème). */
+function parseAchievementKey(key: string): { id: string; tier: number; current: boolean } | null {
   const parts = key.split(":");
   if (parts[0] !== "ach" || parts.length < 4) return null;
   const tier = Number(parts.at(-1));
   const id = parts.at(-2);
-  return id && Number.isInteger(tier) ? { id, tier } : null;
+  return id && Number.isInteger(tier) ? { id, tier, current: parts[1] === "v2" } : null;
 }
 
 /** `daily:<jeu>:<membre>:<AAAA-MM-JJ>` (packages/economy/src/daily.ts). */
@@ -59,7 +60,8 @@ export function describeTransaction(
     const parsed = parseAchievementKey(t.idempotencyKey);
     const def = parsed && achievements.find((a) => a.id === parsed.id);
     if (!parsed || !def) return { label: "Haut-fait débloqué", href: "/hauts-faits" };
-    const tier = def.tiers.length > 0 ? def.tiers[parsed.tier] : undefined;
+    // ancien barème (avant le 19/12) : les rangs ont changé, le nom du palier serait faux
+    const tier = parsed.current && def.tiers.length > 0 ? def.tiers[parsed.tier] : undefined;
     return {
       label: `Haut-fait : ${def.name}${tier ? ` — ${tier.name}` : ""}`,
       href: `/hauts-faits#${achievementAnchor(def.id)}`,
@@ -70,6 +72,10 @@ export function describeTransaction(
     const name = parsed && DAILY_GAME_NAMES[parsed.game];
     if (!parsed || !name) return { label: "Jeu du jour terminé" };
     return { label: `Jeu du jour terminé : ${name}`, href: `/${parsed.game}` };
+  }
+  // Reprise (ou complément) du rééquilibrage des hauts-faits du 19/12 (packages/achievements/sql).
+  if (t.reason === ACHIEVEMENT_REBALANCE_REASON) {
+    return { label: "Rééquilibrage des hauts-faits", href: "/hauts-faits" };
   }
   const known = KNOWN[t.reason];
   if (known) return known;

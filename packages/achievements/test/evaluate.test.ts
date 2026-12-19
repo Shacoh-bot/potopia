@@ -86,18 +86,18 @@ describe("règles : seuils et paliers", () => {
     const views = await evaluate(MEMBER.id, "douze", { now: NOW });
     expect(tiersOf(views, "douze-premier")).toEqual([0]);
     expect(tiersOf(views, "douze-zero")).toEqual([0]);
-    // 7 journées : paliers « 3 journées » et « 7 journées », pas « 12 journées »
-    expect(tiersOf(views, "douze-jours")).toEqual([0, 1]);
+    // 7 journées : palier « 7 journées », pas « 15 journées »
+    expect(tiersOf(views, "douze-jours")).toEqual([0]);
     expect(tiersOf(views, "douze-parfait")).toEqual([]);
     expect(tiersOf(views, "douze-serie")).toEqual([]);
-    const jours = views.find((v) => v.achievementId === "douze-jours" && v.tier === 1);
-    // PotoCoins du palier « 7 journées » : barème du catalogue × 10
+    const jours = views.find((v) => v.achievementId === "douze-jours" && v.tier === 0);
+    // PotoCoins du palier « 7 journées » : barème du catalogue (PotoCoins finaux)
     const def = getAchievement("douze-jours");
-    expect(def?.tiers[1]?.proposedCoins).toBeGreaterThan(0);
+    expect(def?.tiers[0]?.proposedCoins).toBeGreaterThan(0);
     expect(jours).toMatchObject({
       tierName: expect.any(String),
-      tierCount: 9,
-      coins: (def?.tiers[1]?.proposedCoins ?? 0) * 10,
+      tierCount: 8,
+      coins: def?.tiers[0]?.proposedCoins ?? 0,
     });
   });
 
@@ -181,8 +181,9 @@ describe("règles : seuils et paliers", () => {
     });
     const morpion = await evaluate(MEMBER.id, "morpion", { now: NOW });
     expect(tiersOf(morpion, "morpion-revanche")).toEqual([0]);
-    expect(tiersOf(morpion, "morpion-victoires")).toEqual([0]);
-    expect(tiersOf(morpion, "morpion-nuls")).toEqual([0]);
+    // barème du 19/12 : premiers paliers à 5 victoires et 5 nuls
+    expect(tiersOf(morpion, "morpion-victoires")).toEqual([]);
+    expect(tiersOf(morpion, "morpion-nuls")).toEqual([]);
     expect(tiersOf(await evaluate(ADMIN.id, "morpion", { now: NOW }), "morpion-revanche")).toEqual(
       [],
     );
@@ -203,7 +204,8 @@ describe("règles : seuils et paliers", () => {
       data: [mission("WON", 1), mission("WON", 2), mission("LOST", 3), mission("WON", 4, 0)],
     });
     const agents = await evaluate(ADMIN.id, "agents", { now: NOW });
-    expect(tiersOf(agents, "agents-missions")).toEqual([0]);
+    // barème du 19/12 : premier palier à 5 missions réussies
+    expect(tiersOf(agents, "agents-missions")).toEqual([]);
     expect(tiersOf(agents, "agents-zero-faute")).toEqual([0]);
     expect(tiersOf(agents, "agents-echec")).toEqual([0]);
     // deux réussites, un échec, une réussite : pas 3 d'affilée

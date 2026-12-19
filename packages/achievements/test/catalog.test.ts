@@ -35,11 +35,11 @@ describe("catalogue des hauts-faits", () => {
   it("seuils extraits du texte des paliers", () => {
     const solde = getAchievement("coins-solde");
     expect(solde?.tiers.map((t) => t.threshold)).toEqual([
-      50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000,
+      1000, 2500, 5000, 10000, 25000, 50000, 100000,
     ]);
     const sons = getAchievement("sons-distincts")?.tiers.at(-1);
     expect(sons).toMatchObject({ threshold: 0, dynamic: true, label: "tous les sons actifs" });
-    expect(getAchievement("douze-jours")?.tiers[1]).toMatchObject({
+    expect(getAchievement("douze-jours")?.tiers[0]).toMatchObject({
       id: "douze-jours-7",
       threshold: 7,
       label: "7 journées",
@@ -54,11 +54,11 @@ describe("catalogue des hauts-faits", () => {
     expect(text).not.toMatch(/\{(marque|monnaie|monnaies)\}/);
   });
 
-  it("récompenses ouvertes (barème × 10) et drapeau d'affichage réservé aux admins", () => {
+  it("récompenses ouvertes (PotoCoins finaux) et drapeau d'affichage réservé aux admins", () => {
     expect(ACHIEVEMENT_COINS_ENABLED).toBe(true);
-    expect(ACHIEVEMENT_COIN_MULTIPLIER).toBe(10);
+    expect(ACHIEVEMENT_COIN_MULTIPLIER).toBe(1);
     const premier = getAchievement("douze-premier");
-    expect(premier && rewardCoins(premier, 0)).toBe((premier?.proposedCoins ?? 0) * 10);
+    expect(premier && rewardCoins(premier, 0)).toBe(premier?.proposedCoins ?? 0);
     const before = process.env.ACHIEVEMENTS_OPEN;
     try {
       delete process.env.ACHIEVEMENTS_OPEN;

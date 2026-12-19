@@ -19,10 +19,23 @@ const line = (reason: string, over: Partial<Parameters<typeof describeTransactio
 
 describe("describeTransaction (historique /wallet)", () => {
   it("haut-fait à paliers : nom + palier, lien ancré", () => {
-    expect(line("achievement", { idempotencyKey: "ach:u1:douze-jours:1" })).toEqual({
+    expect(line("achievement", { idempotencyKey: "ach:v2:u1:douze-jours:1" })).toEqual({
       label: "Haut-fait : Le Douzième Homme — Une semaine douze",
       href: "/hauts-faits#hf-douze-jours",
     });
+    // clé de l'ancien barème : rangs changés le 19/12, nom du haut-fait seul
+    expect(line("achievement", { idempotencyKey: "ach:u1:douze-jours:1" })).toEqual({
+      label: "Haut-fait : Le Douzième Homme",
+      href: "/hauts-faits#hf-douze-jours",
+    });
+  });
+  it("rééquilibrage des hauts-faits du 19/12 : libellé clair, reprise comme complément", () => {
+    const rebalance = { idempotencyKey: "ach-rebalance:u1:2026-12-19" };
+    expect(line("achievement_rebalance", { ...rebalance, amount: -300 })).toEqual({
+      label: "Rééquilibrage des hauts-faits",
+      href: "/hauts-faits",
+    });
+    expect(line("achievement_rebalance", rebalance).label).toBe("Rééquilibrage des hauts-faits");
   });
   it("haut-fait simple : nom seul ; haut-fait inconnu : libellé générique", () => {
     expect(line("achievement", { idempotencyKey: "ach:u1:douze-premier:0" }).label).toBe(
