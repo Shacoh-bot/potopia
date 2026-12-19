@@ -19,8 +19,14 @@ export type TransactionLabel = { label: string; href?: string };
 /** Ancre d'un haut-fait sur /hauts-faits (même format que AchievementRow). */
 export const achievementAnchor = (achievementId: string) => `hf-${achievementId}`;
 
-// Raisons écrites par le code (packages/achievements, games/tcg) : à garder en phase.
+// Raisons écrites par le code (packages/achievements, packages/economy, games/tcg) : à garder en phase.
 const ACHIEVEMENT_REASON = "achievement";
+const DAILY_GAME_REASON = "daily_game";
+const DAILY_GAME_NAMES: Record<string, string> = {
+  douze: "DOUZE",
+  trois: "TROIS",
+  pose: "Pose JoJo",
+};
 const KNOWN: Record<string, TransactionLabel> = {
   "Achat d'un booster": { label: "Achat d'un booster", href: "/boosters" },
   "Achat d'une carte manquante": { label: "Fabrication d'une carte manquante", href: "/potodex" },
@@ -36,6 +42,15 @@ function parseAchievementKey(key: string): { id: string; tier: number } | null {
   return id && Number.isInteger(tier) ? { id, tier } : null;
 }
 
+/** `daily:<jeu>:<membre>:<AAAA-MM-JJ>` (packages/economy/src/daily.ts). */
+function parseDailyKey(key: string): { game: string; date: string } | null {
+  const parts = key.split(":");
+  const game = parts[1];
+  const date = parts.at(-1);
+  if (parts[0] !== "daily" || parts.length < 4 || !game || !date) return null;
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? { game, date } : null;
+}
+
 export function describeTransaction(
   t: LedgerLine,
   achievements: readonly AchievementDef[],
@@ -49,6 +64,13 @@ export function describeTransaction(
       label: `Haut-fait : ${def.name}${tier ? ` — ${tier.name}` : ""}`,
       href: `/hauts-faits#${achievementAnchor(def.id)}`,
     };
+  }
+  if (t.reason === DAILY_GAME_REASON) {
+    const parsed = parseDailyKey(t.idempotencyKey);
+    const name = parsed && DAILY_GAME_NAMES[parsed.game];
+    if (!parsed || !name) return { label: "Jeu du jour terminé" };
+    const [, month, day] = parsed.date.split("-");
+    return { label: `Jeu du jour : ${name} du ${day}/${month}`, href: `/${parsed.game}` };
   }
   const known = KNOWN[t.reason];
   if (known) return known;

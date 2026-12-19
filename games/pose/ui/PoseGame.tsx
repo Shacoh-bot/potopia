@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCurrency } from "@app/config/brand";
 import { Button, Card, cx, effectiveVolume, onVolumeChange, Select, Textarea } from "@app/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DAILY_COUNT, dayKey } from "../src/daily";
@@ -150,6 +151,8 @@ export function PoseGame({
   allowPractice?: boolean;
 }) {
   const [day, setDay] = useState<DayView | null>(null);
+  // PotoCoins gagnés en finissant la partie du jour (montrés sur l'écran de fin)
+  const [coins, setCoins] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [practice, setPractice] = useState<Result[] | null>(null);
@@ -227,6 +230,11 @@ export function PoseGame({
             </div>
           </div>
           <Recap results={results} />
+          {!practice && coins > 0 && (
+            <p className="font-display text-center text-lg text-amber-300">
+              +{formatCurrency(coins)} 🪙
+            </p>
+          )}
           <p className="text-muted text-sm">Nouvelles poses dans {untilTomorrow(day.date)}.</p>
           {allowPractice && (
             <Button variant="secondary" onClick={startPractice}>
@@ -288,10 +296,11 @@ export function PoseGame({
     }
     setSending(true);
     try {
-      const res = await api<{ round: Round; day: DayView }>("/api/pose/play", {
+      const res = await api<{ round: Round; day: DayView; coins: number }>("/api/pose/play", {
         body: { date: day.date, slot: index, angles: pose.angle },
       });
       setDay(res.day);
+      if (res.coins > 0) setCoins(res.coins);
       setVersion((v) => v + 1);
       show({ ...toResult(res.round), line: verdict(grade(res.round.percent)) });
       if (res.day.rounds.length >= queue.length) {

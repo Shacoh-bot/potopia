@@ -1,4 +1,5 @@
 import { listRecentEvents } from "@app/core";
+import { getBalance } from "@app/economy";
 import { db } from "@app/db";
 import { truncateTestDb } from "@app/db/testing";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -182,6 +183,14 @@ describe("partie", () => {
       Array.from({ length: accepted }, (_, i) => i + 1),
     );
     expect(rejected.length).toBeGreaterThan(0);
+  });
+
+  it("la journée du jour terminée rapporte 100 PotoCoins, une seule fois", async () => {
+    await setAnswers();
+    await playFullDay(ME);
+    expect(await getBalance(ME)).toBe(100);
+    await expectTroisError(playGuess({ userId: ME, guess: "chose" }), 409);
+    expect(await getBalance(ME)).toBe(100);
   });
 
   it("la journée terminée apparaît dans l'activité, avec le score mais sans lettres", async () => {

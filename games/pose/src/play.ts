@@ -1,4 +1,5 @@
 import { publishEvent } from "@app/core";
+import { creditDailyGame } from "@app/economy";
 import { db, Prisma, withTx, type DbTx } from "@app/db";
 import { z } from "zod";
 import { DAILY_COUNT, dailyPoses, dayKey, dayNumber } from "./daily";
@@ -61,7 +62,7 @@ const playInput = z.object({
 export async function playPose(
   input: { userId: string; date: unknown; slot: unknown; angles: unknown },
   opts?: { tx?: DbTx; now?: Date },
-): Promise<{ round: Round; day: DayView }> {
+): Promise<{ round: Round; day: DayView; coins: number }> {
   const parsed = playInput.safeParse(input);
   if (!parsed.success) throw new PoseError(400, "Pose invalide");
   const { date, slot, angles } = parsed.data;
@@ -86,6 +87,7 @@ export async function playPose(
     mirrored: score.mirrored,
   };
 
+  let coins = 0;
   try {
     await withTx(async (tx) => {
       await tx.poseRound.create({ data: { userId, date, ...round } });
@@ -101,6 +103,10 @@ export async function playPose(
           },
           { tx },
         );
+        coins = await creditDailyGame(
+          { userId, game: "pose", date, number: dayNumber(date) },
+          { tx, now },
+        );
       }
     }, opts);
   } catch (error) {
@@ -109,5 +115,5 @@ export async function playPose(
     }
     throw error;
   }
-  return { round, day: await getDay(userId, { now }) };
+  return { round, day: await getDay(userId, { now }), coins };
 }
