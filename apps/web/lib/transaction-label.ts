@@ -72,6 +72,7 @@ export function describeTransaction(
     const name = parsed && DAILY_GAME_NAMES[parsed.game];
     if (!parsed || !name) return { label: "Jeu du jour terminé" };
     return { label: `Jeu du jour terminé : ${name}`, href: `/${parsed.game}` };
+  }
   // Reprise (ou complément) du rééquilibrage des hauts-faits du 19/12 (packages/achievements/sql).
   if (t.reason === ACHIEVEMENT_REBALANCE_REASON) {
     return { label: "Rééquilibrage des hauts-faits", href: "/hauts-faits" };
