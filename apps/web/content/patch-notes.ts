@@ -69,6 +69,7 @@ export const PATCH_NOTES = parsePatchNotes([
     title: "Booster bonus et illustrations des cartes",
     items: [
       "Thème JoJo : les six notes de la fiche de Stand sont tirées au hasard (de A à E). Un clic sur la fiche relance toutes les notes et le nom du Stand.",
+      "Activité récente : une SR, une SSR ou une Full art sortie ressort nettement : ligne plus haute dans un cadre arc-en-ciel qui tourne doucement, petit dos de carte lumineux et gros badge de rareté (violet pour SR, irisé pour SSR, or pour Full art). Toujours sans le nom ni l'image de la carte.",
       "Activité récente : on y voit seulement qui a sorti une SR, une SSR ou une Full art, sans le nom ni l'image de la carte. Celles tirées avant l'arrivée de ces lignes (dont la SSR du 18/12 au soir) y apparaissent aussi, à l'heure de l'ouverture du booster.",
       "Accueil : les tuiles des jeux retrouvent leurs effets au survol (lettres de TROIS, cadre de couleurs qui tourne, lueur). Thème JoJo : plus de cadre jaune autour des jeux, et la fiche de Stand montre le nom du Stand en entier.",
       "Le booster bonus du jour ne se débloque plus tout seul : il faut finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo. Un seul bonus par jour, même si tu finis les trois.",
