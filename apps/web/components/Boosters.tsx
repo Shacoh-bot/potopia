@@ -76,8 +76,8 @@ export type BoostersDuJourEtat = {
 };
 
 /**
- * Les 2 boosters gratuits du jour, dans la colonne de gauche entre le compte et l'activité, sur
- * toutes les pages : « Du jour » et « Bonus » (débloqué en finissant un jeu du jour : DOUZE, TROIS
+ * Les 2 boosters gratuits, dans la colonne de gauche entre le compte et l'activité, sur toutes les
+ * pages : « Daily » et « Défi » (débloqué en finissant un jeu du jour : DOUZE, TROIS
  * ou Pose JoJo, relu après chaque coup joué, événement `potopia:partie-jouee`). Un clic sur une
  * tuile disponible ajoute le booster au stock (bloc Boosters du cadre avatar, +1) sans l'ouvrir ni
  * changer de page ; la tuile reste, grisée, « Déjà pris ». Le lendemain, elles reviennent.
@@ -115,14 +115,20 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
       if (r.ok) setPrisIci((l) => [...l, k]);
       else setErreur(r.error);
     });
-  const case_ = (nom: string, k: FreeBoosterKind, e: "dispo" | "pris" | "verrou", aide: string) => {
+  const case_ = (
+    nom: string,
+    sous: string,
+    k: FreeBoosterKind,
+    e: "dispo" | "pris" | "verrou",
+    aide: string,
+  ) => {
     const contenu = (
       <>
         <Paquet gris={e !== "dispo"} className="h-11 w-8 rounded-[3px]" />
         <span className="min-w-0">
           <b className="block">{nom}</b>
           <small className="text-muted block text-xs">
-            {e === "dispo" ? "À prendre" : e === "pris" ? "Déjà pris ✓" : "🔒 Finis un jeu du jour"}
+            {e === "pris" ? "Déjà pris ✓" : e === "verrou" ? `🔒 ${sous}` : sous}
           </small>
         </span>
       </>
@@ -148,16 +154,18 @@ export function BoostersDuJour({ etat }: { etat: BoostersDuJourEtat }) {
   return (
     <section className="theme-frame rounded-theme shrink-0 p-4">
       {/* titre seul, sans icône (choix de l'utilisateur) */}
-      <div className="mb-2 text-sm font-bold">Boosters du jour</div>
+      <div className="mb-2 text-sm font-bold">Boosters gratuits</div>
       <div className="flex gap-2">
         {case_(
-          "Du jour",
+          "Daily",
+          "Offert chaque jour",
           "DAILY",
           jour,
           "Un booster gratuit chaque jour : un clic l'ajoute à tes boosters",
         )}
         {case_(
-          "Bonus",
+          "Défi",
+          "Finis DOUZE, TROIS ou Pose JoJo",
           "BONUS",
           bonus,
           "Débloqué en finissant la partie du jour de DOUZE, TROIS ou Pose JoJo",

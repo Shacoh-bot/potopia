@@ -54,7 +54,7 @@ export async function openMemberBoosterAction(setCode: string): Promise<OpenResu
 
 /** Achète un booster (tout membre) : 10 000 au plus 2 fois par semaine, refus expliqués. */
 /**
- * Prend le booster « Du jour » ou « Bonus » (tuiles de l'accueil) : il rejoint l'inventaire, le
+ * Prend le booster « Daily » ou « Défi » (cadre « Boosters gratuits ») : il rejoint l'inventaire, le
  * compteur du cadre avatar est rafraîchi. Pas d'ouverture. Refus (bonus verrouillé) en français.
  */
 export async function claimFreeBoosterAction(kind: FreeBoosterKind): Promise<ShopResult> {
