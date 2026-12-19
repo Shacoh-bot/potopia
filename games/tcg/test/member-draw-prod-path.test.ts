@@ -19,7 +19,9 @@ import {
  * tirage. Chaque paquet est ouvert par `openMemberBooster` sans option, exactement comme l'action
  * serveur `openMemberBoosterAction` (Math.random, paquet tiré d'avance en base, garanties lues au
  * journal, collection lue en base), au set de base tel qu'il est en prod le 19/12 : 19 C / 16 PC /
- * 12 R / 7 É / 5 L / 3 SR / 2 SSR = 64, dont Bubu le pervers (commune en full art seule). Mesure,
+ * 12 R / 7 É / 5 L / 3 SR / 2 SSR = 64, dont Bubu le pervers (SR, avec Kanz l'énervé et Shacoh
+ * muchacho, en full art seule : il sort comme une SR, sans tirage de version ; Bubulove, la
+ * commune, a sa version normale). Mesure,
  * place par place : raretés, répétition avec le paquet précédent, doublons dans un paquet,
  * fréquence de chaque carte ; comparées aux réglages du 13/12 (`MEMBER_SLOTS`). Nombre de paquets :
  * `TIRAGE_PAQUETS` (1 000 en CI, 10 000 pour la mesure complète, ≈ 16 min en local).
@@ -83,6 +85,8 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
   const prod = newStats();
   const ref = newStats();
   const byRarity = new Map<string, string>();
+  const fullArtOnlyIds = new Set<string>();
+  let bubuId = "";
   let setId = "";
 
   beforeAll(async () => {
@@ -91,8 +95,9 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
     await setSetPublished(ADMIN, { setCode: "S1", published: true });
     for (const [rarity, count] of S1) {
       for (let i = 0; i < count; i++) {
-        // Bubu le pervers : commune en full art seule
-        const fullArtOnly = rarity === "common" && i === 0;
+        // Bubu le pervers : SR en full art seule (comme en prod) ; les autres cartes, Bubulove
+        // (commune) comprise, ont leur version normale
+        const fullArtOnly = rarity === "sr" && i === 0;
         const card = await createCard(ADMIN, {
           type: "Créature",
           family: "Test",
@@ -106,6 +111,10 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
           layout: fullArtOnly ? "fullart" : "normal",
         });
         byRarity.set(card.id, rarity);
+        if (fullArtOnly) {
+          fullArtOnlyIds.add(card.id);
+          bubuId = card.id;
+        }
       }
     }
     await db.tcgBoosterCredit.createMany({
@@ -125,7 +134,7 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
     const pool = [...byRarity].map(([id, rarity]) => ({
       id,
       rarity: rarity as CardRarityId,
-      hasNormal: true,
+      hasNormal: !fullArtOnlyIds.has(id),
       hasFullArt: true,
     }));
     const owned = new Map<string, Set<CardLayout>>();
@@ -189,5 +198,26 @@ describe("tirage des membres par le chemin de la prod (openMemberBooster)", () =
         );
       }
     });
+  });
+
+  it("Bubu le pervers sort comme une SR (un tiers des SR), et seulement en full art", async () => {
+    let sr = 0;
+    let bubu = 0;
+    for (const seen of prod.seen) {
+      for (const [id, n] of seen) {
+        if (byRarity.get(id) !== "sr") continue;
+        sr += n;
+        if (id === bubuId) bubu += n;
+      }
+    }
+    expect(sr).toBeGreaterThan(0);
+    const q = 1 / 3;
+    expect(Math.abs(bubu / sr - q), `Bubu : ${bubu} sur ${sr} SR`).toBeLessThan(
+      5 * Math.sqrt((q * (1 - q)) / sr),
+    );
+    // aucune version normale : la full art est la seule version possible
+    const owned = await db.tcgOwnedCard.findMany({ where: { userId: MEMBER.id, cardId: bubuId } });
+    expect(owned.reduce((a, o) => a + o.count, 0)).toBe(bubu);
+    expect(owned.every((o) => o.version === "fullart")).toBe(true);
   });
 });
