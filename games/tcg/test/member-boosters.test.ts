@@ -342,6 +342,62 @@ describe("boosters des membres (base)", () => {
     expect(await db.tcgBoosterOpening.count({ where: { userId: MEMBER.id } })).toBe(1);
   });
 
+  it("ouvertures rapides (à la suite sans recharger, puis doubles clics) : chaque paquet est celui tiré d'avance, la carte 1 ne se répète pas plus que le hasard", async () => {
+    // set au format S1 des réglages du 13/12 (ajout 6 du 19/12 : carte 1 répétée 3 fois sur 8 en prod)
+    const s1: [CardRarityId, number][] = [
+      ["common", 23],
+      ["uncommon", 10],
+      ["rare", 10],
+      ["epic", 7],
+      ["legendary", 5],
+      ["sr", 3],
+      ["ssr", 2],
+    ];
+    for (const [rarity, n] of s1) await addCards(rarity, n);
+    const N = 120;
+    await db.tcgBoosterCredit.createMany({
+      data: Array.from({ length: N }, (_, i) => ({
+        userId: MEMBER.id,
+        kind: "PURCHASE" as const,
+        period: `test-${i}`,
+      })),
+    });
+    const ids = (cards: { id: string }[]) => cards.map((c) => c.id);
+    // la page /boosters a tiré le prochain paquet (peek) ; le membre enchaîne les ouvertures
+    let announced = ids((await peekMemberBooster(MEMBER, { setCode: "S1" })).cards);
+    for (let i = 0; i < N / 2; i++) {
+      const opened = await openMemberBooster(MEMBER, { setCode: "S1" });
+      expect(ids(opened.cards)).toEqual(announced);
+      announced = ids(opened.next);
+    }
+    // double clic : deux ouvertures en même temps, chacune son booster et son paquet
+    for (let i = 0; i < N / 4; i++) {
+      const [a, b] = await Promise.all([
+        openMemberBooster(MEMBER, { setCode: "S1" }),
+        openMemberBooster(MEMBER, { setCode: "S1" }),
+      ]);
+      expect(ids(b.cards)).not.toEqual(ids(a.cards));
+    }
+    const journal = await db.tcgBoosterOpening.findMany({
+      where: { userId: MEMBER.id },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { cardIds: true },
+    });
+    expect(journal).toHaveLength(N);
+    const repeats = [0, 0, 0, 0, 0];
+    journal.forEach((o, k) => {
+      const before = journal[k - 1]?.cardIds;
+      if (!before) return;
+      expect(o.cardIds).not.toEqual(before);
+      o.cardIds.forEach((id, i) => {
+        if (before[i] === id) repeats[i] = (repeats[i] ?? 0) + 1;
+      });
+    });
+    // hasard : ≈ 2,4 % pour les cartes 1 à 3, ≈ 3 répétitions sur 119 paires ; le taux vu en prod
+    // (3 sur 8) en donnerait ≈ 45
+    for (const r of repeats.slice(0, 3)) expect(r).toBeLessThan(15);
+  }, 120_000);
+
   it("achat : 10 000 débités, 2 par semaine au plus, le 3e refusé ; la semaine suivante, de nouveau", async () => {
     await setBalance(25_000);
     const now = new Date("2026-12-17T12:00:00Z");
