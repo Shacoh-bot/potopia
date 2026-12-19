@@ -52,7 +52,6 @@ export function AchievementRow({ row }: { row: AchievementRowModel }) {
             {row.name}
           </span>
           {row.status ? <Badge>{row.status}</Badge> : null}
-          {row.reviewAtSetEnd ? <Badge tone="accent">À revoir à la fin du set</Badge> : null}
         </div>
         <p className="text-muted text-xs">
           {row.hiddenLocked ? (

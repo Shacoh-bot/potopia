@@ -10,6 +10,7 @@ import { statsFor as morpionStats, type MorpionStats } from "@app/morpion";
 import { statsFor as poseStats, type PoseStats } from "@app/pose";
 import { statsFor as tcgStats, type TcgStats } from "@app/tcg";
 import { statsFor as troisStats, type TroisStats } from "@app/trois";
+import { achievementCatchupEnabled } from "./catchup";
 import { readCounters, readSeen } from "./counters";
 
 /*
@@ -89,18 +90,26 @@ const DEFAULT_PROVIDERS: { [S in Source]: StatsProvider<S> } = {
   agents: (userId, { tx, since }) => agentsStats(userId, { tx, since }),
   core: (userId, { tx, since }) => coreStats(userId, { tx, since }),
   counters: (userId, { tx }) => readCounters(userId, { tx }),
-  douze: (userId, { tx, now, since }) => douzeStats(userId, { tx, now, since }),
+  douze: (userId, { tx, now, since }) =>
+    douzeStats(userId, { tx, now, since, launchDay: achievementCatchupEnabled() }),
   economy: (userId, { tx, since }) => economyStats(userId, { tx, since }),
   goty: (userId, { tx, since }) => gotyStats(userId, { tx, since }),
   ideas: (userId, { tx, since }) => ideasStats(userId, { tx, since }),
   inventory: (userId, { tx, since }) => inventoryStats(userId, { tx, since }),
   morpion: (userId, { tx, since }) => morpionStats(userId, { tx, since }),
-  pose: (userId, { tx, now, since }) => poseStats(userId, { tx, now, since }),
+  pose: (userId, { tx, now, since }) =>
+    poseStats(userId, { tx, now, since, launchDay: achievementCatchupEnabled() }),
   seen: (userId, { tx, since }) => readSeen(userId, { tx, since }),
   // cartes nées des idées du membre : ses idées viennent du module ideas
   tcg: async (userId, { tx, since, load }) =>
-    tcgStats(userId, { tx, since, ideaIds: (await load("ideas")).ideaIds }),
-  trois: (userId, { tx, since }) => troisStats(userId, { tx, since }),
+    tcgStats(userId, {
+      tx,
+      since,
+      ideaIds: (await load("ideas")).ideaIds,
+      collection: achievementCatchupEnabled(),
+    }),
+  trois: (userId, { tx, since }) =>
+    troisStats(userId, { tx, since, launchDay: achievementCatchupEnabled() }),
 };
 
 const overrides = new Map<Source, StatsProvider<Source>>();

@@ -14,7 +14,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -82,7 +81,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 2000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -136,7 +134,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -204,7 +201,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1500,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -216,7 +212,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Parfois, viser à côté rapporte quand même.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -271,7 +266,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -325,7 +319,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -336,7 +329,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 500,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -347,7 +339,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 1500,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -358,7 +349,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 400,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -370,7 +360,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Cendrillon serait fière… de justesse.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -381,7 +370,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -442,7 +430,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 2000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -496,7 +483,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -508,7 +494,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "La perfection n'a pas de pourcentage… sauf un.",
     proposedCoins: 500,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -520,7 +505,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Même une statue aurait fait mieux.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -531,7 +515,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -585,7 +568,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -596,7 +578,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -607,7 +588,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -668,7 +648,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -722,7 +701,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -734,7 +712,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Certains devinent avant même de chercher.",
     proposedCoins: 250,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -745,7 +722,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -806,7 +782,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 2000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -818,7 +793,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "L'échec est une étape. Une petite.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -830,7 +804,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Trois ratés de suite, et quelqu'un s'en mêle.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -842,7 +815,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un monstre dort dans TROIS. Il faut l'appeler par son nom.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -854,7 +826,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Le chrono tourne, même si tu ne le vois pas.",
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -866,7 +837,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Partir de rien, arriver au mot.",
     proposedCoins: 150,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -877,7 +847,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -938,7 +907,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -985,7 +953,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 400,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -996,7 +963,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -1008,7 +974,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Parfois, la meilleure stratégie, c'est la porte.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1019,7 +984,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 150,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1031,7 +995,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Rien ne vaut un retour de bâton.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1043,7 +1006,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Trois coups, et c'est fini. Pour toi.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -1054,7 +1016,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1108,7 +1069,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1119,7 +1079,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1130,7 +1089,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1141,7 +1099,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1153,7 +1110,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Même les meilleurs espions se font prendre.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1164,7 +1120,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1175,7 +1130,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1236,7 +1190,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1247,7 +1200,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "paused",
   },
   {
@@ -1259,7 +1211,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Avoir raison tout seul, c'est déjà avoir raison.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "paused",
   },
   {
@@ -1271,7 +1222,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 150,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1332,7 +1282,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1500,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1343,7 +1292,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1355,7 +1303,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une défaite, et la musique démarre.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -1367,7 +1314,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1422,7 +1368,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 600,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1470,7 +1415,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 500,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1518,7 +1462,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 500,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1566,7 +1509,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 600,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1621,7 +1563,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1676,7 +1617,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1731,7 +1671,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 3000,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1743,7 +1682,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1791,7 +1729,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1804,7 +1741,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "La plus rare des raretés, vue sous un autre angle.",
     proposedCoins: 2000,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1845,7 +1781,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 400,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1907,7 +1842,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -1919,7 +1853,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1931,7 +1864,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 2000,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1944,7 +1876,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une autre version de chaque carte existe… toutes ?",
     proposedCoins: 3000,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1956,7 +1887,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1969,7 +1899,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Penche-toi, tu verras plus loin.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1982,7 +1911,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Celle-ci n'a pas l'air de bien fonctionner.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -1995,7 +1923,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Tu te reconnais dans cette carte ?",
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2043,7 +1970,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1500,
       },
     ],
-    reviewAtSetEnd: true,
     tracking: "server",
   },
   {
@@ -2054,7 +1980,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2066,7 +1991,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Le Potodex ne se regarde pas seulement.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2078,7 +2002,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Regarde-les de plus près. Toutes.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2089,7 +2012,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2150,7 +2072,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1200,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2161,7 +2082,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2172,7 +2092,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 500,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2184,7 +2103,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "La chance finit toujours par avoir pitié.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2196,7 +2114,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "89 fois rien, et puis…",
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2208,7 +2125,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2221,7 +2137,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Celui-là, tu l'avais déjà… en entier.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2233,7 +2148,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Deux fois l'autre côté du miroir.",
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2245,7 +2159,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Parfois, c'est surtout de l'air.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2307,7 +2220,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         dynamic: true,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2319,7 +2231,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Ce morceau, tu le connais par cœur.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2331,7 +2242,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un hérisson bleu applaudit tes cartes.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2343,7 +2253,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une fanfare de cristal, pas la dernière.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2355,7 +2264,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un coffre s'ouvre quelque part en Hyrule.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2402,7 +2310,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 400,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2463,7 +2370,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 250,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2475,7 +2381,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Tout commence à la maison.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2487,7 +2392,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Là où dort ton argent.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2499,7 +2403,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Regarde-toi bien.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2511,7 +2414,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Entre trois mots.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2523,7 +2425,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une mission t'attend. Une pierre aussi.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2535,7 +2436,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Ceux qui lisent jusqu'au bout sont récompensés.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2547,7 +2447,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une bonne idée brille toujours un peu.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2559,7 +2458,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Sept pierres, montre en main.",
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -2593,7 +2491,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 50,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2605,7 +2502,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une collection complète, ça se fête. Certains changent même de couleur.",
     proposedCoins: 250,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2617,7 +2513,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Trop de puissance ? Il y a un bouton pour ça.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2672,7 +2567,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 200,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2720,7 +2614,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 100,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2732,7 +2625,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un fruit étrange pend dans le bandeau.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2744,7 +2636,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Le fruit et la boule de musique s'entendent bien.",
     proposedCoins: 150,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2756,7 +2647,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une fée bavarde se cache dans un instrument.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2768,7 +2658,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Neuf airs dans une flûte en terre.",
     proposedCoins: 250,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2780,7 +2669,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "La flûte, ça s'use si on s'en sert.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2792,7 +2680,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Sur ta fiche, un bouton n'attend que ta volonté.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2804,7 +2691,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Tout Stand mérite un nom (de groupe de musique, de préférence).",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2838,7 +2724,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 150,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2850,7 +2735,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un vampire te regarde de haut.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2862,7 +2746,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un lycéen à casquette soupire quelque part.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2874,7 +2757,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Le temps s'arrête… mais pas ton doigt.",
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2886,7 +2768,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "L'apothicaire teste tout. Même les mots.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2898,7 +2779,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Trois choses à toucher dans la pharmacie.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2953,7 +2833,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 250,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2965,7 +2844,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Deux héros, un écran, aucun ne cède.",
     proposedCoins: 200,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2977,7 +2855,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Sega et Sony se croisent sur ton écran.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -2989,7 +2866,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Hérisson, dragon, pirate : la course à trois.",
     proposedCoins: 300,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3051,7 +2927,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 500,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3062,7 +2937,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3073,7 +2947,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3084,7 +2957,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3095,7 +2967,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3107,7 +2978,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Plus il y a de couleurs, mieux on joue. Tout le monde le sait.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3155,7 +3025,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         dynamic: true,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3167,7 +3036,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "On revient toujours à ses premiers amours.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3179,7 +3047,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Pourquoi changer ce qui marche ?",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3191,7 +3058,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Chut.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3203,7 +3069,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Plus fort !",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3214,7 +3079,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 10,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3275,7 +3139,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 10,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3329,7 +3192,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 10,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3341,7 +3203,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Tout dépenser, c'est aussi un exploit.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3352,7 +3213,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3364,7 +3224,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Ton solde se lit dans les deux sens.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3375,7 +3234,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3422,7 +3280,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 100,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3433,7 +3290,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3445,7 +3301,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Valider sans modifier : l'art de l'immobilisme.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3506,7 +3361,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 600,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3517,7 +3371,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 1000,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3528,7 +3381,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3540,7 +3392,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Quelqu'un a eu la même idée que toi… avant toi.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3552,7 +3403,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Tu vises haut, toi.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3563,7 +3413,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3638,7 +3487,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 2000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3692,7 +3540,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 1000,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3703,7 +3550,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3715,7 +3561,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un jour où même le père Noël joue.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3727,7 +3572,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Ce jour-là, rien n'est sérieux. Pas même ce haut-fait.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3739,7 +3583,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Un jour où il vaut mieux ne pas tenter sa chance… ou si ?",
     proposedCoins: 130,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3751,7 +3594,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Premier jour, première partie.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3762,7 +3604,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 1000,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3774,7 +3615,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Insiste. Quelqu'un finira par ouvrir.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3786,7 +3626,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une très mauvaise journée… ou une très bonne ?",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3798,7 +3637,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "La série ne s'arrête jamais pour toi.",
     proposedCoins: 50,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3810,7 +3648,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Il y a de l'écho là-dedans.",
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "server",
   },
   {
@@ -3822,7 +3659,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hint: "Une heure très, très élite.",
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3833,7 +3669,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 25,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3887,7 +3722,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
         proposedCoins: 800,
       },
     ],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3898,7 +3732,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 100,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3909,7 +3742,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 2000,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
   {
@@ -3920,7 +3752,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = parseCatalog([
     hidden: false,
     proposedCoins: 3000,
     tiers: [],
-    reviewAtSetEnd: false,
     tracking: "client",
   },
 ]);

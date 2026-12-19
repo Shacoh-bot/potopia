@@ -72,6 +72,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Jeux du jour : finir la partie du jour de DOUZE, de TROIS ou de Pose JoJo rapporte +100 PotoCoins, une fois par jeu et par jour (jusqu'à +300). Rejouer ou finir la partie de la veille ne rapporte rien.",
       "Hauts-faits rééquilibrés : paliers plus longs à atteindre, pièces revues pour suivre le prix des boosters, et les hauts-faits de pièces (Tirelire, Chasseur de primes) ne comptent plus les pièces des hauts-faits ; le trop-perçu est repris (ligne « Rééquilibrage des hauts-faits » dans « Ma monnaie »).",
       "Cadre avatar : ton solde de PotoCoins bouge à l'instant où il change (haut-fait débloqué, partie du jour finie, booster, craft, désenchantement, don), sans recharger la page ni en changer. La notification de haut-fait s'affiche aussi tout de suite, même en pleine partie de DOUZE, TROIS ou Pose JoJo.",
+      "Hauts-faits : Cartes et Potodex se vérifient aussi après une fabrication ou un désenchantement. Plus de mention « À revoir à la fin du set » : le set est sorti.",
       "TROIS : les règles s'affichent maintenant à gauche de la grille (sur téléphone : au-dessus du jeu, à déplier), avec la règle d'or : jamais deux fois la même lettre dans un mot.",
       "TROIS, grand écran : les règles ont leur propre colonne tout à gauche, à côté du podium du jour ; sur un écran moins large elles restent au-dessus du podium.",
       {

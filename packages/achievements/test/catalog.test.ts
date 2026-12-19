@@ -46,9 +46,8 @@ describe("catalogue des hauts-faits", () => {
     });
   });
 
-  it("à revoir en fin de set, cachés, et nom de marque venu de BRAND", () => {
-    expect(getAchievement("tcg-communes")?.reviewAtSetEnd).toBe(true);
-    expect(getAchievement("tcg-total")?.reviewAtSetEnd).toBe(false);
+  it("plus de mention « à revoir en fin de set » (set sorti), cachés, nom de marque venu de BRAND", () => {
+    expect(getAchievement("tcg-communes")).not.toHaveProperty("reviewAtSetEnd");
     expect(getAchievement("douze-zero")?.hidden).toBe(true);
     const text = JSON.stringify(ACHIEVEMENTS);
     expect(text).not.toMatch(/\{(marque|monnaie|monnaies)\}/);

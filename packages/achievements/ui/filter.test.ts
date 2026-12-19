@@ -20,7 +20,6 @@ function view(over: Partial<AchievementDef>, unlocked = false): AchievementProgr
       hidden: false,
       proposedCoins: 10,
       tiers: [],
-      reviewAtSetEnd: false,
       tracking: "server",
       ...over,
     },

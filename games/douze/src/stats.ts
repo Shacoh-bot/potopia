@@ -48,14 +48,26 @@ export function longestStreak(dates: readonly string[]): number {
 }
 
 /**
- * Statistiques DOUZE d'un membre pour les hauts-faits, rien d'antérieur à `since` (date de départ
- * des hauts-faits : seules les épreuves jouées depuis comptent, pour tous les joueurs). Les
+ * Statistiques DOUZE d'un membre pour les hauts-faits, rien d'antérieur au jour de `since` (date de
+ * départ des hauts-faits) : comptent les épreuves des parties du jour datées de ce jour (heure de
+ * Paris) ou après, pour tous les joueurs ; une partie du jour de lancement commencée avant l'heure
+ * exacte compte donc en entier (Triathlon du 19/12). Les
  * classements ne comptent que les périodes closes (jour, semaine ou mois fini avant aujourd'hui),
  * commencées depuis `since`, comme le classement du site.
  */
 export async function statsFor(
   userId: string,
-  opts: { since: Date; tx?: DbTx; now?: Date },
+  opts: {
+    since: Date;
+    tx?: DbTx;
+    now?: Date;
+    /**
+     * Rattrapage du 19/12 (désactivé tant que le nouveau barème n'est pas validé) : vrai, comptent
+     * les parties du jour datées du jour de `since` (heure de Paris) ou après ; faux, seules celles
+     * jouées depuis l'heure exacte de `since`.
+     */
+    launchDay?: boolean;
+  },
 ): Promise<DouzeStats> {
   z.string().min(1).parse(userId);
   const since = z.date().parse(opts.since);
@@ -63,7 +75,9 @@ export async function statsFor(
   const today = dayKey(opts.now ?? new Date());
   const startDay = dayKey(since);
   const mine = await client.douzeRound.findMany({
-    where: { userId, createdAt: { gte: since } },
+    where: opts.launchDay
+      ? { userId, date: { gte: startDay } }
+      : { userId, createdAt: { gte: since } },
     select: { date: true, points: true },
   });
   const byDay = new Map<string, number[]>();
@@ -81,11 +95,15 @@ export async function statsFor(
       : await client.douzeRound.findMany({
           where: {
             date: {
-              // début de la semaine ou du mois du premier jour joué, le plus ancien des deux
-              gte: [periodStart(first, "week"), periodStart(first, "month")].sort()[0],
+              // début de la semaine ou du mois du premier jour joué, le plus ancien des deux, mais
+              // pas avant le jour de départ (rien d'antérieur ne compte, pour personne)
+              gte: [
+                [periodStart(first, "week"), periodStart(first, "month")].sort()[0] ?? first,
+                startDay,
+              ].sort()[1],
               lt: today,
             },
-            createdAt: { gte: since },
+            ...(opts.launchDay ? {} : { createdAt: { gte: since } }),
           },
           select: { userId: true, date: true, points: true },
         });

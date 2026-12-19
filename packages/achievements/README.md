@@ -36,7 +36,6 @@ catalogue des idées, puis `pnpm format`.
 - `tracking: "server"` : évalué ici (une règle dans `src/rules.ts`, le script lit ses clés) ;
   `"client"` : attend un événement du navigateur (PR 2) ; `"paused"` : gardé, non compté (ensemble
   `EN_PAUSE` du script), donnée absente.
-- `reviewAtSetEnd` : seuils liés au contenu actuel du set, à recaler à la fin du set.
 - `proposedCoins` : barème proposé (sert au rang de l'icône, `rankOf`), jamais crédité.
 - Nom de marque : jetons `{marque}`, `{monnaie}`, `{monnaies}` remplacés par `BRAND`.
 

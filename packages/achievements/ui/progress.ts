@@ -33,7 +33,6 @@ export interface AchievementRowModel {
   lastUnlockedAt: string | null;
   /** Étiquette d'état : « Bientôt » (suivi par le navigateur, à venir) ou « En pause ». */
   status: "Bientôt" | "En pause" | null;
-  reviewAtSetEnd: boolean;
   memberShare: number;
 }
 
@@ -88,7 +87,6 @@ export function achievementRow(view: AchievementProgressView): AchievementRowMod
     next,
     lastUnlockedAt: last,
     status: def.tracking === "client" ? "Bientôt" : def.tracking === "paused" ? "En pause" : null,
-    reviewAtSetEnd: def.reviewAtSetEnd,
     memberShare: view.memberShare,
   };
 }

@@ -47,7 +47,6 @@ const defSchema = z
     hint: z.string().min(1).optional(),
     proposedCoins: coins,
     tiers: z.array(tierSchema),
-    reviewAtSetEnd: z.boolean(),
     tracking: z.enum(["server", "client", "paused"]),
   })
   .strict();

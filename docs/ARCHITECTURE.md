@@ -543,7 +543,7 @@ key = 'tracking_start'`) ; les déblocages déjà enregistrés restent en base (
     éteints, le bandeau « Hauts-faits pas encore démarrés… »), 5 derniers déblocages
     (`recentUnlocks`), puis chaque haut-fait par catégorie (`getProgress`, `AchievementsView`) :
     icône (grisée si verrouillée, mystère et « ??? » avec l'indice pour un caché non débloqué), nom,
-    condition, barre de paliers (3 / 5), prochain seuil, étiquettes « À revoir à la fin du set »,
+    condition, barre de paliers (3 / 5), prochain seuil, étiquettes
     « Bientôt » (`tracking: "client"`, PR 2) et « En pause » (`tracking: "paused"`), part des
     membres. PotoCoins gagnés : 0 tant que les récompenses sont fermées.
     - Derniers déblocages : chaque ligne est un bouton (`RecentUnlocks`, composant client) qui
