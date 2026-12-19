@@ -8,7 +8,7 @@ import {
   POTODEX_SORTS,
   type PotodexSort,
   potodexHref,
-} from "./tri";
+} from "./tri-options";
 
 /** Attente après la dernière touche avant de relire le Potodex (ms). */
 const SEARCH_DELAY = 250;
