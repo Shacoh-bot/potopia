@@ -66,9 +66,10 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-20",
-    title: "Ouverture des boosters",
+    title: "Ouverture des boosters sans spoil",
     items: [
       "Boosters : si le tirage d'un paquet n'arrive pas (réseau, serveur lent), l'écran d'ouverture se ferme et dit de recharger la page, au lieu de laisser les cartes de dos sans pouvoir les retourner. Les cartes arrivent aussi quand la vidéo d'ouverture ne se charge pas.",
+      "Activité récente : une carte rare sortie d'un booster n'y apparaît plus qu'une fois l'ouverture terminée (fini le spoil pendant qu'un ami ouvre ses paquets).",
     ],
   },
   {

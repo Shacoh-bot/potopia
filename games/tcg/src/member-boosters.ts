@@ -1,5 +1,5 @@
 import { formatCurrency } from "@app/config/brand";
-import { hasEventSince } from "@app/core";
+import { hasEventSince, revealEvents } from "@app/core";
 import { db, type DbTx, withTx } from "@app/db";
 import { debit, InsufficientFundsError } from "@app/economy";
 import { z } from "zod";
@@ -249,6 +249,8 @@ export async function openMemberBooster(
       data: { openedAt: now },
     });
     if (count !== 1) throw empty();
+    // le paquet d'avant est vu : ses sorties rares entrent dans l'activité récente
+    await revealEvents({ userId, app: "tcg" }, { tx });
     const { openingId, cards, next } = await openPack(tx, userId, set.id, {
       test: false,
       member: true,
@@ -258,4 +260,14 @@ export async function openMemberBooster(
     const toOpen = await tx.tcgBoosterCredit.count({ where: { userId, openedAt: null } });
     return { set: shownSet(checked, set), cards, next, toOpen };
   }, opts);
+}
+
+/**
+ * Le membre a quitté l'écran d'ouverture (page quittée, onglet fermé, ouverture refermée) : ses
+ * sorties rares retenues entrent tout de suite dans l'activité récente. Sans appel, elles y
+ * entrent seules après `RARE_REVEAL_DELAY_MS` ou à l'ouverture suivante.
+ */
+export async function revealRareCards(player: z.input<typeof playerSchema>): Promise<void> {
+  const { id } = playerSchema.parse(player);
+  await revealEvents({ userId: id, app: "tcg" });
 }

@@ -88,12 +88,15 @@ export function BoosterOpener({
   next,
   openAction = openBoosterAction,
   remaining,
+  onLeave,
 }: {
   setCode: string;
   /** Action d'ouverture : par défaut le paquet de test de l'admin ; les membres passent la leur. */
   openAction?: (setCode: string) => Promise<OpenResult>;
   /** Boosters à ouvrir (membres) ; absent : illimité (admin). À 0, plus d'ouverture. */
   remaining?: number;
+  /** Ouverture refermée (membres : les sorties rares entrent dans l'activité récente). */
+  onLeave?: () => void;
   fonts: string;
   /** Allures des cartes du set, dessinées d'avance par le préchauffage (`BoosterWarmUp`). */
   looks: WarmUpLook[];
@@ -245,6 +248,7 @@ export function BoosterOpener({
           className={fonts}
           onClose={() => {
             setOpened(null);
+            onLeave?.();
             decodeNext();
           }}
           // plus de booster à ouvrir : pas de bouton « encore »

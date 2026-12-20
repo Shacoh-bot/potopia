@@ -105,6 +105,7 @@ export {
 } from "./card-rules";
 export { SNAP_CARDS, type SnapStats } from "./snap-cards";
 export {
+  RARE_REVEAL_DELAY_MS,
   BOOSTER_ODDS,
   BOOSTER_SLOTS,
   boosterPity,
@@ -166,6 +167,7 @@ export {
   getBoosterStatus,
   type FreeBoosterKind,
   openMemberBooster,
+  revealRareCards,
   WEEKLY_PURCHASE_LIMIT,
   type BoosterStatus,
 } from "./member-boosters";

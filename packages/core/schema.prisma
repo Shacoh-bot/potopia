@@ -101,10 +101,14 @@ model ActivityEvent {
   type      String
   payload   Json     @default("{}")
   createdAt DateTime @default(now()) @map("created_at")
+  // Visible dans l'activité récente à partir de cet instant (par défaut : la création). Plus tard
+  // pour une sortie de booster : pas de spoil pendant l'ouverture (règle de l'utilisateur, 20/12).
+  visibleAt DateTime @default(now()) @map("visible_at")
 
   user User @relation(fields: [userId], references: [id])
 
   @@index([createdAt(sort: Desc)])
+  @@index([visibleAt(sort: Desc)])
   @@map("activity_events")
   @@schema("core")
 }
