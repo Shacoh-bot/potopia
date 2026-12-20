@@ -154,12 +154,20 @@ describe("activité", () => {
     const since = new Date();
     await db.activityEvent.createMany({
       data: [
-        { userId, app: "ideas", type: "late", createdAt: new Date(since.getTime() - 5_000) },
+        // visible dès sa création (`visibleAt` = `createdAt`), comme tout événement non retenu
+        {
+          userId,
+          app: "ideas",
+          type: "late",
+          createdAt: new Date(since.getTime() - 5_000),
+          visibleAt: new Date(since.getTime() - 5_000),
+        },
         {
           userId,
           app: "ideas",
           type: "old",
           createdAt: new Date(since.getTime() - EVENT_COMMIT_GRACE_MS - 1_000),
+          visibleAt: new Date(since.getTime() - EVENT_COMMIT_GRACE_MS - 1_000),
         },
       ],
     });
