@@ -392,6 +392,13 @@ export function BoosterShop({
   );
 }
 
+/** Signale au serveur que l'écran d'ouverture est quitté, même pendant la fermeture de l'onglet. */
+function revealRares(): void {
+  const url = "/api/boosters/reveal";
+  if (navigator.sendBeacon?.(url)) return;
+  void fetch(url, { method: "POST", keepalive: true }).catch(() => {});
+}
+
 /** La vraie ouverture (animation, sons, effets) des boosters de l'inventaire du membre. */
 export function BoostersOpening(props: {
   setCode: string;
@@ -400,5 +407,14 @@ export function BoostersOpening(props: {
   next: Pack | null;
   remaining: number;
 }) {
-  return <BoosterOpener {...props} openAction={openMemberBoosterAction} />;
+  // Écran quitté (page quittée, onglet fermé, ouverture refermée) : les sorties rares retenues
+  // entrent dans l'activité récente (pas de spoil pendant l'ouverture, 20/12).
+  useEffect(() => {
+    window.addEventListener("pagehide", revealRares);
+    return () => {
+      window.removeEventListener("pagehide", revealRares);
+      revealRares();
+    };
+  }, []);
+  return <BoosterOpener {...props} openAction={openMemberBoosterAction} onLeave={revealRares} />;
 }

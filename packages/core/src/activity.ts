@@ -8,6 +8,8 @@ export type ActivityEvent = {
   type: string;
   payload: Prisma.JsonValue;
   createdAt: Date;
+  /** Visible dans l'activité récente à partir de cet instant (voir `publishEvent`). */
+  visibleAt: Date;
 };
 
 const publishEventInput = z.object({
@@ -16,6 +18,11 @@ const publishEventInput = z.object({
   type: z.string().min(1).max(50),
   // Visible par tous les membres : ne jamais y mettre de contenu privé.
   payload: z.record(z.string(), z.json()).default({}),
+  /**
+   * Visible dans l'activité récente à partir de cet instant (absent : tout de suite). Une date à
+   * venir retient la ligne jusqu'à `revealEvents` ou jusqu'à cette date, sans jamais la perdre.
+   */
+  visibleAt: z.date().optional(),
 });
 
 export async function publishEvent(
@@ -67,9 +74,11 @@ export async function hasEventSince(
 /** Nombre maximal d'événements renvoyés, quelle que soit la limite demandée. */
 export const MAX_RECENT_EVENTS = 50;
 
+/** Événements déjà visibles (`visibleAt` passé), du dernier rendu visible au plus ancien. */
 export async function listRecentEvents(limit = 20): Promise<ActivityEvent[]> {
   return db.activityEvent.findMany({
-    orderBy: { createdAt: "desc" },
+    where: { visibleAt: { lte: new Date() } },
+    orderBy: { visibleAt: "desc" },
     take: Math.min(Math.max(limit, 1), MAX_RECENT_EVENTS),
   });
 }
@@ -82,14 +91,40 @@ export async function listRecentEvents(limit = 20): Promise<ActivityEvent[]> {
 export const EVENT_COMMIT_GRACE_MS = 10_000;
 
 /**
- * Événements publiés après `since - EVENT_COMMIT_GRACE_MS`, du plus ancien au plus récent,
+ * Événements devenus visibles après `since - EVENT_COMMIT_GRACE_MS` (et déjà visibles), du plus
+ * ancien au plus récent,
  * MAX_RECENT_EVENTS au plus. À cause de la marge (et de la troncature), un même événement peut
  * être renvoyé à deux appels successifs : l'appelant dédoublonne par `id`.
  */
 export async function listEventsSince(since: Date): Promise<ActivityEvent[]> {
   return db.activityEvent.findMany({
-    where: { createdAt: { gt: new Date(since.getTime() - EVENT_COMMIT_GRACE_MS) } },
-    orderBy: { createdAt: "asc" },
+    where: {
+      visibleAt: { gt: new Date(since.getTime() - EVENT_COMMIT_GRACE_MS), lte: new Date() },
+    },
+    orderBy: { visibleAt: "asc" },
     take: MAX_RECENT_EVENTS,
   });
+}
+
+const revealEventsInput = z.object({
+  userId: z.string().min(1),
+  app: z.string().min(1).max(50),
+});
+
+/**
+ * Rend visibles tout de suite les événements retenus (`visibleAt` à venir) du membre pour `app` :
+ * il a quitté l'écran qui les aurait gâchés (ouverture de booster…). Renvoie leur nombre.
+ * `opts.tx` : dans la transaction de l'appelant.
+ */
+export async function revealEvents(
+  input: z.input<typeof revealEventsInput>,
+  opts?: { tx?: DbTx; now?: Date },
+): Promise<number> {
+  const { userId, app } = revealEventsInput.parse(input);
+  const now = opts?.now ?? new Date();
+  const { count } = await (opts?.tx ?? db).activityEvent.updateMany({
+    where: { userId, app, visibleAt: { gt: now } },
+    data: { visibleAt: now },
+  });
+  return count;
 }

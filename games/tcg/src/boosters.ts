@@ -772,6 +772,13 @@ const RARE_ACTIVITY: readonly CardRarityId[] = ["sr", "ssr"];
  * set (lien vers le Potodex) et id de l'ouverture ; jamais le nom ni l'image de la carte (règle de
  * l'utilisateur, 19/12).
  */
+/**
+ * Délai maximal avant qu'une sortie rare entre dans l'activité récente : la ligne attend que le
+ * joueur quitte l'écran d'ouverture (`revealRareCards`, ouverture suivante), sinon ce délai
+ * (onglet fermé net). Pas de spoil pendant l'ouverture (règle de l'utilisateur, 20/12).
+ */
+export const RARE_REVEAL_DELAY_MS = 10 * 60 * 1000;
+
 async function publishRareCards(
   tx: DbTx,
   userId: string,
@@ -785,6 +792,7 @@ async function publishRareCards(
   // supprimé), pas de ligne d'activité, plutôt qu'une ouverture de booster annulée.
   if (!(await getUser(userId))) return;
   const set = await tx.tcgSet.findUnique({ where: { id: setId }, select: { code: true } });
+  const visibleAt = new Date(Date.now() + RARE_REVEAL_DELAY_MS);
   for (const c of rare) {
     await publishEvent(
       {
@@ -798,6 +806,7 @@ async function publishRareCards(
           // ouverture d'origine : le rattrapage des ouvertures d'avant #196 s'en sert contre les doublons
           openingId,
         },
+        visibleAt,
       },
       { tx },
     );

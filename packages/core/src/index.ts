@@ -32,6 +32,7 @@ export {
   listRecentEvents,
   MAX_RECENT_EVENTS,
   publishEvent,
+  revealEvents,
   type ActivityEvent,
 } from "./activity";
 export { apps, getVisibleApps, type AppEntry, type AppIconName } from "./apps/registry";
