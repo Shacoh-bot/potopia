@@ -694,7 +694,8 @@ export function BoosterOpening({
         landSound();
         next++;
       }
-      if (v.currentTime >= VIDEO_DONE || v.ended) setPhase("cards");
+      // vidéo illisible (téléchargement en échec) : les cartes arrivent quand même
+      if (v.currentTime >= VIDEO_DONE || v.ended || v.error) setPhase("cards");
       else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

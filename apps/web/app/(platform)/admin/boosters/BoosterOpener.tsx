@@ -64,6 +64,11 @@ class WarmUpGuard extends Component<
  */
 type Warm = "waiting" | "running" | "ready" | "warm";
 
+/** Au-delà, le tirage est tenu pour perdu (le serveur répond en quelques secondes). */
+export const OPEN_TIMEOUT_MS = 45_000;
+export const OPEN_FAILED =
+  "L'ouverture n'a pas abouti. Recharge la page : si le booster a été ouvert, ses cartes sont dans ton Potodex.";
+
 /**
  * Bouton « Ouvrir un paquet » : l'écran d'ouverture s'affiche aussitôt, dans la page, pendant
  * que le serveur tire les cartes (elles ne servent qu'à la fin, au retournement). À l'arrivée,
@@ -169,25 +174,41 @@ export function BoosterOpener({
     setError(null);
     const n = (opened?.n ?? 0) + 1;
     setOpened({ n, cards: null });
-    void openAction(setCode).then((result) => {
-      if (!result.ok) {
-        setError(result.error);
-        setOpened(null);
-        return;
-      }
-      // Les cartes reprennent les illustrations préchargées (même carte, même version) : un lien
-      // signé régénéré entre-temps serait une nouvelle requête.
-      const preloaded = new Map(nextPack.current?.cards.map((c) => [versionKey(c), c.imageUrl]));
-      const cards = result.cards.map((c) => ({
-        ...c,
-        imageUrl: preloaded.get(versionKey(c)) ?? c.imageUrl,
-      }));
-      // Paquet suivant : téléchargé tout de suite, en basse priorité (décodé plus tard).
-      nextPack.current = result.next;
-      fetchCardImages(imagesOf(result.next), "low");
-      // Ignore un tirage arrivé après qu'on a fermé ou rouvert un autre paquet.
-      setOpened((o) => (o?.n === n ? { n, cards, setSize: result.setSize } : o));
-    });
+    // Un tirage qui n'arrive jamais (action en échec : délai dépassé, panne réseau) laissait les
+    // cartes de dos pour toujours, sans un mot : le clic ne les retournait pas (bug du 20/12,
+    // paquets de membre). L'écran se ferme alors et dit quoi faire.
+    const failed = () => {
+      setError(OPEN_FAILED);
+      setOpened((o) => (o?.n === n ? null : o));
+    };
+    const timer = window.setTimeout(failed, OPEN_TIMEOUT_MS);
+    void openAction(setCode).then(
+      (result) => {
+        window.clearTimeout(timer);
+        if (!result.ok) {
+          setError(result.error);
+          setOpened(null);
+          return;
+        }
+        // Les cartes reprennent les illustrations préchargées (même carte, même version) : un lien
+        // signé régénéré entre-temps serait une nouvelle requête.
+        const preloaded = new Map(nextPack.current?.cards.map((c) => [versionKey(c), c.imageUrl]));
+        const cards = result.cards.map((c) => ({
+          ...c,
+          imageUrl: preloaded.get(versionKey(c)) ?? c.imageUrl,
+        }));
+        // Paquet suivant : téléchargé tout de suite, en basse priorité (décodé plus tard).
+        nextPack.current = result.next;
+        fetchCardImages(imagesOf(result.next), "low");
+        // Ignore un tirage arrivé après qu'on a fermé ou rouvert un autre paquet.
+        setOpened((o) => (o?.n === n ? { n, cards, setSize: result.setSize } : o));
+      },
+      (reason: unknown) => {
+        window.clearTimeout(timer);
+        console.error("[boosters] ouverture en échec", reason);
+        failed();
+      },
+    );
   }
 
   return (
