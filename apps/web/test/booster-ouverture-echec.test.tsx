@@ -70,7 +70,13 @@ const flush = () => act(async () => {});
 describe("ouverture d'un booster : tirage en échec", () => {
   it("tirage reçu : l'écran d'ouverture a ses cartes (le clic peut les retourner)", async () => {
     render(() =>
-      Promise.resolve({ ok: true, cards: [{}, {}], next: null, setSize: 44, toOpen: 1 } as never),
+      Promise.resolve({
+        ok: true,
+        cards: ["a", "b"].map((id) => ({ card: { id, layout: "normal" }, imageUrl: null })),
+        next: null,
+        setSize: 44,
+        toOpen: 1,
+      } as never),
     );
     act(() => openButton()?.click());
     await flush();
