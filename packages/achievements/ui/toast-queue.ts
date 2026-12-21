@@ -1,4 +1,5 @@
 import { formatCurrency } from "@app/config/brand";
+import { shortCondition } from "../src/describe";
 import type { AchievementRank, UnlockView } from "../src/types";
 
 /*
@@ -165,6 +166,8 @@ export interface ToastText {
   name: string;
   /** « Palier k / n · nom » (haut-fait à paliers), sinon null. */
   tier: string | null;
+  /** Condition courte au chiffre du palier, null pour un secret (rien n'est dévoilé). */
+  detail: string | null;
   rank: string;
   /** « +N PotoCoins » si des pièces ont vraiment été créditées, sinon null (jamais de montant proposé). */
   gain: string | null;
@@ -179,6 +182,7 @@ export function toastText(unlock: UnlockView): ToastText {
     kicker: unlock.hidden ? "Haut-fait secret !" : "Haut-fait débloqué",
     name: unlock.name,
     tier,
+    detail: unlock.hidden || !unlock.description ? null : shortCondition(unlock.description),
     rank: RANK_LABELS[unlock.rank].toUpperCase(),
     gain: unlock.coins > 0 ? `+${formatCurrency(unlock.coins)}` : null,
   };

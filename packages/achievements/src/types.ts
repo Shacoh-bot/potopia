@@ -57,6 +57,8 @@ export interface UnlockView {
   unlockedAt: string; // ISO
   /** PotoCoins réellement crédités (0 tant que les récompenses sont fermées). */
   coins: number;
+  /** Condition au chiffre exact du palier (`conditionText`), absente pour une démo. */
+  description?: string;
 }
 
 /** Ligne de la page « Mes hauts-faits ». */

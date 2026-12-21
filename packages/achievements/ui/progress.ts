@@ -1,4 +1,5 @@
-import { BRAND } from "@app/config/brand";
+import { BRAND, formatCurrency } from "@app/config/brand";
+import { conditionText, describedTier, shortCondition } from "../src/describe";
 import {
   type AchievementProgressView,
   type AchievementRank,
@@ -75,7 +76,9 @@ export function achievementRow(view: AchievementProgressView): AchievementRowMod
   return {
     id: def.id,
     name: hiddenLocked ? "???" : def.name,
-    description: hiddenLocked ? (def.hint ?? "Haut-fait secret.") : def.condition,
+    description: hiddenLocked
+      ? (def.hint ?? "Haut-fait secret.")
+      : conditionText(def, describedTier(def, unlockedTiers)),
     category: def.category,
     tierNames: hiddenLocked ? [] : def.tiers.map((t) => t.name),
     hiddenLocked,
@@ -137,8 +140,13 @@ export function achievementTotals(views: readonly AchievementProgressView[]): Ac
 
 /** Un des derniers déblocages, avec de quoi afficher son détail (haut-fait débloqué : rien de caché). */
 export interface RecentUnlockModel extends UnlockView {
-  /** Condition du haut-fait (null s'il n'est plus au catalogue). */
+  /** Condition du haut-fait au chiffre du palier obtenu (null s'il n'est plus au catalogue). */
   condition: string | null;
+  /**
+   * Ligne courte de l'historique : « Avoir obtenu 10 cartes Rares différentes · +100 PotoCoins »
+   * (pièces réellement versées, lues à la transaction liée), null s'il n'est plus au catalogue.
+   */
+  summary: string | null;
   /** Seuil du palier (« 7 journées »), null pour un haut-fait simple. */
   tierLabel: string | null;
 }
@@ -152,6 +160,11 @@ export function recentUnlockModels(
   return recent.map((unlock) => {
     const def = defs.get(unlock.achievementId);
     const tier = def && def.tiers.length > 0 ? def.tiers[unlock.tier] : undefined;
-    return { ...unlock, condition: def?.condition ?? null, tierLabel: tier?.label ?? null };
+    const condition = def ? conditionText(def, unlock.tier) : null;
+    const gain = unlock.coins > 0 ? `+${formatCurrency(unlock.coins)}` : null;
+    const summary = condition
+      ? [shortCondition(condition), gain].filter((part) => part !== null).join(" · ")
+      : null;
+    return { ...unlock, condition, summary, tierLabel: tier?.label ?? null };
   });
 }

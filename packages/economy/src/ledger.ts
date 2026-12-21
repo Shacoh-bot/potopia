@@ -174,6 +174,17 @@ export async function getHistory(
   return { items, nextCursor: rows.length > take ? (items.at(-1)?.id ?? null) : null };
 }
 
+/** Montant de transactions du ledger par id (ids inconnus : absents de la carte). */
+export async function getTransactionAmounts(ids: readonly string[]): Promise<Map<string, number>> {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return new Map();
+  const rows = await db.transaction.findMany({
+    where: { id: { in: unique } },
+    select: { id: true, amount: true },
+  });
+  return new Map(rows.map((row) => [row.id, row.amount]));
+}
+
 /**
  * Derniers ajustements faits par un admin (crédits et débits avec `actorId`), tous membres
  * confondus, du plus récent au plus ancien : journal de la page admin « Dons aux membres ».

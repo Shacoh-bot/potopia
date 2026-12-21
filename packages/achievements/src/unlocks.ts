@@ -1,5 +1,6 @@
 import { listUsers } from "@app/core";
 import { db, type DbTx } from "@app/db";
+import { getTransactionAmounts } from "@app/economy";
 import { z } from "zod";
 import { ACHIEVEMENTS } from "./catalog";
 import { evaluate, loadStats, SERVER_ACHIEVEMENTS, toUnlockView, UNLOCK_SELECT } from "./evaluate";
@@ -58,9 +59,16 @@ export async function recentUnlocks(userId: string, n = 5): Promise<UnlockView[]
     where: { userId: userIdInput.parse(userId) },
     orderBy: [{ unlockedAt: "desc" }, { achievementId: "asc" }, { tier: "desc" }],
     take,
-    select: UNLOCK_SELECT,
+    select: { ...UNLOCK_SELECT, rewardTxId: true },
   });
-  return rows.flatMap((row) => toUnlockView(row) ?? []);
+  // pièces réellement versées : montant de la transaction liée (ancien ou nouveau barème), pas
+  // le barème actuel recalculé ; aucune transaction liée = 0
+  const amounts = await getTransactionAmounts(rows.flatMap((row) => row.rewardTxId ?? []));
+  return rows.flatMap((row) => {
+    const view = toUnlockView(row);
+    if (!view) return [];
+    return [{ ...view, coins: row.rewardTxId ? (amounts.get(row.rewardTxId) ?? 0) : 0 }];
+  });
 }
 
 /**
