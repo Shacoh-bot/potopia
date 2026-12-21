@@ -158,6 +158,7 @@ describe("texte du toast", () => {
       kicker: "Haut-fait débloqué",
       name: "Haut-fait 1",
       tier: "Palier 3 / 5 · Une semaine douze",
+      detail: null,
       rank: "OR",
       gain: null,
     });

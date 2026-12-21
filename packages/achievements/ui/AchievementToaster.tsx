@@ -83,6 +83,7 @@ export function AchievementToast({ toast }: { toast: ActiveToast }) {
           <div className="hf-texte">
             <div className="hf-t1">{text.kicker}</div>
             <div className={unlock.hidden ? "hf-t2 hf-flou" : "hf-t2"}>{text.name}</div>
+            {text.detail ? <div className="hf-t3">{text.detail}</div> : null}
             <div className="hf-t3">
               {text.tier ? `${text.tier} · ` : null}
               <i>{text.rank}</i>

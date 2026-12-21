@@ -83,6 +83,7 @@ export function RecentUnlocks({ unlocks }: { unlocks: readonly RecentUnlockModel
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="text-text font-medium">{u.name}</span>
                   {tier ? <span className="text-muted"> · palier {tier}</span> : null}
+                  {u.summary ? <span className="text-muted block text-xs">{u.summary}</span> : null}
                 </span>
                 <span className="text-muted text-xs">{formatUnlockDate(u.unlockedAt)}</span>
               </button>

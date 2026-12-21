@@ -66,9 +66,11 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-21",
-    title: "Hauts-faits sans spoil",
+    title: "Hauts-faits sans spoil et vrais chiffres",
     items: [
       "Boosters : un haut-fait débloqué par le contenu d'un paquet (Alt Art, SR, SSR, Potodex…) ne s'affiche plus au clic sur « Ouvrir » : il apparaît en quittant l'écran d'ouverture, et le solde ne monte de sa récompense qu'à ce moment-là. Les hauts-faits des jeux restent immédiats.",
+      "Hauts-faits : la description donne maintenant le chiffre exact du palier (« Finir 15 journées complètes de DOUZE ») au lieu d'un « N ».",
+      "Historique des hauts-faits : chaque ligne dit le palier obtenu et les pièces gagnées.",
     ],
   },
   {

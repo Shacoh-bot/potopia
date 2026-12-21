@@ -1,4 +1,5 @@
 export { ACHIEVEMENTS } from "./catalog";
+export { conditionText, describedTier, shortCondition } from "./describe";
 export {
   bumpCounter,
   COUNTER_KEYS,

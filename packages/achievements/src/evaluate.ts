@@ -1,4 +1,5 @@
 import { db, type DbTx, withTx } from "@app/db";
+import { conditionText } from "./describe";
 import { z } from "zod";
 import { ACHIEVEMENTS } from "./catalog";
 import { payReward, rewardCoins } from "./rewards";
@@ -54,6 +55,7 @@ export function toUnlockView(row: UnlockRow): UnlockView | null {
     hidden: def.hidden,
     unlockedAt: row.unlockedAt.toISOString(),
     coins: rewardCoins(def, row.tier),
+    description: conditionText(def, row.tier),
   };
 }
 
