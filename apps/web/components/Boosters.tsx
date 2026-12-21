@@ -416,5 +416,12 @@ export function BoostersOpening(props: {
       revealRares();
     };
   }, []);
-  return <BoosterOpener {...props} openAction={openMemberBoosterAction} onLeave={revealRares} />;
+  return (
+    <BoosterOpener
+      {...props}
+      openAction={openMemberBoosterAction}
+      onLeave={revealRares}
+      holdReveals
+    />
+  );
 }

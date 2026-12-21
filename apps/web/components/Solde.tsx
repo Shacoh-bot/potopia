@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { z } from "zod";
+import { useRevealsHeld } from "@/lib/reveal-hold";
 import { onSiteWrite } from "@/lib/site-writes";
 
 /** Lecture du solde du membre connecté (GET, jamais comptée comme une écriture). */
@@ -41,6 +42,9 @@ const SoldeContext = createContext<number | null>(null);
  * - au retour sur l'onglet (un don admin fait ailleurs) ;
  * - sur l'événement `potopia:solde` (`SOLDE_EVENT`).
  * Un nouveau rendu serveur du layout (revalidation) fait foi : `initial` remplace l'affichage.
+ * Pendant l'ouverture d'un paquet (`holdReveals`), l'affichage reste figé sur le solde d'avant :
+ * la récompense d'un haut-fait débloqué par le paquet ne doit pas le trahir (21/12). Le solde
+ * reste relu en coulisse ; le dernier s'affiche à la sortie de l'écran d'ouverture.
  */
 export function SoldeProvider({ initial, children }: { initial: number; children: ReactNode }) {
   const [solde, setSolde] = useState(initial);
@@ -108,7 +112,14 @@ export function SoldeProvider({ initial, children }: { initial: number; children
     relire.current();
   }, [pathname]);
 
-  return <SoldeContext.Provider value={solde}>{children}</SoldeContext.Provider>;
+  // ouverture de paquet : affichage figé sur le solde du moment (ajusté pendant le rendu)
+  const retenu = useRevealsHeld();
+  const [fige, setFige] = useState<number | null>(null);
+  if (retenu && fige === null) setFige(solde);
+  if (!retenu && fige !== null) setFige(null);
+  const affiche = retenu ? (fige ?? solde) : solde;
+
+  return <SoldeContext.Provider value={affiche}>{children}</SoldeContext.Provider>;
 }
 
 /** Solde tenu à jour par `SoldeProvider` ; `repli` hors fournisseur. */

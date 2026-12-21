@@ -5,6 +5,7 @@ import { type ActiveToast, AchievementToaster, pushAchievementToasts } from "@ap
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import { markAchievementsSeen } from "@/app/actions/achievements";
+import { revealsHeld } from "@/lib/reveal-hold";
 import { onSiteWrite } from "@/lib/site-writes";
 
 const UNSEEN_URL = "/api/achievements/unseen";
@@ -22,6 +23,8 @@ export { isSiteWrite } from "@/lib/site-writes";
  *   observe les écritures envoyées par `fetch` (routes /api et server actions, `onSiteWrite`) et relit les
  *   déblocages quand l'une d'elles se termine ;
  * - au retour sur l'onglet.
+ * Pendant l'ouverture d'un paquet (`holdReveals`), rien n'est lu : ses hauts-faits s'affichent à
+ * la sortie de l'écran d'ouverture (relecture à la levée de la retenue).
  * Chaque toast entré à l'écran est marqué « vu » ; un même déblocage n'est jamais affiché deux
  * fois (file dédoublonnée par id). Hauts-faits éteints : le serveur ne renvoie rien.
  */
@@ -29,9 +32,16 @@ export function AchievementToasterHost() {
   const pathname = usePathname();
 
   const check = useCallback(async () => {
+    // Ouverture de paquet à l'écran : ses hauts-faits attendent la sortie (pas de spoil, 21/12).
+    // Non lus, ils restent « pas vus » ; la levée de la retenue relance cette lecture.
+    if (revealsHeld()) return;
     try {
       const res = await fetch(UNSEEN_URL, { cache: "no-store" });
-      if (res.ok) pushAchievementToasts((await res.json()) as UnlockView[]);
+      if (!res.ok) return;
+      const unlocks = (await res.json()) as UnlockView[];
+      // lecture partie juste avant le clic sur « Ouvrir » : rien d'affiché, relue à la sortie
+      if (revealsHeld()) return;
+      pushAchievementToasts(unlocks);
     } catch {
       // réseau ou session : on réessaiera à la prochaine action ou navigation
     }
