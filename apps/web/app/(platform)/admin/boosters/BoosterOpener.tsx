@@ -28,6 +28,7 @@ import {
   rememberBoosterWarm as rememberWarm,
 } from "@/components/boosterWarmMemory";
 import { OrbWarmUp } from "@/components/SpinOrb";
+import { holdReveals } from "@/lib/reveal-hold";
 import { type OpenResult, openBoosterAction } from "./actions";
 import type { Pack } from "./pack";
 
@@ -89,6 +90,7 @@ export function BoosterOpener({
   openAction = openBoosterAction,
   remaining,
   onLeave,
+  holdReveals: hold = false,
 }: {
   setCode: string;
   /** Action d'ouverture : par défaut le paquet de test de l'admin ; les membres passent la leur. */
@@ -97,6 +99,11 @@ export function BoosterOpener({
   remaining?: number;
   /** Ouverture refermée (membres : les sorties rares entrent dans l'activité récente). */
   onLeave?: () => void;
+  /**
+   * Membres : tant qu'un paquet est à l'écran (échec compris), toast des hauts-faits et solde
+   * affiché attendent la sortie (`holdReveals`, pas de spoil du contenu, 21/12).
+   */
+  holdReveals?: boolean;
   fonts: string;
   /** Allures des cartes du set, dessinées d'avance par le préchauffage (`BoosterWarmUp`). */
   looks: WarmUpLook[];
@@ -104,6 +111,13 @@ export function BoosterOpener({
   next: Pack | null;
 }) {
   const [opened, setOpened] = useState<Opened | null>(null);
+  // Écran d'ouverture affiché : ce que le paquet débloque attend la sortie (fermeture, échec,
+  // page quittée). Un paquet suivant ouvert sans fermer garde la même retenue.
+  const showing = opened !== null;
+  useEffect(() => {
+    if (!hold || !showing) return;
+    return holdReveals();
+  }, [hold, showing]);
   const [error, setError] = useState<string | null>(null);
   const [warm, setWarm] = useState<Warm>("waiting");
   // Déjà chaud dans l'onglet : lu dès le 1er rendu client (retour par navigation interne) ; au
