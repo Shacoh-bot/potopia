@@ -3,7 +3,6 @@
 import { CardInputError, openBooster, resetCollection } from "@app/tcg";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
-import { trackAchievements } from "@/lib/achievements";
 import { actionAdmin } from "@/lib/session";
 import { type Pack, packOf, withVictorySounds } from "./pack";
 
@@ -21,11 +20,10 @@ export async function openBoosterAction(setCode: string): Promise<OpenResult> {
   try {
     const { cards, next } = await openBooster(admin, { setCode }, { test: true });
     const [pack, nextPack] = await Promise.all([
-      packOf(admin, cards).then((p) => withVictorySounds(admin, p)),
+      // essai : le son de victoire joue, sans découverte ni écoute notées (hors Potodex)
+      packOf(admin, cards).then((p) => withVictorySounds(admin, p, { record: false })),
       packOf(admin, next),
     ]);
-    // après les sons de victoire (entendus pendant `withVictorySounds`)
-    await trackAchievements(admin.id, "tcg");
     revalidatePath("/admin/potodex");
     // compteur des garanties sous le paquet
     revalidatePath("/admin/boosters");

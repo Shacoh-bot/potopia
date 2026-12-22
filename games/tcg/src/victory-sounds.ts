@@ -44,12 +44,16 @@ export function pickVictorySound(
  * Tire `count` sons de victoire pour le joueur (un par SR/SSR retournée, dans l'ordre du paquet),
  * sans répétition avant d'avoir tout découvert, et les note comme découverts. Renvoie leurs URL
  * de lecture (vides si aucun son n'est actif).
+ *
+ * `record: false` (paquet d'ESSAI admin, hors Potodex) : sons tirés au hasard parmi les actifs, sans
+ * lire ni écrire les découvertes du joueur ; l'essai fait entendre un son sans rien faire découvrir.
  */
 export async function drawVictorySounds(
   player: Player,
   count: number,
-  opts?: { tx?: DbTx; rnd?: () => number },
+  opts?: { tx?: DbTx; rnd?: () => number; record?: boolean },
 ): Promise<{ id: string; url: string }[]> {
+  const record = opts?.record ?? true;
   if (count <= 0) return [];
   const drawn = await withTx(async (tx) => {
     const sounds = await tx.tcgVictorySound.findMany({
@@ -58,10 +62,12 @@ export async function drawVictorySounds(
       orderBy: [{ position: "asc" }, { id: "asc" }],
     });
     if (sounds.length === 0) return [];
-    const heardRows = await tx.tcgHeardVictorySound.findMany({
-      where: { userId: player.id, sound: { active: true } },
-      select: { soundId: true },
-    });
+    const heardRows = record
+      ? await tx.tcgHeardVictorySound.findMany({
+          where: { userId: player.id, sound: { active: true } },
+          select: { soundId: true },
+        })
+      : [];
     const heard = new Set(heardRows.map((h) => h.soundId));
     const ids = sounds.map((s) => s.id);
     const picks: string[] = [];
@@ -73,7 +79,7 @@ export async function drawVictorySounds(
       heard.add(id);
       picks.push(id);
     }
-    for (const soundId of picks) {
+    for (const soundId of record ? picks : []) {
       await tx.tcgHeardVictorySound.upsert({
         where: { userId_soundId: { userId: player.id, soundId } },
         create: { userId: player.id, soundId },

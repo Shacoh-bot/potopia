@@ -70,6 +70,10 @@ export const PATCH_NOTES = parsePatchNotes([
     items: [
       "Potodex : nouveau bouton « Tout désenchanter ». Il désenchante d'un coup tous tes doublons (tous les sets), en gardant toujours un exemplaire de chaque carte et de chaque version (normale et Alt Art). Une confirmation annonce avant le nombre de doublons et les PotoCoins gagnés.",
       "DOUZE, épreuve « Douze clics » : chaque clic compte enfin. Le bouton sautait sous la souris ou le doigt quand on appuyait, et beaucoup de clics étaient perdus.",
+      {
+        text: "Paquet d'essai (admin) : le son de victoire joue toujours sur les SR/SSR, mais n'est plus « découvert » dans ton Potodex et ne fait plus avancer « Disque rayé ».",
+        admin: true,
+      },
     ],
   },
   {
