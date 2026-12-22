@@ -100,6 +100,17 @@ describe("onglet Sons du Potodex", () => {
     expect(dex.sounds[0]?.title).toBe(`Son ${drawn?.id}`);
   });
 
+  it("essai (record: false) : un son tiré parmi les actifs, sans découverte notée", async () => {
+    await seed(["vic-a", "vic-b"]);
+    const drawn = await drawVictorySounds(ADMIN, 3, { record: false });
+    expect(drawn).toHaveLength(3);
+    expect(drawn.every((s) => ["vic-a", "vic-b"].includes(s.id) && s.url.length > 0)).toBe(true);
+    expect(await db.tcgHeardVictorySound.count()).toBe(0);
+    // un tirage normal, lui, note la découverte
+    await drawVictorySounds(ADMIN, 1);
+    expect(await db.tcgHeardVictorySound.count({ where: { userId: ADMIN.id } })).toBe(1);
+  });
+
   it("aperçu admin complet : tous les sons, sans toucher aux découvertes", async () => {
     await seed(["vic-a", "vic-b"]);
     const all = await getVictorySoundsDex(ADMIN, { all: true });

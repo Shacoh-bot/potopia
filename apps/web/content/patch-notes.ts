@@ -69,6 +69,10 @@ export const PATCH_NOTES = parsePatchNotes([
     title: "DOUZE : Douze clics réparé",
     items: [
       "DOUZE, épreuve « Douze clics » : chaque clic compte enfin. Le bouton sautait sous la souris ou le doigt quand on appuyait, et beaucoup de clics étaient perdus.",
+      {
+        text: "Paquet d'essai (admin) : le son de victoire joue toujours sur les SR/SSR, mais n'est plus « découvert » dans ton Potodex et ne fait plus avancer « Disque rayé ».",
+        admin: true,
+      },
     ],
   },
   {

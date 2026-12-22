@@ -37,20 +37,32 @@ export async function packOf(admin: Admin, cards: Card[]): Promise<Pack> {
  * de répétition avant d'avoir tout découvert) et noté comme découvert. Jamais pour le paquet tiré
  * d'avance (`packOf` seul) : on ne découvre un son qu'en ouvrant. Une panne du tirage laisse les
  * bruitages de rareté, le paquet s'ouvre quand même.
+ *
+ * `record: false` (paquet d'ESSAI admin, hors Potodex) : le son joue quand même, mais rien n'est
+ * noté : ni découverte, ni écoute (« Disque rayé »).
  */
-export async function withVictorySounds(player: Player, pack: Pack): Promise<Pack> {
+export async function withVictorySounds(
+  player: Player,
+  pack: Pack,
+  opts?: { record?: boolean },
+): Promise<Pack> {
+  const record = opts?.record ?? true;
   const slots = pack.cards.flatMap((c, i) =>
     !c.revealSoundUrl && VICTORY_RARITIES.includes(c.card.rarity) ? [i] : [],
   );
-  const drawn = await drawVictorySounds(player, slots.length).catch((error: unknown) => {
-    console.error("Sons de victoire :", error);
-    return [];
-  });
-  // chaque son tiré est joué au retournement : une écoute de plus (« Disque rayé »)
-  await trackVictorySounds(
-    player.id,
-    drawn.map((s) => s.id),
+  const drawn = await drawVictorySounds(player, slots.length, { record }).catch(
+    (error: unknown) => {
+      console.error("Sons de victoire :", error);
+      return [];
+    },
   );
+  // chaque son tiré est joué au retournement : une écoute de plus (« Disque rayé »)
+  if (record) {
+    await trackVictorySounds(
+      player.id,
+      drawn.map((s) => s.id),
+    );
+  }
   const cards = [...pack.cards];
   slots.forEach((slot, i) => {
     const sound = drawn[i];
