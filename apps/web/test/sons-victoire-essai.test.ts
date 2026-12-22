@@ -17,6 +17,13 @@ const PACK: Pack = { setSize: 3, cards: [card("common"), card("sr"), card("ssr")
 
 beforeEach(async () => {
   await truncateTestDb();
+  // hauts-faits allumés (sinon aucun compteur ne bouge)
+  const value = new Date(Date.now() - 60_000);
+  await db.achievementMeta.upsert({
+    where: { key: "tracking_start" },
+    create: { key: "tracking_start", value },
+    update: { value },
+  });
   await db.tcgVictorySound.createMany({
     data: ["vic-a", "vic-b", "vic-c"].map((id, position) => ({
       id,
