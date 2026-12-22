@@ -14,7 +14,8 @@ export type TcgShopErrorCode =
   | "INSUFFICIENT_FUNDS"
   | "NOT_FOR_SALE"
   | "ALREADY_OWNED"
-  | "NO_DUPLICATE";
+  | "NO_DUPLICATE"
+  | "DUPLICATES_CHANGED";
 
 export class TcgShopError extends CardInputError {
   constructor(

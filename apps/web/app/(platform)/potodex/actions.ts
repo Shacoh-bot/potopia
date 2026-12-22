@@ -4,6 +4,7 @@ import {
   buyMissingCard,
   CARD_LAYOUTS,
   CardInputError,
+  disenchantAllDuplicates,
   disenchantCard,
   toggleFavoriteCard,
 } from "@app/tcg";
@@ -61,6 +62,26 @@ export async function disenchantAction(cardId: string, version: string): Promise
       version: versionSchema.parse(version),
     });
     // hauts-faits de monnaie (gain crédité) ; ne lève jamais
+    await trackAchievements(member.id, "economy");
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (error) {
+    return refusal(error);
+  }
+}
+
+/**
+ * « Tout désenchanter » : chaque doublon de chaque version redescend à 1 exemplaire, gain total
+ * crédité en une fois. `expected` = ce que la confirmation a annoncé (refus si ça a changé).
+ */
+export async function disenchantAllAction(expected: {
+  cards: number;
+  total: number;
+}): Promise<PotodexResult> {
+  const member = await actionMember();
+  try {
+    await disenchantAllDuplicates(member, { expected });
+    // hauts-faits de monnaie (gain crédité), comme un désenchantement unitaire ; ne lève jamais
     await trackAchievements(member.id, "economy");
     revalidatePath("/", "layout");
     return { ok: true };
