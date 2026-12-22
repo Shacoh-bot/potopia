@@ -65,6 +65,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-22",
+    title: "DOUZE : Douze clics réparé",
+    items: [
+      "DOUZE, épreuve « Douze clics » : chaque clic compte enfin. Le bouton sautait sous la souris ou le doigt quand on appuyait, et beaucoup de clics étaient perdus.",
+    ],
+  },
+  {
     date: "2026-12-21",
     title: "Hauts-faits sans spoil et vrais chiffres",
     items: [

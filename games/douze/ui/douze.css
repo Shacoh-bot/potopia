@@ -205,9 +205,16 @@
 .douze-floating {
   position: absolute;
   translate: -50% -50%;
+  touch-action: manipulation;
   transition:
     left 0.12s,
     top 0.12s;
+}
+/* Enfoncé : garder le centrage. Sans ça, `.douze-big-button:active` (translate: 0 4px) remplaçait
+   le -50 % -50 % et le bouton sautait d'une demi-largeur sous le pointeur : le relâchement tombait à
+   côté et le clic n'était pas compté (« Douze clics », 22/12). */
+.douze-floating:active {
+  translate: -50% calc(-50% + 4px);
 }
 .douze-arena-note {
   position: absolute;
