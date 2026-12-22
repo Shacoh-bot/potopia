@@ -67,7 +67,7 @@ export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-22",
     title:
-      "Potodex : Tout désenchanter ; DOUZE : Douze clics réparé ; boosters plus sûrs et « NEW »",
+      "Tout désenchanter, Douze clics réparé, boosters sûrs et « NEW »",
     items: [
       "Potodex : nouveau bouton « Tout désenchanter ». Il désenchante d'un coup tous tes doublons (tous les sets), en gardant toujours un exemplaire de chaque carte et de chaque version (normale et Alt Art). Une confirmation annonce avant le nombre de doublons et les PotoCoins gagnés.",
       "DOUZE, épreuve « Douze clics » : chaque clic compte enfin. Le bouton sautait sous la souris ou le doigt quand on appuyait, et beaucoup de clics étaient perdus.",
