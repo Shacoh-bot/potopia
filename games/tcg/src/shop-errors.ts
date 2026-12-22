@@ -15,7 +15,8 @@ export type TcgShopErrorCode =
   | "NOT_FOR_SALE"
   | "ALREADY_OWNED"
   | "NO_DUPLICATE"
-  | "DUPLICATES_CHANGED";
+  | "DUPLICATES_CHANGED"
+  | "PACK_CHANGED";
 
 export class TcgShopError extends CardInputError {
   constructor(

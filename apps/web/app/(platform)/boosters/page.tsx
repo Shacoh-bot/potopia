@@ -4,7 +4,7 @@ import {
   getPotodex,
   listVisibleSets,
   memberBoosterPity,
-  peekMemberBooster,
+  prepareMemberBooster,
   publicSetName,
 } from "@app/tcg";
 import { warmUpLooks } from "@app/tcg/ui";
@@ -12,9 +12,9 @@ import { cx } from "@app/ui";
 import type { Metadata } from "next";
 import { BoosterShop, BoostersOpening } from "@/components/Boosters";
 import { HoverLink as Link } from "@/components/HoverLink";
-import { memberPackOf } from "@/lib/member-cards";
 import { getCurrentMember } from "@/lib/session";
 import { designFonts } from "../cartes/fonts";
+import { preparedPack } from "./prepared";
 
 export const metadata: Metadata = { title: "Boosters" };
 
@@ -22,7 +22,8 @@ export const metadata: Metadata = { title: "Boosters" };
  * Boosters du membre connecté (tout membre), ouverts par le bloc « Boosters » du cadre avatar :
  * l'achat en haut (10 000, 2 par semaine), l'ouverture dessous, à la taille de la fenêtre. Tout
  * vient du serveur : inventaire (`getBoosterStatus` ; les boosters gratuits du jour se prennent sur l'accueil),
- * solde, prochain paquet tiré d'avance (`peekMemberBooster`). Sets publiés seulement (le premier
+ * solde, prochain paquet tiré d'avance, préparé (`prepareMemberBooster` : « NEW », empreinte ; rien
+ * n'est ouvert avant le premier retournement). Sets publiés seulement (le premier
  * par défaut, le Set de base ; `?set=` pour un autre). Compteurs : boosters ouverts au total, à
  * ouvrir, et paquets au plus avant la SR garantie dans ce set (`memberBoosterPity`). Seules les cartes que le membre connaît
  * (trouvées, ou du prochain paquet) servent au préchauffage : rien d'autre du set n'est envoyé.
@@ -45,7 +46,7 @@ export default async function BoostersPage({
   const opening = set
     ? await Promise.all([
         getPotodex(user, { setCode: set.code }),
-        peekMemberBooster(user, { setCode: set.code }),
+        prepareMemberBooster(user, { setCode: set.code }),
         memberBoosterPity(user, { setCode: set.code }),
       ]).then(async ([dex, peek, pity]) => {
         const known = dex.entries.flatMap((e) => (e.found ? [e.card] : []));
@@ -53,7 +54,7 @@ export default async function BoostersPage({
           setCode: set.code,
           fonts: designFonts,
           looks: warmUpLooks([...known, ...peek.cards]),
-          next: await memberPackOf(peek.cards, dex.size),
+          next: await preparedPack(user, peek.cards, dex.size, peek),
           untilSr: pity.untilSr,
         };
       })

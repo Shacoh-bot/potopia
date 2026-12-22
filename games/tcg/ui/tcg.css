@@ -2675,6 +2675,39 @@ body:has(.tcg-opening, .tcg-still)::before {
 .tcg-opening-video[data-waiting] {
   visibility: hidden;
 }
+/* « NEW » : carte jamais eue avant ce paquet. Au-dessus de la carte, hors d'elle (la carte reste
+   identique) ; couleurs fixes sur le fond sombre de l'ouverture, lisibles dans tous les thèmes. */
+.tcg-opening-new {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  z-index: 2;
+  padding: 2px 9px;
+  border: 2px solid #111;
+  border-radius: 999px;
+  background: #ffe14d;
+  color: #111;
+  font:
+    800 13px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: tcg-new-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes tcg-new-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-opening-new {
+    animation: none;
+  }
+}
 /* Les cartes quittent la vidéo pour se ranger côte à côte. */
 .tcg-opening-slot {
   transform-origin: 0 0;

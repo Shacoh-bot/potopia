@@ -112,7 +112,7 @@ const {
 const { default: AchievementsPage } = await import("@/app/(platform)/hauts-faits/page");
 const { default: AdminAchievementsPage } = await import("@/app/(platform)/admin/hauts-faits/page");
 const { AchievementToasterHost } = await import("@/components/AchievementToasterHost");
-const { buyBoosterAction, openMemberBoosterAction } =
+const { buyBoosterAction, prepareMemberBoosterAction, validateMemberBoosterAction } =
   await import("@/app/(platform)/boosters/actions");
 const { default: BoostersPage } = await import("@/app/(platform)/boosters/page");
 const { buyCardAction, disenchantAction, toggleFavoriteAction } =
@@ -158,7 +158,8 @@ const actions: Record<string, () => Promise<unknown>> = {
   markAchievementsSeen: () => markAchievementsSeen([]),
   recomputeAchievementsForAll: () => recomputeAchievementsForAll(),
   startAchievements: () => startAchievements({ confirm: true }),
-  openMemberBoosterAction: () => openMemberBoosterAction("S1"),
+  prepareMemberBoosterAction: () => prepareMemberBoosterAction("S1"),
+  validateMemberBoosterAction: () => validateMemberBoosterAction("S1", "x:normal", []),
   buyBoosterAction: () => buyBoosterAction(),
   toggleFavoriteAction: () => toggleFavoriteAction("inconnue"),
   buyCardAction: () => buyCardAction("inconnue"),

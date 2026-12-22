@@ -29,10 +29,43 @@ import {
 } from "@/components/boosterWarmMemory";
 import { OrbWarmUp } from "@/components/SpinOrb";
 import { holdReveals } from "@/lib/reveal-hold";
+import type { PrepareResult, ValidateResult } from "../../boosters/actions";
 import { type OpenResult, openBoosterAction } from "./actions";
 import type { Pack } from "./pack";
 
-type Opened = { n: number; cards: OpenedCard[] | null; setSize?: number };
+type Opened = {
+  n: number;
+  cards: OpenedCard[] | null;
+  setSize?: number;
+  /** Paquet préparé (membres) : empreinte et sons, renvoyés à la validation. */
+  token?: string;
+  soundIds?: string[];
+};
+
+/** Ouverture validée au premier retournement (boosters des membres). */
+export type DeferredOpen = {
+  /** Paquet préparé quand le navigateur n'en a pas (aucun effet en base). */
+  prepare: (setCode: string) => Promise<PrepareResult>;
+  /** Validation au premier retournement (booster consommé, Potodex, hauts-faits…). */
+  validate: (setCode: string, token: string, soundIds: string[]) => Promise<ValidateResult>;
+};
+
+/** Une promesse qui ne répond pas à temps est tenue pour perdue. */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("délai dépassé")), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (reason: unknown) => {
+        window.clearTimeout(timer);
+        reject(reason);
+      },
+    );
+  });
+}
 
 const noSubscribe = () => () => {};
 
@@ -69,6 +102,12 @@ type Warm = "waiting" | "running" | "ready" | "warm";
 export const OPEN_TIMEOUT_MS = 45_000;
 export const OPEN_FAILED =
   "L'ouverture n'a pas abouti. Recharge la page : si le booster a été ouvert, ses cartes sont dans ton Potodex.";
+/** Paquet préparé introuvable (réseau, serveur) : rien n'a été ouvert. */
+export const PREPARE_FAILED =
+  "Le paquet n'a pas pu être préparé (réseau ?). Rien n'a été ouvert : réessaie dans un instant.";
+/** Validation au premier retournement en échec : rien n'est compté, l'ouverture se rejoue. */
+export const VALIDATE_FAILED =
+  "Ces cartes n'ont pas pu être enregistrées (réseau ?). Ferme puis rouvre le paquet : s'il n'a pas été compté, ce sera le même.";
 
 /**
  * Bouton « Ouvrir un paquet » : l'écran d'ouverture s'affiche aussitôt, dans la page, pendant
@@ -91,6 +130,7 @@ export function BoosterOpener({
   remaining,
   onLeave,
   holdReveals: hold = false,
+  deferred,
 }: {
   setCode: string;
   /** Action d'ouverture : par défaut le paquet de test de l'admin ; les membres passent la leur. */
@@ -104,6 +144,12 @@ export function BoosterOpener({
    * affiché attendent la sortie (`holdReveals`, pas de spoil du contenu, 21/12).
    */
   holdReveals?: boolean;
+  /**
+   * Membres : « Ouvrir » ne fait rien en base ; le paquet préparé (celui de la page, puis celui
+   * renvoyé par chaque validation) s'affiche aussitôt, cartes cliquables sans attendre le serveur.
+   * L'ouverture est validée au premier retournement (`validate`). Fermer avant : rien n'a eu lieu.
+   */
+  deferred?: DeferredOpen;
   fonts: string;
   /** Allures des cartes du set, dessinées d'avance par le préchauffage (`BoosterWarmUp`). */
   looks: WarmUpLook[];
@@ -185,12 +231,97 @@ export function BoosterOpener({
   // Temps mort (cartes toutes retournées, ou écran fermé) : le paquet suivant est décodé.
   const decodeNext = useCallback(() => void decodeCardImages(imagesOf(nextPack.current)), []);
 
-  const empty = remaining !== undefined && remaining <= 0;
+  // Boosters restants selon la dernière réponse du serveur, tant que la page rafraîchie n'a pas
+  // changé `remaining` (alors c'est lui qui compte).
+  const [toOpenLocal, setToOpenLocal] = useState<{ from?: number; toOpen: number } | null>(null);
+  const left = toOpenLocal && toOpenLocal.from === remaining ? toOpenLocal.toOpen : remaining;
+  const empty = left !== undefined && left <= 0;
+  // Validation en cours (paquet n) et dernier paquet validé (membres).
+  const validation = useRef<{ n: number; promise: Promise<void> } | null>(null);
+  const validated = useRef(0);
+
+  /** Images déjà préchargées reprises (même carte, même version) : aucune requête de plus. */
+  function withPreloaded(cards: OpenedCard[], from: Pack | null) {
+    const preloaded = new Map(from?.cards.map((c) => [versionKey(c), c.imageUrl]));
+    return cards.map((c) => ({ ...c, imageUrl: preloaded.get(versionKey(c)) ?? c.imageUrl }));
+  }
+
+  async function openPrepared(n: number, flow: DeferredOpen) {
+    const fail = (message: string) => {
+      setError(message);
+      setOpened((o) => (o?.n === n ? null : o));
+    };
+    // « Ouvrir un autre paquet » pendant la validation du précédent : son suivant arrive avec elle.
+    const pending = validation.current?.promise;
+    if (pending) await withTimeout(pending, OPEN_TIMEOUT_MS).catch(() => undefined);
+    let pack = nextPack.current;
+    if (!pack?.token) {
+      const result = await withTimeout(flow.prepare(setCode), OPEN_TIMEOUT_MS).catch(
+        (reason: unknown) => {
+          console.error("[boosters] préparation en échec", reason);
+          return null;
+        },
+      );
+      if (!result) return fail(PREPARE_FAILED);
+      if (!result.ok) return fail(result.error);
+      setToOpenLocal({ from: remaining, toOpen: result.toOpen });
+      pack = { ...result.pack, cards: withPreloaded(result.pack.cards, pack) };
+      nextPack.current = pack;
+    }
+    const ready = pack;
+    setOpened((o) =>
+      o?.n === n
+        ? {
+            n,
+            cards: ready.cards,
+            setSize: ready.setSize,
+            token: ready.token,
+            soundIds: ready.soundIds,
+          }
+        : o,
+    );
+  }
+
+  /** Premier retournement d'un paquet de membre : l'ouverture est enregistrée (une fois). */
+  function validate(o: Opened, flow: DeferredOpen) {
+    const { n, token, soundIds = [] } = o;
+    if (!token || validated.current === n || validation.current?.n === n) return;
+    const lost = (message: string) => {
+      setError(message);
+      // le paquet sera relu au serveur à la prochaine ouverture (le même s'il n'a pas été compté)
+      nextPack.current = null;
+    };
+    const promise = flow
+      .validate(setCode, token, soundIds)
+      .then(
+        (result) => {
+          if (!result.ok) return lost(result.error);
+          validated.current = n;
+          nextPack.current = result.next;
+          setToOpenLocal({ from: remaining, toOpen: result.toOpen });
+          // Paquet suivant : téléchargé tout de suite, en basse priorité (décodé plus tard).
+          fetchCardImages(imagesOf(result.next), "low");
+        },
+        (reason: unknown) => {
+          console.error("[boosters] validation en échec", reason);
+          lost(VALIDATE_FAILED);
+        },
+      )
+      .finally(() => {
+        if (validation.current?.n === n) validation.current = null;
+      });
+    validation.current = { n, promise };
+  }
+
   function open() {
     if (empty) return;
     setError(null);
     const n = (opened?.n ?? 0) + 1;
     setOpened({ n, cards: null });
+    if (deferred) {
+      void openPrepared(n, deferred);
+      return;
+    }
     // Un tirage qui n'arrive jamais (action en échec : délai dépassé, panne réseau) laissait les
     // cartes de dos pour toujours, sans un mot : le clic ne les retournait pas (bug du 20/12,
     // paquets de membre). L'écran se ferme alors et dit quoi faire.
@@ -253,6 +384,11 @@ export function BoosterOpener({
           <OrbWarmUp onDone={orbWarmed} />
         </WarmUpGuard>
       )}
+      {opened && error && (
+        <p role="alert" className="text-danger text-sm">
+          {error}
+        </p>
+      )}
       {opened ? (
         <BoosterOpening
           // Un nouveau paquet repart de zéro (paquet 3D, vidéo, cartes de dos).
@@ -268,6 +404,7 @@ export function BoosterOpener({
           // plus de booster à ouvrir : pas de bouton « encore »
           onAgain={empty ? undefined : open}
           onDone={decodeNext}
+          onFirstReveal={deferred ? () => validate(opened, deferred) : undefined}
         />
       ) : (
         <button
@@ -301,7 +438,7 @@ export function BoosterOpener({
           )}
         </button>
       )}
-      {error && <p className="text-danger text-sm">{error}</p>}
+      {!opened && error && <p className="text-danger text-sm">{error}</p>}
     </div>
   );
 }

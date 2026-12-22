@@ -3,7 +3,7 @@ import { hasEventSince, revealEvents } from "@app/core";
 import { db, type DbTx, withTx } from "@app/db";
 import { debit, InsufficientFundsError } from "@app/economy";
 import { z } from "zod";
-import { findMemberSet, lockPlayer, openPack, shownSet } from "./boosters";
+import { findMemberSet, lockPlayer, openPack, peekMemberBooster, shownSet } from "./boosters";
 import type { Card, CardSet } from "./card-rules";
 import type { Admin } from "./cards";
 import { parisMidnight, parisWeekKey, todayParis } from "./paris";
@@ -211,6 +211,66 @@ export async function buyBooster(
 
 const setInput = z.object({ setCode: z.string().trim().min(1).max(12) });
 
+const openInput = setInput.extend({
+  /** Empreinte du paquet préparé (`packToken`) : l'ouverture refuse un autre paquet. */
+  expect: z.string().min(1).max(2000).optional(),
+});
+
+/**
+ * Empreinte d'un paquet tiré d'avance : ses cartes dans l'ordre, chacune dans sa version. Le
+ * navigateur la renvoie à la validation (`openMemberBooster`, `expect`) : le paquet ouvert est
+ * celui qu'il a montré, jamais un autre.
+ */
+export function packToken(cards: readonly Pick<Card, "id" | "layout">[]): string {
+  return cards.map((c) => `${c.id}:${c.layout ?? "normal"}`).join(",");
+}
+
+/**
+ * « NEW » de l'ouverture : pour chaque carte, `true` si le membre n'a jamais eu cette carte dans
+ * cette version (ni dans sa collection, ni dans l'historique « obtenue un jour », qui garde les
+ * cartes désenchantées). Lecture seule.
+ */
+export async function newCardFlags(
+  userId: string,
+  cards: readonly Pick<Card, "id" | "layout">[],
+  opts?: { tx?: DbTx },
+): Promise<boolean[]> {
+  const client = opts?.tx ?? db;
+  const where = { userId, cardId: { in: [...new Set(cards.map((c) => c.id))] } };
+  const select = { cardId: true, version: true } as const;
+  const [owned, history] = await Promise.all([
+    client.tcgOwnedCard.findMany({ where, select }),
+    client.tcgCardHistory.findMany({ where, select }),
+  ]);
+  const had = new Set([...owned, ...history].map((r) => `${r.cardId}:${r.version}`));
+  return cards.map((c) => !had.has(`${c.id}:${c.layout ?? "normal"}`));
+}
+
+/**
+ * Prépare l'ouverture d'un booster (tout membre connecté, set publié), SANS rien ouvrir : le paquet
+ * tiré d'avance (créé s'il n'existe pas, comme `peekMemberBooster`), son empreinte (`packToken`),
+ * ses « NEW » et les boosters à ouvrir. Fermer l'écran sans retourner de carte ne coûte donc rien,
+ * et rouvrir montre le même paquet (pas de nouveau tirage). L'ouverture est validée au premier
+ * retournement (`openMemberBooster` avec `expect`).
+ */
+export async function prepareMemberBooster(
+  player: Player,
+  input: z.input<typeof setInput>,
+  opts?: { tx?: DbTx; rnd?: () => number },
+): Promise<{ set: CardSet; cards: Card[]; token: string; isNew: boolean[]; toOpen: number }> {
+  const checked = playerSchema.parse(player);
+  const parsed = setInput.parse(input);
+  return withTx(async (tx) => {
+    await lockPlayer(tx, checked.id);
+    const { set, cards } = await peekMemberBooster(checked, parsed, { tx, rnd: opts?.rnd });
+    const [isNew, toOpen] = await Promise.all([
+      newCardFlags(checked.id, cards, { tx }),
+      tx.tcgBoosterCredit.count({ where: { userId: checked.id, openedAt: null } }),
+    ]);
+    return { set, cards, token: packToken(cards), isNew, toOpen };
+  }, opts);
+}
+
 /**
  * Ouvre un booster de l'inventaire dans un set publié (tout membre connecté), règles de tirage des
  * membres. Dans UNE transaction : le plus ancien booster à ouvrir est consommé (mise à jour
@@ -218,19 +278,50 @@ const setInput = z.object({ setCode: z.string().trim().min(1).max(12) });
  * historique, journal, paquet suivant). Refus `NO_BOOSTER` (409) si l'inventaire est vide. Renvoie
  * les cartes dans l'ordre du paquet, celles du paquet suivant (`next`, à précharger) et le nombre
  * de boosters qui restent à ouvrir.
+ *
+ * `expect` (validation au premier retournement, `prepareMemberBooster`) : le paquet tiré d'avance
+ * doit être celui-là, sinon refus `PACK_CHANGED` (409), rien n'est ouvert. Idempotent : si ce
+ * paquet vient déjà d'être ouvert (2e appel, réponse perdue), rien n'est refait et `already` vaut
+ * `true`.
  */
 export async function openMemberBooster(
   player: Player,
-  input: z.input<typeof setInput>,
+  input: z.input<typeof openInput>,
   opts?: { tx?: DbTx; rnd?: () => number; now?: Date },
-): Promise<{ set: CardSet; cards: Card[]; next: Card[]; toOpen: number }> {
+): Promise<{ set: CardSet; cards: Card[]; next: Card[]; toOpen: number; already: boolean }> {
   const checked = playerSchema.parse(player);
   const userId = checked.id;
-  const parsed = setInput.parse(input);
+  const parsed = openInput.parse(input);
   const now = opts?.now ?? new Date();
   return withTx(async (tx) => {
     await lockPlayer(tx, userId);
     const set = await findMemberSet(tx, checked, parsed);
+    if (parsed.expect !== undefined) {
+      const pending = await peekMemberBooster(checked, parsed, { tx, rnd: opts?.rnd });
+      if (packToken(pending.cards) !== parsed.expect) {
+        const last = await tx.tcgBoosterOpening.findFirst({
+          where: { userId, setId: set.id, isTest: false },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: { cardIds: true },
+        });
+        const expectedIds = parsed.expect.split(",").map((part) => part.split(":")[0]);
+        if (last && last.cardIds.join(",") === expectedIds.join(",")) {
+          const toOpen = await tx.tcgBoosterCredit.count({ where: { userId, openedAt: null } });
+          return {
+            set: shownSet(checked, set),
+            cards: [],
+            next: pending.cards,
+            toOpen,
+            already: true,
+          };
+        }
+        throw new TcgShopError(
+          "PACK_CHANGED",
+          409,
+          "Ce paquet a changé entre-temps (ouvert dans un autre onglet ?). Rien n'a été ouvert : recharge la page.",
+        );
+      }
+    }
     const credit = await tx.tcgBoosterCredit.findFirst({
       where: { userId, openedAt: null },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -258,7 +349,7 @@ export async function openMemberBooster(
     });
     await tx.tcgBoosterCredit.update({ where: { id: credit.id }, data: { openingId } });
     const toOpen = await tx.tcgBoosterCredit.count({ where: { userId, openedAt: null } });
-    return { set: shownSet(checked, set), cards, next, toOpen };
+    return { set: shownSet(checked, set), cards, next, toOpen, already: false };
   }, opts);
 }
 

@@ -61,7 +61,19 @@ export type OpenedCard = {
    * bruitages de sa rareté. Le son propre de la carte passe avant.
    */
   victorySoundUrl?: string | null;
+  /**
+   * Carte (dans cette version) que le joueur n'avait jamais eue avant cette ouverture : petit
+   * « NEW » au-dessus d'elle une fois retournée, hors de la carte (son apparence ne change pas).
+   */
+  isNew?: boolean;
 };
+
+/**
+ * Vidéo de relais immobile plus longtemps que ça (lecture refusée : `play()` rejeté en mode
+ * économie d'énergie, onglet en veille, téléchargement bloqué) : les vraies cartes arrivent quand
+ * même. Sinon l'écran restait sur l'image figée de la vidéo, des cartes qu'aucun clic ne retourne.
+ */
+const VIDEO_STALL_MS = 1500;
 
 /** Cadre de la vidéo (pixels). */
 const FRAME = { width: 1920, height: 1080 };
@@ -369,6 +381,13 @@ function OpeningCard({
           )}
         </span>
       </button>
+      {/* « NEW » posé au-dessus de la carte, hors d'elle : la carte reste dessinée à l'identique.
+          Couleurs fixes (pas celles du thème) : lisible sur tous les thèmes. */}
+      {faceUp && opened?.isNew && (
+        <span className="tcg-opening-new" aria-label="Nouvelle carte">
+          NEW
+        </span>
+      )}
       {zoomed && opened && (
         <CardZoom label={opened.card.name} fontClass={fontClass} onClose={() => setZoomed(false)}>
           <GameCard card={opened.card} imageUrl={opened.imageUrl} setSize={setSize} />
@@ -591,6 +610,7 @@ export function BoosterOpening({
   onClose,
   onAgain,
   onDone,
+  onFirstReveal,
   assetsBase = "/tcg/ouverture",
   className,
 }: {
@@ -603,6 +623,11 @@ export function BoosterOpening({
   onAgain?: () => void;
   /** Toutes les cartes sont retournées : le temps mort où préparer le paquet suivant. */
   onDone?: () => void;
+  /**
+   * Première carte retournée (n'importe laquelle) : l'ouverture est validée à ce moment-là
+   * (boosters des membres). Le retournement n'attend jamais sa réponse.
+   */
+  onFirstReveal?: () => void;
   /** Dossier public du modèle 3D et des vidéos. */
   assetsBase?: string;
   className?: string;
@@ -615,6 +640,16 @@ export function BoosterOpening({
   const [src, setSrc] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(0);
   const lastGrab = useRef(0);
+  const firstRef = useRef(onFirstReveal);
+  firstRef.current = onFirstReveal;
+  // Une seule fois par écran (une clé par paquet chez l'appelant).
+  const firstDone = useRef(false);
+  const onCardReveal = useCallback(() => {
+    setRevealed((n) => n + 1);
+    if (firstDone.current) return;
+    firstDone.current = true;
+    firstRef.current?.();
+  }, []);
 
   useEffect(() => {
     setSrc(videoSource(assetsBase));
@@ -689,13 +724,22 @@ export function BoosterOpening({
     if (phase !== "video" || !v) return;
     let next = LAND_AT.findIndex((at) => at > v.currentTime);
     let frame = 0;
+    let last = v.currentTime;
+    let lastMove = performance.now();
     const tick = () => {
+      const now = performance.now();
+      if (v.currentTime !== last) {
+        last = v.currentTime;
+        lastMove = now;
+      }
       for (let at = LAND_AT[next]; at !== undefined && v.currentTime >= at; at = LAND_AT[next]) {
         landSound();
         next++;
       }
       // vidéo illisible (téléchargement en échec) : les cartes arrivent quand même
-      if (v.currentTime >= VIDEO_DONE || v.ended || v.error) setPhase("cards");
+      // vidéo figée (lecture refusée ou bloquée) : pareil, au bout de VIDEO_STALL_MS
+      if (v.currentTime >= VIDEO_DONE || v.ended || v.error || now - lastMove > VIDEO_STALL_MS)
+        setPhase("cards");
       else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -815,7 +859,7 @@ export function BoosterOpening({
               from={from}
               to={slot}
               setSize={setSize}
-              onReveal={() => setRevealed((n) => n + 1)}
+              onReveal={onCardReveal}
               faceDelay={i}
               fontClass={className}
             />

@@ -25,7 +25,8 @@ import {
   buyBoosterAction,
   bonusDebloqueAction,
   claimFreeBoosterAction,
-  openMemberBoosterAction,
+  prepareMemberBoosterAction,
+  validateMemberBoosterAction,
 } from "@/app/(platform)/boosters/actions";
 import type { FreeBoosterKind } from "@app/tcg";
 import { BoosterOpener } from "@/app/(platform)/admin/boosters/BoosterOpener";
@@ -399,6 +400,15 @@ function revealRares(): void {
   void fetch(url, { method: "POST", keepalive: true }).catch(() => {});
 }
 
+/**
+ * Ouverture des membres : rien en base avant le premier retournement (paquet préparé), validée à
+ * ce moment-là ; fermer avant = rien n'a eu lieu, le même paquet se rouvre (22/12).
+ */
+const MEMBER_OPEN = {
+  prepare: prepareMemberBoosterAction,
+  validate: validateMemberBoosterAction,
+};
+
 /** La vraie ouverture (animation, sons, effets) des boosters de l'inventaire du membre. */
 export function BoostersOpening(props: {
   setCode: string;
@@ -416,12 +426,5 @@ export function BoostersOpening(props: {
       revealRares();
     };
   }, []);
-  return (
-    <BoosterOpener
-      {...props}
-      openAction={openMemberBoosterAction}
-      onLeave={revealRares}
-      holdReveals
-    />
-  );
+  return <BoosterOpener {...props} deferred={MEMBER_OPEN} onLeave={revealRares} holdReveals />;
 }

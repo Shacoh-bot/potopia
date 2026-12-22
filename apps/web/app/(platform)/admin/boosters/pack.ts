@@ -4,7 +4,17 @@ import { trackVictorySounds } from "@/lib/achievements";
 import { cardFaces } from "../cartes/images";
 
 /** Un paquet prêt à afficher : ses cartes illustrées, dans l'ordre, et la taille du set. */
-export type Pack = { cards: OpenedCard[]; setSize: number };
+export type Pack = {
+  cards: OpenedCard[];
+  setSize: number;
+  /**
+   * Boosters des membres : empreinte du paquet préparé (`packToken`), renvoyée à la validation au
+   * premier retournement. Absente : paquet d'essai de l'admin, ouvert d'un coup.
+   */
+  token?: string;
+  /** Sons de victoire choisis pour ce paquet (pas encore notés découverts : à la validation). */
+  soundIds?: string[];
+};
 
 type Admin = { discordId: string | null };
 type Player = Admin & { id: string };
