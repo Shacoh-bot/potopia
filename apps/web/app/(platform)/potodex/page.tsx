@@ -2,6 +2,7 @@ import { formatCurrency } from "@app/config/brand";
 import {
   CARD_VERSION_LABELS,
   disenchantValue,
+  getDuplicatesSummary,
   getPotodex,
   getVictorySoundsDex,
   listCardOffers,
@@ -22,7 +23,7 @@ import { imageId } from "../admin/cartes/images";
 import { PotodexCard } from "../admin/potodex/PotodexCard";
 import { Scaled } from "../admin/potodex/Scaled";
 import { designFonts } from "../cartes/fonts";
-import { CardShopButton, FavoriteStar } from "./PotodexButtons";
+import { CardShopButton, DisenchantAllButton, FavoriteStar } from "./PotodexButtons";
 import { PotodexControls } from "./PotodexControls";
 import {
   MEMBER_POTODEX_PAGE_SIZE,
@@ -43,7 +44,8 @@ const SLOT = 220;
  * de base »). Chaque version de chaque carte, dans l'ordre ; une version pas encore trouvée reste
  * noire (numéro et mention AA seulement). Sous une carte possédée : l'étoile des favorites (3 au
  * plus) et, pour une version en 2 exemplaires ou plus, « Désenchanter » avec le gain. Sous une
- * carte pas encore eue en normale : « Acheter » avec son prix (`listCardOffers`). Paginé par 16
+ * carte pas encore eue en normale : « Acheter » avec son prix (`listCardOffers`). En haut :
+ * « Tout désenchanter » (tous les doublons des sets publiés, `getDuplicatesSummary`). Paginé par 16
  * (`MEMBER_POTODEX_PAGE_SIZE`, après la recherche et le tri ; `?page=`) ; seules les illustrations de la page sont présignées, et seulement celles des
  * cartes trouvées (`memberCardFaces`). `?onglet=sons` : les sons de victoire découverts.
  * `?q=` : recherche (cartes trouvées seulement) ; `?tri=` : tri (`tri.ts`), sinon celui gardé
@@ -91,10 +93,11 @@ export default async function PotodexPage({
       </Card>
     );
   }
-  const [dex, offers, favoriteIds] = await Promise.all([
+  const [dex, offers, favoriteIds, duplicates] = await Promise.all([
     getPotodex(user, { setCode: current.code }),
     listCardOffers(user, { setCode: current.code }),
     listFavoriteCardIds(user),
+    getDuplicatesSummary(user),
   ]);
   const favorites = new Set(favoriteIds);
   const offerOf = new Map(offers.map((o) => [o.number, o]));
@@ -152,6 +155,13 @@ export default async function PotodexPage({
             <div className="bg-accent h-full rounded-full" style={{ width: `${percent}%` }} />
           </div>
         </div>
+
+        {/* tous les doublons des sets publiés, pas seulement ceux de ce set */}
+        <DisenchantAllButton
+          cards={duplicates.cards}
+          total={duplicates.total}
+          amount={formatCurrency(duplicates.total)}
+        />
 
         {dex.total > 0 && (
           <PotodexControls

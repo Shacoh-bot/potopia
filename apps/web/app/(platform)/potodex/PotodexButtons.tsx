@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import {
   buyCardAction,
   disenchantAction,
+  disenchantAllAction,
   type PotodexResult,
   toggleFavoriteAction,
 } from "./actions";
@@ -91,6 +92,56 @@ export function CardShopButton({
         className="border-accent/50 text-accent hover:bg-accent/10 rounded-full border px-2.5 py-0.5 text-xs font-semibold disabled:opacity-50"
       >
         {buy ? `Acheter · ${amount}` : `Désenchanter · +${amount}`}
+      </button>
+      <Refus message={error} />
+    </span>
+  );
+}
+
+/** Question de confirmation de « Tout désenchanter » (montant déjà formaté). */
+export function disenchantAllQuestion(cards: number, amount: string): string {
+  const what = cards === 1 ? "1 doublon" : `${cards} doublons`;
+  return `Désenchanter ${what} pour ${amount} ? Tu gardes un exemplaire de chaque carte et de chaque version (normale et Alt Art).`;
+}
+
+/**
+ * « Tout désenchanter » : tous les doublons du membre (sets publiés) en une fois, après
+ * confirmation du nombre et du gain total. Désactivé, avec son texte, sans aucun doublon.
+ */
+export function DisenchantAllButton({
+  cards,
+  total,
+  amount,
+}: {
+  /** Exemplaires en trop (tout sauf un de chaque version). */
+  cards: number;
+  /** Gain total en PotoCoins. */
+  total: number;
+  /** `total` déjà formaté (« 1 540 PotoCoins »). */
+  amount: string;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const none = cards === 0;
+  return (
+    <span className="flex flex-col items-start gap-0.5">
+      <button
+        type="button"
+        disabled={none || pending}
+        aria-busy={pending || undefined}
+        title={none ? "Aucun doublon : tu as un seul exemplaire de chaque version." : undefined}
+        onClick={() => {
+          if (!confirm(disenchantAllQuestion(cards, amount))) return;
+          start(async () => {
+            const result = await disenchantAllAction({ cards, total });
+            setError(result.ok ? null : result.error);
+          });
+        }}
+        className="border-accent/50 text-accent hover:bg-accent/10 rounded-full border px-3 py-1 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+      >
+        {none
+          ? "Tout désenchanter · aucun doublon"
+          : `Tout désenchanter · ${cards} doublon${cards > 1 ? "s" : ""} · +${amount}`}
       </button>
       <Refus message={error} />
     </span>

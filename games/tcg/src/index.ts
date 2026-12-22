@@ -176,9 +176,13 @@ export {
   type CardOffer,
   listCardOffers,
   CARD_PRICES,
+  disenchantAllDuplicates,
   disenchantCard,
   disenchantValue,
+  disenchantAllReason,
   DISENCHANT_VALUES,
+  type DuplicatesSummary,
+  getDuplicatesSummary,
   FULL_ART_DISENCHANT_FACTOR,
 } from "./card-shop";
 export { TcgShopError, type TcgShopErrorCode } from "./shop-errors";

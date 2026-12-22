@@ -60,6 +60,14 @@ describe("describeTransaction (historique /wallet)", () => {
       href: "/potodex",
     });
   });
+  it("tout désenchanter : nombre de doublons gardé, lien vers le Potodex", () => {
+    expect(line("Désenchantement de 23 doublons")).toEqual({
+      label: "Désenchantement de 23 doublons",
+      href: "/potodex",
+    });
+    expect(line("Désenchantement d'un doublon").href).toBe("/potodex");
+  });
+
   it("cadeau et reprise d'un admin : motif gardé, sans lien", () => {
     expect(line("Bravo pour le tournoi", { actorId: "adm" })).toEqual({
       label: "Cadeau d'un admin : Bravo pour le tournoi",

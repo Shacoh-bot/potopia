@@ -34,6 +34,8 @@ const KNOWN: Record<string, TransactionLabel> = {
   "Désenchantement d'une carte": { label: "Désenchantement d'une carte", href: "/potodex" },
 };
 
+const DISENCHANT_ALL = /^Désenchantement (de \d+ doublons|d'un doublon)$/;
+
 /** `ach:v2:<membre>:<haut-fait>:<palier>` (packages/achievements/src/rewards.ts), ou `ach:<membre>:…` (ancien barème). */
 function parseAchievementKey(key: string): { id: string; tier: number; current: boolean } | null {
   const parts = key.split(":");
@@ -77,6 +79,8 @@ export function describeTransaction(
   if (t.reason === ACHIEVEMENT_REBALANCE_REASON) {
     return { label: "Rééquilibrage des hauts-faits", href: "/hauts-faits" };
   }
+  // « Tout désenchanter » du Potodex (games/tcg/src/card-shop.ts, disenchantAllReason)
+  if (DISENCHANT_ALL.test(t.reason)) return { label: t.reason, href: "/potodex" };
   const known = KNOWN[t.reason];
   if (known) return known;
   // Ajustement d'un admin (packages/economy/src/admin.ts) : le motif est une phrase écrite par l'admin.

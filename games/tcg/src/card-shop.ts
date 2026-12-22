@@ -196,6 +196,130 @@ export async function disenchantCard(
   }, opts);
 }
 
+/** Doublons désenchantables d'un membre, pour « Tout désenchanter » : exemplaires et gain total. */
+export type DuplicatesSummary = { cards: number; total: number };
+
+/**
+ * Raison au grand livre d'un « Tout désenchanter », lisible telle quelle (« Désenchantement de 23
+ * doublons ») ; apps/web/lib/transaction-label.ts la reconnaît.
+ */
+export function disenchantAllReason(cards: number): string {
+  return cards === 1 ? "Désenchantement d'un doublon" : `Désenchantement de ${cards} doublons`;
+}
+
+/**
+ * Versions possédées en 2 exemplaires ou plus, cartes numérotées (hors doublons de l'admin) des
+ * sets PUBLIÉS seulement (ce que montre le Potodex des membres, admins compris), hors corbeille :
+ * chacune avec les exemplaires en trop (tout sauf un) et leur gain (`disenchantValue`).
+ */
+async function listDuplicates(client: DbTx, userId: string) {
+  const rows = await client.tcgOwnedCard.findMany({
+    where: { userId, count: { gte: 2 }, card: { deletedAt: null, number: { not: null } } },
+    orderBy: [{ cardId: "asc" }, { version: "asc" }],
+    select: {
+      cardId: true,
+      version: true,
+      count: true,
+      card: { select: { rarity: true, setId: true, adminNote: true } },
+    },
+  });
+  const setIds = [...new Set(rows.flatMap((r) => (r.card.setId ? [r.card.setId] : [])))];
+  const published = new Set(
+    (
+      await client.tcgSet.findMany({
+        where: { id: { in: setIds }, publishedAt: { not: null } },
+        select: { id: true },
+      })
+    ).map((s) => s.id),
+  );
+  return rows.flatMap((r) =>
+    r.card.setId && published.has(r.card.setId) && !isDuplicateNote(r.card.adminNote)
+      ? [
+          {
+            cardId: r.cardId,
+            version: r.version,
+            extra: r.count - 1,
+            gained: (r.count - 1) * disenchantValue(r.card.rarity, r.version),
+          },
+        ]
+      : [],
+  );
+}
+
+function summarize(rows: { extra: number; gained: number }[]): DuplicatesSummary {
+  return {
+    cards: rows.reduce((n, r) => n + r.extra, 0),
+    total: rows.reduce((n, r) => n + r.gained, 0),
+  };
+}
+
+/** Nombre de doublons désenchantables et gain total, pour le bouton et sa confirmation. */
+export async function getDuplicatesSummary(
+  player: Player,
+  opts?: { tx?: DbTx },
+): Promise<DuplicatesSummary> {
+  const { id } = playerSchema.parse(player);
+  return summarize(await listDuplicates(opts?.tx ?? db, id));
+}
+
+const disenchantAllInput = z.object({
+  /** Ce que la confirmation a annoncé : refus `DUPLICATES_CHANGED` si les doublons ont bougé. */
+  expected: z.object({ cards: z.number().int().min(1), total: z.number().int().min(1) }).optional(),
+});
+
+/**
+ * « Tout désenchanter » : chaque version possédée en 2 exemplaires ou plus redescend à 1 (la
+ * normale et l'Alt Art d'une carte gardent chacune la leur), et le gain total (`disenchantValue`
+ * par exemplaire) est crédité en UNE transaction de pièces, le tout dans une seule transaction
+ * (composable) sous le verrou du joueur. Refus `NO_DUPLICATE` (409) sans doublon : un second
+ * clic ne fait donc rien. Refus `DUPLICATES_CHANGED` (409) si `expected` ne correspond plus.
+ */
+export async function disenchantAllDuplicates(
+  player: Player,
+  input: z.input<typeof disenchantAllInput> = {},
+  opts?: { tx?: DbTx },
+): Promise<DuplicatesSummary & { balance: number }> {
+  const checked = playerSchema.parse(player);
+  const { expected } = disenchantAllInput.parse(input);
+  const userId = checked.id;
+  return withTx(async (tx) => {
+    await lockPlayer(tx, userId);
+    const rows = await listDuplicates(tx, userId);
+    const summary = summarize(rows);
+    if (summary.cards === 0) {
+      throw new TcgShopError("NO_DUPLICATE", 409, "Aucun doublon à désenchanter.");
+    }
+    if (expected && (expected.cards !== summary.cards || expected.total !== summary.total)) {
+      throw new TcgShopError(
+        "DUPLICATES_CHANGED",
+        409,
+        "Tes doublons ont changé depuis l'affichage : vérifie le nouveau total et recommence.",
+      );
+    }
+    const { count } = await tx.tcgOwnedCard.updateMany({
+      where: {
+        userId,
+        count: { gte: 2 },
+        OR: rows.map((r) => ({ cardId: r.cardId, version: r.version })),
+      },
+      data: { count: 1 },
+    });
+    // sous le verrou, rien n'a pu bouger entre la lecture et l'écriture
+    if (count !== rows.length) throw new Error("Désenchantement : collection modifiée en cours.");
+    const transaction = await credit(
+      {
+        userId,
+        amount: summary.total,
+        reason: disenchantAllReason(summary.cards),
+        ref: `doublons:${summary.cards}`,
+        idempotencyKey: `desenchantement-tout:${userId}:${randomUUID()}`,
+      },
+      { tx },
+    );
+    return { ...summary, balance: transaction.balanceAfter };
+  }, opts);
+}
+
 /** Une carte manquante à acheter, pour une case du Potodex : sa version normale et son prix. */
 export type CardOffer = { cardId: string; number: number; price: number };
 
