@@ -219,18 +219,27 @@ function Chrono({ trial, done }: TrialProps<"chrono">) {
 function Clicks({ trial, progress }: TrialProps<"clicks">) {
   const [count, setCount] = useLive(0);
   const [spot, setSpot] = useState(trial.start);
+  const hit = () => {
+    const next = count.current + 1;
+    setCount(next);
+    progress({ count: next });
+    sounds.tick();
+    if (trial.moving) setSpot({ x: 15 + Math.random() * 70, y: 20 + Math.random() * 60 });
+  };
   return (
     <div className="douze-arena">
       <button
         type="button"
         className="douze-big-button douze-floating"
         style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-        onClick={() => {
-          const next = count.current + 1;
-          setCount(next);
-          progress({ count: next });
-          sounds.tick();
-          if (trial.moving) setSpot({ x: 15 + Math.random() * 70, y: 20 + Math.random() * 60 });
+        // compté à l'appui (souris, doigt, stylet) : un bouton qui bouge entre l'appui et le
+        // relâchement ne perd plus de clic ; clavier (Entrée/Espace) : par le click, detail 0
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          hit();
+        }}
+        onClick={(e) => {
+          if (e.detail === 0) hit();
         }}
       >
         12
