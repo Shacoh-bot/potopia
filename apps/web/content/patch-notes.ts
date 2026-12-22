@@ -66,7 +66,7 @@ export function latestPatchNote(notes: PatchNote[]): string {
 export const PATCH_NOTES = parsePatchNotes([
   {
     date: "2026-12-22",
-    title: "Potodex : Tout désenchanter ; DOUZE : Douze clics réparé",
+    title: "Tout désenchanter, Douze clics réparé, boosters sûrs et « NEW »",
     items: [
       "Potodex : nouveau bouton « Tout désenchanter ». Il désenchante d'un coup tous tes doublons (tous les sets), en gardant toujours un exemplaire de chaque carte et de chaque version (normale et Alt Art). Une confirmation annonce avant le nombre de doublons et les PotoCoins gagnés.",
       "DOUZE, épreuve « Douze clics » : chaque clic compte enfin. Le bouton sautait sous la souris ou le doigt quand on appuyait, et beaucoup de clics étaient perdus.",
@@ -74,6 +74,9 @@ export const PATCH_NOTES = parsePatchNotes([
         text: "Paquet d'essai (admin) : le son de victoire joue toujours sur les SR/SSR, mais n'est plus « découvert » dans ton Potodex et ne fait plus avancer « Disque rayé ».",
         admin: true,
       },
+      "Boosters : les cartes se retournent dès qu'elles sont à l'écran, sans attendre le serveur (certains ne pouvaient plus les retourner).",
+      "Boosters : le paquet n'est compté qu'au premier retournement d'une carte. « Fermer » avant d'en retourner une : rien n'est ouvert, le booster reste et se rouvre (le même paquet).",
+      "Boosters : un petit « NEW » apparaît au-dessus de chaque carte retournée que tu n'avais jamais eue (Alt Art comprise).",
     ],
   },
   {

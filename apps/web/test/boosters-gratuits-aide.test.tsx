@@ -5,7 +5,8 @@ vi.mock("@/app/(platform)/boosters/actions", () => ({
   buyBoosterAction: vi.fn(),
   bonusDebloqueAction: vi.fn(),
   claimFreeBoosterAction: vi.fn(),
-  openMemberBoosterAction: vi.fn(),
+  prepareMemberBoosterAction: vi.fn(),
+  validateMemberBoosterAction: vi.fn(),
 }));
 vi.mock("@/app/(platform)/admin/boosters/BoosterOpener", () => ({ BoosterOpener: () => null }));
 vi.mock("@app/tcg/ui", () => ({ CardBack: () => null }));

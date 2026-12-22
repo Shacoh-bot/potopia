@@ -92,6 +92,77 @@ export async function drawVictorySounds(
   return Promise.all(drawn.map(async ({ id, key }) => ({ id, url: await presignGetStable(key) })));
 }
 
+/**
+ * Choisit `count` sons de victoire pour le joueur (un par SR/SSR, dans l'ordre du paquet), sans
+ * répétition avant d'avoir tout découvert, SANS rien noter : le paquet préparé les porte, ils ne
+ * sont notés découverts qu'à la validation de l'ouverture (`recordHeardVictorySounds`). Renvoie
+ * leurs id et URL de lecture (vides si aucun son n'est actif).
+ */
+export async function pickVictorySounds(
+  player: Player,
+  count: number,
+  opts?: { tx?: DbTx; rnd?: () => number },
+): Promise<{ id: string; url: string }[]> {
+  if (count <= 0) return [];
+  const client = opts?.tx ?? db;
+  const sounds = await client.tcgVictorySound.findMany({
+    where: { active: true },
+    select: { id: true, soundKey: true },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  });
+  if (sounds.length === 0) return [];
+  const heardRows = await client.tcgHeardVictorySound.findMany({
+    where: { userId: player.id, sound: { active: true } },
+    select: { soundId: true },
+  });
+  const heard = new Set(heardRows.map((h) => h.soundId));
+  const ids = sounds.map((s) => s.id);
+  const picks: string[] = [];
+  for (let i = 0; i < count; i++) {
+    // tout découvert : on repart sur un vrai hasard
+    if (ids.every((id) => heard.has(id))) heard.clear();
+    const id = pickVictorySound(ids, heard, opts?.rnd);
+    if (!id) break;
+    heard.add(id);
+    picks.push(id);
+  }
+  const keys = new Map(sounds.map((s) => [s.id, s.soundKey]));
+  return Promise.all(
+    picks.map(async (id) => ({ id, url: await presignGetStable(keys.get(id) ?? "") })),
+  );
+}
+
+const heardInput = z.array(z.string().min(1).max(64)).max(5);
+
+/**
+ * Note comme découverts les sons joués à l'ouverture validée (une écoute de plus chacun). Seuls
+ * les sons actifs comptent ; au plus 5 (un paquet). Renvoie les id réellement notés.
+ */
+export async function recordHeardVictorySounds(
+  player: Player,
+  soundIds: readonly string[],
+  opts?: { tx?: DbTx },
+): Promise<string[]> {
+  const ids = heardInput.parse([...soundIds]);
+  if (ids.length === 0) return [];
+  return withTx(async (tx) => {
+    const active = await tx.tcgVictorySound.findMany({
+      where: { id: { in: ids }, active: true },
+      select: { id: true },
+    });
+    const ok = new Set(active.map((s) => s.id));
+    const kept = ids.filter((id) => ok.has(id));
+    for (const soundId of kept) {
+      await tx.tcgHeardVictorySound.upsert({
+        where: { userId_soundId: { userId: player.id, soundId } },
+        create: { userId: player.id, soundId },
+        update: { count: { increment: 1 } },
+      });
+    }
+    return kept;
+  }, opts);
+}
+
 /** Son de victoire tel que le Potodex le montre. */
 export type VictorySound = { id: string; title: string; url: string };
 
