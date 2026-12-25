@@ -69,6 +69,52 @@ export const OBSTACLE_KINDS = [
     aspect: 292 / 221,
     small: true,
   },
+  // obstacles « aux couleurs du site » (outil event-noel-obstacles-site.py ; rapport = image recadrée 2×)
+  {
+    kind: "booster",
+    sprite: "obstacle-booster-potomon",
+    h: [0.9 * SIZE, 1.05 * SIZE],
+    aspect: 449 / 604,
+  },
+  {
+    kind: "card",
+    sprite: "obstacle-carte-potodex",
+    h: [0.9 * SIZE, 1.05 * SIZE],
+    aspect: 459 / 598,
+  },
+  { kind: "trophy", sprite: "obstacle-trophee", h: [0.85 * SIZE, 1.0 * SIZE], aspect: 401 / 582 },
+  {
+    kind: "pose",
+    sprite: "obstacle-pose-originale",
+    h: [1.0 * SIZE, 1.15 * SIZE],
+    aspect: 340 / 605,
+  },
+  {
+    kind: "token",
+    sprite: "obstacle-jeton-douze",
+    h: [0.75 * SIZE, 0.9 * SIZE],
+    aspect: 419 / 485,
+  },
+  {
+    kind: "letters",
+    sprite: "obstacle-lettres-trois",
+    h: [0.65 * SIZE, 0.8 * SIZE],
+    aspect: 384 / 399,
+  },
+  {
+    kind: "duck",
+    sprite: "obstacle-canard-noel",
+    h: [0.5 * SIZE, 0.62 * SIZE],
+    aspect: 337 / 323,
+    small: true,
+  },
+  {
+    kind: "coins",
+    sprite: "obstacle-potocoins",
+    h: [0.48 * SIZE, 0.6 * SIZE],
+    aspect: 329 / 312,
+    small: true,
+  },
 ] as const satisfies readonly ObstacleSpec[];
 
 export type ObstacleKind = (typeof OBSTACLE_KINDS)[number]["kind"];

@@ -114,9 +114,11 @@ export function TraineauGame({
     else void start();
   }, [start]);
 
-  // images de l'illustrateur : chacune remplace ses formes simples dès qu'elle est chargée
+  // images de l'illustrateur : chacune remplace ses formes simples dès qu'elle est chargée ;
+  // versions 2× seulement pour un canvas très large en pixels réels (largeur × devicePixelRatio)
   useEffect(() => {
-    scene.current.sprites = loadSprites();
+    const width = (canvasRef.current?.clientWidth ?? 0) * (globalThis.devicePixelRatio || 1);
+    scene.current.sprites = loadSprites(width);
   }, []);
 
   // boucle d'animation : 60 i/s, pas de temps plafonné (onglet en arrière-plan)
@@ -184,8 +186,8 @@ export function TraineauGame({
             }}
           />
           <p className="text-muted text-sm">
-            Espace, clic ou tap pour sauter. Évite les sapins, bonshommes de neige et cadeaux : le
-            traîneau va de plus en plus vite.
+            Espace, clic ou tap pour sauter. Évite les sapins, bonshommes de neige, cadeaux,
+            boosters, trophées et autres surprises du site : le traîneau va de plus en plus vite.
           </p>
           {error && <p className="text-sm text-red-400">{error}</p>}
           {phase === "over" && outcome && (

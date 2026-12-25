@@ -21,6 +21,7 @@ import {
   MAX_OBSTACLE_W,
   minGap,
   newRun,
+  obstacleWidth,
   OBSTACLE_KINDS,
   oneJumpSpan,
   type RunState,
@@ -178,9 +179,56 @@ describe("moteur", () => {
 
   it("types d'obstacles : pas de cheminée, chaque type a son image dans la liste des sprites", () => {
     const kinds = OBSTACLE_KINDS.map((k) => k.kind);
-    expect(kinds).toEqual(["tree", "snowman", "gifts"]);
+    expect(kinds).toEqual([
+      "tree",
+      "snowman",
+      "gifts",
+      "booster",
+      "card",
+      "trophy",
+      "pose",
+      "token",
+      "letters",
+      "duck",
+      "coins",
+    ]);
     for (const k of OBSTACLE_KINDS) expect(SPRITE_NAMES).toContain(k.sprite);
     expect(SPRITE_NAMES).not.toContain("obstacle-cheminee");
+  });
+
+  it.each(OBSTACLE_KINDS.map((k) => [k.kind, k] as const))(
+    "%s : le saut passe sa plus grande taille à toutes les vitesses (10 à 30 m/s)",
+    (_, k) => {
+      const h = k.h[1];
+      const w = obstacleWidth(k.aspect, h);
+      expect(h).toBeLessThanOrEqual(MAX_OBSTACLE_H);
+      const above = timeAbove(h - FORGIVE / 2);
+      for (let v = START_SPEED; v <= MAX_SPEED; v += 0.5)
+        expect(above * v).toBeGreaterThan(w + SLED_W - 2 * FORGIVE);
+    },
+  );
+
+  it("chaque type sort dans les parties, et chaque petit type en paire à la vitesse maximale", () => {
+    const seen = new Set<string>();
+    const paired = new Set<string>();
+    for (let k = 0; k < 20; k++) {
+      const course = new Course(Math.floor(Math.random() * 2 ** 31));
+      course.ensure(distanceAt(300));
+      const obs = course.obstacles;
+      for (let i = 0; i < obs.length; i++) {
+        const o = obs[i];
+        const n = obs[i + 1];
+        if (!o) continue;
+        seen.add(o.kind);
+        if (n && o.x > distanceAt(80) && n.x - (o.x + o.w) < AIRTIME * MAX_SPEED) {
+          paired.add(o.kind);
+          paired.add(n.kind);
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(OBSTACLE_KINDS.map((k) => k.kind).sort());
+    const small = OBSTACLE_KINDS.filter((k) => "small" in k && k.small).map((k) => k.kind);
+    expect([...paired].sort()).toEqual([...small].sort());
   });
 
   it("vitesse maximale longtemps (5 min, 10 graines) : un joueur parfait ne perd jamais", () => {

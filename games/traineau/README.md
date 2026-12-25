@@ -19,7 +19,9 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
   Obstacles de 0,84 à 1,61 m de haut.
 - Obstacles (`ui/engine.ts`) tirés d'une **graine fournie par le serveur** (mulberry32). Types dans
   `OBSTACLE_KINDS` (nom, image, hauteurs, rapport largeur/hauteur, `small`) : sapin, bonhomme de
-  neige, cadeaux (la cheminée a été retirée). Ajouter un type = une ligne là, son nom dans
+  neige, cadeaux, et 8 obstacles « aux couleurs du site » : booster POTOMON, carte POTODEX, trophée,
+  pose originale, jeton DOUZE, lettres TROIS, canard de Noël, PotoCoins (de 0,67 à 1,61 m de haut ;
+  petits = cadeaux, canard, PotoCoins). La cheminée a été retirée. Ajouter un type = une ligne là, son nom dans
   `SPRITE_NAMES` (`ui/sprites.ts`) et son WebP.
 - Rythme varié : après chaque obstacle (ou paire), écart serré (25 %, `minGap` + 0 à 2 m), normal
   (57 %) ou long (18 %, + 1 à 2,2 s de course), avec `minGap = 0,8·v + longueur du traîneau + 0,5` m
@@ -38,17 +40,17 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
 
 ## Images
 
-Créations originales de l'illustrateur (12 PNG convertis en WebP), dans
+Créations originales de l'illustrateur (20 PNG convertis en WebP), dans
 `apps/web/public/event/noel-2026/` : `traineau-1`/`traineau-2` (course au sol, alternées selon la
 distance), `traineau-saut` (en l'air), `obstacle-sapin`, `obstacle-bonhomme`,
-`obstacle-cadeaux`, `fond-ciel` (fixe), `fond-montagnes`, `fond-village` et `sol-neige` (parallaxe,
+`obstacle-cadeaux`, les 8 `obstacle-<nom>` du site, `fond-ciel` (fixe), `fond-montagnes`, `fond-village` et `sol-neige` (parallaxe,
 raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (grande scène 1200 × 675).
 Nom affiché du jeu : « HO! HO! HOP! » : `titre` et `tuile-accueil` sont les versions « HO! HO! HOP! »
 (`*-hohohop.png` de la livraison) ; la tuile carrée de l'accueil est
 `apps/web/public/apps/hohohop.webp` (480 × 480 comme les autres apps). Outil :
 `event-noel-images.py --hohohop`. Chargées par
 `ui/sprites.ts` ; une image manquante est remplacée par les formes simples de `ui/draw.ts`. Le test
-`apps/web/test/traineau-images.test.ts` exige les 12 fichiers.
+`apps/web/test/traineau-images.test.ts` exige les 20 fichiers et les 11 versions 2×.
 
 Préparation (outil local `~/OpenBot/Shared/potopia/outils/event-noel-images.py`, hors dépôt) :
 sprites recadrés au plus près du dessin ; le traîneau (pilote Garnet, la mascotte) vient de
@@ -59,6 +61,12 @@ doublé en miroir (4096 × 512, raccord exact), WebP qualité 85 avec alpha.
 Collision calée sur l'image : la largeur d'un obstacle suit le rapport largeur/hauteur de son image
 recadrée (`OBSTACLE_KINDS`), la boîte de collision est l'image affichée réduite de 0,28 m. Traîneau
 affiché 3,08 × 1,31 m, boîte de 2,8 m de long.
+
+Obstacles du site : outil `event-noel-obstacles-site.py` (recadrés sur la partie visible de la 2×,
+1× = moitié, WebP 88) ; la boîte de collision suit donc le dessin, pas le cadre 256 × 320 d'origine.
+Versions 2× (`HI_RES` dans `ui/sprites.ts` : traîneau et obstacles du site) chargées seulement si le
+canvas dépasse 3 600 px réels (largeur × devicePixelRatio) ; en dessous, la 1× est toujours plus
+grande que l'affichage.
 
 Netteté : canvas à la résolution réelle (largeur affichée × devicePixelRatio, plafonné à 3,
 recalculé à chaque image), lissage `high`. Traîneau et obstacles sont dessinés depuis une copie
