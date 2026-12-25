@@ -27,7 +27,7 @@ describe("bannière de Noël", () => {
 });
 
 /*
- * Cadrage du fond v2 : le cadre prend le ratio de l'illustration (12:5 sur téléphone, 6:1 sur grand
+ * Cadrage du fond v2 : la zone de l'image prend le ratio de l'illustration (12:5 sur téléphone, 6:1 sur grand
  * écran) borné entre 140 et 180 px de haut ; l'image est entière (`contain`) dans une scène au même
  * ratio. On vérifie par le calcul la hauteur aux largeurs courantes, et que rien n'est rogné.
  */
@@ -51,16 +51,16 @@ describe("bannière de Noël v2 : cadrage", () => {
     if (!m) throw new Error(`introuvable : ${motif}`);
     return Number(m[1]) / Number(m[2] ?? 1);
   };
-  // hauteur du cadre : clamp(MIN, calc(100cqw * a / b) ou calc(100cqw / r), MAX)
+  // hauteur de l'image : clamp(MIN, calc(100cqw * a / b) ou calc(100cqw / r), MAX)
   const HAUTEUR =
     /height:\s*clamp\((\d+)px,\s*calc\(100cqw\s*(?:\*\s*(\d+)\s*)?\/\s*(\d+)\),\s*(\d+)px\)/;
   const lire = (texte: string) => {
     const m = HAUTEUR.exec(texte);
-    if (!m) throw new Error("hauteur clamp() du cadre introuvable");
+    if (!m) throw new Error("hauteur clamp() de l'image introuvable");
     return { min: Number(m[1]), ratio: Number(m[3]) / Number(m[2] ?? 1), max: Number(m[4]) };
   };
-  const { min, max, ratio: ratioMobile } = lire(bloc(".cadre"));
-  const ratioLarge = lire(blocLarge(".cadre")).ratio;
+  const { min, max, ratio: ratioMobile } = lire(bloc(".media"));
+  const ratioLarge = lire(blocLarge(".media")).ratio;
   const hauteur = (largeurEcran: number) => {
     // marges du contenu : 16 px de chaque côté, 24 px à partir de 1024 px (px-4 / lg:px-6)
     const largeur = largeurEcran - (largeurEcran >= 1024 ? 48 : 32);
@@ -83,12 +83,12 @@ describe("bannière de Noël v2 : cadrage", () => {
     expect(bloc(".image")).toMatch(/object-fit:\s*contain/);
   });
 
-  it.each([1280, 1440, 1920, 2560, 3840])("mesure 140 à 180 px de haut à %i px (PC)", (l) => {
+  it.each([1280, 1440, 1920, 2560, 3840])("image de 140 à 180 px de haut à %i px (PC)", (l) => {
     expect(hauteur(l)).toBeGreaterThanOrEqual(140);
     expect(hauteur(l)).toBeLessThanOrEqual(180);
   });
 
-  it.each([375, 390, 412])("mesure environ 150 px de haut à %i px (téléphone)", (l) => {
+  it.each([375, 390, 412])("image d'environ 150 px de haut à %i px (téléphone)", (l) => {
     expect(Math.abs(hauteur(l) - 150)).toBeLessThanOrEqual(10);
   });
 

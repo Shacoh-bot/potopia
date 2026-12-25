@@ -2,7 +2,7 @@
 
 import { buttonClasses, cx } from "@app/ui";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   BANNIERE_NOEL_DOSSIER as DOSSIER,
   BANNIERE_NOEL_IMAGES,
@@ -18,62 +18,18 @@ import styles from "./BanniereNoel.module.css";
  * Fond : l'illustration v2, dont le titre « JOYEUX NOËL ! » fait partie de l'image (6:1 sur grand
  * écran, 12:5 sur téléphone). Elle est montrée en entier (`object-fit: contain` dans une « scène » au
  * ratio de l'image) : jamais déformée ni rognée. Quand le cadre est plus large que l'image, une copie
- * floutée de la même image remplit les côtés. Par-dessus, à droite : une ligne et le bouton « Jouer ».
+ * floutée de la même image remplit les côtés.
+ *
+ * L'illustration est pleine jusqu'aux bords (Garnet, titre, renne, sapin) : la ligne et le bouton
+ * « Jouer » ne sont pas posés dessus mais à côté, à droite de l'image quand le cadre est assez large,
+ * sinon dans une barre sous l'image. Rien ne cache le titre.
  *
  * Toute la bannière est un seul lien vers /traineau (le « bouton » Jouer n'en est que l'habillage) ;
- * la croix de fermeture est un vrai bouton à côté du lien, pas dedans. Neige (flocons de tailles
- * variées, chute lente avec dérive et balancement, en profondeur) et lueurs des guirlandes : coupées
- * par « réduire les animations ».
+ * la croix de fermeture est un vrai bouton à côté du lien, pas dedans.
+ *
+ * Pas de neige animée par-dessus : essayée (flocons en profondeur, lueurs des guirlandes), elle se
+ * perdait dans une illustration déjà pleine d'étincelles et ne faisait que du bruit sur les côtés.
  */
-
-/** Hasard reproductible : les mêmes flocons côté serveur et côté navigateur (pas d'écart à l'hydratation). */
-function hasardFixe(graine: number) {
-  let etat = graine;
-  return () => {
-    etat = (etat * 1103515245 + 12345) % 2147483648;
-    return etat / 2147483648;
-  };
-}
-
-const arrondi = (n: number) => Math.round(n * 100) / 100;
-
-/* Trois plans : au fond, petits, flous, lents et pâles ; devant, gros, nets et plus rapides. */
-const PLANS = [
-  { taille: 2, ecart: 1.5, duree: 15, flou: 1.2, opacite: 0.45 },
-  { taille: 3.5, ecart: 2, duree: 11, flou: 0.5, opacite: 0.7 },
-  { taille: 6, ecart: 3, duree: 8, flou: 0, opacite: 0.9 },
-] as const;
-
-const FLOCONS = (() => {
-  const hasard = hasardFixe(2026);
-  return Array.from({ length: 34 }, (_, i) => {
-    const plan = PLANS[i % 3] ?? PLANS[0];
-    return {
-      "--x": `${arrondi(hasard() * 100)}%`,
-      "--t": `${arrondi(plan.taille + hasard() * plan.ecart)}px`,
-      "--d": `${arrondi(plan.duree + hasard() * 5)}s`,
-      "--delai": `${arrondi(-hasard() * 20)}s`,
-      "--derive": `${arrondi((hasard() - 0.5) * 70)}px`,
-      "--b": `${arrondi(4 + hasard() * 10)}px`,
-      "--flou": `${plan.flou}px`,
-      "--o": plan.opacite,
-    } as CSSProperties;
-  });
-})();
-
-/* Lueurs des guirlandes : petites lumières colorées qui clignotent doucement le long du haut de la
-   scène, en léger feston. À recaler sur les guirlandes de l'illustration. */
-const COULEURS = ["#ffd166", "#ff4d6d", "#4ade80", "#38bdf8", "#f472b6", "#c084fc"];
-const LUEURS = Array.from({ length: 16 }, (_, i) => {
-  const feston = Math.abs(Math.sin((i * Math.PI) / 4));
-  return {
-    "--x": `${arrondi(3 + i * 6.25)}%`,
-    "--y": `${arrondi(5 + feston * 9)}%`,
-    "--c": COULEURS[i % COULEURS.length],
-    "--d": `${arrondi(2.2 + (i % 5) * 0.45)}s`,
-    "--delai": `${arrondi(-(i * 0.7) % 3)}s`,
-  } as CSSProperties;
-});
 
 function Fond({
   className,
@@ -93,10 +49,10 @@ function Fond({
         type="image/webp"
       />
       <img
+        ref={imageRef}
         src={`${DOSSIER}/banniere-v2-mobile.webp`}
         srcSet={BANNIERE_NOEL_IMAGES.mobile.join(", ")}
         sizes="calc(100vw - 32px)"
-        ref={imageRef}
         alt=""
         className={className}
         decoding="async"
@@ -143,37 +99,29 @@ export function BanniereNoel({ fin, cookie }: { fin: string; cookie: string }) {
             aria-label="Joyeux Noël ! 2 boosters à gagner sur HO! HO! HOP! jusqu'au 2 janvier : jouer"
             className={styles.lien}
           >
-            <span className={styles.scene}>
-              {image ? (
-                <Fond
-                  className={styles.image}
-                  imageRef={imageRef}
-                  onError={() => setImage(false)}
-                />
-              ) : (
-                // sans illustration (pas encore là, ou en erreur) : le titre en texte
-                <span className={styles.titreSecours}>Joyeux Noël !</span>
-              )}
-              <span aria-hidden className={styles.lueurs}>
-                {LUEURS.map((style, i) => (
-                  <span key={i} className={styles.lueur} style={style} />
-                ))}
-              </span>
-              <span className={styles.appel}>
-                <span className={styles.ligne}>
-                  2 boosters à gagner sur <span className="whitespace-nowrap">HO! HO! HOP!</span>
-                  <span className={styles.tiret}> — </span>
-                  <span className={styles.date}>jusqu&apos;au 2 janvier</span>
-                </span>
-                <span className={buttonClasses({ className: cx("shrink-0", styles.jouer) })}>
-                  Jouer
-                </span>
+            <span className={styles.media}>
+              <span className={styles.scene}>
+                {image ? (
+                  <Fond
+                    className={styles.image}
+                    imageRef={imageRef}
+                    onError={() => setImage(false)}
+                  />
+                ) : (
+                  // sans illustration (pas encore là, ou en erreur) : le titre en texte
+                  <span className={styles.titreSecours}>Joyeux Noël !</span>
+                )}
               </span>
             </span>
-            <span aria-hidden className={styles.neige}>
-              {FLOCONS.map((style, i) => (
-                <span key={i} className={styles.flocon} style={style} />
-              ))}
+            <span className={styles.appel}>
+              <span className={styles.ligne}>
+                2 boosters à gagner sur <span className="whitespace-nowrap">HO! HO! HOP!</span>
+                <span className={styles.tiret}> — </span>
+                <span className={styles.date}>jusqu&apos;au 2 janvier</span>
+              </span>
+              <span className={buttonClasses({ className: cx("shrink-0", styles.jouer) })}>
+                Jouer
+              </span>
             </span>
           </Link>
           <button

@@ -1,13 +1,14 @@
 /*
  * Bannière de Noël (BanniereNoel.tsx), dans le cadre arrondi du site (`theme-frame`).
  *
- * Hauteur : celle de l'illustration à la largeur du cadre (12:5 sous 900 px d'écran, 6:1 au-dessus),
+ * Image : hauteur de l'illustration à la largeur du cadre (12:5 sous 900 px d'écran, 6:1 au-dessus),
  * bornée entre 140 et 180 px, calculée sur la largeur du conteneur (`cqw`) : un `aspect-ratio` borné
- * par `max-height` rétrécirait aussi la largeur du cadre. La « scène » garde toujours le ratio de l'image et l'image y est entière
- * (`contain`) : jamais déformée, titre jamais coupé. Au-delà de 180 px (cadre plus large que 1080 px),
- * la scène est centrée et une copie floutée de l'image remplit les côtés.
+ * par `max-height` rétrécirait aussi la largeur du cadre. La « scène » garde toujours le ratio de
+ * l'image et l'image y est entière (`contain`) : jamais déformée, titre jamais coupé. Plus large que
+ * 1080 px (à 180 px de haut), la scène est centrée et une copie floutée de l'image remplit les côtés.
  *
- * Repères à recaler sur l'illustration v2 : zone calme à droite (ligne + bouton), guirlandes en haut.
+ * Ligne + bouton : jamais sur l'image (elle est pleine jusqu'aux bords). Cadre d'au moins 1360 px :
+ * à droite de l'image, sur la copie floutée ; plus étroit : dans une barre sous l'image.
  */
 
 .conteneur {
@@ -19,7 +20,6 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: inherit;
-  height: clamp(140px, calc(100cqw * 5 / 12), 180px);
   color: #fff;
   /* nuit de Noël sous l'illustration (le temps qu'elle arrive, ou si elle manque) : aurores colorées */
   background:
@@ -27,13 +27,6 @@
     radial-gradient(ellipse 40% 80% at 55% 0%, rgb(192 132 252 / 0.4), transparent 70%),
     radial-gradient(ellipse 45% 90% at 90% 10%, rgb(244 114 182 / 0.35), transparent 70%),
     linear-gradient(180deg, #120c3a 0%, #1b1150 55%, #2a1458 100%);
-}
-
-/* même valeur que BANNIERE_NOEL_MEDIA_LARGE (BanniereNoel.tsx) */
-@media (min-width: 900px) {
-  .cadre {
-    height: clamp(140px, calc(100cqw / 6), 180px);
-  }
 }
 
 /* côtés : la même image, agrandie et floutée, un peu assombrie */
@@ -49,21 +42,32 @@
   height: 100%;
   object-fit: cover;
   transform: scale(1.15);
-  filter: blur(22px) saturate(1.25) brightness(0.75);
+  filter: blur(22px) saturate(1.25) brightness(0.7);
 }
 
 /* toute la bannière est le lien ; le focus clavier dessine un anneau à l'intérieur du cadre */
 .lien {
-  position: absolute;
-  inset: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   border-radius: inherit;
   outline: none;
 }
 
 .lien:focus-visible {
   box-shadow: inset 0 0 0 3px var(--accent, #ffd166);
+}
+
+.media {
+  display: flex;
+  justify-content: center;
+  height: clamp(140px, calc(100cqw * 5 / 12), 180px);
+}
+
+/* même valeur que BANNIERE_NOEL_MEDIA_LARGE (lib/banniere-noel-fond.ts) */
+@media (min-width: 900px) {
+  .media {
+    height: clamp(140px, calc(100cqw / 6), 180px);
+  }
 }
 
 .scene {
@@ -88,16 +92,16 @@
   object-fit: contain;
 }
 
-/* grand écran : bords de l'image fondus dans la copie floutée quand le cadre est plus large qu'elle */
-@media (min-width: 1140px) {
+/* bords de l'image fondus dans la copie floutée quand le cadre est plus large qu'elle */
+@container (min-width: 1100px) {
   .image {
-    mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
   }
 }
 
 .titreSecours {
   position: absolute;
-  inset: 0 0 45% 0;
+  inset: 0;
   display: grid;
   place-items: center;
   font-family: var(--font-display-face, "Cinzel"), Georgia, serif;
@@ -112,62 +116,56 @@
     0 4px 10px rgb(0 0 0 / 0.7);
 }
 
-@media (min-width: 900px) {
-  .titreSecours {
-    inset: 0;
-  }
-}
-
-/* Ligne + bouton, à droite : en bas à droite sur téléphone, centrés verticalement sur grand écran.
-   Petit panneau sombre translucide : lisible quel que soit le fond. */
+/* Barre sous l'image : ligne à gauche, bouton à droite. */
 .appel {
-  position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  max-width: calc(100% - 1rem);
-  padding: 0.4rem 0.45rem 0.4rem 0.7rem;
-  border-radius: 0.75rem;
-  background: rgb(10 8 40 / 0.55);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(6px);
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  background: rgb(10 8 40 / 0.82);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
-@media (min-width: 900px) {
+/* Cadre large : image puis panneau à sa droite, centrés ensemble sur la copie floutée. */
+@container (min-width: 1360px) {
+  .lien {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .media {
+    height: 180px;
+  }
+
   .appel {
-    top: 50%;
-    bottom: auto;
-    right: 3%;
     flex-direction: column;
     align-items: stretch;
     gap: 0.55rem;
     width: 15rem;
-    padding: 0.7rem 0.8rem 0.75rem;
-    transform: translateY(-50%);
+    padding: 0.75rem 0.85rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(6px);
   }
 }
 
 .ligne {
-  max-width: 9.5rem;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   color: #fff;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
 }
 
 @media (min-width: 900px) {
   .ligne {
-    max-width: none;
-    font-size: 0.85rem;
-    line-height: 1.3;
+    font-size: 0.9rem;
   }
 }
 
-/* la date passe à la ligne, sans le tiret long (gardé pour les lecteurs d'écran et le copier-coller) */
+/* cadre étroit : la date passe à la ligne, sans le tiret long (gardé pour le copier-coller) */
 .tiret {
   position: absolute;
   width: 1px;
@@ -183,15 +181,45 @@
   color: #ffe08a;
 }
 
+@container (min-width: 560px) {
+  .tiret {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .date {
+    display: inline;
+  }
+}
+
+/* panneau de droite : de nouveau la date à la ligne */
+@container (min-width: 1360px) {
+  .tiret {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .date {
+    display: block;
+  }
+}
+
 .jouer {
-  height: 2rem;
-  padding: 0 0.9rem;
+  height: 2.1rem;
+  padding: 0 1.1rem;
   font-size: 0.85rem;
 }
 
 @media (min-width: 900px) {
   .jouer {
     height: 2.25rem;
+    padding: 0 1.5rem;
     font-size: 0.9rem;
   }
 }
@@ -200,94 +228,6 @@
 .lien:focus-visible .jouer {
   filter: brightness(1.12);
   transform: translateY(-1px);
-}
-
-/* Lueurs des guirlandes : clignotent doucement, chacune à son rythme. */
-.lueurs {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.lueur {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, #fff 0 25%, var(--c) 55%, transparent 75%);
-  box-shadow: 0 0 10px 3px color-mix(in oklab, var(--c) 70%, transparent);
-  mix-blend-mode: screen;
-  animation: scintille var(--d) ease-in-out var(--delai) infinite alternate;
-}
-
-@keyframes scintille {
-  from {
-    opacity: 0.25;
-    transform: scale(0.75);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
-
-/* Neige : chaque flocon tombe (avec une dérive) et se balance ; profondeur par taille, flou et vitesse. */
-.neige {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.flocon {
-  position: absolute;
-  top: -12px;
-  left: var(--x);
-  width: var(--t);
-  height: var(--t);
-  animation: chute var(--d) linear var(--delai) infinite;
-}
-
-.flocon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: radial-gradient(circle, #fff 0 45%, rgb(255 255 255 / 0.5) 65%, transparent 75%);
-  opacity: var(--o);
-  filter: blur(var(--flou));
-  animation: balance calc(var(--d) / 3) ease-in-out var(--delai) infinite alternate;
-}
-
-@keyframes chute {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(var(--derive), 210px, 0);
-  }
-}
-
-@keyframes balance {
-  from {
-    transform: translateX(calc(var(--b) * -1));
-  }
-  to {
-    transform: translateX(var(--b));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .neige {
-    display: none;
-  }
-
-  .lueur {
-    animation: none;
-    opacity: 0.8;
-  }
 }
 
 .fermer {
@@ -303,7 +243,7 @@
   font-size: 1.15rem;
   line-height: 1;
   color: rgb(255 255 255 / 0.85);
-  background: rgb(8 10 36 / 0.45);
+  background: rgb(8 10 36 / 0.55);
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -311,11 +251,18 @@
 
 .fermer:hover,
 .fermer:focus-visible {
-  background: rgb(8 10 36 / 0.75);
+  background: rgb(8 10 36 / 0.8);
   color: #fff;
 }
 
 .fermer:focus-visible {
   outline: 2px solid var(--accent, #ffd166);
   outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lien:hover .jouer,
+  .lien:focus-visible .jouer {
+    transform: none;
+  }
 }
