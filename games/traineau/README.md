@@ -22,7 +22,21 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
   vitesses). Vitesse plafonnée à 30 m/s ; 33 m visibles devant le traîneau (> 1,1 s pour réagir).
 - Dessin (`ui/draw.ts`) : canvas 2D en formes simples, aucune image (nuit, étoiles, lune, collines,
   guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
-  tap). Pas de son.
+  tap).
+
+## Musique
+
+Musique de Noël en boucle dès l'ouverture de la page (ou au premier clic, tap ou touche si le
+navigateur bloque la lecture automatique), bouton « Couper la musique » dans le titre du jeu, choix
+gardé dans le navigateur (`localStorage`, clé `traineau:musique`). `ui/Music.tsx`.
+
+Le fichier est un enregistrement non libre : **jamais dans le dépôt**. Il vit dans le stockage objet
+privé à la clé fixe `event/noel-2026/musique.mp3` (`apps/web/lib/traineau-music.ts`), lu par une URL
+présignée stable (`presignGetStable`). Envoi : un admin ouvre `/traineau`, carte « Musique du jeu
+(admin) », choisit le MP3 (10 Mo au plus) ; `POST /api/admin/traineau/musique` (`requireAdmin`)
+renvoie une URL PUT présignée, le navigateur y envoie le fichier. Un nouvel envoi remplace l'ancien
+(cache navigateur : jusqu'à ~10 min). Sans fichier ou sans stockage configuré : jeu muet, sans
+erreur.
 
 ## Anti-triche
 

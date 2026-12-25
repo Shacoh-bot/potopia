@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FinishResult, TraineauState } from "../src/runs";
 import { draw, type Scene } from "./draw";
 import { Course, newRun, step, type RunState } from "./engine";
+import { MusicUpload, useLoopMusic } from "./Music";
 
 /*
  * Traîneau express (event de Noël) : runner à un bouton. Espace, flèche du haut, clic ou tap pour
@@ -29,7 +30,18 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 const MAX_DT = 1 / 30;
 
-export function TraineauGame({ initial }: { initial: TraineauState }) {
+export function TraineauGame({
+  initial,
+  musicUrl = null,
+  canUploadMusic = false,
+}: {
+  initial: TraineauState;
+  /** Musique en boucle (URL présignée), null : jeu muet. */
+  musicUrl?: string | null;
+  /** Admin : formulaire d'envoi de la musique. */
+  canUploadMusic?: boolean;
+}) {
+  const music = useLoopMusic(musicUrl);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState(initial);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -134,7 +146,21 @@ export function TraineauGame({ initial }: { initial: TraineauState }) {
   const r = outcome?.result;
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Traîneau express">
+      <Card
+        title="Traîneau express"
+        action={
+          musicUrl ? (
+            <button
+              type="button"
+              onClick={music.toggle}
+              aria-pressed={!music.on}
+              className="text-muted hover:text-text text-sm"
+            >
+              {music.on ? "🔊 Couper la musique" : "🔇 Remettre la musique"}
+            </button>
+          ) : undefined
+        }
+      >
         <div className="flex flex-col gap-3">
           <canvas
             ref={canvasRef}
@@ -210,6 +236,7 @@ export function TraineauGame({ initial }: { initial: TraineauState }) {
           </ol>
         )}
       </Card>
+      {canUploadMusic && <MusicUpload present={musicUrl !== null} />}
     </div>
   );
 }
