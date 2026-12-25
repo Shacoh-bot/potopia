@@ -6,6 +6,7 @@
 @import "@app/tcg/ui/tcg.css";
 @import "@app/pose/ui/pose.css";
 @import "@app/douze/ui/douze.css";
+@import "@app/traineau/ui/traineau.css";
 @import "@app/achievements/ui/achievements.css";
 
 /* Les packages sont liés dans node_modules, que Tailwind n'analyse pas : on les déclare. */
@@ -22,6 +23,7 @@
 @source "../../../games/pose/ui";
 @source "../../../games/tcg/ui";
 @source "../../../games/trois/ui";
+@source "../../../games/traineau/ui";
 
 /* Curseurs (volume…) sous Firefox : il les dessine à sa façon (rail blanc, gros bouton gris),
    même avec accent-color. Ses pseudo-éléments ::-moz-range-* (ignorés ailleurs) les redessinent

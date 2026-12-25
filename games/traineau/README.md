@@ -1,0 +1,53 @@
+# Traîneau express — event de Noël 2026
+
+Petit jeu d'action à un bouton : le traîneau avance tout seul, de plus en plus vite ; **espace,
+flèche du haut, clic ou tap** pour sauter au-dessus des cheminées, sapins et bonshommes de neige.
+On perd au premier obstacle touché. Score = distance en mètres. Parties de ~30 à 90 s.
+
+Jeu intégré au portail : page `/traineau`, routes `POST /api/traineau/start` et
+`POST /api/traineau/finish`, tuile « Event de Noël » (icône cadeau, catégorie EVENT de l'accueil)
+affichée du 25/12/2026 00:00 au 27/12/2026 00:00, heure de Paris (`visibleFrom`/`visibleUntil`
+dans le registre des apps). Après l'event, le jeu reste jouable par son adresse, sans récompense.
+
+## Règles (`src/rules.ts`, partagées par le navigateur et le serveur)
+
+- Vitesse `v(t) = 10 + 0,25·t` m/s, plafonnée à 30 m/s (atteinte à 80 s) : la distance ne dépend
+  que du temps de jeu (`distanceAt`) ; 500 m en ~34,8 s, 1 600 m en 80 s.
+- Saut : 9 m/s vers le haut, gravité 26 m/s² (~0,69 s en l'air, ~1,56 m de haut) ; un appui reçu
+  0,12 s avant l'atterrissage part dès le contact. Obstacles de 0,8 à 1,15 m de haut.
+- Obstacles (`ui/engine.ts`) tirés d'une **graine fournie par le serveur** (mulberry32), espacés
+  d'au moins `0,8·v + 2,5` m (vitesse prise 30 m plus loin) : toujours franchissables (testé sur
+  plusieurs graines avec un joueur parfait pendant 90 s).
+- Dessin (`ui/draw.ts`) : canvas 2D en formes simples, aucune image (nuit, étoiles, lune, collines,
+  guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
+  tap). Pas de son.
+
+## Anti-triche
+
+1. `startRun` : le serveur crée la partie (`traineau.runs`), note l'heure de départ et tire la graine.
+2. `finishRun` (distance entière en m) refuse : partie inconnue ou d'un autre membre (404), déjà finie
+   (409, `updateMany … finishedAt: null` : une seule fin même en parallèle), plus vieille que 15 min
+   (409), distance supérieure à `maxPlausibleDistance(temps écoulé)` = `distanceAt(t) × 1,02 + 5 m`
+   (400 ; la partie reste ouverte).
+
+## Récompenses (event du 25 au 26/12 inclus, heure de Paris, `src/event.ts`)
+
+- 1 booster à la **1re partie finie**, 1 de plus au **1er score ≥ 500 m** (`REWARD_DISTANCE`,
+  ~35 s de jeu) : boosters TCG d'origine `EVENT`, période `noel-2026`, rangs 0 et 1, donnés par
+  `grantEventBooster` de `@app/tcg` dans la transaction de fin de partie, puis ouverts depuis
+  l'inventaire comme les autres. **2 au plus par membre**, garanti en base : unicité
+  `(user_id, kind, period, seq)` + contrainte `CHECK` (rang 0 ou 1 pour EVENT).
+- Rejouable sans limite pour le score.
+
+## Scores et activité
+
+- Page du jeu : record du membre, boosters reçus (x/2), 10 meilleurs records des membres.
+- Activité récente : « a fini le Traîneau express : N m » (`traineau/record`, payload `{ distance }`)
+  seulement pour un **nouveau record personnel ≥ 100 m**, pas à chaque partie. Pas de haut-fait.
+
+## Base
+
+Schéma `traineau`, table `runs` : id, user_id, seed, started_at, finished_at?, distance?. Index
+`(user_id, distance)` et `(distance)`. Migration additive `20261225120000_traineau_event_noel`
+(crée le schéma, ajoute la valeur `EVENT` à `tcg.TcgBoosterCreditKind` et la contrainte CHECK ;
+aucune donnée existante modifiée).

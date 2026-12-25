@@ -3,7 +3,7 @@ import { isGotyEnabled } from "@app/config/features";
 
 /** Icônes lucide disponibles pour les tuiles (la correspondance est dans ui/AppGrid). */
 export type AppIconName =
-  "clock" | "grid" | "lightbulb" | "mask" | "palette" | "person" | "shield" | "trophy";
+  "clock" | "gift" | "grid" | "lightbulb" | "mask" | "palette" | "person" | "shield" | "trophy";
 
 export type AppEntry = {
   id: string;
@@ -15,10 +15,24 @@ export type AppEntry = {
   art?: string;
   /** Lettres en cases façon Wordle qui jaillissent de la tuile illustrée au survol (TROIS). */
   artLetters?: string;
+  /** Tuile affichée seulement entre ces deux instants (ISO, fin exclue) : app d'un event. */
+  visibleFrom?: string;
+  visibleUntil?: string;
 };
 
 /** Apps de la plateforme, dans l'ordre d'affichage des tuiles. */
 export const apps: readonly AppEntry[] = [
+  {
+    // Event de Noël 2026 (25-26/12, heure de Paris ; mêmes dates que games/traineau/src/event.ts) :
+    // la tuile disparaît ensuite, le jeu reste ouvert par son adresse.
+    id: "traineau",
+    name: "Event de Noël",
+    icon: "gift",
+    route: "/traineau",
+    requiredRole: "member",
+    visibleFrom: "2026-12-24T23:00:00.000Z",
+    visibleUntil: "2026-12-26T23:00:00.000Z",
+  },
   {
     id: "goty",
     name: "GOTY Party",
@@ -94,10 +108,12 @@ export const apps: readonly AppEntry[] = [
   },
 ];
 
-export function getVisibleApps(user: { role: Role }): AppEntry[] {
+export function getVisibleApps(user: { role: Role }, now: Date = new Date()): AppEntry[] {
   return apps.filter(
     (app) =>
       (app.id !== "goty" || isGotyEnabled()) &&
+      (!app.visibleFrom || now >= new Date(app.visibleFrom)) &&
+      (!app.visibleUntil || now < new Date(app.visibleUntil)) &&
       (app.requiredRole === "member" || user.role === "admin"),
   );
 }

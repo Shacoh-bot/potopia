@@ -1,6 +1,7 @@
 import type { AppEntry } from "@app/core";
 import {
   Clock12,
+  Gift,
   Grid3x3,
   Lightbulb,
   Palette,
@@ -20,6 +21,7 @@ import Link from "next/link";
 
 const ICONS: Record<string, LucideIcon> = {
   clock: Clock12,
+  gift: Gift,
   grid: Grid3x3,
   lightbulb: Lightbulb,
   mask: VenetianMask,
@@ -31,6 +33,7 @@ const ICONS: Record<string, LucideIcon> = {
 
 /** Catégories de l'accueil, dans l'ordre : jeux du jour, jeux à deux, le reste. */
 export const APP_CATEGORIES: readonly { id: string; title: string; apps: readonly string[] }[] = [
+  { id: "event", title: "EVENT", apps: ["traineau"] },
   { id: "daily", title: "DAILY", apps: ["trois", "douze", "pose"] },
   { id: "versus", title: "VERSUS", apps: ["agents", "morpion"] },
   { id: "apps", title: "APPS", apps: ["goty", "ideas", "admin"] },

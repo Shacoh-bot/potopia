@@ -37,6 +37,8 @@ const DESCRIPTIONS: Record<string, (payload: Payload, nameOf: NameOf) => string>
       : `a réussi une mission ${AGENTS_NAME}${duo} en ${turns ?? "?"} tours 🕵️`;
   },
   "avatar/updated": () => "a changé de look",
+  "traineau/record": (payload) =>
+    `a fini le Traîneau express : ${numberField(payload, "distance") ?? "?"} m 🛷`,
   "douze/day_completed": (payload) => {
     const points = numberField(payload, "points");
     const day = numberField(payload, "number");

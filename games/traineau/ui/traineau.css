@@ -1,0 +1,15 @@
+/* Traîneau express : canvas au rapport 8:3, sans zoom ni sélection au double tap (mobile). */
+.traineau-canvas {
+  aspect-ratio: 8 / 3;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  background: #070b1f;
+}
+
+.traineau-result {
+  background: color-mix(in srgb, #1c2a5c 70%, transparent);
+  border: 1px solid #2f5d34;
+}

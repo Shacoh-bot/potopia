@@ -2,6 +2,7 @@ import { AppLink } from "@app/ui";
 import type { CSSProperties } from "react";
 import {
   Clock12,
+  Gift,
   Grid3x3,
   Lightbulb,
   Palette,
@@ -16,6 +17,7 @@ import type { AppEntry, AppIconName } from "../src/apps/registry";
 // Import explicite de chaque icône : importer tout lucide alourdirait le bundle client.
 const ICONS: Record<AppIconName, LucideIcon> = {
   clock: Clock12,
+  gift: Gift,
   grid: Grid3x3,
   lightbulb: Lightbulb,
   mask: VenetianMask,

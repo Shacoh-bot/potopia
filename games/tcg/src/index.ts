@@ -176,6 +176,7 @@ export {
   WEEKLY_PURCHASE_LIMIT,
   type BoosterStatus,
 } from "./member-boosters";
+export { countEventBoosters, EVENT_BOOSTERS_MAX, grantEventBooster } from "./event-boosters";
 export {
   buyMissingCard,
   type CardOffer,

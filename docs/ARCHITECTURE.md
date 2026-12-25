@@ -41,6 +41,7 @@ games/
   agents/            Agents Doubles, jeu d'espions coopératif à deux (règles de Codenames Duet)
   douze/             DOUZE : douze épreuves par jour autour du 12, notées sur 12 chacune
   goty/              GOTY Party : services, imports, IGDB, UI React, cérémonie et TV
+  traineau/          Traîneau express : runner de l'event de Noël 2026 (boosters EVENT)
   pose/              Pose JoJo : un pantin à mettre dans une pose célèbre, 3 poses par jour
   morpion/           duels entre membres, cinq univers du DM original, revanches aléatoires (perdant au premier tour)
   tcg/               futur jeu de cartes : pour l'instant, le vote du design des cartes (/cartes)
@@ -279,12 +280,15 @@ created_at)`, supprimé avec le set. Journal des paquets ouverts, qui sert aussi
   migration `20261218100200_tcg_booster_openings_has_sr` : ajout de `has_sr` (défaut false), rempli
   pour les paquets déjà ouverts qui contiennent une carte aujourd'hui SR.
 - `TcgBoosterCredit` (`booster_credits`) : inventaire des boosters à ouvrir des membres. id, userId,
-  kind (enum `TcgBoosterCreditKind` : DAILY, BONUS, PURCHASE), period (jour de Paris `YYYY-MM-DD`
+  kind (enum `TcgBoosterCreditKind` : DAILY, BONUS, PURCHASE, ADMIN, EVENT), period (jour de Paris `YYYY-MM-DD`
   pour DAILY et BONUS, semaine ISO de Paris `2026-W51` pour PURCHASE), seq (rang dans la période :
   0, ou 0 et 1 pour les achats), createdAt, openedAt? (ouvert), openingId? (unique, le paquet ouvert
   avec ; mis à null si le journal est vidé). Unique `(user_id, kind, period, seq)` : un seul gratuit
   et un seul bonus par jour, deux achats par semaine au plus, même en parallèle. Index
-  `(user_id, opened_at)`. Migration `20261218100300_tcg_booster_credits` : ajout seul.
+  `(user_id, opened_at)`. Migration `20261218100300_tcg_booster_credits` : ajout seul. EVENT :
+  gagné à un jeu d'event (`grantEventBooster`, période = id de l'event, `noel-2026`), rang 0 ou 1
+  seulement (contrainte CHECK `booster_credits_event_seq_check`, migration
+  `20261225120000_traineau_event_noel`) : 2 au plus par membre et par event.
 - `TcgFavoriteCard` (`favorite_cards`) : userId, cardId, createdAt ; clé primaire
   `(user_id, card_id)`, index sur `card_id`, supprimée avec la carte. Cartes favorites d'un membre
   (3 au plus, `MAX_FAVORITES`), en tête du petit Potodex de l'accueil (`getMiniPotodex`). Migration
@@ -408,7 +412,8 @@ Décrits dans les README des jeux : [games/trois/README.md](../games/trois/READM
 `guesses`, `daily_words`) et [games/agents/README.md](../games/agents/README.md) (`games`, `clues`,
 `guesses`, index unique partiel : une seule partie en cours par paire de joueurs). Pose JoJo :
 [games/pose/README.md](../games/pose/README.md) (`rounds`). DOUZE :
-[games/douze/README.md](../games/douze/README.md) (`rounds`, une ligne par épreuve jouée).
+[games/douze/README.md](../games/douze/README.md) (`rounds`, une ligne par épreuve jouée). Traîneau express :
+[games/traineau/README.md](../games/traineau/README.md) (`runs`, une ligne par partie).
 
 ## Mécanismes clés
 

@@ -1,6 +1,7 @@
 import { AgentsError } from "@app/agents";
 import { ForbiddenError, UnauthorizedError } from "@app/core";
 import { DouzeError } from "@app/douze";
+import { TraineauError } from "@app/traineau";
 import { InvalidImageError, UploadRateLimitError } from "@app/ideas";
 import { PoseError } from "@app/pose";
 import { MorpionError } from "@app/morpion";
@@ -35,6 +36,7 @@ export function errorResponse(error: unknown): Response {
     error instanceof AgentsError ||
     error instanceof PoseError ||
     error instanceof DouzeError ||
+    error instanceof TraineauError ||
     error instanceof MorpionError
   ) {
     return Response.json({ error: error.message }, { status: error.status });

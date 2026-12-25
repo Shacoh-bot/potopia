@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
     "@app/morpion",
     "@app/storage",
     "@app/tcg",
+    "@app/traineau",
     "@app/trois",
     "@app/ui",
   ],

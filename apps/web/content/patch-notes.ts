@@ -65,6 +65,13 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-25",
+    title: "Event de Noël : le Traîneau express",
+    items: [
+      "Joyeux Noël ! Nouveau petit jeu « Traîneau express » (tuile « Event de Noël » sur l'accueil) : le traîneau file tout seul, de plus en plus vite ; espace, clic ou tap pour sauter les cheminées, sapins et bonshommes de neige. Jusqu'au 26/12 inclus : 1 booster pour ta première partie finie, 1 de plus en atteignant 500 m (2 au plus). Les meilleurs scores sont sur la page du jeu.",
+    ],
+  },
+  {
     date: "2026-12-22",
     title: "Tout désenchanter, Douze clics réparé, boosters sûrs et « NEW »",
     items: [
