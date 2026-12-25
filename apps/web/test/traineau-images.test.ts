@@ -11,9 +11,9 @@ const DIR = new URL("../public/event/noel-2026/", import.meta.url);
 const FILES = [...SPRITE_NAMES, "tuile-accueil", ...[...HI_RES].map((n) => `${n}@2x`)];
 
 describe("images de l'event de Noël", () => {
-  it("31 images attendues (19 du jeu + la tuile de l'accueil + 11 versions 2×)", () => {
+  it("35 images attendues (19 du jeu + la tuile de l'accueil + 15 versions 2×)", () => {
     expect(SPRITE_NAMES).toHaveLength(19);
-    expect(new Set(FILES).size).toBe(31);
+    expect(new Set(FILES).size).toBe(35);
   });
 
   it("tuile carrée de l'accueil : apps/hohohop.webp, WebP 480 × 480 comme les autres apps", () => {
