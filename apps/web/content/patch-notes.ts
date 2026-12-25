@@ -68,12 +68,14 @@ export const PATCH_NOTES = parsePatchNotes([
     date: "2026-12-25",
     title: "Event de Noël : HO! HO! HOP!",
     items: [
-      "Joyeux Noël ! Nouveau petit jeu « HO! HO! HOP! » (sa tuile est sur l'accueil) : le traîneau file tout seul, de plus en plus vite ; espace, clic ou tap pour sauter les cheminées, sapins et bonshommes de neige.",
+      "Joyeux Noël ! Nouveau petit jeu « HO! HO! HOP! » (sa tuile est sur l'accueil) : le traîneau file tout seul, de plus en plus vite ; espace, clic ou tap pour sauter les sapins, bonshommes de neige et cadeaux.",
       "Jusqu'au 2 janvier inclus : 1 booster pour ta première partie finie, 1 de plus en atteignant 500 m (2 au plus).",
       "Le jeu a sa musique de Noël, avec un bouton pour la couper (ton choix est retenu).",
       "La musique de HO! HO! HOP! est plus douce et suit maintenant le volume du site (bouton en haut) : son coupé ou à 0, plus de musique.",
       "Les meilleurs scores des membres sont sur la page du jeu, qui reste ouverte après l'event (sans booster).",
       "Une bannière de Noël en haut du site rappelle les 2 boosters à gagner sur HO! HO! HOP! jusqu'au 2 janvier (bouton « Jouer » ; une croix la ferme, ton choix est retenu). Elle disparaît d'elle-même après l'event.",
+      "HO! HO! HOP! : le traîneau a un nouveau pilote, Garnet en Père Noël ! Personnages et obstacles plus gros et bien plus nets (fini l'effet pixelisé), zone de jeu plus grande (plus haute sur ordinateur, toute la largeur sur téléphone).",
+      "HO! HO! HOP! : plus de cheminées, mais 8 obstacles aux couleurs du site (booster POTOMON, carte POTODEX, trophée, jeton DOUZE, canard de Noël…), de toutes les tailles et au rythme varié (parfois deux petits collés, à sauter d'un coup). Toujours franchissable, même à fond.",
     ],
   },
   {

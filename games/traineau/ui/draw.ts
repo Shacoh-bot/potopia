@@ -2,6 +2,7 @@ import {
   type Course,
   type Obstacle,
   type RunState,
+  OBSTACLE_KINDS,
   SLED_DISPLAY_H,
   SLED_DISPLAY_W,
   SLED_OFFSET,
@@ -30,19 +31,22 @@ export type Scene = {
 
 /** Taille logique du canvas (px), mise à l'échelle de la largeur affichée. */
 const W = 960;
-const H = 360;
-const GROUND = H - 64;
+/**
+ * Hauteur logique : suit la forme du canvas à l'écran (CSS : 2:1, 8:3 sur un écran peu haut), entre
+ * `H_MIN` et `H_MAX` ; le sol reste à 64 px du bas, le ciel prend la hauteur en plus.
+ */
+const H_MIN = 330;
+const H_MAX = 520;
+let H = 360;
+let GROUND = H - 64;
 const PX = W / VIEW_METERS;
 const BULBS = ["#ff4d4d", "#ffd84d", "#4dff88", "#4dc3ff", "#ff7ae0"];
 /** Distance parcourue (m) par image de la course du traîneau : l'animation suit la vitesse. */
 const STRIDE = 1.4;
 
-const OBSTACLE_SPRITES: Record<Obstacle["kind"], SpriteName> = {
-  tree: "obstacle-sapin",
-  chimney: "obstacle-cheminee",
-  snowman: "obstacle-bonhomme",
-  gifts: "obstacle-cadeaux",
-};
+const OBSTACLE_SPRITES = Object.fromEntries(
+  OBSTACLE_KINDS.map((k) => [k.kind, k.sprite]),
+) as Record<Obstacle["kind"], SpriteName>;
 
 function fract(n: number): number {
   return n - Math.floor(n);
@@ -53,14 +57,83 @@ function hash(i: number): number {
   return fract(Math.sin(i * 127.1 + 311.7) * 43758.5453);
 }
 
+/** Pixels réels par pixel logique, fixé à chaque image par `fit`. */
+let scale = 1;
+
+/**
+ * Canvas à la résolution réelle de l'écran : largeur affichée (CSS) × devicePixelRatio, recalculée à
+ * chaque image (redimensionnement, rotation, zoom). Le dessin garde ses coordonnées logiques W × H.
+ */
 function fit(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
-  const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-  const width = Math.round(W * dpr);
-  if (canvas.width !== width) {
+  const dpr = Math.min(globalThis.devicePixelRatio || 1, 3);
+  const cssW = canvas.clientWidth || W;
+  const cssH = canvas.clientHeight || (cssW * 3) / 8;
+  H = Math.round(Math.min(H_MAX, Math.max(H_MIN, (W * cssH) / cssW)));
+  GROUND = H - 64;
+  const width = Math.max(1, Math.round(cssW * dpr));
+  const height = Math.round((width * H) / W);
+  if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
-    canvas.height = Math.round(H * dpr);
+    canvas.height = height;
   }
-  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  scale = width / W;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+}
+
+/** Copies réduites des sprites, par image et par hauteur (px réels, paliers de `STEP`). */
+const reduced = new WeakMap<HTMLImageElement, Map<number, HTMLCanvasElement>>();
+const STEP = 16;
+
+/**
+ * Sprite réduit à `height` px réels au moins (palier supérieur), jamais plus grand que l'image
+ * source : réduction par moitiés successives, nette même pour un grand écart de taille (un
+ * `drawImage` direct de 745 px vers 90 px crénelle). Le dernier pas (< 1 palier) est lissé.
+ */
+function crisp(img: HTMLImageElement, height: number): CanvasImageSource {
+  const target = Math.min(img.naturalHeight, Math.ceil(height / STEP) * STEP);
+  if (target >= img.naturalHeight || typeof document === "undefined") return img;
+  let byHeight = reduced.get(img);
+  if (!byHeight) {
+    byHeight = new Map();
+    reduced.set(img, byHeight);
+  }
+  const cached = byHeight.get(target);
+  if (cached) return cached;
+  let src: CanvasImageSource = img;
+  let h = img.naturalHeight;
+  let w = img.naturalWidth;
+  while (h > target) {
+    const nh = Math.max(target, Math.ceil(h / 2));
+    const nw = Math.max(1, Math.round((w * nh) / h));
+    const c = document.createElement("canvas");
+    c.width = nw;
+    c.height = nh;
+    const cx = c.getContext("2d");
+    if (!cx) return img;
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(src, 0, 0, nw, nh);
+    src = c;
+    h = nh;
+    w = nw;
+  }
+  if (byHeight.size > 12) byHeight.clear();
+  byHeight.set(target, src as HTMLCanvasElement);
+  return src;
+}
+
+/** Dessine un sprite dans la boîte logique donnée, depuis sa copie réduite à la bonne taille. */
+function sprite(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  ctx.drawImage(crisp(img, h * scale), x, y, w, h);
 }
 
 /** Image répétée à l'horizontale (raccord parfait), décalée de `shift` px, bas à `bottom`. */
@@ -179,27 +252,14 @@ function spriteOnBox(
 ): void {
   const iw = w / SPRITE_SUBJECT_W;
   const ih = h / SPRITE_SUBJECT_H;
-  ctx.drawImage(img, x - (iw - w) / 2, bottom - ih, iw, ih);
+  sprite(ctx, img, x - (iw - w) / 2, bottom - ih, iw, ih);
 }
 
 function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): void {
   const w = o.w * PX;
   const h = o.h * PX;
   const top = GROUND - h;
-  if (o.kind === "chimney") {
-    ctx.fillStyle = "#a8322d";
-    ctx.fillRect(x, top, w, h);
-    ctx.strokeStyle = "#6e1f1c";
-    ctx.lineWidth = 1;
-    for (let y = top + 8; y < GROUND; y += 8) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + w, y);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#f2f6ff";
-    ctx.fillRect(x - 3, top - 5, w + 6, 8);
-  } else if (o.kind === "tree") {
+  if (o.kind === "tree") {
     ctx.fillStyle = "#5b3a22";
     ctx.fillRect(x + w / 2 - 4, GROUND - 8, 8, 8);
     ctx.fillStyle = "#1f7a3d";
@@ -231,7 +291,7 @@ function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): v
       ctx.fillStyle = "#ffd84d";
       ctx.fillRect(bx + (b.w * w) / 2 - 2, by, 4, b.h * h);
     });
-  } else {
+  } else if (o.kind === "snowman") {
     const r1 = Math.min(w / 2, h * 0.3);
     const r2 = r1 * 0.68;
     ctx.fillStyle = "#f2f6ff";
@@ -243,6 +303,10 @@ function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): v
     ctx.fillRect(x + w / 2, GROUND - 2 * r1 - r2 + 3, 7, 3);
     ctx.fillStyle = "#222";
     ctx.fillRect(x + w / 2 - r2 * 0.6, top - 2, r2 * 1.2, 6);
+  } else {
+    // nouveau type sans dessin de secours : bloc neutre
+    ctx.fillStyle = "#c1272d";
+    ctx.fillRect(x, top, w, h);
   }
 }
 
@@ -278,7 +342,7 @@ function sled(ctx: CanvasRenderingContext2D, s: Scene): void {
     // image entière de SLED_DISPLAY_W × SLED_DISPLAY_H m, sujet sur la boîte de collision
     const iw = SLED_DISPLAY_W * PX;
     const ih = SLED_DISPLAY_H * PX;
-    ctx.drawImage(img, x - (iw - w) / 2, base - ih, iw, ih);
+    sprite(ctx, img, x - (iw - w) / 2, base - ih, iw, ih);
   } else {
     sledShape(ctx, x, w, base);
   }
