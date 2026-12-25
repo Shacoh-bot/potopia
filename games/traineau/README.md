@@ -31,10 +31,10 @@ Créations originales de l'illustrateur (13 PNG convertis en WebP), dans
 distance), `traineau-saut` (en l'air), `obstacle-sapin`, `obstacle-cheminee`, `obstacle-bonhomme`,
 `obstacle-cadeaux`, `fond-ciel` (fixe), `fond-montagnes`, `fond-village` et `sol-neige` (parallaxe,
 raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (grande scène 1200 × 675).
-Nom affiché du jeu : « HO! HO! HOP! ». Images « HO! HO! HOP! » attendues : `titre-hohohop`
-(facultatif, prioritaire sur `titre`, qui sert de repli) et la tuile carrée de l'accueil
-`apps/web/public/apps/hohohop.webp` (480 × 480 comme les autres apps ; en attendant, recadrage
-central de `tuile-accueil`). Outil : `event-noel-images.py --hohohop` une fois livrées. Chargées par
+Nom affiché du jeu : « HO! HO! HOP! » : `titre` et `tuile-accueil` sont les versions « HO! HO! HOP! »
+(`*-hohohop.png` de la livraison) ; la tuile carrée de l'accueil est
+`apps/web/public/apps/hohohop.webp` (480 × 480 comme les autres apps). Outil :
+`event-noel-images.py --hohohop`. Chargées par
 `ui/sprites.ts` ; une image manquante est remplacée par les formes simples de `ui/draw.ts`. Le test
 `apps/web/test/traineau-images.test.ts` exige les 13 fichiers.
 

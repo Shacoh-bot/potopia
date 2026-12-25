@@ -330,8 +330,7 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    // nouveau titre « HO! HO! HOP! » s'il est livré, sinon l'ancien titre, sinon du texte
-    const title = sprites["titre-hohohop"] ?? sprites.titre;
+    const title = sprites.titre;
     if (s.phase === "ready" && title) {
       const tw = 540;
       const th = (tw * title.naturalHeight) / title.naturalWidth;
