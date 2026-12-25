@@ -80,11 +80,11 @@ function tiled(
 
 function sky(ctx: CanvasRenderingContext2D, time: number, img?: HTMLImageElement): void {
   if (img) {
-    // couvre le canvas, ancré en bas (l'horizon reste derrière les montagnes)
+    // couvre le canvas, ancré en haut (lune et aurore visibles ; le bas passe sous le sol)
     const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
     const w = img.naturalWidth * scale;
     const h = img.naturalHeight * scale;
-    ctx.drawImage(img, (W - w) / 2, H - h, w, h);
+    ctx.drawImage(img, (W - w) / 2, 0, w, h);
     return;
   }
   const g = ctx.createLinearGradient(0, 0, 0, GROUND);
@@ -291,14 +291,15 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
   const d = s.run.d;
   sky(ctx, s.time, sprites["fond-ciel"]);
   const mountains = sprites["fond-montagnes"];
-  if (mountains) tiled(ctx, mountains, d * PX * 0.15, GROUND + 12, 170);
+  // montagnes dessinées sur le tiers bas de l'image, village sur y 207-436 de 512, sol sur le bas
+  if (mountains) tiled(ctx, mountains, d * PX * 0.15, GROUND + 10, 240);
   else hills(ctx, d, 0.15, GROUND - 70, "#16224a");
   const village = sprites["fond-village"];
-  if (village) tiled(ctx, village, d * PX * 0.4, GROUND + 12, 130);
+  if (village) tiled(ctx, village, d * PX * 0.4, GROUND + 22, 150);
   else hills(ctx, d, 0.4, GROUND - 30, "#22356b");
   const ground = sprites["sol-neige"];
   if (ground) {
-    tiled(ctx, ground, d * PX, H, H - GROUND + 16);
+    tiled(ctx, ground, d * PX, H, 104);
   } else {
     ctx.fillStyle = "#e8efff";
     ctx.fillRect(0, GROUND, W, H - GROUND);
@@ -318,10 +319,11 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 28px system-ui, sans-serif";
-  ctx.textAlign = "left";
+  // en haut à droite : la lune du ciel est à gauche
+  ctx.textAlign = "right";
   ctx.shadowColor = "rgba(0,0,0,0.6)";
   ctx.shadowBlur = 4;
-  ctx.fillText(`${Math.floor(d)} m`, 20, 76);
+  ctx.fillText(`${Math.floor(d)} m`, W - 20, 76);
   ctx.shadowBlur = 0;
   if (s.phase !== "playing") {
     ctx.fillStyle = "rgba(7,11,31,0.55)";

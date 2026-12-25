@@ -7,18 +7,20 @@ import { distanceAt, speedAt, speedAtDistance } from "../src/rules";
  */
 
 /** Largeur de monde visible (m) et position du traîneau depuis le bord gauche (m). */
-// 33 m visibles devant le traîneau : plus de 1,1 s pour réagir même à la vitesse maximale.
-export const VIEW_METERS = 36;
-export const SLED_OFFSET = 3;
+// 22 m visibles devant le traîneau : ~0,73 s pour réagir à la vitesse maximale (30 m/s, après
+// 80 s sans faute), 2,2 s au départ ; assez zoomé pour que traîneau et obstacles se lisent bien.
+export const VIEW_METERS = 24;
+export const SLED_OFFSET = 2;
 /**
- * Sprites : sujet posé sur le bord bas, ~4 % de marge sur les côtés et en haut. La boîte de
- * collision = le sujet affiché (image moins ses marges), puis réduite de `FORGIVE` à la collision.
+ * Sprites : recadrés au plus près du dessin à la conversion (outil event-noel-images.py), posés sur
+ * le bord bas, sans marge. La boîte de collision = l'image affichée, réduite de `FORGIVE`.
  */
-export const SPRITE_SUBJECT_W = 0.92;
-export const SPRITE_SUBJECT_H = 0.96;
+export const SPRITE_SUBJECT_W = 1;
+export const SPRITE_SUBJECT_H = 1;
 /** Traîneau affiché (m) : image 2:1 (traîneau + rennes), et sa boîte de collision. */
 export const SLED_DISPLAY_W = 2.2;
-export const SLED_DISPLAY_H = 1.1;
+/** Image du traîneau recadrée : 767 × 340 px. */
+export const SLED_DISPLAY_H = (SLED_DISPLAY_W * 340) / 767;
 export const SLED_W = 2;
 export const SLED_H = SLED_DISPLAY_H * SPRITE_SUBJECT_H;
 /** Vitesse verticale au saut (m/s) et gravité (m/s²) : saut de ~0,69 s, ~1,56 m de haut. */
@@ -55,10 +57,10 @@ export const OBSTACLE_KINDS: readonly {
   h: [number, number];
   aspect: number;
 }[] = [
-  { kind: "tree", h: [1.0, 1.15], aspect: 256 / 384 },
-  { kind: "chimney", h: [0.85, 1.0], aspect: 256 / 320 },
-  { kind: "snowman", h: [0.85, 1.0], aspect: 256 / 320 },
-  { kind: "gifts", h: [0.6, 0.75], aspect: 320 / 224 },
+  { kind: "tree", h: [1.0, 1.15], aspect: 219 / 381 },
+  { kind: "chimney", h: [0.85, 1.0], aspect: 179 / 313 },
+  { kind: "snowman", h: [0.85, 1.0], aspect: 173 / 316 },
+  { kind: "gifts", h: [0.6, 0.75], aspect: 292 / 221 },
 ];
 
 /** Largeur (m) du sujet d'un obstacle de hauteur de sujet `h`. */

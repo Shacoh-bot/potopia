@@ -19,7 +19,7 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
   d'au moins `0,8·v + 2,5` m (vitesse prise 30 m plus loin) : toujours franchissables (testé sur
   25 graines aléatoires avec un joueur parfait pendant 150 s, et sur 40 graines : chaque écart > durée
   d'un saut × vitesse + longueur du traîneau ; le saut passe le plus grand obstacle à toutes les
-  vitesses). Vitesse plafonnée à 30 m/s ; 33 m visibles devant le traîneau (> 1,1 s pour réagir).
+  vitesses). Vitesse plafonnée à 30 m/s ; 22 m visibles devant le traîneau (~0,73 s pour réagir à 30 m/s, 2,2 s au départ).
 - Dessin (`ui/draw.ts`) : canvas 2D, images de l'illustrateur (voir « Images ») ou, à défaut,
   formes simples (nuit, étoiles, lune, collines, guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
   tap).
@@ -34,10 +34,14 @@ raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (tuile de l'
 `ui/sprites.ts` ; une image manquante est remplacée par les formes simples de `ui/draw.ts`. Le test
 `apps/web/test/traineau-images.test.ts` exige les 13 fichiers.
 
-Collision calée sur l'image : les sprites ont leur sujet posé sur le bord bas avec ~4 % de marge
-sur les côtés et en haut ; la largeur d'un obstacle suit le rapport largeur/hauteur de son image
-(`OBSTACLE_KINDS`), la boîte de collision est le sujet affiché, réduite de 0,2 m. Traîneau affiché
-2,2 × 1,1 m, boîte de 2 m de long.
+Préparation (outil local `~/OpenBot/Shared/potopia/outils/event-noel-images.py`, hors dépôt) :
+sprites recadrés au plus près du dessin (les 3 images du traîneau dans un cadre commun, 767 × 340),
+raccord des fonds mesuré (écart des colonnes de bord) ; `fond-montagnes` (raccord visible) est
+doublé en miroir (4096 × 512, raccord exact), WebP qualité 85 avec alpha.
+
+Collision calée sur l'image : la largeur d'un obstacle suit le rapport largeur/hauteur de son image
+recadrée (`OBSTACLE_KINDS`), la boîte de collision est l'image affichée réduite de 0,2 m. Traîneau
+affiché 2,2 × 0,98 m, boîte de 2 m de long.
 
 ## Musique
 
