@@ -19,6 +19,8 @@ import {
   MAX_OBSTACLE_H,
   MAX_OBSTACLE_W,
   newRun,
+  SIZE,
+  SLED_DISPLAY_W,
   SLED_W,
   step,
 } from "../ui/engine";
@@ -80,6 +82,12 @@ describe("moteur", () => {
     for (let i = 0; i < 60 * 30 && !run.over; i++) run = step(run, course, 1 / 60, false);
     expect(run.over).toBe(true);
     expect(run.d).toBeLessThan((course.obstacles[0]?.x ?? 0) + 2);
+  });
+
+  it("personnages agrandis : traîneau et obstacles 1,4× plus grands qu'au lancement", () => {
+    expect(SIZE).toBeGreaterThanOrEqual(1.3);
+    expect(SLED_DISPLAY_W).toBeCloseTo(2.2 * SIZE);
+    expect(MAX_OBSTACLE_H).toBeCloseTo(1.15 * SIZE);
   });
 
   it("le saut passe le plus grand obstacle à toutes les vitesses, même la plus lente", () => {

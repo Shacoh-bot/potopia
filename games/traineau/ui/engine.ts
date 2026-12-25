@@ -17,19 +17,27 @@ export const SLED_OFFSET = 2;
  */
 export const SPRITE_SUBJECT_W = 1;
 export const SPRITE_SUBJECT_H = 1;
-/** Traîneau affiché (m) : image 2:1 (traîneau + rennes), et sa boîte de collision. */
-export const SLED_DISPLAY_W = 2.2;
-/** Image du traîneau recadrée : 767 × 340 px. */
-export const SLED_DISPLAY_H = (SLED_DISPLAY_W * 340) / 767;
-export const SLED_W = 2;
+/**
+ * Agrandissement des personnages et des obstacles (traîneau, obstacles, saut et tolérance suivent
+ * ensemble) : ×1,4 depuis le pilote Garnet. Les durées (saut, temps de réaction) ne changent pas.
+ */
+export const SIZE = 1.4;
+/** Traîneau affiché (m) : image traîneau + rennes, et sa boîte de collision. */
+export const SLED_DISPLAY_W = 2.2 * SIZE;
+/** Image du traîneau recadrée (outil event-noel-garnet.py) : 745 × 318 px. */
+export const SLED_DISPLAY_H = (SLED_DISPLAY_W * 318) / 745;
+export const SLED_W = 2 * SIZE;
 export const SLED_H = SLED_DISPLAY_H * SPRITE_SUBJECT_H;
-/** Vitesse verticale au saut (m/s) et gravité (m/s²) : saut de ~0,69 s, ~1,56 m de haut. */
-export const JUMP_SPEED = 9;
-export const GRAVITY = 26;
+/**
+ * Vitesse verticale au saut (m/s) et gravité (m/s²) : saut de ~0,69 s quelle que soit la taille,
+ * hauteur ~1,56 m × SIZE (les deux grandissent comme les sprites).
+ */
+export const JUMP_SPEED = 9 * SIZE;
+export const GRAVITY = 26 * SIZE;
 /** Appui reçu juste avant l'atterrissage : le saut part dès le contact (s). */
 const JUMP_BUFFER = 0.12;
 /** Tolérance des collisions (m) : un frôlement ne compte pas. */
-export const FORGIVE = 0.2;
+export const FORGIVE = 0.2 * SIZE;
 /** Premier obstacle (m). */
 const FIRST_OBSTACLE = 40;
 
@@ -57,10 +65,10 @@ export const OBSTACLE_KINDS: readonly {
   h: [number, number];
   aspect: number;
 }[] = [
-  { kind: "tree", h: [1.0, 1.15], aspect: 219 / 381 },
-  { kind: "chimney", h: [0.85, 1.0], aspect: 179 / 313 },
-  { kind: "snowman", h: [0.85, 1.0], aspect: 173 / 316 },
-  { kind: "gifts", h: [0.6, 0.75], aspect: 292 / 221 },
+  { kind: "tree", h: [1.0 * SIZE, 1.15 * SIZE], aspect: 219 / 381 },
+  { kind: "chimney", h: [0.85 * SIZE, 1.0 * SIZE], aspect: 179 / 313 },
+  { kind: "snowman", h: [0.85 * SIZE, 1.0 * SIZE], aspect: 173 / 316 },
+  { kind: "gifts", h: [0.6 * SIZE, 0.75 * SIZE], aspect: 292 / 221 },
 ];
 
 /** Largeur (m) du sujet d'un obstacle de hauteur de sujet `h`. */
@@ -79,7 +87,7 @@ export const MAX_OBSTACLE_H = Math.max(...KINDS.map((k) => k.h[1]));
  * qu'un saut complet (0,69 s × v) + la longueur du traîneau : jamais d'enchaînement impossible.
  */
 export function minGap(v: number): number {
-  return v * 0.8 + 2.5;
+  return v * 0.8 + SLED_W + 0.5;
 }
 
 /** Obstacles d'une partie, créés au fur et à mesure (`until`). */

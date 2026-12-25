@@ -13,10 +13,12 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
 
 - Vitesse `v(t) = 10 + 0,25·t` m/s, plafonnée à 30 m/s (atteinte à 80 s) : la distance ne dépend
   que du temps de jeu (`distanceAt`) ; 500 m en ~34,8 s, 1 600 m en 80 s.
-- Saut : 9 m/s vers le haut, gravité 26 m/s² (~0,69 s en l'air, ~1,56 m de haut) ; un appui reçu
-  0,12 s avant l'atterrissage part dès le contact. Obstacles de 0,8 à 1,15 m de haut.
+- Tailles : `SIZE = 1,4` (`ui/engine.ts`) agrandit ensemble traîneau, obstacles, saut et tolérance
+  (les durées ne changent pas). Saut : 9·SIZE m/s vers le haut, gravité 26·SIZE m/s² (~0,69 s en
+  l'air, ~2,2 m de haut) ; un appui reçu 0,12 s avant l'atterrissage part dès le contact.
+  Obstacles de 0,84 à 1,61 m de haut.
 - Obstacles (`ui/engine.ts`) tirés d'une **graine fournie par le serveur** (mulberry32), espacés
-  d'au moins `0,8·v + 2,5` m (vitesse prise 30 m plus loin) : toujours franchissables (testé sur
+  d'au moins `0,8·v + longueur du traîneau + 0,5` m (vitesse prise 30 m plus loin) : toujours franchissables (testé sur
   25 graines aléatoires avec un joueur parfait pendant 150 s, et sur 40 graines : chaque écart > durée
   d'un saut × vitesse + longueur du traîneau ; le saut passe le plus grand obstacle à toutes les
   vitesses). Vitesse plafonnée à 30 m/s ; 22 m visibles devant le traîneau (~0,73 s pour réagir à 30 m/s, 2,2 s au départ).
@@ -39,13 +41,19 @@ Nom affiché du jeu : « HO! HO! HOP! » : `titre` et `tuile-accueil` sont les v
 `apps/web/test/traineau-images.test.ts` exige les 13 fichiers.
 
 Préparation (outil local `~/OpenBot/Shared/potopia/outils/event-noel-images.py`, hors dépôt) :
-sprites recadrés au plus près du dessin (les 3 images du traîneau dans un cadre commun, 767 × 340),
+sprites recadrés au plus près du dessin ; le traîneau (pilote Garnet, la mascotte) vient de
+`event-noel-garnet.py` : les 3 images 2× dans un cadre commun, réduites de moitié (745 × 318, WebP 90) ;
 raccord des fonds mesuré (écart des colonnes de bord) ; `fond-montagnes` (raccord visible) est
 doublé en miroir (4096 × 512, raccord exact), WebP qualité 85 avec alpha.
 
 Collision calée sur l'image : la largeur d'un obstacle suit le rapport largeur/hauteur de son image
-recadrée (`OBSTACLE_KINDS`), la boîte de collision est l'image affichée réduite de 0,2 m. Traîneau
-affiché 2,2 × 0,98 m, boîte de 2 m de long.
+recadrée (`OBSTACLE_KINDS`), la boîte de collision est l'image affichée réduite de 0,28 m. Traîneau
+affiché 3,08 × 1,31 m, boîte de 2,8 m de long.
+
+Netteté : canvas à la résolution réelle (largeur affichée × devicePixelRatio, plafonné à 3,
+recalculé à chaque image), lissage `high`. Traîneau et obstacles sont dessinés depuis une copie
+réduite par moitiés successives à leur taille à l'écran (palier de 16 px), jamais agrandis au-delà
+de l'image source : pas de crénelage ni de pixels visibles.
 
 ## Musique
 

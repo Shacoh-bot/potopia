@@ -53,14 +53,79 @@ function hash(i: number): number {
   return fract(Math.sin(i * 127.1 + 311.7) * 43758.5453);
 }
 
+/** Pixels réels par pixel logique, fixé à chaque image par `fit`. */
+let scale = 1;
+
+/**
+ * Canvas à la résolution réelle de l'écran : largeur affichée (CSS) × devicePixelRatio, recalculée à
+ * chaque image (redimensionnement, rotation, zoom). Le dessin garde ses coordonnées logiques W × H.
+ */
 function fit(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
-  const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-  const width = Math.round(W * dpr);
-  if (canvas.width !== width) {
+  const dpr = Math.min(globalThis.devicePixelRatio || 1, 3);
+  const width = Math.max(1, Math.round((canvas.clientWidth || W) * dpr));
+  const height = Math.round((width * H) / W);
+  if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
-    canvas.height = Math.round(H * dpr);
+    canvas.height = height;
   }
-  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  scale = width / W;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+}
+
+/** Copies réduites des sprites, par image et par hauteur (px réels, paliers de `STEP`). */
+const reduced = new WeakMap<HTMLImageElement, Map<number, HTMLCanvasElement>>();
+const STEP = 16;
+
+/**
+ * Sprite réduit à `height` px réels au moins (palier supérieur), jamais plus grand que l'image
+ * source : réduction par moitiés successives, nette même pour un grand écart de taille (un
+ * `drawImage` direct de 745 px vers 90 px crénelle). Le dernier pas (< 1 palier) est lissé.
+ */
+function crisp(img: HTMLImageElement, height: number): CanvasImageSource {
+  const target = Math.min(img.naturalHeight, Math.ceil(height / STEP) * STEP);
+  if (target >= img.naturalHeight || typeof document === "undefined") return img;
+  let byHeight = reduced.get(img);
+  if (!byHeight) {
+    byHeight = new Map();
+    reduced.set(img, byHeight);
+  }
+  const cached = byHeight.get(target);
+  if (cached) return cached;
+  let src: CanvasImageSource = img;
+  let h = img.naturalHeight;
+  let w = img.naturalWidth;
+  while (h > target) {
+    const nh = Math.max(target, Math.ceil(h / 2));
+    const nw = Math.max(1, Math.round((w * nh) / h));
+    const c = document.createElement("canvas");
+    c.width = nw;
+    c.height = nh;
+    const cx = c.getContext("2d");
+    if (!cx) return img;
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(src, 0, 0, nw, nh);
+    src = c;
+    h = nh;
+    w = nw;
+  }
+  if (byHeight.size > 12) byHeight.clear();
+  byHeight.set(target, src as HTMLCanvasElement);
+  return src;
+}
+
+/** Dessine un sprite dans la boîte logique donnée, depuis sa copie réduite à la bonne taille. */
+function sprite(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  ctx.drawImage(crisp(img, h * scale), x, y, w, h);
 }
 
 /** Image répétée à l'horizontale (raccord parfait), décalée de `shift` px, bas à `bottom`. */
@@ -179,7 +244,7 @@ function spriteOnBox(
 ): void {
   const iw = w / SPRITE_SUBJECT_W;
   const ih = h / SPRITE_SUBJECT_H;
-  ctx.drawImage(img, x - (iw - w) / 2, bottom - ih, iw, ih);
+  sprite(ctx, img, x - (iw - w) / 2, bottom - ih, iw, ih);
 }
 
 function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): void {
@@ -278,7 +343,7 @@ function sled(ctx: CanvasRenderingContext2D, s: Scene): void {
     // image entière de SLED_DISPLAY_W × SLED_DISPLAY_H m, sujet sur la boîte de collision
     const iw = SLED_DISPLAY_W * PX;
     const ih = SLED_DISPLAY_H * PX;
-    ctx.drawImage(img, x - (iw - w) / 2, base - ih, iw, ih);
+    sprite(ctx, img, x - (iw - w) / 2, base - ih, iw, ih);
   } else {
     sledShape(ctx, x, w, base);
   }
