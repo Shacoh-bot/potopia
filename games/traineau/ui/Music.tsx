@@ -79,7 +79,7 @@ export function MusicUpload({ present }: { present: boolean }) {
     try {
       const isMp3 = file.type === "audio/mpeg" || /\.mp3$/i.test(file.name);
       const contentType = isMp3 ? "audio/mpeg" : file.type || "inconnu";
-      const res = await fetch("/api/admin/traineau/musique", {
+      const res = await fetch("/api/admin/traineau/music", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ contentType, size: file.size }),

@@ -4,7 +4,7 @@ import { z } from "zod";
 /*
  * Musique du Traîneau express (event de Noël) : enregistrement non libre, donc jamais dans le
  * dépôt. Il vit dans le stockage objet privé sous une clé fixe, envoyé par un admin depuis la page
- * du jeu (`POST /api/admin/traineau/musique` puis PUT présigné). Sans fichier (ou sans stockage
+ * du jeu (`POST /api/admin/traineau/music` puis PUT présigné). Sans fichier (ou sans stockage
  * configuré, en local), le jeu reste muet, sans erreur.
  */
 

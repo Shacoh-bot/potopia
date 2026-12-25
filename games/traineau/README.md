@@ -33,7 +33,7 @@ gardé dans le navigateur (`localStorage`, clé `traineau:musique`). `ui/Music.t
 Le fichier est un enregistrement non libre : **jamais dans le dépôt**. Il vit dans le stockage objet
 privé à la clé fixe `event/noel-2026/musique.mp3` (`apps/web/lib/traineau-music.ts`), lu par une URL
 présignée stable (`presignGetStable`). Envoi : un admin ouvre `/traineau`, carte « Musique du jeu
-(admin) », choisit le MP3 (10 Mo au plus) ; `POST /api/admin/traineau/musique` (`requireAdmin`)
+(admin) », choisit le MP3 (10 Mo au plus) ; `POST /api/admin/traineau/music` (`requireAdmin`)
 renvoie une URL PUT présignée, le navigateur y envoie le fichier. Un nouvel envoi remplace l'ancien
 (cache navigateur : jusqu'à ~10 min). Sans fichier ou sans stockage configuré : jeu muet, sans
 erreur.

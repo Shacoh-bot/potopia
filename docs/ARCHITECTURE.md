@@ -1920,7 +1920,7 @@ n'est gardé dans le navigateur, tout vient du serveur) :
   changés ; `syncVictorySounds` désactive les retirés sans les supprimer). Clés
   `sounds/victory/<uuid>.mp3`, 6 Mo au plus. La remise à zéro de la collection de test les vide.
 - Musique du Traîneau express (event de Noël) : clé fixe `event/noel-2026/musique.mp3` (MP3, 10 Mo
-  au plus), envoyée par un admin depuis `/traineau` (`POST /api/admin/traineau/musique`, PUT
+  au plus), envoyée par un admin depuis `/traineau` (`POST /api/admin/traineau/music`, PUT
   présigné), jamais dans le dépôt ; absente : jeu muet.
 - `/admin/banc-cartes` : banc d'essai du rendu des cartes (`CardBench` de `@app/tcg/ui`), en
   lecture seule. Les 80 premières cartes du jeu (hors corbeille, celles à son propre en tête),
