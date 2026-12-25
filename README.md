@@ -103,7 +103,8 @@ les voient (les déblocages s'enregistrent pour tous, sans aucun crédit de monn
 
 Les tests utilisent une vraie base Postgres (`TEST_DATABASE_URL`, nom finissant par `_test`, vidée
 par les tests) et le stockage S3 local. Avec le docker-compose : `pnpm db:up`, puis `pnpm test` ou
-les tests d'un seul paquet (`pnpm --filter @app/tcg test`). Le démarrage applique les migrations ;
+les tests d'un seul paquet (`pnpm --filter @app/tcg test`). Le démarrage génère le client Prisma
+s'il manque (worktree neuf) et applique les migrations ;
 base absente, il s'arrête avec « Migrations de la base de test impossibles… » et la cause.
 
 Base isolée (plusieurs sessions en parallèle, sans toucher au docker-compose) : un Postgres et un
