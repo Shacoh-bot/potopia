@@ -6,7 +6,7 @@ On perd au premier obstacle touché. Score = distance en mètres. Parties de ~30
 
 Jeu intégré au portail : page `/traineau`, routes `POST /api/traineau/start` et
 `POST /api/traineau/finish`, tuile « Event de Noël » (icône cadeau, catégorie EVENT de l'accueil)
-affichée du 25/12/2026 00:00 au 27/12/2026 00:00, heure de Paris (`visibleFrom`/`visibleUntil`
+affichée du 25/12/2026 00:00 au 03/01/2027 00:00, heure de Paris (`visibleFrom`/`visibleUntil`
 dans le registre des apps). Après l'event, le jeu reste jouable par son adresse, sans récompense.
 
 ## Règles (`src/rules.ts`, partagées par le navigateur et le serveur)
@@ -17,7 +17,9 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
   0,12 s avant l'atterrissage part dès le contact. Obstacles de 0,8 à 1,15 m de haut.
 - Obstacles (`ui/engine.ts`) tirés d'une **graine fournie par le serveur** (mulberry32), espacés
   d'au moins `0,8·v + 2,5` m (vitesse prise 30 m plus loin) : toujours franchissables (testé sur
-  plusieurs graines avec un joueur parfait pendant 90 s).
+  25 graines aléatoires avec un joueur parfait pendant 150 s, et sur 40 graines : chaque écart > durée
+  d'un saut × vitesse + longueur du traîneau ; le saut passe le plus grand obstacle à toutes les
+  vitesses). Vitesse plafonnée à 30 m/s ; 33 m visibles devant le traîneau (> 1,1 s pour réagir).
 - Dessin (`ui/draw.ts`) : canvas 2D en formes simples, aucune image (nuit, étoiles, lune, collines,
   guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
   tap). Pas de son.
@@ -30,7 +32,7 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
    (409), distance supérieure à `maxPlausibleDistance(temps écoulé)` = `distanceAt(t) × 1,02 + 5 m`
    (400 ; la partie reste ouverte).
 
-## Récompenses (event du 25 au 26/12 inclus, heure de Paris, `src/event.ts`)
+## Récompenses (event du 25/12/2026 au 02/01/2027 inclus, heure de Paris, `src/event.ts`)
 
 - 1 booster à la **1re partie finie**, 1 de plus au **1er score ≥ 500 m** (`REWARD_DISTANCE`,
   ~35 s de jeu) : boosters TCG d'origine `EVENT`, période `noel-2026`, rangs 0 et 1, donnés par

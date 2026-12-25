@@ -7,8 +7,9 @@ import { distanceAt, speedAt, speedAtDistance } from "../src/rules";
  */
 
 /** Largeur de monde visible (m) et position du traîneau depuis le bord gauche (m). */
-export const VIEW_METERS = 32;
-export const SLED_OFFSET = 4;
+// 33 m visibles devant le traîneau : plus de 1,1 s pour réagir même à la vitesse maximale.
+export const VIEW_METERS = 36;
+export const SLED_OFFSET = 3;
 export const SLED_W = 1.6;
 export const SLED_H = 0.6;
 /** Vitesse verticale au saut (m/s) et gravité (m/s²) : saut de ~0,69 s, ~1,56 m de haut. */
@@ -17,7 +18,7 @@ export const GRAVITY = 26;
 /** Appui reçu juste avant l'atterrissage : le saut part dès le contact (s). */
 const JUMP_BUFFER = 0.12;
 /** Tolérance des collisions (m) : un frôlement ne compte pas. */
-const FORGIVE = 0.2;
+export const FORGIVE = 0.2;
 /** Premier obstacle (m). */
 const FIRST_OBSTACLE = 40;
 
@@ -42,7 +43,14 @@ const KINDS: readonly { kind: ObstacleKind; w: [number, number]; h: [number, num
   { kind: "snowman", w: [0.8, 1.1], h: [0.8, 1.05] },
 ];
 
-/** Écart minimal (m) entre deux obstacles à la vitesse `v` : de quoi atterrir puis ressauter. */
+/** Plus grand obstacle possible (m) : sert aux tests de franchissabilité. */
+export const MAX_OBSTACLE_W = Math.max(...KINDS.map((k) => k.w[1]));
+export const MAX_OBSTACLE_H = Math.max(...KINDS.map((k) => k.h[1]));
+
+/**
+ * Écart minimal (m) entre deux obstacles à la vitesse `v` : proportionnel à la vitesse, plus long
+ * qu'un saut complet (0,69 s × v) + la longueur du traîneau : jamais d'enchaînement impossible.
+ */
 export function minGap(v: number): number {
   return v * 0.8 + 2.5;
 }

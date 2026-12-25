@@ -145,7 +145,7 @@ du jeu (`pnpm db:deploy` en local).
 
 ## Traîneau express (event de Noël)
 
-La tuile **Event de Noël** (du 25 au 26/12/2026, heure de Paris) ouvre `/traineau` : un runner à un
+La tuile **Event de Noël** (du 25/12/2026 au 02/01/2027 inclus, heure de Paris) ouvre `/traineau` : un runner à un
 bouton, sauter les obstacles, score = distance. Pendant l'event, 1 booster à la 1re partie finie et
 1 de plus à 500 m (2 au plus). Voir [le module](games/traineau/README.md). La migration additive
 `20261225120000_traineau_event_noel` crée le schéma du jeu (`pnpm db:deploy` en local).

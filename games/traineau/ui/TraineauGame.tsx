@@ -177,7 +177,7 @@ export function TraineauGame({ initial }: { initial: TraineauState }) {
       <Card title="Event de Noël">
         {state.eventActive ? (
           <p className="text-sm">
-            Jusqu&apos;au 26/12 inclus : 1 booster pour ta première partie finie, 1 de plus en
+            Jusqu&apos;au 02/01 inclus : 1 booster pour ta première partie finie, 1 de plus en
             atteignant {state.rewardDistance} m. Boosters reçus : {state.boosters}/
             {state.maxBoosters}.
           </p>

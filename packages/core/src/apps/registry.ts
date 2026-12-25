@@ -23,7 +23,7 @@ export type AppEntry = {
 /** Apps de la plateforme, dans l'ordre d'affichage des tuiles. */
 export const apps: readonly AppEntry[] = [
   {
-    // Event de Noël 2026 (25-26/12, heure de Paris ; mêmes dates que games/traineau/src/event.ts) :
+    // Event de Noël 2026 (du 25/12 au 02/01 inclus, heure de Paris ; mêmes dates que games/traineau/src/event.ts) :
     // la tuile disparaît ensuite, le jeu reste ouvert par son adresse.
     id: "traineau",
     name: "Event de Noël",
@@ -31,7 +31,7 @@ export const apps: readonly AppEntry[] = [
     route: "/traineau",
     requiredRole: "member",
     visibleFrom: "2026-12-24T23:00:00.000Z",
-    visibleUntil: "2026-12-26T23:00:00.000Z",
+    visibleUntil: "2027-01-02T23:00:00.000Z",
   },
   {
     id: "goty",

@@ -17,7 +17,7 @@ const ME = "user-me";
 const OTHER = "user-other";
 // pendant l'event (midi à Paris le 25/12) et après
 const DURING = new Date("2026-12-25T11:00:00Z");
-const AFTER = new Date("2026-12-27T11:00:00Z");
+const AFTER = new Date("2027-01-03T11:00:00Z");
 
 const later = (from: Date, seconds: number) => new Date(from.getTime() + seconds * 1000);
 
