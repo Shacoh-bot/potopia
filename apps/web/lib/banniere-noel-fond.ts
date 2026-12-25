@@ -39,13 +39,20 @@ export const BANNIERE_NOEL_IMAGES = {
 /**
  * Repères mesurés sur les images, en fraction de leur largeur (0 = bord gauche, 1 = bord droit) : ce qui
  * ne doit jamais sortir du cadre (Garnet sur son traîneau, le titre) et, sur l'image ultra, le bord droit
- * du sapin et la zone calme où se pose le panneau « 2 boosters / Jouer » (avant le cadre néon de droite).
+ * du sapin et la zone calme où se pose le panneau « 2 boosters / Jouer » (avant les cadeaux du bord droit).
  *
- * ultra : ESTIMÉS en attendant l'image v3 (centre v2 au milieu d'une image 14:1 : x = 2/7 + 3/7 × x_v2).
- * À remesurer sur la vraie image. Le CSS en reprend deux : `--ultra-pos` (cadrage) et `--calme-fin`
- * (= calme[1]) ; le test vérifie le cadrage avec ces valeurs.
+ * ultra : mesurés sur banniere-v3-ultra.png (5600×400) : traîneau de Garnet dès x = 1655 px, « ! » du
+ * titre jusqu'à 3410 px, sapin et cadeaux du centre jusqu'à 3955 px ; zone calme jusqu'à 5150 px, avant
+ * le petit sapin (5170 px) et les cadeaux du bord droit (5275 px). Le CSS en reprend deux : `--ultra-pos`
+ * (cadrage) et `--calme-fin` (= calme[1]) ; le test vérifie le cadrage avec ces valeurs.
  */
 export const BANNIERE_NOEL_REPERES = {
   large: { garnet: [0.015, 0.22], titre: [0.21, 0.77] },
-  ultra: { garnet: [0.292, 0.38], titre: [0.376, 0.616], sapin: 0.707, calme: [0.71, 0.965] },
+  ultra: {
+    garnet: [0.295, 0.38],
+    titre: [0.376, 0.609],
+    sapin: 0.707,
+    calme: [0.707, 0.92],
+    cadeauxDroite: 0.942,
+  },
 } as const;

@@ -161,8 +161,10 @@ describe("bannière de Noël : cadrage", () => {
     expect(c.decalage).toBeCloseTo(0, 5);
   });
 
-  it("panneau posé dans la zone calme de droite, de 1440 à 2560 px", () => {
+  it("panneau posé dans la zone calme, entre le sapin et les cadeaux de droite, de 1440 à 2560 px", () => {
     expect(calmeFin).toBe(repUltra.calme[1]);
+    expect(repUltra.calme[0]).toBeGreaterThanOrEqual(repUltra.sapin);
+    expect(repUltra.calme[1]).toBeLessThan(repUltra.cadeauxDroite);
     expect(blocDans(panneau, ".appel")).toContain(
       "right: max(1rem, calc(100cqw - var(--pos) * (100cqw - var(--l)) - var(--calme-fin) * var(--l)));",
     );
@@ -179,7 +181,7 @@ describe("bannière de Noël : cadrage", () => {
         expect(f(gauche), `écran ${l} : panneau sur le sapin`).toBeGreaterThanOrEqual(
           repUltra.sapin + 16 / c.affichee,
         );
-        expect(f(c.largeur - droite), `écran ${l} : panneau sur le néon`).toBeLessThanOrEqual(
+        expect(f(c.largeur - droite), `écran ${l} : panneau sur les cadeaux`).toBeLessThanOrEqual(
           repUltra.calme[1] + 1e-9,
         );
       }
@@ -247,10 +249,8 @@ describe("bannière de Noël : fichiers du fond", () => {
     expect(tailleWebp(readFileSync(chemin(nom)))).toEqual([largeur, hauteur]);
   });
 
-  // TODO image v3 : retirer le skipIf quand banniere-v3-ultra est livrée (le test devient obligatoire).
-  for (const [nom, largeur, hauteur] of FICHIERS_V3) {
-    it.skipIf(!existsSync(chemin(nom)))(`${nom} mesure ${largeur} × ${hauteur}`, () => {
-      expect(tailleWebp(readFileSync(chemin(nom)))).toEqual([largeur, hauteur]);
-    });
-  }
+  it.each(FICHIERS_V3)("%s mesure %i × %i", (nom, largeur, hauteur) => {
+    expect(existsSync(chemin(nom)), nom).toBe(true);
+    expect(tailleWebp(readFileSync(chemin(nom)))).toEqual([largeur, hauteur]);
+  });
 });

@@ -11,7 +11,7 @@
  *   Au-delà de 14:1 (cadre de plus de 2520 px), la hauteur suit la largeur : rien n'est rogné en haut.
  *
  * Ligne + bouton : bande fine sous l'image ; cadre d'au moins 1360 px (écran de 1440 px) : panneau
- * posé sur la zone calme de droite de l'image 14:1, entre le sapin et le cadre néon.
+ * posé sur la zone calme de droite de l'image 14:1, entre le sapin et les cadeaux du bord droit.
  *
  * Cadrage vérifié par le calcul dans test/banniere-noel.test.ts, avec les repères de l'image
  * (lib/banniere-noel-fond.ts) : à recaler si l'image change.
@@ -29,7 +29,7 @@
   color: #fff;
   /* image 14:1 : cadrage horizontal (bande dessous / panneau à droite) et fin de la zone calme */
   --ultra-pos: 0.6;
-  --calme-fin: 0.965;
+  --calme-fin: 0.92;
   --pos: 0.5;
   /* nuit de Noël sous l'illustration (le temps qu'elle arrive, ou si elle manque) : aurores colorées */
   background:
@@ -160,8 +160,9 @@
 
 /*
  * Cadre large : panneau posé sur l'image 14:1, dans sa zone calme de droite. Son bord droit s'arrête au
- * cadre néon de l'image (point `--calme-fin`, à x = --pos × (cadre − --l) + --calme-fin × --l), ou à
- * 1 rem du bord du cadre si ce point est hors du cadre. En bas : la croix reste libre en haut à droite.
+ * bout de la zone calme, avant le petit sapin et les cadeaux du bord droit (point `--calme-fin`, à
+ * x = --pos × (cadre − --l) + --calme-fin × --l), ou à 1 rem du bord du cadre si ce point est hors du
+ * cadre. Son bord gauche reste après le sapin du centre (test). En bas : la croix reste libre en haut.
  */
 @container (min-width: 1360px) {
   .cadre {
