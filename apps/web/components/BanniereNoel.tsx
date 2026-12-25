@@ -2,28 +2,76 @@
 
 import { buttonClasses, cx } from "@app/ui";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  BANNIERE_NOEL_DOSSIER as DOSSIER,
+  BANNIERE_NOEL_IMAGES,
+  BANNIERE_NOEL_MEDIA_LARGE,
+} from "@/lib/banniere-noel-fond";
 import styles from "./BanniereNoel.module.css";
 
 /*
- * Bannière de Noël en haut des pages membres (au-dessus de l'en-tête : le reste du site est simplement
- * décalé vers le bas). Le layout décide côté serveur si elle s'affiche (lib/banniere-noel.ts : fin de
- * l'event, choix « fermer » du membre). Texte en HTML par-dessus l'illustration (sans texte) : titre et
- * ligne dans la zone calme du centre-gauche, bouton loin du traîneau qui file à droite (juste après le
- * texte sur grand écran, contre le bord droit sur mobile). Un voile sombre à gauche garde le texte
- * lisible. Neige légère, coupée par « réduire les animations ».
+ * Bannière de Noël des pages membres, sous l'en-tête et au-dessus du contenu, dans un cadre arrondi
+ * comme les autres blocs du site (`theme-frame`). Le layout décide côté serveur si elle s'affiche
+ * (lib/banniere-noel.ts : fin de l'event, choix « fermer » du membre).
+ *
+ * Fond : l'illustration v2, dont le titre « JOYEUX NOËL ! » fait partie de l'image (6:1 sur grand
+ * écran, 12:5 sur téléphone). Elle est montrée en entier (`object-fit: contain` dans une « scène » au
+ * ratio de l'image) : jamais déformée ni rognée. Quand le cadre est plus large que l'image, une copie
+ * floutée de la même image remplit les côtés.
+ *
+ * L'illustration est pleine jusqu'aux bords (Garnet, titre, renne, sapin) : la ligne et le bouton
+ * « Jouer » ne sont pas posés dessus mais à côté, à droite de l'image quand le cadre est assez large,
+ * sinon dans une barre sous l'image. Rien ne cache le titre.
+ *
+ * Toute la bannière est un seul lien vers /traineau (le « bouton » Jouer n'en est que l'habillage) ;
+ * la croix de fermeture est un vrai bouton à côté du lien, pas dedans.
+ *
+ * Pas de neige animée par-dessus : essayée (flocons en profondeur, lueurs des guirlandes), elle se
+ * perdait dans une illustration déjà pleine d'étincelles et ne faisait que du bruit sur les côtés.
  */
 
-/** Fond large (2400×300 et 1200×150) à partir de 1024 px de large, mobile (1200×360 et 600×180) en dessous. */
-const DOSSIER = "/event/noel-2026";
-const BANNIERE_NOEL_IMAGES = {
-  large: [`${DOSSIER}/banniere-large-1x.webp 1200w`, `${DOSSIER}/banniere-large.webp 2400w`],
-  mobile: [`${DOSSIER}/banniere-mobile-1x.webp 600w`, `${DOSSIER}/banniere-mobile.webp 1200w`],
-};
+function Fond({
+  className,
+  onError,
+  imageRef,
+}: {
+  className?: string;
+  onError?: () => void;
+  imageRef?: RefObject<HTMLImageElement | null>;
+}) {
+  return (
+    <picture>
+      <source
+        media={BANNIERE_NOEL_MEDIA_LARGE}
+        srcSet={BANNIERE_NOEL_IMAGES.large.join(", ")}
+        sizes="min(1080px, 100vw)"
+        type="image/webp"
+      />
+      <img
+        ref={imageRef}
+        src={`${DOSSIER}/banniere-v2-mobile.webp`}
+        srcSet={BANNIERE_NOEL_IMAGES.mobile.join(", ")}
+        sizes="calc(100vw - 32px)"
+        alt=""
+        className={className}
+        decoding="async"
+        onError={onError}
+      />
+    </picture>
+  );
+}
 
 export function BanniereNoel({ fin, cookie }: { fin: string; cookie: string }) {
   const [ouverte, setOuverte] = useState(true);
   const [image, setImage] = useState(true);
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  // Image en erreur avant l'hydratation : `onError` n'a pas pu la voir passer.
+  useEffect(() => {
+    const img = imageRef.current;
+    if (img?.complete && img.naturalWidth === 0) setImage(false);
+  }, []);
 
   if (!ouverte) return null;
 
@@ -34,54 +82,59 @@ export function BanniereNoel({ fin, cookie }: { fin: string; cookie: string }) {
   };
 
   return (
-    <section aria-label="Joyeux Noël" className={styles.banniere}>
-      {image ? (
-        <picture>
-          <source
-            media="(min-width: 1024px)"
-            srcSet={BANNIERE_NOEL_IMAGES.large.join(", ")}
-            sizes="100vw"
-            type="image/webp"
-          />
-          <img
-            src={`${DOSSIER}/banniere-mobile.webp`}
-            srcSet={BANNIERE_NOEL_IMAGES.mobile.join(", ")}
-            sizes="100vw"
-            alt=""
-            className={styles.fond}
-            decoding="async"
-            fetchPriority="high"
-            onError={() => setImage(false)}
-          />
-        </picture>
-      ) : null}
-      <div aria-hidden className={styles.voile} />
-      <div aria-hidden className={styles.neige} />
-      <div className={styles.contenu}>
-        <div className={styles.texte}>
-          <h2 className={styles.titre}>Joyeux Noël !</h2>
-          <p className={styles.ligne}>
-            2 boosters à gagner sur <span className="whitespace-nowrap">HO! HO! HOP!</span>
-            <span className={styles.tiret}> — </span>
-            <span className={styles.date}>jusqu&apos;au 2 janvier</span>
-          </p>
-        </div>
-        <Link
-          href="/traineau"
-          className={buttonClasses({ className: cx("shrink-0", styles.jouer) })}
-        >
-          Jouer
-        </Link>
-      </div>
-      <button
-        type="button"
-        onClick={fermer}
-        aria-label="Fermer la bannière de Noël"
-        title="Fermer"
-        className={styles.fermer}
+    // même marge que le contenu en dessous (px-4 / lg:px-6), 24 px au-dessus et au-dessous
+    <div className="px-4 pt-6 lg:px-6">
+      <section
+        aria-label="Event de Noël"
+        className={cx("theme-frame rounded-theme", styles.conteneur)}
       >
-        ×
-      </button>
-    </section>
+        <div className={styles.cadre}>
+          {image ? (
+            <span aria-hidden className={styles.flou}>
+              <Fond className={styles.flouImage} />
+            </span>
+          ) : null}
+          <Link
+            href="/traineau"
+            aria-label="Joyeux Noël ! 2 boosters à gagner sur HO! HO! HOP! jusqu'au 2 janvier : jouer"
+            className={styles.lien}
+          >
+            <span className={styles.media}>
+              <span className={styles.scene}>
+                {image ? (
+                  <Fond
+                    className={styles.image}
+                    imageRef={imageRef}
+                    onError={() => setImage(false)}
+                  />
+                ) : (
+                  // sans illustration (pas encore là, ou en erreur) : le titre en texte
+                  <span className={styles.titreSecours}>Joyeux Noël !</span>
+                )}
+              </span>
+            </span>
+            <span className={styles.appel}>
+              <span className={styles.ligne}>
+                2 boosters à gagner sur <span className="whitespace-nowrap">HO! HO! HOP!</span>
+                <span className={styles.tiret}> — </span>
+                <span className={styles.date}>jusqu&apos;au 2 janvier</span>
+              </span>
+              <span className={buttonClasses({ className: cx("shrink-0", styles.jouer) })}>
+                Jouer
+              </span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={fermer}
+            aria-label="Fermer la bannière de Noël"
+            title="Fermer"
+            className={styles.fermer}
+          >
+            ×
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
