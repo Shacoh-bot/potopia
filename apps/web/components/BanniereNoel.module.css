@@ -1,14 +1,20 @@
 /*
  * Bannière de Noël (BanniereNoel.tsx), dans le cadre arrondi du site (`theme-frame`).
  *
- * Image : hauteur de l'illustration à la largeur du cadre (12:5 sous 900 px d'écran, 6:1 au-dessus),
- * bornée entre 140 et 180 px, calculée sur la largeur du conteneur (`cqw`) : un `aspect-ratio` borné
- * par `max-height` rétrécirait aussi la largeur du cadre. La « scène » garde toujours le ratio de
- * l'image et l'image y est entière (`contain`) : jamais déformée, titre jamais coupé. Plus large que
- * 1080 px (à 180 px de haut), la scène est centrée et une copie floutée de l'image remplit les côtés.
+ * Hauteur de l'image, calculée sur la largeur du cadre (`cqw`) : un `aspect-ratio` borné par `max-height`
+ * rétrécirait aussi la largeur du cadre.
+ * - Téléphone (écran < 900 px) : ratio 12:5 borné à 140-180 px ; l'image entière (`contain`) dans une
+ *   « scène » au même ratio ; sur une tablette, plus large qu'elle, une copie floutée remplit les côtés.
+ * - PC : l'image remplit toute la largeur (`cover`), sans côtés floutés. Cadre à 6:1 (140 à 180 px de
+ *   haut) : l'image 6:1 entière. Plus large (écran ≥ 1131 px) : 180 px de haut et l'image 14:1, dont
+ *   seuls les bords sortent du cadre ; cadrage horizontal `--pos` (0 = bord gauche, 1 = bord droit).
+ *   Au-delà de 14:1 (cadre de plus de 2520 px), la hauteur suit la largeur : rien n'est rogné en haut.
  *
- * Ligne + bouton : jamais sur l'image (elle est pleine jusqu'aux bords). Cadre d'au moins 1360 px :
- * à droite de l'image, sur la copie floutée ; plus étroit : dans une barre sous l'image.
+ * Ligne + bouton : bande fine sous l'image ; cadre d'au moins 1360 px (écran de 1440 px) : panneau
+ * posé sur la zone calme de droite de l'image 14:1, entre le sapin et les cadeaux du bord droit.
+ *
+ * Cadrage vérifié par le calcul dans test/banniere-noel.test.ts, avec les repères de l'image
+ * (lib/banniere-noel-fond.ts) : à recaler si l'image change.
  */
 
 .conteneur {
@@ -21,6 +27,10 @@
   overflow: hidden;
   border-radius: inherit;
   color: #fff;
+  /* image 14:1 : cadrage horizontal (bande dessous / panneau à droite) et fin de la zone calme */
+  --ultra-pos: 0.6;
+  --calme-fin: 0.92;
+  --pos: 0.5;
   /* nuit de Noël sous l'illustration (le temps qu'elle arrive, ou si elle manque) : aurores colorées */
   background:
     radial-gradient(ellipse 45% 90% at 15% 0%, rgb(56 189 248 / 0.35), transparent 70%),
@@ -43,6 +53,13 @@
   object-fit: cover;
   transform: scale(1.15);
   filter: blur(22px) saturate(1.25) brightness(0.7);
+}
+
+/* PC : l'image remplit le cadre, plus de côtés floutés */
+@media (min-width: 900px) {
+  .flou {
+    display: none;
+  }
 }
 
 /* toute la bannière est le lien ; le focus clavier dessine un anneau à l'intérieur du cadre */
@@ -70,6 +87,18 @@
   }
 }
 
+/* même valeur que BANNIERE_NOEL_MEDIA_ULTRA : image 14:1, `--l` = sa largeur affichée */
+@media (min-width: 1131px) {
+  .cadre {
+    --h: max(180px, calc(100cqw / 14));
+    --l: calc(var(--h) * 14);
+  }
+
+  .media {
+    height: var(--h);
+  }
+}
+
 .scene {
   position: relative;
   display: block;
@@ -80,7 +109,8 @@
 
 @media (min-width: 900px) {
   .scene {
-    aspect-ratio: 6 / 1;
+    width: 100%;
+    aspect-ratio: auto;
   }
 }
 
@@ -92,10 +122,10 @@
   object-fit: contain;
 }
 
-/* bords de l'image fondus dans la copie floutée quand le cadre est plus large qu'elle */
-@container (min-width: 1100px) {
+@media (min-width: 900px) {
   .image {
-    mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
+    object-fit: cover;
+    object-position: calc(var(--pos) * 100%) 50%;
   }
 }
 
@@ -121,48 +151,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  gap: 0.6rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
   color: var(--text, #fff);
   background: var(--surface, #171a22);
   border-top: 1px solid var(--frame, rgb(255 255 255 / 0.12));
 }
 
-/* Cadre large : image puis panneau à sa droite, centrés ensemble sur la copie floutée. */
+/*
+ * Cadre large : panneau posé sur l'image 14:1, dans sa zone calme de droite. Son bord droit s'arrête au
+ * bout de la zone calme, avant le petit sapin et les cadeaux du bord droit (point `--calme-fin`, à
+ * x = --pos × (cadre − --l) + --calme-fin × --l), ou à 1 rem du bord du cadre si ce point est hors du
+ * cadre. Son bord gauche reste après le sapin du centre (test). En bas : la croix reste libre en haut.
+ */
 @container (min-width: 1360px) {
-  .lien {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-  }
-
-  .media {
-    height: 180px;
+  .cadre {
+    --pos: var(--ultra-pos);
   }
 
   .appel {
+    position: absolute;
+    bottom: 0.85rem;
+    right: max(1rem, calc(100cqw - var(--pos) * (100cqw - var(--l)) - var(--calme-fin) * var(--l)));
     flex-direction: column;
     align-items: stretch;
     gap: 0.55rem;
-    width: 15rem;
-    padding: 0.75rem 0.85rem;
+    width: 13.5rem;
+    padding: 0.7rem 0.8rem;
     border: 1px solid var(--frame, rgb(255 255 255 / 0.14));
     border-radius: 0.75rem;
-    background: color-mix(in oklab, var(--surface, #171a22) 88%, transparent);
+    background: color-mix(in oklab, var(--surface, #171a22) 86%, transparent);
     backdrop-filter: blur(6px);
   }
 }
 
 .ligne {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.15;
 }
 
 @media (min-width: 900px) {
   .ligne {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
   }
 }
 
@@ -212,15 +244,26 @@
 }
 
 .jouer {
-  height: 2.1rem;
-  padding: 0 1.1rem;
-  font-size: 0.85rem;
+  height: 1.75rem;
+  padding: 0 0.9rem;
+  font-size: 0.8rem;
 }
 
 @media (min-width: 900px) {
   .jouer {
+    height: 1.9rem;
+    padding: 0 1.2rem;
+    font-size: 0.85rem;
+  }
+}
+
+@container (min-width: 1360px) {
+  .ligne {
+    font-size: 0.9rem;
+  }
+
+  .jouer {
     height: 2.25rem;
-    padding: 0 1.5rem;
     font-size: 0.9rem;
   }
 }

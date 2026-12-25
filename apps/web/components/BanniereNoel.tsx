@@ -7,6 +7,7 @@ import {
   BANNIERE_NOEL_DOSSIER as DOSSIER,
   BANNIERE_NOEL_IMAGES,
   BANNIERE_NOEL_MEDIA_LARGE,
+  BANNIERE_NOEL_MEDIA_ULTRA,
 } from "@/lib/banniere-noel-fond";
 import styles from "./BanniereNoel.module.css";
 
@@ -15,14 +16,15 @@ import styles from "./BanniereNoel.module.css";
  * comme les autres blocs du site (`theme-frame`). Le layout décide côté serveur si elle s'affiche
  * (lib/banniere-noel.ts : fin de l'event, choix « fermer » du membre).
  *
- * Fond : l'illustration v2, dont le titre « JOYEUX NOËL ! » fait partie de l'image (6:1 sur grand
- * écran, 12:5 sur téléphone). Elle est montrée en entier (`object-fit: contain` dans une « scène » au
- * ratio de l'image) : jamais déformée ni rognée. Quand le cadre est plus large que l'image, une copie
- * floutée de la même image remplit les côtés.
+ * Fond : l'illustration, dont le titre « JOYEUX NOËL ! » fait partie de l'image (lib/banniere-noel-fond.ts).
+ * Sur PC elle remplit toute la largeur du cadre : 6:1 (v2) quand le cadre est à 6:1, 14:1 (v3, la même
+ * prolongée sur les côtés) quand il est plus large, en `cover` ; seuls les bords de l'image sortent du
+ * cadre, jamais le titre ni Garnet. Sur téléphone (12:5), l'image est entière (`contain`) ; sur une
+ * tablette, plus large qu'elle, une copie floutée remplit les côtés.
  *
- * L'illustration est pleine jusqu'aux bords (Garnet, titre, renne, sapin) : la ligne et le bouton
- * « Jouer » ne sont pas posés dessus mais à côté, à droite de l'image quand le cadre est assez large,
- * sinon dans une barre sous l'image. Rien ne cache le titre.
+ * La ligne et le bouton « Jouer » : dans une bande fine sous l'image, ou, sur un cadre d'au moins
+ * 1360 px (écran de 1440 px, bordure et barre de défilement comprises), dans un panneau posé sur la zone calme de droite de l'image v3, après
+ * le sapin. Rien ne cache le titre.
  *
  * Toute la bannière est un seul lien vers /traineau (le « bouton » Jouer n'en est que l'habillage) ;
  * la croix de fermeture est un vrai bouton à côté du lien, pas dedans.
@@ -42,6 +44,13 @@ function Fond({
 }) {
   return (
     <picture>
+      <source
+        media={BANNIERE_NOEL_MEDIA_ULTRA}
+        srcSet={BANNIERE_NOEL_IMAGES.ultra.join(", ")}
+        // l'image ultra est affichée sur 14 × 180 px (`cover`), plus large que le cadre
+        sizes="2520px"
+        type="image/webp"
+      />
       <source
         media={BANNIERE_NOEL_MEDIA_LARGE}
         srcSet={BANNIERE_NOEL_IMAGES.large.join(", ")}
