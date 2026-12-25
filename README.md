@@ -170,7 +170,12 @@ bouton, sauter les obstacles, score = distance. Pendant l'event, 1 booster à la
 
 La CI GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance format, lint,
 typecheck, frontières, tests (avec Postgres et stockage réels) et build du site sur chaque pull
-request vers `main`, qui est protégée. Le déploiement est fait par Vercel : en production, il
+request vers `main`, qui est protégée. Jobs en parallèle : « Contrôles » (format, lint, typecheck,
+frontières, build ; cache turbo gardé entre passages) et 3 groupes de tests, chacun avec sa base
+(`tcg` ; `web` + `achievements` ; « reste », défini par exclusion pour qu'aucun paquet ne soit
+oublié ; suite complète à chaque passage, sans cache). Le job final `ci`, statut requis pour
+fusionner, n'est vert que si tous ces jobs le sont. Un nouveau commit annule le passage en cours
+de la même PR, jamais celui d'une fusion sur `main`. Le déploiement est fait par Vercel : en production, il
 applique les migrations après le build (voir « Déployer »).
 
 ---
