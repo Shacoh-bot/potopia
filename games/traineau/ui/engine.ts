@@ -1,4 +1,5 @@
 import { distanceAt, speedAt, speedAtDistance } from "../src/rules";
+import type { SpriteName } from "./sprites";
 
 /*
  * Moteur de HO! HO! HOP!, sans dessin (testable) : obstacles tirés d'une graine fournie par le
@@ -41,7 +42,36 @@ export const FORGIVE = 0.2 * SIZE;
 /** Premier obstacle (m). */
 const FIRST_OBSTACLE = 40;
 
-export type ObstacleKind = "chimney" | "tree" | "snowman" | "gifts";
+/**
+ * Types d'obstacles. Pour en ajouter un : une ligne ici (nom, image, hauteurs, rapport
+ * largeur/hauteur de l'image recadrée), son image dans `SPRITE_NAMES` (`sprites.ts`) et le
+ * fichier WebP ; le dessin de secours (formes simples) a un cas par défaut.
+ */
+export type ObstacleSpec = {
+  kind: string;
+  /** Image de l'obstacle (`apps/web/public/event/noel-2026/<sprite>.webp`). */
+  sprite: SpriteName;
+  /** Hauteur du sujet (m), tirée entre ces deux valeurs. */
+  h: readonly [number, number];
+  /** Rapport largeur/hauteur de l'image : la largeur (et la collision) suit ce qui est affiché. */
+  aspect: number;
+  /** Petit obstacle : peut venir par deux, rapprochés, à franchir d'un seul saut. */
+  small?: boolean;
+};
+
+export const OBSTACLE_KINDS = [
+  { kind: "tree", sprite: "obstacle-sapin", h: [1.0 * SIZE, 1.15 * SIZE], aspect: 219 / 381 },
+  { kind: "snowman", sprite: "obstacle-bonhomme", h: [0.85 * SIZE, 1.0 * SIZE], aspect: 173 / 316 },
+  {
+    kind: "gifts",
+    sprite: "obstacle-cadeaux",
+    h: [0.6 * SIZE, 0.75 * SIZE],
+    aspect: 292 / 221,
+    small: true,
+  },
+] as const satisfies readonly ObstacleSpec[];
+
+export type ObstacleKind = (typeof OBSTACLE_KINDS)[number]["kind"];
 export type Obstacle = { x: number; w: number; h: number; kind: ObstacleKind };
 
 /** Générateur pseudo-aléatoire (mulberry32) : même graine, mêmes obstacles. */
@@ -56,31 +86,20 @@ export function rng(seed: number): () => number {
   };
 }
 
-/**
- * Obstacles : hauteur du sujet (m) et rapport largeur/hauteur de l'image (`aspect`, celui des PNG
- * de l'illustrateur) ; la largeur suit l'image, donc la collision colle à ce qui est affiché.
- */
-export const OBSTACLE_KINDS: readonly {
-  kind: ObstacleKind;
-  h: [number, number];
-  aspect: number;
-}[] = [
-  { kind: "tree", h: [1.0 * SIZE, 1.15 * SIZE], aspect: 219 / 381 },
-  { kind: "chimney", h: [0.85 * SIZE, 1.0 * SIZE], aspect: 179 / 313 },
-  { kind: "snowman", h: [0.85 * SIZE, 1.0 * SIZE], aspect: 173 / 316 },
-  { kind: "gifts", h: [0.6 * SIZE, 0.75 * SIZE], aspect: 292 / 221 },
-];
-
 /** Largeur (m) du sujet d'un obstacle de hauteur de sujet `h`. */
 export function obstacleWidth(aspect: number, h: number): number {
   return (h / SPRITE_SUBJECT_H) * aspect * SPRITE_SUBJECT_W;
 }
 
-const KINDS = OBSTACLE_KINDS;
+const KINDS: readonly ObstacleSpec[] = OBSTACLE_KINDS;
+const SMALL = KINDS.filter((k) => k.small);
 
 /** Plus grand obstacle possible (m) : sert aux tests de franchissabilité. */
 export const MAX_OBSTACLE_W = Math.max(...KINDS.map((k) => obstacleWidth(k.aspect, k.h[1])));
 export const MAX_OBSTACLE_H = Math.max(...KINDS.map((k) => k.h[1]));
+
+/** Durée d'un saut complet (s). */
+export const AIRTIME = (2 * JUMP_SPEED) / GRAVITY;
 
 /**
  * Écart minimal (m) entre deux obstacles à la vitesse `v` : proportionnel à la vitesse, plus long
@@ -89,6 +108,27 @@ export const MAX_OBSTACLE_H = Math.max(...KINDS.map((k) => k.h[1]));
 export function minGap(v: number): number {
   return v * 0.8 + SLED_W + 0.5;
 }
+
+/** Temps (s) passé au-dessus de la hauteur `h` (m) pendant un saut (0 si le saut n'y arrive pas). */
+export function timeAbove(h: number): number {
+  const disc = JUMP_SPEED ** 2 - 2 * GRAVITY * h;
+  return disc > 0 ? (2 * Math.sqrt(disc)) / GRAVITY : 0;
+}
+
+/** Marge (s) laissée au joueur pour franchir une paire d'un seul saut (trop tôt ou trop tard). */
+export const PAIR_SLACK = 0.2;
+
+/**
+ * Longueur au sol (m), du début du premier obstacle à la fin du second, qu'un seul saut franchit à
+ * la vitesse `v` quand le plus haut des deux mesure `h` : temps au-dessus de l'obstacle, moins la
+ * marge du joueur, fois la vitesse, moins la longueur de la boîte du traîneau.
+ */
+export function oneJumpSpan(h: number, v: number): number {
+  return (timeAbove(h - FORGIVE / 2) - PAIR_SLACK) * v - (SLED_W - 2 * FORGIVE);
+}
+
+/** Écart (m) entre deux petits obstacles d'une paire : rapprochés, au plus 2 m. */
+const PAIR_GAP: readonly [number, number] = [0.4, 2];
 
 /** Obstacles d'une partie, créés au fur et à mesure (`until`). */
 export class Course {
@@ -100,17 +140,46 @@ export class Course {
     this.next = rng(seed);
   }
 
-  /** Crée les obstacles jusqu'à `until` mètres. */
+  private pick(list: readonly ObstacleSpec[]): Obstacle {
+    const r = this.next;
+    const spec = list[Math.floor(r() * list.length) % list.length] as ObstacleSpec;
+    const h = spec.h[0] + r() * (spec.h[1] - spec.h[0]);
+    return { x: this.end, w: obstacleWidth(spec.aspect, h), h, kind: spec.kind as ObstacleKind };
+  }
+
+  /**
+   * Crée les obstacles jusqu'à `until` mètres. Rythme varié : écarts serrés (juste de quoi
+   * retomber puis ressauter), normaux ou longs, et parfois deux petits obstacles rapprochés, que
+   * l'on franchit d'un seul saut (paire tirée seulement si elle passe à la vitesse du moment).
+   */
   ensure(until: number): void {
+    const r = this.next;
     while (this.end < until) {
-      const r = this.next;
-      const spec = KINDS[Math.floor(r() * KINDS.length) % KINDS.length] as (typeof KINDS)[number];
-      const h = spec.h[0] + r() * (spec.h[1] - spec.h[0]);
-      const w = obstacleWidth(spec.aspect, h);
-      this.obstacles.push({ x: this.end, w, h, kind: spec.kind });
+      const first = this.pick(KINDS);
+      this.obstacles.push(first);
+      let groupEnd = first.x + first.w;
+      if (KINDS.find((k) => k.kind === first.kind)?.small && r() < 0.45) {
+        const second = this.pick(SMALL);
+        // vitesse au premier obstacle : la plus basse du groupe, donc le cas le plus difficile
+        const room =
+          oneJumpSpan(Math.max(first.h, second.h), speedAtDistance(first.x)) - first.w - second.w;
+        if (room >= PAIR_GAP[0]) {
+          const gap = PAIR_GAP[0] + r() * (Math.min(room, PAIR_GAP[1]) - PAIR_GAP[0]);
+          second.x = groupEnd + gap;
+          this.obstacles.push(second);
+          groupEnd = second.x + second.w;
+        }
+      }
       // vitesse surestimée (un peu plus loin) : l'écart reste franchissable
-      const v = speedAtDistance(this.end + 30);
-      this.end += w + minGap(v) + r() * (v * 1.1 + 6);
+      const v = speedAtDistance(groupEnd + 30);
+      const roll = r();
+      let gap = minGap(v);
+      if (roll < 0.25)
+        gap += r() * 2; // serré
+      else if (roll < 0.82)
+        gap += r() * (v * 0.9 + 6); // normal
+      else gap += v * (1 + r() * 1.2) + 6; // long
+      this.end = groupEnd + gap;
     }
   }
 

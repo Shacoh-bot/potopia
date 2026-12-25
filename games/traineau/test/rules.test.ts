@@ -12,18 +12,25 @@ import {
   timeForDistance,
 } from "../src/rules";
 import {
+  AIRTIME,
   Course,
   FORGIVE,
   GRAVITY,
   JUMP_SPEED,
   MAX_OBSTACLE_H,
   MAX_OBSTACLE_W,
+  minGap,
   newRun,
+  OBSTACLE_KINDS,
+  oneJumpSpan,
+  type RunState,
   SIZE,
   SLED_DISPLAY_W,
   SLED_W,
   step,
+  timeAbove,
 } from "../ui/engine";
+import { SPRITE_NAMES } from "../ui/sprites";
 
 describe("règles partagées", () => {
   it("vitesse : 10 m/s au départ, +0,25 m/s par seconde, plafonnée à 30 m/s", () => {
@@ -66,6 +73,14 @@ describe("période de l'event (Paris)", () => {
   });
 });
 
+/** Joueur aux réflexes parfaits : saute quand l'obstacle suivant arrive à 0,17 s. */
+function botJump(run: RunState, course: Course): boolean {
+  const v = speedAt(run.t);
+  const front = run.d + SLED_W - FORGIVE;
+  const next = course.obstacles.find((o) => o.x + o.w > run.d);
+  return !!next && next.x - front > 0 && next.x - front <= v * 0.17;
+}
+
 describe("moteur", () => {
   it("même graine, mêmes obstacles", () => {
     const a = new Course(42);
@@ -101,21 +116,81 @@ describe("moteur", () => {
     for (let v = START_SPEED; v <= MAX_SPEED; v += 0.5) expect(above * v).toBeGreaterThan(span);
   });
 
-  it("écarts proportionnels à la vitesse : toujours le temps d'atterrir puis de ressauter", () => {
-    const airtime = (2 * JUMP_SPEED) / GRAVITY;
+  it("rythme : écarts > saut × vitesse + traîneau, ou paire de petits obstacles franchie d'un seul saut", () => {
+    const small = new Set<string>(
+      OBSTACLE_KINDS.filter((k) => "small" in k && k.small).map((k) => k.kind),
+    );
     for (let k = 0; k < 40; k++) {
       const seed = Math.floor(Math.random() * 2 ** 31);
       const course = new Course(seed);
       course.ensure(distanceAt(300)); // 5 min de jeu, dont 220 s à la vitesse maximale
       const obs = course.obstacles;
+      let paired = false; // l'obstacle précédent finit une paire : pas de troisième dans le même saut
       for (let i = 1; i < obs.length; i++) {
         const prev = obs[i - 1];
         const next = obs[i];
         if (!prev || !next) continue;
         const gap = next.x - (prev.x + prev.w);
-        const v = speedAtDistance(next.x);
-        expect(gap, `graine ${seed}, obstacle ${i}`).toBeGreaterThan(v * airtime + SLED_W);
+        const where = `graine ${seed}, obstacle ${i}`;
+        if (gap > speedAtDistance(next.x) * AIRTIME + SLED_W) {
+          paired = false;
+          continue;
+        }
+        // sinon : paire de deux petits, sautable d'un seul saut à la vitesse du premier
+        expect(paired, where).toBe(false);
+        expect(small.has(prev.kind) && small.has(next.kind), where).toBe(true);
+        const span = next.x + next.w - prev.x;
+        expect(span, where).toBeLessThanOrEqual(
+          oneJumpSpan(Math.max(prev.h, next.h), speedAtDistance(prev.x)) + 1e-9,
+        );
+        // et ce saut unique a bien la marge annoncée, même calculé à la main
+        const above = timeAbove(Math.max(prev.h, next.h) - FORGIVE / 2);
+        expect(above * speedAtDistance(prev.x), where).toBeGreaterThan(span + SLED_W - 2 * FORGIVE);
+        paired = true;
       }
+    }
+  });
+
+  it("rythme varié : écarts serrés, longs, et paires rapprochées, y compris à la vitesse maximale", () => {
+    let tight = 0;
+    let long = 0;
+    let pairs = 0;
+    const startMax = distanceAt(80);
+    for (let k = 0; k < 20; k++) {
+      const course = new Course(Math.floor(Math.random() * 2 ** 31));
+      course.ensure(distanceAt(300));
+      const obs = course.obstacles.filter((o) => o.x > startMax);
+      for (let i = 1; i < obs.length; i++) {
+        const prev = obs[i - 1];
+        const next = obs[i];
+        if (!prev || !next) continue;
+        const gap = next.x - (prev.x + prev.w);
+        const base = minGap(MAX_SPEED);
+        if (gap < AIRTIME * MAX_SPEED) pairs++;
+        else if (gap < base + 3) tight++;
+        else if (gap > base + MAX_SPEED) long++;
+      }
+    }
+    expect(tight).toBeGreaterThan(20);
+    expect(long).toBeGreaterThan(20);
+    expect(pairs).toBeGreaterThan(20);
+  });
+
+  it("types d'obstacles : pas de cheminée, chaque type a son image dans la liste des sprites", () => {
+    const kinds = OBSTACLE_KINDS.map((k) => k.kind);
+    expect(kinds).toEqual(["tree", "snowman", "gifts"]);
+    for (const k of OBSTACLE_KINDS) expect(SPRITE_NAMES).toContain(k.sprite);
+    expect(SPRITE_NAMES).not.toContain("obstacle-cheminee");
+  });
+
+  it("vitesse maximale longtemps (5 min, 10 graines) : un joueur parfait ne perd jamais", () => {
+    for (let k = 0; k < 10; k++) {
+      const seed = Math.floor(Math.random() * 2 ** 31);
+      const course = new Course(seed);
+      let run = newRun();
+      for (let i = 0; i < 60 * 300 && !run.over; i++)
+        run = step(run, course, 1 / 60, botJump(run, course));
+      expect(run.over, `graine ${seed} à ${Math.floor(run.d)} m`).toBe(false);
     }
   });
 
@@ -126,11 +201,7 @@ describe("moteur", () => {
       let run = newRun();
       // 150 s : bien au-delà de la vitesse maximale (atteinte à 80 s)
       for (let i = 0; i < 60 * 150 && !run.over; i++) {
-        const v = speedAt(run.t);
-        const front = run.d + SLED_W - FORGIVE;
-        const next = course.obstacles.find((o) => o.x + o.w > run.d);
-        const jump = !!next && next.x - front > 0 && next.x - front <= v * 0.17;
-        run = step(run, course, 1 / 60, jump);
+        run = step(run, course, 1 / 60, botJump(run, course));
       }
       expect(run.over, `graine ${seed} à ${Math.floor(run.d)} m`).toBe(false);
       expect(run.d).toBeGreaterThan(distanceAt(149));

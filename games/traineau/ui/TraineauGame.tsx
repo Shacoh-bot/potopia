@@ -176,7 +176,7 @@ export function TraineauGame({
         <div className="flex flex-col gap-3">
           <canvas
             ref={canvasRef}
-            className="traineau-canvas w-full rounded-lg"
+            className="traineau-canvas"
             aria-label="HO! HO! HOP! : appuie pour sauter"
             onPointerDown={(e) => {
               e.preventDefault();
@@ -184,8 +184,8 @@ export function TraineauGame({
             }}
           />
           <p className="text-muted text-sm">
-            Espace, clic ou tap pour sauter. Évite les sapins, cheminées, bonshommes de neige et
-            cadeaux : le traîneau va de plus en plus vite.
+            Espace, clic ou tap pour sauter. Évite les sapins, bonshommes de neige et cadeaux : le
+            traîneau va de plus en plus vite.
           </p>
           {error && <p className="text-sm text-red-400">{error}</p>}
           {phase === "over" && outcome && (

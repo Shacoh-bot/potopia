@@ -2,6 +2,7 @@ import {
   type Course,
   type Obstacle,
   type RunState,
+  OBSTACLE_KINDS,
   SLED_DISPLAY_H,
   SLED_DISPLAY_W,
   SLED_OFFSET,
@@ -30,19 +31,22 @@ export type Scene = {
 
 /** Taille logique du canvas (px), mise à l'échelle de la largeur affichée. */
 const W = 960;
-const H = 360;
-const GROUND = H - 64;
+/**
+ * Hauteur logique : suit la forme du canvas à l'écran (CSS : 2:1, 8:3 sur un écran peu haut), entre
+ * `H_MIN` et `H_MAX` ; le sol reste à 64 px du bas, le ciel prend la hauteur en plus.
+ */
+const H_MIN = 330;
+const H_MAX = 520;
+let H = 360;
+let GROUND = H - 64;
 const PX = W / VIEW_METERS;
 const BULBS = ["#ff4d4d", "#ffd84d", "#4dff88", "#4dc3ff", "#ff7ae0"];
 /** Distance parcourue (m) par image de la course du traîneau : l'animation suit la vitesse. */
 const STRIDE = 1.4;
 
-const OBSTACLE_SPRITES: Record<Obstacle["kind"], SpriteName> = {
-  tree: "obstacle-sapin",
-  chimney: "obstacle-cheminee",
-  snowman: "obstacle-bonhomme",
-  gifts: "obstacle-cadeaux",
-};
+const OBSTACLE_SPRITES = Object.fromEntries(
+  OBSTACLE_KINDS.map((k) => [k.kind, k.sprite]),
+) as Record<Obstacle["kind"], SpriteName>;
 
 function fract(n: number): number {
   return n - Math.floor(n);
@@ -62,7 +66,11 @@ let scale = 1;
  */
 function fit(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
   const dpr = Math.min(globalThis.devicePixelRatio || 1, 3);
-  const width = Math.max(1, Math.round((canvas.clientWidth || W) * dpr));
+  const cssW = canvas.clientWidth || W;
+  const cssH = canvas.clientHeight || (cssW * 3) / 8;
+  H = Math.round(Math.min(H_MAX, Math.max(H_MIN, (W * cssH) / cssW)));
+  GROUND = H - 64;
+  const width = Math.max(1, Math.round(cssW * dpr));
   const height = Math.round((width * H) / W);
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
@@ -251,20 +259,7 @@ function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): v
   const w = o.w * PX;
   const h = o.h * PX;
   const top = GROUND - h;
-  if (o.kind === "chimney") {
-    ctx.fillStyle = "#a8322d";
-    ctx.fillRect(x, top, w, h);
-    ctx.strokeStyle = "#6e1f1c";
-    ctx.lineWidth = 1;
-    for (let y = top + 8; y < GROUND; y += 8) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + w, y);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#f2f6ff";
-    ctx.fillRect(x - 3, top - 5, w + 6, 8);
-  } else if (o.kind === "tree") {
+  if (o.kind === "tree") {
     ctx.fillStyle = "#5b3a22";
     ctx.fillRect(x + w / 2 - 4, GROUND - 8, 8, 8);
     ctx.fillStyle = "#1f7a3d";
@@ -296,7 +291,7 @@ function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): v
       ctx.fillStyle = "#ffd84d";
       ctx.fillRect(bx + (b.w * w) / 2 - 2, by, 4, b.h * h);
     });
-  } else {
+  } else if (o.kind === "snowman") {
     const r1 = Math.min(w / 2, h * 0.3);
     const r2 = r1 * 0.68;
     ctx.fillStyle = "#f2f6ff";
@@ -308,6 +303,10 @@ function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): v
     ctx.fillRect(x + w / 2, GROUND - 2 * r1 - r2 + 3, 7, 3);
     ctx.fillStyle = "#222";
     ctx.fillRect(x + w / 2 - r2 * 0.6, top - 2, r2 * 1.2, 6);
+  } else {
+    // nouveau type sans dessin de secours : bloc neutre
+    ctx.fillStyle = "#c1272d";
+    ctx.fillRect(x, top, w, h);
   }
 }
 

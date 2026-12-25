@@ -1,7 +1,7 @@
 # HO! HO! HOP! — event de Noël 2026
 
 Petit jeu d'action à un bouton : le traîneau avance tout seul, de plus en plus vite ; **espace,
-flèche du haut, clic ou tap** pour sauter au-dessus des cheminées, sapins et bonshommes de neige.
+flèche du haut, clic ou tap** pour sauter au-dessus des sapins, bonshommes de neige et cadeaux.
 On perd au premier obstacle touché. Score = distance en mètres. Parties de ~30 à 90 s.
 
 Jeu intégré au portail : page `/traineau`, routes `POST /api/traineau/start` et
@@ -17,20 +17,30 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
   (les durées ne changent pas). Saut : 9·SIZE m/s vers le haut, gravité 26·SIZE m/s² (~0,69 s en
   l'air, ~2,2 m de haut) ; un appui reçu 0,12 s avant l'atterrissage part dès le contact.
   Obstacles de 0,84 à 1,61 m de haut.
-- Obstacles (`ui/engine.ts`) tirés d'une **graine fournie par le serveur** (mulberry32), espacés
-  d'au moins `0,8·v + longueur du traîneau + 0,5` m (vitesse prise 30 m plus loin) : toujours franchissables (testé sur
-  25 graines aléatoires avec un joueur parfait pendant 150 s, et sur 40 graines : chaque écart > durée
-  d'un saut × vitesse + longueur du traîneau ; le saut passe le plus grand obstacle à toutes les
-  vitesses). Vitesse plafonnée à 30 m/s ; 22 m visibles devant le traîneau (~0,73 s pour réagir à 30 m/s, 2,2 s au départ).
+- Obstacles (`ui/engine.ts`) tirés d'une **graine fournie par le serveur** (mulberry32). Types dans
+  `OBSTACLE_KINDS` (nom, image, hauteurs, rapport largeur/hauteur, `small`) : sapin, bonhomme de
+  neige, cadeaux (la cheminée a été retirée). Ajouter un type = une ligne là, son nom dans
+  `SPRITE_NAMES` (`ui/sprites.ts`) et son WebP.
+- Rythme varié : après chaque obstacle (ou paire), écart serré (25 %, `minGap` + 0 à 2 m), normal
+  (57 %) ou long (18 %, + 1 à 2,2 s de course), avec `minGap = 0,8·v + longueur du traîneau + 0,5` m
+  (vitesse prise 30 m plus loin) : toujours le temps de retomber puis de ressauter. Un petit obstacle
+  (`small`, les cadeaux) vient parfois par deux, à 0,4-2 m l'un de l'autre : la paire n'est tirée que
+  si un seul saut la franchit à la vitesse du moment, avec 0,2 s de marge (`oneJumpSpan`) ; elle
+  n'apparaît donc qu'à partir de ~15 m/s.
+- Franchissabilité testée (`test/rules.test.ts`) : 40 graines × 5 min, chaque écart > durée d'un
+  saut × vitesse + traîneau, ou paire de petits sautable d'un seul saut (jamais trois) ; le saut passe
+  le plus grand obstacle à toutes les vitesses ; joueur parfait sans perdre sur 25 graines × 150 s et
+  10 graines × 5 min (dont 220 s à 30 m/s) ; présence d'écarts serrés, longs et de paires à la vitesse
+  maximale. Vitesse plafonnée à 30 m/s ; 22 m visibles devant le traîneau (~0,7 s pour réagir à 30 m/s).
 - Dessin (`ui/draw.ts`) : canvas 2D, images de l'illustrateur (voir « Images ») ou, à défaut,
-  formes simples (nuit, étoiles, lune, collines, guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
+  formes simples (nuit, étoiles, lune, collines, guirlande clignotante, neige). Zone de jeu 2:1 (8:3 sur un écran de moins de 560 px de haut), bord à bord sur téléphone (< 640 px) ; la hauteur logique suit la forme affichée (330 à 520 px pour 960 de large), le ciel prend la place en plus. `touch-action: manipulation` (pas de zoom au double
   tap).
 
 ## Images
 
-Créations originales de l'illustrateur (13 PNG convertis en WebP), dans
+Créations originales de l'illustrateur (12 PNG convertis en WebP), dans
 `apps/web/public/event/noel-2026/` : `traineau-1`/`traineau-2` (course au sol, alternées selon la
-distance), `traineau-saut` (en l'air), `obstacle-sapin`, `obstacle-cheminee`, `obstacle-bonhomme`,
+distance), `traineau-saut` (en l'air), `obstacle-sapin`, `obstacle-bonhomme`,
 `obstacle-cadeaux`, `fond-ciel` (fixe), `fond-montagnes`, `fond-village` et `sol-neige` (parallaxe,
 raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (grande scène 1200 × 675).
 Nom affiché du jeu : « HO! HO! HOP! » : `titre` et `tuile-accueil` sont les versions « HO! HO! HOP! »
@@ -38,7 +48,7 @@ Nom affiché du jeu : « HO! HO! HOP! » : `titre` et `tuile-accueil` sont les v
 `apps/web/public/apps/hohohop.webp` (480 × 480 comme les autres apps). Outil :
 `event-noel-images.py --hohohop`. Chargées par
 `ui/sprites.ts` ; une image manquante est remplacée par les formes simples de `ui/draw.ts`. Le test
-`apps/web/test/traineau-images.test.ts` exige les 13 fichiers.
+`apps/web/test/traineau-images.test.ts` exige les 12 fichiers.
 
 Préparation (outil local `~/OpenBot/Shared/potopia/outils/event-noel-images.py`, hors dépôt) :
 sprites recadrés au plus près du dessin ; le traîneau (pilote Garnet, la mascotte) vient de

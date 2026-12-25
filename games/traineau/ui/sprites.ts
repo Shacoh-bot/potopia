@@ -11,7 +11,6 @@ export const SPRITE_NAMES = [
   "traineau-2",
   "traineau-saut",
   "obstacle-sapin",
-  "obstacle-cheminee",
   "obstacle-bonhomme",
   "obstacle-cadeaux",
   "fond-ciel",
