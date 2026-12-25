@@ -75,7 +75,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Les meilleurs scores des membres sont sur la page du jeu, qui reste ouverte après l'event (sans booster).",
       "Une bannière de Noël en haut du site rappelle les 2 boosters à gagner sur HO! HO! HOP! jusqu'au 2 janvier (bouton « Jouer » ; une croix la ferme, ton choix est retenu). Elle disparaît d'elle-même après l'event.",
       "HO! HO! HOP! : le traîneau a un nouveau pilote, Garnet en Père Noël ! Personnages et obstacles plus gros et bien plus nets (fini l'effet pixelisé), zone de jeu plus grande (plus haute sur ordinateur, toute la largeur sur téléphone).",
-      "HO! HO! HOP! : plus de cheminées, mais 8 nouveaux obstacles aux couleurs du site (booster POTOMON, carte POTODEX, trophée, jeton DOUZE, lettres TROIS, canard de Noël, PotoCoins, pose originale), de toutes les tailles, au rythme varié (parfois serrés, parfois espacés, parfois deux petits collés à sauter d'un coup). Toujours franchissable, même à fond.",
+      "HO! HO! HOP! : plus de cheminées, mais 8 obstacles aux couleurs du site (booster POTOMON, carte POTODEX, trophée, jeton DOUZE, canard de Noël…), de toutes les tailles et au rythme varié (parfois deux petits collés, à sauter d'un coup). Toujours franchissable, même à fond.",
     ],
   },
   {
