@@ -2,14 +2,21 @@ import {
   type Course,
   type Obstacle,
   type RunState,
+  SLED_DISPLAY_H,
+  SLED_DISPLAY_W,
   SLED_OFFSET,
   SLED_W,
+  SPRITE_SUBJECT_H,
+  SPRITE_SUBJECT_W,
   VIEW_METERS,
 } from "./engine";
+import type { SpriteName, Sprites } from "./sprites";
 
 /*
- * Dessin du Traîneau express sur un canvas 2D, en formes simples (aucune image) : nuit étoilée,
- * lune, collines, guirlande lumineuse, neige qui tombe, cheminées, sapins, bonshommes de neige.
+ * Dessin du Traîneau express sur un canvas 2D. Avec les images de l'illustrateur (`sprites.ts`) :
+ * ciel fixe, montagnes, village et sol qui défilent (parallaxe), traîneau animé (2 images au sol,
+ * 1 en l'air), obstacles, titre. Chaque image manquante est remplacée par des formes simples
+ * (nuit étoilée, lune, collines, guirlande, cheminées, sapins, bonshommes de neige, cadeaux).
  */
 
 export type Scene = {
@@ -18,6 +25,7 @@ export type Scene = {
   phase: "ready" | "starting" | "playing" | "over";
   /** Temps d'affichage (s), pour les animations hors partie. */
   time: number;
+  sprites: Sprites;
 };
 
 /** Taille logique du canvas (px), mise à l'échelle de la largeur affichée. */
@@ -26,6 +34,15 @@ const H = 360;
 const GROUND = H - 64;
 const PX = W / VIEW_METERS;
 const BULBS = ["#ff4d4d", "#ffd84d", "#4dff88", "#4dc3ff", "#ff7ae0"];
+/** Distance parcourue (m) par image de la course du traîneau : l'animation suit la vitesse. */
+const STRIDE = 1.4;
+
+const OBSTACLE_SPRITES: Record<Obstacle["kind"], SpriteName> = {
+  tree: "obstacle-sapin",
+  chimney: "obstacle-cheminee",
+  snowman: "obstacle-bonhomme",
+  gifts: "obstacle-cadeaux",
+};
 
 function fract(n: number): number {
   return n - Math.floor(n);
@@ -46,7 +63,30 @@ function fit(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
   ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 }
 
-function sky(ctx: CanvasRenderingContext2D, time: number): void {
+/** Image répétée à l'horizontale (raccord parfait), décalée de `shift` px, bas à `bottom`. */
+function tiled(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  shift: number,
+  bottom: number,
+  height: number,
+): void {
+  const w = (height * img.naturalWidth) / img.naturalHeight;
+  // +1 px de recouvrement : pas de fine ligne entre deux copies
+  for (let x = -fract(shift / w) * w; x < W; x += w) {
+    ctx.drawImage(img, Math.floor(x), bottom - height, Math.ceil(w) + 1, height);
+  }
+}
+
+function sky(ctx: CanvasRenderingContext2D, time: number, img?: HTMLImageElement): void {
+  if (img) {
+    // couvre le canvas, ancré en bas (l'horizon reste derrière les montagnes)
+    const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    ctx.drawImage(img, (W - w) / 2, H - h, w, h);
+    return;
+  }
   const g = ctx.createLinearGradient(0, 0, 0, GROUND);
   g.addColorStop(0, "#070b1f");
   g.addColorStop(1, "#1c2a5c");
@@ -98,8 +138,7 @@ function garland(ctx: CanvasRenderingContext2D, time: number): void {
   ctx.stroke();
   let n = 0;
   for (let x = 0; x < W; x += span) {
-    for (const k of [0.2, 0.4, 0.6, 0.8]) {
-      const t = k;
+    for (const t of [0.2, 0.4, 0.6, 0.8]) {
       const bx = x + span * t;
       const by = (1 - t) * (1 - t) * 8 + 2 * (1 - t) * t * 40 + t * t * 8 + 6;
       const on = Math.floor(time * 2 + n) % 3 !== 0;
@@ -126,7 +165,24 @@ function snow(ctx: CanvasRenderingContext2D, time: number, d: number): void {
   }
 }
 
-function obstacle(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): void {
+/**
+ * Image d'un sprite posé au sol : son sujet (image moins ses marges) recouvre exactement la boîte
+ * `x`..`x + w` (px), de hauteur `h` (px), bas à `bottom`.
+ */
+function spriteOnBox(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  w: number,
+  h: number,
+  bottom: number,
+): void {
+  const iw = w / SPRITE_SUBJECT_W;
+  const ih = h / SPRITE_SUBJECT_H;
+  ctx.drawImage(img, x - (iw - w) / 2, bottom - ih, iw, ih);
+}
+
+function obstacleShape(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): void {
   const w = o.w * PX;
   const h = o.h * PX;
   const top = GROUND - h;
@@ -160,6 +216,21 @@ function obstacle(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): void {
     ctx.beginPath();
     ctx.arc(x + w / 2, top + 2, 4, 0, Math.PI * 2);
     ctx.fill();
+  } else if (o.kind === "gifts") {
+    const colors = ["#c1272d", "#2a9d4b", "#4d7cff"];
+    const boxes = [
+      { x: 0, w: 0.55, y: 0, h: 0.55 },
+      { x: 0.5, w: 0.5, y: 0, h: 0.5 },
+      { x: 0.2, w: 0.5, y: 0.55, h: 0.45 },
+    ];
+    boxes.forEach((b, i) => {
+      const bx = x + b.x * w;
+      const by = GROUND - (b.y + b.h) * h;
+      ctx.fillStyle = colors[i] ?? "#c1272d";
+      ctx.fillRect(bx, by, b.w * w, b.h * h);
+      ctx.fillStyle = "#ffd84d";
+      ctx.fillRect(bx + (b.w * w) / 2 - 2, by, 4, b.h * h);
+    });
   } else {
     const r1 = Math.min(w / 2, h * 0.3);
     const r2 = r1 * 0.68;
@@ -175,10 +246,7 @@ function obstacle(ctx: CanvasRenderingContext2D, o: Obstacle, x: number): void {
   }
 }
 
-function sled(ctx: CanvasRenderingContext2D, y: number): void {
-  const x = SLED_OFFSET * PX;
-  const w = SLED_W * PX;
-  const base = GROUND - y * PX;
+function sledShape(ctx: CanvasRenderingContext2D, x: number, w: number, base: number): void {
   ctx.strokeStyle = "#e9c46a";
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -196,43 +264,86 @@ function sled(ctx: CanvasRenderingContext2D, y: number): void {
   ctx.fillRect(x + 27, base - 28, 14, 10);
 }
 
+function sled(ctx: CanvasRenderingContext2D, s: Scene): void {
+  const x = SLED_OFFSET * PX;
+  const w = SLED_W * PX;
+  const base = GROUND - s.run.y * PX;
+  const { sprites } = s;
+  const airborne = s.run.y > 0.02;
+  const frame = Math.floor(s.run.d / STRIDE) % 2 === 0 ? "traineau-1" : "traineau-2";
+  const img = airborne
+    ? (sprites["traineau-saut"] ?? sprites["traineau-1"])
+    : (sprites[frame] ?? sprites["traineau-1"]);
+  if (img) {
+    // image entière de SLED_DISPLAY_W × SLED_DISPLAY_H m, sujet sur la boîte de collision
+    const iw = SLED_DISPLAY_W * PX;
+    const ih = SLED_DISPLAY_H * PX;
+    ctx.drawImage(img, x - (iw - w) / 2, base - ih, iw, ih);
+  } else {
+    sledShape(ctx, x, w, base);
+  }
+}
+
 /** Dessine une image du jeu. */
 export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s: Scene): void {
   fit(canvas, ctx);
+  const { sprites } = s;
   const d = s.run.d;
-  sky(ctx, s.time);
-  hills(ctx, d, 0.15, GROUND - 70, "#16224a");
-  hills(ctx, d, 0.4, GROUND - 30, "#22356b");
-  ctx.fillStyle = "#e8efff";
-  ctx.fillRect(0, GROUND, W, H - GROUND);
-  ctx.fillStyle = "#c9d6f2";
-  ctx.fillRect(0, GROUND, W, 3);
+  sky(ctx, s.time, sprites["fond-ciel"]);
+  const mountains = sprites["fond-montagnes"];
+  if (mountains) tiled(ctx, mountains, d * PX * 0.15, GROUND + 12, 170);
+  else hills(ctx, d, 0.15, GROUND - 70, "#16224a");
+  const village = sprites["fond-village"];
+  if (village) tiled(ctx, village, d * PX * 0.4, GROUND + 12, 130);
+  else hills(ctx, d, 0.4, GROUND - 30, "#22356b");
+  const ground = sprites["sol-neige"];
+  if (ground) {
+    tiled(ctx, ground, d * PX, H, H - GROUND + 16);
+  } else {
+    ctx.fillStyle = "#e8efff";
+    ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = "#c9d6f2";
+    ctx.fillRect(0, GROUND, W, 3);
+  }
   const left = d - SLED_OFFSET;
   for (const o of s.course.between(left - 2, left + VIEW_METERS + 2)) {
-    obstacle(ctx, o, (o.x - left) * PX);
+    const x = (o.x - left) * PX;
+    const img = sprites[OBSTACLE_SPRITES[o.kind]];
+    if (img) spriteOnBox(ctx, img, x, o.w * PX, o.h * PX, GROUND);
+    else obstacleShape(ctx, o, x);
   }
-  sled(ctx, s.run.y);
+  sled(ctx, s);
   snow(ctx, s.time, d);
-  garland(ctx, s.time);
+  if (!sprites["fond-ciel"]) garland(ctx, s.time);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 28px system-ui, sans-serif";
   ctx.textAlign = "left";
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 4;
   ctx.fillText(`${Math.floor(d)} m`, 20, 76);
+  ctx.shadowBlur = 0;
   if (s.phase !== "playing") {
     ctx.fillStyle = "rgba(7,11,31,0.55)";
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    ctx.font = "bold 34px system-ui, sans-serif";
-    const text =
-      s.phase === "starting"
-        ? "C'est parti…"
-        : s.phase === "over"
-          ? "Boum ! Rejouer ?"
-          : "Traîneau express";
-    ctx.fillText(text, W / 2, H / 2 - 6);
+    const title = sprites.titre;
+    if (s.phase === "ready" && title) {
+      const tw = 540;
+      const th = (tw * title.naturalHeight) / title.naturalWidth;
+      ctx.drawImage(title, (W - tw) / 2, H / 2 - th + 10, tw, th);
+    } else {
+      ctx.font = "bold 34px system-ui, sans-serif";
+      const text =
+        s.phase === "starting"
+          ? "C'est parti…"
+          : s.phase === "over"
+            ? "Boum ! Rejouer ?"
+            : "Traîneau express";
+      ctx.fillText(text, W / 2, H / 2 - 6);
+    }
     ctx.font = "20px system-ui, sans-serif";
-    if (s.phase !== "starting") ctx.fillText("Espace, clic ou tap pour partir", W / 2, H / 2 + 30);
+    if (s.phase !== "starting") ctx.fillText("Espace, clic ou tap pour partir", W / 2, H / 2 + 34);
   }
 }

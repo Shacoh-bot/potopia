@@ -20,9 +20,24 @@ dans le registre des apps). Après l'event, le jeu reste jouable par son adresse
   25 graines aléatoires avec un joueur parfait pendant 150 s, et sur 40 graines : chaque écart > durée
   d'un saut × vitesse + longueur du traîneau ; le saut passe le plus grand obstacle à toutes les
   vitesses). Vitesse plafonnée à 30 m/s ; 33 m visibles devant le traîneau (> 1,1 s pour réagir).
-- Dessin (`ui/draw.ts`) : canvas 2D en formes simples, aucune image (nuit, étoiles, lune, collines,
-  guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
+- Dessin (`ui/draw.ts`) : canvas 2D, images de l'illustrateur (voir « Images ») ou, à défaut,
+  formes simples (nuit, étoiles, lune, collines, guirlande clignotante, neige). Canvas 8:3, `touch-action: manipulation` (pas de zoom au double
   tap).
+
+## Images
+
+Créations originales de l'illustrateur (13 PNG convertis en WebP), dans
+`apps/web/public/event/noel-2026/` : `traineau-1`/`traineau-2` (course au sol, alternées selon la
+distance), `traineau-saut` (en l'air), `obstacle-sapin`, `obstacle-cheminee`, `obstacle-bonhomme`,
+`obstacle-cadeaux`, `fond-ciel` (fixe), `fond-montagnes`, `fond-village` et `sol-neige` (parallaxe,
+raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (tuile de l'accueil). Chargées par
+`ui/sprites.ts` ; une image manquante est remplacée par les formes simples de `ui/draw.ts`. Le test
+`apps/web/test/traineau-images.test.ts` exige les 13 fichiers.
+
+Collision calée sur l'image : les sprites ont leur sujet posé sur le bord bas avec ~4 % de marge
+sur les côtés et en haut ; la largeur d'un obstacle suit le rapport largeur/hauteur de son image
+(`OBSTACLE_KINDS`), la boîte de collision est le sujet affiché, réduite de 0,2 m. Traîneau affiché
+2,2 × 1,1 m, boîte de 2 m de long.
 
 ## Musique
 

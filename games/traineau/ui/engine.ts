@@ -10,8 +10,17 @@ import { distanceAt, speedAt, speedAtDistance } from "../src/rules";
 // 33 m visibles devant le traîneau : plus de 1,1 s pour réagir même à la vitesse maximale.
 export const VIEW_METERS = 36;
 export const SLED_OFFSET = 3;
-export const SLED_W = 1.6;
-export const SLED_H = 0.6;
+/**
+ * Sprites : sujet posé sur le bord bas, ~4 % de marge sur les côtés et en haut. La boîte de
+ * collision = le sujet affiché (image moins ses marges), puis réduite de `FORGIVE` à la collision.
+ */
+export const SPRITE_SUBJECT_W = 0.92;
+export const SPRITE_SUBJECT_H = 0.96;
+/** Traîneau affiché (m) : image 2:1 (traîneau + rennes), et sa boîte de collision. */
+export const SLED_DISPLAY_W = 2.2;
+export const SLED_DISPLAY_H = 1.1;
+export const SLED_W = 2;
+export const SLED_H = SLED_DISPLAY_H * SPRITE_SUBJECT_H;
 /** Vitesse verticale au saut (m/s) et gravité (m/s²) : saut de ~0,69 s, ~1,56 m de haut. */
 export const JUMP_SPEED = 9;
 export const GRAVITY = 26;
@@ -22,7 +31,7 @@ export const FORGIVE = 0.2;
 /** Premier obstacle (m). */
 const FIRST_OBSTACLE = 40;
 
-export type ObstacleKind = "chimney" | "tree" | "snowman";
+export type ObstacleKind = "chimney" | "tree" | "snowman" | "gifts";
 export type Obstacle = { x: number; w: number; h: number; kind: ObstacleKind };
 
 /** Générateur pseudo-aléatoire (mulberry32) : même graine, mêmes obstacles. */
@@ -37,14 +46,30 @@ export function rng(seed: number): () => number {
   };
 }
 
-const KINDS: readonly { kind: ObstacleKind; w: [number, number]; h: [number, number] }[] = [
-  { kind: "chimney", w: [0.9, 1.3], h: [0.8, 1.1] },
-  { kind: "tree", w: [1.0, 1.6], h: [0.9, 1.15] },
-  { kind: "snowman", w: [0.8, 1.1], h: [0.8, 1.05] },
+/**
+ * Obstacles : hauteur du sujet (m) et rapport largeur/hauteur de l'image (`aspect`, celui des PNG
+ * de l'illustrateur) ; la largeur suit l'image, donc la collision colle à ce qui est affiché.
+ */
+export const OBSTACLE_KINDS: readonly {
+  kind: ObstacleKind;
+  h: [number, number];
+  aspect: number;
+}[] = [
+  { kind: "tree", h: [1.0, 1.15], aspect: 256 / 384 },
+  { kind: "chimney", h: [0.85, 1.0], aspect: 256 / 320 },
+  { kind: "snowman", h: [0.85, 1.0], aspect: 256 / 320 },
+  { kind: "gifts", h: [0.6, 0.75], aspect: 320 / 224 },
 ];
 
+/** Largeur (m) du sujet d'un obstacle de hauteur de sujet `h`. */
+export function obstacleWidth(aspect: number, h: number): number {
+  return (h / SPRITE_SUBJECT_H) * aspect * SPRITE_SUBJECT_W;
+}
+
+const KINDS = OBSTACLE_KINDS;
+
 /** Plus grand obstacle possible (m) : sert aux tests de franchissabilité. */
-export const MAX_OBSTACLE_W = Math.max(...KINDS.map((k) => k.w[1]));
+export const MAX_OBSTACLE_W = Math.max(...KINDS.map((k) => obstacleWidth(k.aspect, k.h[1])));
 export const MAX_OBSTACLE_H = Math.max(...KINDS.map((k) => k.h[1]));
 
 /**
@@ -70,8 +95,8 @@ export class Course {
     while (this.end < until) {
       const r = this.next;
       const spec = KINDS[Math.floor(r() * KINDS.length) % KINDS.length] as (typeof KINDS)[number];
-      const w = spec.w[0] + r() * (spec.w[1] - spec.w[0]);
       const h = spec.h[0] + r() * (spec.h[1] - spec.h[0]);
+      const w = obstacleWidth(spec.aspect, h);
       this.obstacles.push({ x: this.end, w, h, kind: spec.kind });
       // vitesse surestimée (un peu plus loin) : l'écart reste franchissable
       const v = speedAtDistance(this.end + 30);

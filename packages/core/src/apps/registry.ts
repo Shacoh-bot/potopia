@@ -32,6 +32,7 @@ export const apps: readonly AppEntry[] = [
     requiredRole: "member",
     visibleFrom: "2026-12-24T23:00:00.000Z",
     visibleUntil: "2027-01-02T23:00:00.000Z",
+    art: "/event/noel-2026/tuile-accueil.webp",
   },
   {
     id: "goty",

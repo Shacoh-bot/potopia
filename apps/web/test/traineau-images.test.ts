@@ -1,0 +1,25 @@
+import { existsSync, readFileSync } from "node:fs";
+import { SPRITE_NAMES } from "@app/traineau/ui/sprites";
+import { describe, expect, it } from "vitest";
+
+/*
+ * Images du Traîneau express (créations originales de l'illustrateur, en WebP) : toutes présentes
+ * dans `public/event/noel-2026/`. Ce test reste rouge tant qu'elles ne sont pas déposées : le jeu
+ * ne part pas en production avec ses formes simples de secours.
+ */
+const DIR = new URL("../public/event/noel-2026/", import.meta.url);
+const FILES = [...SPRITE_NAMES, "tuile-accueil"];
+
+describe("images de l'event de Noël", () => {
+  it("13 images attendues (12 du jeu + la tuile de l'accueil)", () => {
+    expect(new Set(FILES).size).toBe(13);
+  });
+
+  it.each(FILES)("%s.webp est là et c'est un WebP", (name) => {
+    const file = new URL(`${name}.webp`, DIR);
+    expect(existsSync(file), `${name}.webp manquant`).toBe(true);
+    const head = readFileSync(file).subarray(0, 12);
+    expect(head.subarray(0, 4).toString("latin1")).toBe("RIFF");
+    expect(head.subarray(8, 12).toString("latin1")).toBe("WEBP");
+  });
+});

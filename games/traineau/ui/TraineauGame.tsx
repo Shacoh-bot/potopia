@@ -6,6 +6,7 @@ import type { FinishResult, TraineauState } from "../src/runs";
 import { draw, type Scene } from "./draw";
 import { Course, newRun, step, type RunState } from "./engine";
 import { MusicUpload, useLoopMusic } from "./Music";
+import { loadSprites } from "./sprites";
 
 /*
  * Traîneau express (event de Noël) : runner à un bouton. Espace, flèche du haut, clic ou tap pour
@@ -47,7 +48,13 @@ export function TraineauGame({
   const [phase, setPhase] = useState<Phase>("ready");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const scene = useRef<Scene>({ run: newRun(), course: new Course(1), phase: "ready", time: 0 });
+  const scene = useRef<Scene>({
+    run: newRun(),
+    course: new Course(1),
+    phase: "ready",
+    time: 0,
+    sprites: {},
+  });
   const jumpQueued = useRef(false);
   const runId = useRef<string | null>(null);
   const phaseRef = useRef<Phase>("ready");
@@ -106,6 +113,11 @@ export function TraineauGame({
     if (phaseRef.current === "playing") jumpQueued.current = true;
     else void start();
   }, [start]);
+
+  // images de l'illustrateur : chacune remplace ses formes simples dès qu'elle est chargée
+  useEffect(() => {
+    scene.current.sprites = loadSprites();
+  }, []);
 
   // boucle d'animation : 60 i/s, pas de temps plafonné (onglet en arrière-plan)
   useEffect(() => {
@@ -172,8 +184,8 @@ export function TraineauGame({
             }}
           />
           <p className="text-muted text-sm">
-            Espace, clic ou tap pour sauter. Évite les cheminées, les sapins et les bonshommes de
-            neige : le traîneau va de plus en plus vite.
+            Espace, clic ou tap pour sauter. Évite les sapins, cheminées, bonshommes de neige et
+            cadeaux : le traîneau va de plus en plus vite.
           </p>
           {error && <p className="text-sm text-red-400">{error}</p>}
           {phase === "over" && outcome && (
