@@ -18,9 +18,11 @@
     0 1px 0 rgb(0 0 0 / 0.4);
 }
 
+/* grand écran : la hauteur suit un peu la largeur (16:1 entre 1920 et 2560 px) pour que le fond large
+   (8:1), rogné en haut et en bas, montre toujours le traîneau entier */
 @media (min-width: 1024px) {
   .banniere {
-    height: 120px;
+    height: clamp(120px, 6.25vw, 160px);
   }
 }
 
@@ -34,10 +36,11 @@
   object-position: center 40%;
 }
 
-/* grand écran : le fond large (8:1) est rogné en haut et en bas ; on garde traîneau et village */
+/* grand écran : le fond large (8:1) est rogné en haut et en bas. Le traîneau occupe les lignes ~82 à
+   145 de l'image (sur 300) : à 40 %, il reste entier de 1024 à 3840 px de large (test du cadrage). */
 @media (min-width: 1024px) {
   .fond {
-    object-position: center 58%;
+    object-position: center 40%;
   }
 }
 

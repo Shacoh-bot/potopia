@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { EVENT_END } from "@app/traineau";
@@ -34,5 +34,34 @@ describe("bannière de Noël", () => {
       const chemin = fileURLToPath(new URL(`../public/event/noel-2026/${nom}`, import.meta.url));
       expect(existsSync(chemin), nom).toBe(true);
     }
+  });
+});
+
+/*
+ * Cadrage du fond large (2400×300) en grand écran : avec `object-fit: cover`, l'image prend toute la
+ * largeur et est rognée en haut et en bas selon `object-position`. Le traîneau occupe les lignes ~82 à
+ * 145 de l'image : il doit rester entier à toutes les largeurs d'écran courantes.
+ */
+describe("bannière de Noël : cadrage du fond large", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL("../components/BanniereNoel.module.css", import.meta.url)),
+    "utf8",
+  );
+  const grand = css.slice(css.indexOf("@media (min-width: 1024px)"));
+  const clamp = /height:\s*clamp\((\d+)px,\s*([\d.]+)vw,\s*(\d+)px\)/.exec(grand);
+  const position = /object-position:\s*center\s+(\d+)%/.exec(grand);
+  const TRAINEAU = { haut: 82, bas: 145 };
+
+  it.each([1024, 1280, 1440, 1920, 2560, 3840])("montre le traîneau entier à %i px", (largeur) => {
+    expect(clamp).not.toBeNull();
+    expect(position).not.toBeNull();
+    const [, min, vw, max] = clamp!.map(Number);
+    const hauteur = Math.min(max!, Math.max(min!, (largeur * vw!) / 100));
+    const echelle = largeur / 2400;
+    const surplus = 300 * echelle - hauteur;
+    const haut = (surplus * Number(position![1])) / 100 / echelle;
+    const bas = haut + hauteur / echelle;
+    expect(haut).toBeLessThanOrEqual(TRAINEAU.haut);
+    expect(bas).toBeGreaterThanOrEqual(TRAINEAU.bas);
   });
 });
