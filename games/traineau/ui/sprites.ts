@@ -33,9 +33,10 @@ export type SpriteName = (typeof SPRITE_NAMES)[number];
 export type Sprites = Partial<Record<SpriteName, HTMLImageElement>>;
 
 /**
- * Images qui ont aussi une version 2× (`<nom>@2x.webp`) : traîneau et obstacles du site. La 1×
- * suffit tant que le canvas fait moins de `HI_RES_WIDTH` px réels (largeur × devicePixelRatio) :
- * le sprite y est toujours affiché plus petit que sa source ; au-delà (très grand écran), la 2×.
+ * Images qui ont aussi une version 2× (`<nom>@2x.webp`) : traîneau et obstacles du site. La 1× est
+ * chargée d'abord ; dès qu'elle est dessinée plus grande que sa taille réelle (px réels = px logiques
+ * × échelle du canvas, devicePixelRatio compris), `sharpen` charge la 2×, qui la remplace à l'arrivée.
+ * Une image sans 2× (fonds) reste en 1× : pas de source plus grande.
  */
 export const HI_RES: ReadonlySet<SpriteName> = new Set<SpriteName>([
   "traineau-1",
@@ -50,24 +51,46 @@ export const HI_RES: ReadonlySet<SpriteName> = new Set<SpriteName>([
   "obstacle-canard-noel",
   "obstacle-potocoins",
 ]);
-export const HI_RES_WIDTH = 3600;
-
-/** Version à charger pour un canvas de `deviceWidth` px réels. */
-export function spriteUrl(name: SpriteName, deviceWidth = 0): string {
-  const hi = deviceWidth >= HI_RES_WIDTH && HI_RES.has(name);
-  return `${SPRITE_BASE}${name}${hi ? "@2x" : ""}.webp`;
+/** Adresse d'une image, en 1× ou en 2× (si elle en a une). */
+export function spriteUrl(name: SpriteName, hi = false): string {
+  return `${SPRITE_BASE}${name}${hi && HI_RES.has(name) ? "@2x" : ""}.webp`;
 }
 
-/** Lance le chargement de toutes les images ; l'objet rendu se remplit au fil des chargements. */
-export function loadSprites(deviceWidth = 0): Sprites {
+/**
+ * Faut-il la 2× ? Oui dès que l'image est affichée plus haute (px réels) que la 1× chargée et
+ * qu'une 2× existe. Pur, testé.
+ */
+export function needsHiRes(name: SpriteName, shownHeight: number, naturalHeight: number): boolean {
+  return HI_RES.has(name) && shownHeight > naturalHeight;
+}
+
+/** Image 1× chargée -> son nom et l'objet `Sprites` à compléter quand la 2× arrive. */
+const origin = new WeakMap<HTMLImageElement, { name: SpriteName; sprites: Sprites }>();
+
+function load(sprites: Sprites, name: SpriteName, hi: boolean): HTMLImageElement {
+  const img = new Image();
+  img.decoding = "async";
+  img.onload = () => {
+    if (img.naturalWidth > 0) sprites[name] = img;
+  };
+  img.src = spriteUrl(name, hi);
+  return img;
+}
+
+/** Lance le chargement de toutes les images (1×) ; l'objet rendu se remplit au fil des chargements. */
+export function loadSprites(): Sprites {
   const sprites: Sprites = {};
-  for (const name of SPRITE_NAMES) {
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      if (img.naturalWidth > 0) sprites[name] = img;
-    };
-    img.src = spriteUrl(name, deviceWidth);
-  }
+  for (const name of SPRITE_NAMES) origin.set(load(sprites, name, false), { name, sprites });
   return sprites;
+}
+
+/**
+ * Appelée à chaque dessin d'une image : si elle est affichée à `shownHeight` px réels, plus haute
+ * que sa 1×, charge sa 2× (une seule fois). La 1× reste dessinée en attendant (ou si la 2× échoue).
+ */
+export function sharpen(img: HTMLImageElement, shownHeight: number): void {
+  const from = origin.get(img);
+  if (!from || !needsHiRes(from.name, shownHeight, img.naturalHeight)) return;
+  origin.delete(img);
+  load(from.sprites, from.name, true);
 }
