@@ -3,6 +3,7 @@
 # (Postgres et stockage S3 réels) et le build du site (sans migration : VERCEL_ENV absent).
 # Les contrôles et les 3 groupes de tests tournent en parallèle (chaque groupe a sa base) ;
 # le job final « ci » (statut requis pour fusionner) n'est vert que si tous sont verts.
+# Détail et durées : README, section « Commandes ».
 name: CI
 
 on:
