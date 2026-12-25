@@ -73,6 +73,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Le jeu a sa musique de Noël, avec un bouton pour la couper (ton choix est retenu).",
       "La musique de HO! HO! HOP! est plus douce et suit maintenant le volume du site (bouton en haut) : son coupé ou à 0, plus de musique.",
       "Les meilleurs scores des membres sont sur la page du jeu, qui reste ouverte après l'event (sans booster).",
+      "Une bannière de Noël en haut du site rappelle les 2 boosters à gagner sur HO! HO! HOP! jusqu'au 2 janvier (bouton « Jouer » ; une croix la ferme, ton choix est retenu). Elle disparaît d'elle-même après l'event.",
     ],
   },
   {
