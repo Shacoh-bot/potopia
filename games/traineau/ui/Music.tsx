@@ -1,12 +1,14 @@
 "use client";
 
-import { Card } from "@app/ui";
+import { Card, onVolumeChange } from "@app/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { musicVolume } from "./music-volume";
 
 /*
  * Musique de HO! HO! HOP! : jouée en boucle dès l'ouverture de la page, ou au premier geste
  * (clic, tap, touche) si le navigateur bloque la lecture automatique. Bouton pour la couper ; le
- * choix est gardé dans le navigateur (localStorage). Sans musique envoyée (`url` null) : rien.
+ * choix est gardé dans le navigateur (localStorage). Le volume suit celui du site (bouton du
+ * header), en direct ; son du site coupé ou à 0 = musique muette. Sans musique (`url` null) : rien.
  */
 
 const STORAGE_KEY = "traineau:musique";
@@ -38,7 +40,10 @@ export function useLoopMusic(url: string | null): { on: boolean; toggle: () => v
     const a = new Audio(url);
     a.loop = true;
     a.preload = "auto";
-    a.volume = 0.6;
+    a.volume = musicVolume();
+    const stopVolume = onVolumeChange(() => {
+      a.volume = musicVolume();
+    });
     audio.current = a;
     const tryPlay = () => {
       if (savedOn() && a.paused) a.play().catch(() => {});
@@ -47,6 +52,7 @@ export function useLoopMusic(url: string | null): { on: boolean; toggle: () => v
     window.addEventListener("pointerdown", tryPlay);
     window.addEventListener("keydown", tryPlay);
     return () => {
+      stopVolume();
       window.removeEventListener("pointerdown", tryPlay);
       window.removeEventListener("keydown", tryPlay);
       a.pause();

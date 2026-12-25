@@ -71,6 +71,7 @@ export const PATCH_NOTES = parsePatchNotes([
       "Joyeux Noël ! Nouveau petit jeu « HO! HO! HOP! » (sa tuile est sur l'accueil) : le traîneau file tout seul, de plus en plus vite ; espace, clic ou tap pour sauter les cheminées, sapins et bonshommes de neige.",
       "Jusqu'au 2 janvier inclus : 1 booster pour ta première partie finie, 1 de plus en atteignant 500 m (2 au plus).",
       "Le jeu a sa musique de Noël, avec un bouton pour la couper (ton choix est retenu).",
+      "La musique de HO! HO! HOP! est plus douce et suit maintenant le volume du site (bouton en haut) : son coupé ou à 0, plus de musique.",
       "Les meilleurs scores des membres sont sur la page du jeu, qui reste ouverte après l'event (sans booster).",
     ],
   },
