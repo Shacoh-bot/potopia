@@ -9,7 +9,7 @@ import { getTraineauMusicUrl } from "@/lib/traineau-music";
 export const metadata: Metadata = { title: TRAINEAU_NAME };
 
 /**
- * Traîneau express (event de Noël 2026) : le jeu, sa musique (si envoyée), l'état de l'event et les
+ * HO! HO! HOP! (event de Noël 2026) : le jeu, sa musique (si envoyée), l'état de l'event et les
  * meilleurs scores. Les admins y envoient la musique.
  */
 export default async function TraineauPage() {

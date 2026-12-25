@@ -1,4 +1,4 @@
-// Domaine traineau : le Traîneau express (event de Noël 2026). `userId` référence core.users sans
+// Domaine traineau : HO! HO! HOP! (event de Noël 2026). `userId` référence core.users sans
 // relation. Modèles préfixés Traineau : les noms de modèles Prisma sont uniques entre tous les modules.
 
 /// Une partie : créée au départ par le serveur (heure de départ, graine des obstacles), finie une

@@ -1,7 +1,7 @@
 import { distanceAt, speedAt, speedAtDistance } from "../src/rules";
 
 /*
- * Moteur du Traîneau express, sans dessin (testable) : obstacles tirés d'une graine fournie par le
+ * Moteur de HO! HO! HOP!, sans dessin (testable) : obstacles tirés d'une graine fournie par le
  * serveur, saut, collisions. Unités : mètres et secondes. La distance ne dépend que du temps de jeu
  * (`distanceAt`, règles partagées avec le serveur).
  */

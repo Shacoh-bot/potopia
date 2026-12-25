@@ -3,7 +3,7 @@ import { SPRITE_NAMES } from "@app/traineau/ui/sprites";
 import { describe, expect, it } from "vitest";
 
 /*
- * Images du Traîneau express (créations originales de l'illustrateur, en WebP) : toutes présentes
+ * Images de HO! HO! HOP! (créations originales de l'illustrateur, en WebP) : toutes présentes
  * dans `public/event/noel-2026/`. Ce test reste rouge tant qu'elles ne sont pas déposées : le jeu
  * ne part pas en production avec ses formes simples de secours.
  */
@@ -13,6 +13,13 @@ const FILES = [...SPRITE_NAMES, "tuile-accueil"];
 describe("images de l'event de Noël", () => {
   it("13 images attendues (12 du jeu + la tuile de l'accueil)", () => {
     expect(new Set(FILES).size).toBe(13);
+  });
+
+  it("tuile carrée de l'accueil : apps/hohohop.webp, WebP 480 × 480 comme les autres apps", () => {
+    const file = new URL("../public/apps/hohohop.webp", import.meta.url);
+    expect(existsSync(file)).toBe(true);
+    const buf = readFileSync(file);
+    expect(buf.subarray(8, 12).toString("latin1")).toBe("WEBP");
   });
 
   it.each(FILES)("%s.webp est là et c'est un WebP", (name) => {

@@ -4,7 +4,7 @@ import { Card } from "@app/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /*
- * Musique du Traîneau express : jouée en boucle dès l'ouverture de la page, ou au premier geste
+ * Musique de HO! HO! HOP! : jouée en boucle dès l'ouverture de la page, ou au premier geste
  * (clic, tap, touche) si le navigateur bloque la lecture automatique. Bouton pour la couper ; le
  * choix est gardé dans le navigateur (localStorage). Sans musique envoyée (`url` null) : rien.
  */

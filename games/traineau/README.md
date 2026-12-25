@@ -1,11 +1,11 @@
-# Traîneau express — event de Noël 2026
+# HO! HO! HOP! — event de Noël 2026
 
 Petit jeu d'action à un bouton : le traîneau avance tout seul, de plus en plus vite ; **espace,
 flèche du haut, clic ou tap** pour sauter au-dessus des cheminées, sapins et bonshommes de neige.
 On perd au premier obstacle touché. Score = distance en mètres. Parties de ~30 à 90 s.
 
 Jeu intégré au portail : page `/traineau`, routes `POST /api/traineau/start` et
-`POST /api/traineau/finish`, tuile « Event de Noël » (icône cadeau, catégorie EVENT de l'accueil)
+`POST /api/traineau/finish`, tuile « HO! HO! HOP! » (image carrée `apps/web/public/apps/hohohop.webp`, catégorie EVENT de l'accueil)
 affichée du 25/12/2026 00:00 au 03/01/2027 00:00, heure de Paris (`visibleFrom`/`visibleUntil`
 dans le registre des apps). Après l'event, le jeu reste jouable par son adresse, sans récompense.
 
@@ -30,7 +30,11 @@ Créations originales de l'illustrateur (13 PNG convertis en WebP), dans
 `apps/web/public/event/noel-2026/` : `traineau-1`/`traineau-2` (course au sol, alternées selon la
 distance), `traineau-saut` (en l'air), `obstacle-sapin`, `obstacle-cheminee`, `obstacle-bonhomme`,
 `obstacle-cadeaux`, `fond-ciel` (fixe), `fond-montagnes`, `fond-village` et `sol-neige` (parallaxe,
-raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (tuile de l'accueil). Chargées par
+raccord horizontal), `titre` (écran de départ) et `tuile-accueil` (grande scène 1200 × 675).
+Nom affiché du jeu : « HO! HO! HOP! ». Images « HO! HO! HOP! » attendues : `titre-hohohop`
+(facultatif, prioritaire sur `titre`, qui sert de repli) et la tuile carrée de l'accueil
+`apps/web/public/apps/hohohop.webp` (480 × 480 comme les autres apps ; en attendant, recadrage
+central de `tuile-accueil`). Outil : `event-noel-images.py --hohohop` une fois livrées. Chargées par
 `ui/sprites.ts` ; une image manquante est remplacée par les formes simples de `ui/draw.ts`. Le test
 `apps/web/test/traineau-images.test.ts` exige les 13 fichiers.
 
@@ -77,7 +81,7 @@ erreur.
 ## Scores et activité
 
 - Page du jeu : record du membre, boosters reçus (x/2), 10 meilleurs records des membres.
-- Activité récente : « a fini le Traîneau express : N m » (`traineau/record`, payload `{ distance }`)
+- Activité récente : « a fini HO! HO! HOP! : N m » (`traineau/record`, payload `{ distance }`)
   seulement pour un **nouveau record personnel ≥ 100 m**, pas à chaque partie. Pas de haut-fait.
 
 ## Base

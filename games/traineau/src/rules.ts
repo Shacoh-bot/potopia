@@ -1,5 +1,5 @@
 /*
- * Règles du Traîneau express, partagées par le jeu (navigateur) et le serveur (anti-triche) :
+ * Règles de HO! HO! HOP!, partagées par le jeu (navigateur) et le serveur (anti-triche) :
  * module pur, sans base ni React.
  *
  * Le traîneau avance tout seul : sa vitesse ne dépend que du temps de jeu, `v(t) = V0 + A·t`,

@@ -2,7 +2,7 @@ import { headObject, presignGetStable, presignPut } from "@app/storage";
 import { z } from "zod";
 
 /*
- * Musique du Traîneau express (event de Noël) : enregistrement non libre, donc jamais dans le
+ * Musique de HO! HO! HOP! (event de Noël) : enregistrement non libre, donc jamais dans le
  * dépôt. Il vit dans le stockage objet privé sous une clé fixe, envoyé par un admin depuis la page
  * du jeu (`POST /api/admin/traineau/music` puis PUT présigné). Sans fichier (ou sans stockage
  * configuré, en local), le jeu reste muet, sans erreur.
@@ -19,7 +19,7 @@ export async function getTraineauMusicUrl(): Promise<string | null> {
     if (!(await headObject(TRAINEAU_MUSIC_KEY))) return null;
     return await presignGetStable(TRAINEAU_MUSIC_KEY);
   } catch (error) {
-    console.warn("Musique du Traîneau express indisponible :", error);
+    console.warn("Musique de HO! HO! HOP! indisponible :", error);
     return null;
   }
 }

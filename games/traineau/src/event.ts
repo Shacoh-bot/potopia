@@ -1,5 +1,5 @@
 /*
- * Event de Noël 2026 : les boosters du Traîneau express ne sont donnés que du 25/12/2026 au
+ * Event de Noël 2026 : les boosters de HO! HO! HOP! ne sont donnés que du 25/12/2026 au
  * 02/01/2027 inclus, heure de Paris (fin le 03/01/2027 à 00:00 Paris = 02/01 23:00 UTC). Après, le jeu reste
  * jouable par son adresse, sans récompense, et la tuile de l'accueil disparaît.
  */

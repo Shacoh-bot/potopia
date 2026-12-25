@@ -9,7 +9,7 @@ import { MusicUpload, useLoopMusic } from "./Music";
 import { loadSprites } from "./sprites";
 
 /*
- * Traîneau express (event de Noël) : runner à un bouton. Espace, flèche du haut, clic ou tap pour
+ * HO! HO! HOP! (event de Noël) : runner à un bouton. Espace, flèche du haut, clic ou tap pour
  * sauter ; le traîneau avance seul, de plus en plus vite ; on perd au premier obstacle touché.
  * Le serveur démarre la partie (graine des obstacles, heure de départ) puis contrôle la distance.
  */
@@ -159,7 +159,7 @@ export function TraineauGame({
   return (
     <div className="flex flex-col gap-4">
       <Card
-        title="Traîneau express"
+        title="HO! HO! HOP!"
         action={
           musicUrl ? (
             <button
@@ -177,7 +177,7 @@ export function TraineauGame({
           <canvas
             ref={canvasRef}
             className="traineau-canvas w-full rounded-lg"
-            aria-label="Traîneau express : appuie pour sauter"
+            aria-label="HO! HO! HOP! : appuie pour sauter"
             onPointerDown={(e) => {
               e.preventDefault();
               press();

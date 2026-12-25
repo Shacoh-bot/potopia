@@ -3,7 +3,7 @@ import { finishRun, getTraineauState } from "@app/traineau";
 import { errorResponse, json } from "@/lib/route";
 
 /**
- * Traîneau express : finit une partie avec la distance parcourue. Le serveur la refuse si elle est
+ * HO! HO! HOP! : finit une partie avec la distance parcourue. Le serveur la refuse si elle est
  * impossible dans le temps écoulé depuis le départ, et donne les boosters de l'event (2 au plus).
  */
 export async function POST(request: Request): Promise<Response> {

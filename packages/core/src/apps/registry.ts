@@ -26,13 +26,14 @@ export const apps: readonly AppEntry[] = [
     // Event de Noël 2026 (du 25/12 au 02/01 inclus, heure de Paris ; mêmes dates que games/traineau/src/event.ts) :
     // la tuile disparaît ensuite, le jeu reste ouvert par son adresse.
     id: "traineau",
-    name: "Event de Noël",
+    name: "HO! HO! HOP!",
     icon: "gift",
     route: "/traineau",
     requiredRole: "member",
     visibleFrom: "2026-12-24T23:00:00.000Z",
     visibleUntil: "2027-01-02T23:00:00.000Z",
-    art: "/event/noel-2026/tuile-accueil.webp",
+    // tuile carrée 480 × 480 comme les autres apps (mascotte de l'illustrateur)
+    art: "/apps/hohohop.webp",
   },
   {
     id: "goty",

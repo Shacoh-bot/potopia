@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
-describe("musique du Traîneau express", () => {
+describe("musique de HO! HO! HOP!", () => {
   it("URL présignée de la clé fixe quand la musique est envoyée", async () => {
     expect(TRAINEAU_MUSIC_KEY).toBe("event/noel-2026/musique.mp3");
     expect(await getTraineauMusicUrl()).toBe("signe:event/noel-2026/musique.mp3");

@@ -41,7 +41,7 @@ games/
   agents/            Agents Doubles, jeu d'espions coopératif à deux (règles de Codenames Duet)
   douze/             DOUZE : douze épreuves par jour autour du 12, notées sur 12 chacune
   goty/              GOTY Party : services, imports, IGDB, UI React, cérémonie et TV
-  traineau/          Traîneau express : runner de l'event de Noël 2026 (boosters EVENT)
+  traineau/          HO! HO! HOP! : runner de l'event de Noël 2026 (boosters EVENT)
   pose/              Pose JoJo : un pantin à mettre dans une pose célèbre, 3 poses par jour
   morpion/           duels entre membres, cinq univers du DM original, revanches aléatoires (perdant au premier tour)
   tcg/               futur jeu de cartes : pour l'instant, le vote du design des cartes (/cartes)
@@ -412,7 +412,7 @@ Décrits dans les README des jeux : [games/trois/README.md](../games/trois/READM
 `guesses`, `daily_words`) et [games/agents/README.md](../games/agents/README.md) (`games`, `clues`,
 `guesses`, index unique partiel : une seule partie en cours par paire de joueurs). Pose JoJo :
 [games/pose/README.md](../games/pose/README.md) (`rounds`). DOUZE :
-[games/douze/README.md](../games/douze/README.md) (`rounds`, une ligne par épreuve jouée). Traîneau express :
+[games/douze/README.md](../games/douze/README.md) (`rounds`, une ligne par épreuve jouée). HO! HO! HOP! :
 [games/traineau/README.md](../games/traineau/README.md) (`runs`, une ligne par partie).
 
 ## Mécanismes clés
@@ -1919,7 +1919,7 @@ n'est gardé dans le navigateur, tout vient du serveur) :
   Poto-Son + mp3 ; `planVictorySync` garde les `ecarte: false`, n'envoie que les nouveaux ou
   changés ; `syncVictorySounds` désactive les retirés sans les supprimer). Clés
   `sounds/victory/<uuid>.mp3`, 6 Mo au plus. La remise à zéro de la collection de test les vide.
-- Musique du Traîneau express (event de Noël) : clé fixe `event/noel-2026/musique.mp3` (MP3, 10 Mo
+- Musique de HO! HO! HOP! (event de Noël) : clé fixe `event/noel-2026/musique.mp3` (MP3, 10 Mo
   au plus), envoyée par un admin depuis `/traineau` (`POST /api/admin/traineau/music`, PUT
   présigné), jamais dans le dépôt ; absente : jeu muet.
 - `/admin/banc-cartes` : banc d'essai du rendu des cartes (`CardBench` de `@app/tcg/ui`), en

@@ -13,7 +13,7 @@ import {
 import type { SpriteName, Sprites } from "./sprites";
 
 /*
- * Dessin du Traîneau express sur un canvas 2D. Avec les images de l'illustrateur (`sprites.ts`) :
+ * Dessin de HO! HO! HOP! sur un canvas 2D. Avec les images de l'illustrateur (`sprites.ts`) :
  * ciel fixe, montagnes, village et sol qui défilent (parallaxe), traîneau animé (2 images au sol,
  * 1 en l'air), obstacles, titre. Chaque image manquante est remplacée par des formes simples
  * (nuit étoilée, lune, collines, guirlande, cheminées, sapins, bonshommes de neige, cadeaux).
@@ -330,7 +330,8 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    const title = sprites.titre;
+    // nouveau titre « HO! HO! HOP! » s'il est livré, sinon l'ancien titre, sinon du texte
+    const title = sprites["titre-hohohop"] ?? sprites.titre;
     if (s.phase === "ready" && title) {
       const tw = 540;
       const th = (tw * title.naturalHeight) / title.naturalWidth;
@@ -342,7 +343,7 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
           ? "C'est parti…"
           : s.phase === "over"
             ? "Boum ! Rejouer ?"
-            : "Traîneau express";
+            : "HO! HO! HOP!";
       ctx.fillText(text, W / 2, H / 2 - 6);
     }
     ctx.font = "20px system-ui, sans-serif";

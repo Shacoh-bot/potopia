@@ -1,4 +1,4 @@
-/* Traîneau express : canvas au rapport 8:3, sans zoom ni sélection au double tap (mobile). */
+/* HO! HO! HOP! : canvas au rapport 8:3, sans zoom ni sélection au double tap (mobile). */
 .traineau-canvas {
   aspect-ratio: 8 / 3;
   touch-action: manipulation;

@@ -8,7 +8,7 @@ import { EVENT_BOOSTERS, EVENT_END, EVENT_ID, isEventActive } from "./event";
 import { MAX_DISTANCE, MAX_RUN_MS, maxPlausibleDistance, REWARD_DISTANCE } from "./rules";
 
 /** Nom du jeu, affiché sur sa page. */
-export const TRAINEAU_NAME = "Traîneau express";
+export const TRAINEAU_NAME = "HO! HO! HOP!";
 
 /** Distance minimale d'un record pour qu'il apparaisse dans l'activité récente (pas de bruit). */
 export const MIN_ACTIVITY_DISTANCE = 100;

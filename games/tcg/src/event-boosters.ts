@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /*
  * Boosters d'event (origine EVENT de `booster_credits`, période = identifiant de l'event, ex.
- * « noel-2026 ») : donnés par un jeu d'event (Traîneau express) et ouverts comme les autres depuis
+ * « noel-2026 ») : donnés par un jeu d'event (HO! HO! HOP!) et ouverts comme les autres depuis
  * l'inventaire. Rang `seq` 0 ou 1 seulement (contrôlé ici et par une contrainte CHECK en base) et
  * unicité (membre, origine, période, rang) : au plus `EVENT_BOOSTERS_MAX` boosters par membre et
  * par event, même avec des requêtes simultanées.
