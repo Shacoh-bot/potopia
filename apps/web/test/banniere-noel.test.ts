@@ -117,10 +117,7 @@ function tailleWebp(octets: Buffer): [number, number] {
   return [octets.readUInt16LE(26) & 0x3fff, octets.readUInt16LE(28) & 0x3fff];
 }
 
-/*
- * Fichiers de l'illustration v2 : vérifiés dès qu'ils sont dans le dépôt (l'image n'est pas encore
- * livrée ; à rendre obligatoire en l'intégrant).
- */
+/* Fichiers de l'illustration v2 (variante B), en WebP 2x et 1x. */
 const FICHIERS_V2 = [
   ["banniere-v2-large.webp", 2400, 400],
   ["banniere-v2-large-1x.webp", 1200, 200],
@@ -130,11 +127,9 @@ const FICHIERS_V2 = [
 const chemin = (nom: string) =>
   fileURLToPath(new URL(`../public/event/noel-2026/${nom}`, import.meta.url));
 
-describe.runIf(FICHIERS_V2.every(([nom]) => existsSync(chemin(nom))))(
-  "bannière de Noël v2 : fichiers du fond",
-  () => {
-    it.each(FICHIERS_V2)("%s mesure %i × %i", (nom, largeur, hauteur) => {
-      expect(tailleWebp(readFileSync(chemin(nom)))).toEqual([largeur, hauteur]);
-    });
-  },
-);
+describe("bannière de Noël v2 : fichiers du fond", () => {
+  it.each(FICHIERS_V2)("%s mesure %i × %i", (nom, largeur, hauteur) => {
+    expect(existsSync(chemin(nom)), nom).toBe(true);
+    expect(tailleWebp(readFileSync(chemin(nom)))).toEqual([largeur, hauteur]);
+  });
+});
