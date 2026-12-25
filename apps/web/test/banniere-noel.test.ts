@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { EVENT_END } from "@app/traineau";
 import { BANNIERE_NOEL_FIN, banniereNoelVisible } from "@/lib/banniere-noel";
@@ -20,5 +22,17 @@ describe("bannière de Noël", () => {
   it("reste fermée quand le membre l'a fermée", () => {
     expect(banniereNoelVisible(new Date("2026-12-26T12:00:00+01:00"), "ferme")).toBe(false);
     expect(banniereNoelVisible(new Date("2026-12-26T12:00:00+01:00"), "autre")).toBe(true);
+  });
+
+  it("a son fond, large et mobile, en 1x et 2x", () => {
+    for (const nom of [
+      "banniere-large.webp",
+      "banniere-large-1x.webp",
+      "banniere-mobile.webp",
+      "banniere-mobile-1x.webp",
+    ]) {
+      const chemin = fileURLToPath(new URL(`../public/event/noel-2026/${nom}`, import.meta.url));
+      expect(existsSync(chemin), nom).toBe(true);
+    }
   });
 });
