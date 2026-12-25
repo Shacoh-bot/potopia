@@ -124,10 +124,6 @@ export default async function PlatformLayout({ children }: { children: ReactNode
     <SoldeProvider initial={balance}>
       <EmeraldsProvider found={items} collect={collectEmerald}>
         {showAchievements ? <AchievementToasterHost /> : null}
-        {/* tout en haut, au-dessus de l'en-tête : le reste du site est décalé d'autant */}
-        {banniereNoel ? (
-          <BanniereNoel fin={BANNIERE_NOEL_FIN.toISOString()} cookie={BANNIERE_NOEL_COOKIE} />
-        ) : null}
         <Header
           user={profile}
           signOut={signOut}
@@ -153,6 +149,10 @@ export default async function PlatformLayout({ children }: { children: ReactNode
             </>
           }
         />
+        {/* sous l'en-tête, au-dessus du contenu, sur la même largeur que lui */}
+        {banniereNoel ? (
+          <BanniereNoel fin={BANNIERE_NOEL_FIN.toISOString()} cookie={BANNIERE_NOEL_COOKIE} />
+        ) : null}
         {/* Plein écran : la colonne de gauche reste en place au défilement, le reste pour les apps.
           Elle a 6 px de marge intérieure de chaque côté (rattrapés par une marge négative) : ses
           cases ont la place de trembler sous la rafale du thème JoJo sans être coupées. */}
