@@ -33,10 +33,11 @@ export type SpriteName = (typeof SPRITE_NAMES)[number];
 export type Sprites = Partial<Record<SpriteName, HTMLImageElement>>;
 
 /**
- * Images qui ont aussi une version 2× (`<nom>@2x.webp`) : traîneau et obstacles du site. La 1× est
+ * Images qui ont aussi une version 2× (`<nom>@2x.webp`) : traîneau, obstacles du site et fonds (le sol a
+ * une « 2× » en 3×, même proportion). La 1× est
  * chargée d'abord ; dès qu'elle est dessinée plus grande que sa taille réelle (px réels = px logiques
  * × échelle du canvas, devicePixelRatio compris), `sharpen` charge la 2×, qui la remplace à l'arrivée.
- * Une image sans 2× (fonds) reste en 1× : pas de source plus grande.
+ * Une image sans 2× (titre, sapin, bonhomme, cadeaux) reste en 1× : pas de source plus grande.
  */
 export const HI_RES: ReadonlySet<SpriteName> = new Set<SpriteName>([
   "traineau-1",
@@ -50,6 +51,10 @@ export const HI_RES: ReadonlySet<SpriteName> = new Set<SpriteName>([
   "obstacle-lettres-trois",
   "obstacle-canard-noel",
   "obstacle-potocoins",
+  "fond-ciel",
+  "fond-montagnes",
+  "fond-village",
+  "sol-neige",
 ]);
 /** Adresse d'une image, en 1× ou en 2× (si elle en a une). */
 export function spriteUrl(name: SpriteName, hi = false): string {

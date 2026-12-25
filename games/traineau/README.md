@@ -64,9 +64,16 @@ affiché 3,08 × 1,31 m, boîte de 2,8 m de long.
 
 Obstacles du site : outil `event-noel-obstacles-site.py` (recadrés sur la partie visible de la 2×,
 1× = moitié, WebP 88) ; la boîte de collision suit donc le dessin, pas le cadre 256 × 320 d'origine.
-Versions 2× (`HI_RES` dans `ui/sprites.ts` : traîneau et obstacles du site) chargées seulement si le
-canvas dépasse 3 600 px réels (largeur × devicePixelRatio) ; en dessous, la 1× est toujours plus
-grande que l'affichage.
+Versions 2× (`HI_RES` dans `ui/sprites.ts` : traîneau, obstacles du site et les 4 fonds) chargées
+dès qu'une image est dessinée plus haute, en px réels, que sa 1×.
+
+Fonds HD (25/12, `livrables/event-noel-2026/fonds-hd/`) : outil `event-noel-fonds-net.py --hd`. Le
+ciel HD est le même dessin que sa 1× (2× ajoutée seule). Montagnes, village et sol HD sont de
+nouveaux dessins dont le fondu central laissait un fantôme (pic translucide, sapin doublé, congère
+translucide) : on garde la partie propre entre deux axes de symétrie, doublée en miroir (raccords
+exacts), et la 1× est refaite depuis la même source (pas de saut à l'arrivée de la 2×). Ancrage des
+1× d'origine gardé : bas du village à 0,852 de la bande, surface du sol à 0,366. Le sol a une 2× en
+3× (4881 × 480, sans perte).
 
 Netteté : canvas à la résolution réelle (largeur affichée × devicePixelRatio, plafonné à 3,
 recalculé à chaque image), lissage `high`. Traîneau et obstacles sont dessinés depuis une copie

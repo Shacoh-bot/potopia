@@ -359,7 +359,7 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
   const d = s.run.d;
   sky(ctx, s.time, sprites["fond-ciel"]);
   const mountains = sprites["fond-montagnes"];
-  // montagnes dessinées sur le tiers bas de l'image, village sur y 207-436 de 512, sol sur le bas
+  // montagnes dessinées sur la moitié basse de l'image, village sur y 200-436 de 512, sol sur le bas
   if (mountains) tiled(ctx, mountains, d * PX * 0.15, GROUND + 10, 240);
   else hills(ctx, d, 0.15, GROUND - 70, "#16224a");
   const village = sprites["fond-village"];
