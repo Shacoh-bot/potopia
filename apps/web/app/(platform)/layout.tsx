@@ -19,6 +19,7 @@ import {
   sendTestNotification,
 } from "@/app/actions/notifications";
 import { AchievementToasterHost } from "@/components/AchievementToasterHost";
+import { BanniereNoel } from "@/components/BanniereNoel";
 import { BoostersDuJour, LigneCompte } from "@/components/Boosters";
 import { LuffyRun } from "@/components/LuffyRun";
 import { MobileMenu } from "@/components/MobileMenu";
@@ -31,6 +32,7 @@ import { SpyroRun } from "@/components/SpyroRun";
 import { Ocarina } from "@/components/Ocarina";
 import { latestPatchNote, notesFor, PATCH_NOTES } from "@/content/patch-notes";
 import { getActivityFeed } from "@/lib/activity";
+import { BANNIERE_NOEL_COOKIE, BANNIERE_NOEL_FIN, banniereNoelVisible } from "@/lib/banniere-noel";
 import { canSendTestNotification } from "@/lib/notifications";
 import { getCurrentMember } from "@/lib/session";
 import { NavPending } from "./NavPending";
@@ -45,7 +47,13 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   // Hauts-faits : lien, page et toast seulement s'ils sont visibles pour ce membre (admins tant
   // qu'ils sont fermés), décidé ici côté serveur.
   const showAchievements = achievementsVisible({ isAdmin: user.role === "admin" });
-  const theme = resolveTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const cookieStore = await cookies();
+  const theme = resolveTheme(cookieStore.get(THEME_COOKIE)?.value);
+  // Bannière de Noël : jusqu'à la fin de l'event HO! HO! HOP!, sauf si le membre l'a fermée.
+  const banniereNoel = banniereNoelVisible(
+    new Date(),
+    cookieStore.get(BANNIERE_NOEL_COOKIE)?.value,
+  );
   const [notifications, unreadCount, balance, feed, items, trois, agentsGames, boosters] =
     await Promise.all([
       listNotifications(user.id, 15),
@@ -116,6 +124,10 @@ export default async function PlatformLayout({ children }: { children: ReactNode
     <SoldeProvider initial={balance}>
       <EmeraldsProvider found={items} collect={collectEmerald}>
         {showAchievements ? <AchievementToasterHost /> : null}
+        {/* tout en haut, au-dessus de l'en-tête : le reste du site est décalé d'autant */}
+        {banniereNoel ? (
+          <BanniereNoel fin={BANNIERE_NOEL_FIN.toISOString()} cookie={BANNIERE_NOEL_COOKIE} />
+        ) : null}
         <Header
           user={profile}
           signOut={signOut}

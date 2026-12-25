@@ -1,0 +1,222 @@
+/*
+ * Bannière de Noël (BanniereNoel.tsx). Repères de l'illustration : zone calme au centre-gauche, traîneau
+ * à droite au loin (de 65 % à 80 % de la largeur environ, traînée comprise). Sous 1024 px : fond mobile,
+ * bouton contre le bord droit (après le traîneau) ; à partir de 1024 px : fond large, bouton juste après
+ * le texte (avant le traîneau).
+ */
+
+.banniere {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 110px;
+  color: #fff;
+  /* nuit bleu/violet sous l'illustration (le temps qu'elle arrive, ou si elle manque) */
+  background: linear-gradient(100deg, #0a0f2e 0%, #161a4d 45%, #2b1a55 75%, #3b1d5a 100%);
+  box-shadow:
+    inset 0 -1px 0 rgb(255 205 120 / 0.45),
+    0 1px 0 rgb(0 0 0 / 0.4);
+}
+
+@media (min-width: 1024px) {
+  .banniere {
+    height: 120px;
+  }
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+/* grand écran : le fond large (8:1) est rogné en haut et en bas ; on garde traîneau et village */
+@media (min-width: 1024px) {
+  .fond {
+    object-position: center 58%;
+  }
+}
+
+/* voile sombre derrière le texte (gauche), transparent avant le traîneau */
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(8 10 36 / 0.62) 0%,
+    rgb(8 10 36 / 0.45) 38%,
+    rgb(8 10 36 / 0) 62%
+  );
+}
+
+/* mobile : le texte prend plus de place sur un fond plus chargé (collines enneigées) */
+@media (max-width: 1023px) {
+  .voile {
+    background: linear-gradient(
+      90deg,
+      rgb(8 10 36 / 0.72) 0%,
+      rgb(8 10 36 / 0.55) 45%,
+      rgb(8 10 36 / 0) 68%
+    );
+  }
+}
+
+/* Neige : deux couches de flocons qui descendent lentement ; immobile si « réduire les animations ». */
+.neige {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(255 255 255 / 0.45) 0 1.5px, transparent 2.1px);
+  background-size:
+    80px 60px,
+    150px 120px;
+  background-position:
+    0 0,
+    40px 25px;
+  animation: neige 10s linear infinite;
+}
+
+@keyframes neige {
+  to {
+    background-position:
+      16px 60px,
+      10px 145px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neige {
+    animation: none;
+  }
+}
+
+.contenu {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.75rem 0 1rem;
+}
+
+.texte {
+  min-width: 0;
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .contenu {
+    gap: 2rem;
+    padding-left: calc(4vw + 1rem);
+  }
+
+  .texte {
+    flex: none;
+  }
+}
+
+.titre {
+  margin: 0;
+  font-family: var(--font-display-face, "Cinzel"), Georgia, serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #fff4d6;
+  text-shadow:
+    0 0 16px rgb(255 190 90 / 0.5),
+    0 2px 6px rgb(0 0 0 / 0.7);
+}
+
+@media (min-width: 1024px) {
+  .titre {
+    font-size: 2rem;
+  }
+}
+
+.ligne {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #fff;
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 0.85),
+    0 0 10px rgb(0 0 0 / 0.5);
+}
+
+@media (min-width: 1024px) {
+  .ligne {
+    font-size: 1rem;
+  }
+}
+
+/* sous 1024 px, la date passe à la ligne et le tiret long disparaît */
+.tiret {
+  display: none;
+}
+
+.date {
+  display: block;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .tiret {
+    display: inline;
+  }
+
+  .date {
+    display: inline;
+  }
+}
+
+/* mobile : bouton compact, bas à droite, après le traîneau et sous la croix */
+.jouer {
+  align-self: flex-end;
+  margin-bottom: 0.75rem;
+  height: 2.25rem;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 1024px) {
+  .jouer {
+    align-self: center;
+    margin-bottom: 0;
+    height: 2.5rem;
+    padding: 0 1.5rem;
+    font-size: 0.95rem;
+  }
+}
+
+.fermer {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.8);
+  background: rgb(8 10 36 / 0.35);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.fermer:hover,
+.fermer:focus-visible {
+  background: rgb(8 10 36 / 0.65);
+  color: #fff;
+}
