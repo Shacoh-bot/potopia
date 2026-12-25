@@ -53,13 +53,17 @@ describe("bannière de Noël : cadrage du fond large", () => {
   const TRAINEAU = { haut: 82, bas: 145 };
 
   it.each([1024, 1280, 1440, 1920, 2560, 3840])("montre le traîneau entier à %i px", (largeur) => {
-    expect(clamp).not.toBeNull();
-    expect(position).not.toBeNull();
-    const [, min, vw, max] = clamp!.map(Number);
-    const hauteur = Math.min(max!, Math.max(min!, (largeur * vw!) / 100));
+    if (!clamp || !position) throw new Error("hauteur clamp() ou object-position introuvable");
+    const [min, vw, max, pourcent] = [clamp[1], clamp[2], clamp[3], position[1]].map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const hauteur = Math.min(max, Math.max(min, (largeur * vw) / 100));
     const echelle = largeur / 2400;
     const surplus = 300 * echelle - hauteur;
-    const haut = (surplus * Number(position![1])) / 100 / echelle;
+    const haut = (surplus * pourcent) / 100 / echelle;
     const bas = haut + hauteur / echelle;
     expect(haut).toBeLessThanOrEqual(TRAINEAU.haut);
     expect(bas).toBeGreaterThanOrEqual(TRAINEAU.bas);
