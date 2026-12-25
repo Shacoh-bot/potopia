@@ -115,10 +115,9 @@ export function TraineauGame({
   }, [start]);
 
   // images de l'illustrateur : chacune remplace ses formes simples dès qu'elle est chargée ;
-  // versions 2× seulement pour un canvas très large en pixels réels (largeur × devicePixelRatio)
+  // 1× d'abord, 2× chargée au dessin dès que la 1× serait agrandie (sprites.ts, `sharpen`)
   useEffect(() => {
-    const width = (canvasRef.current?.clientWidth ?? 0) * (globalThis.devicePixelRatio || 1);
-    scene.current.sprites = loadSprites(width);
+    scene.current.sprites = loadSprites();
   }, []);
 
   // boucle d'animation : 60 i/s, pas de temps plafonné (onglet en arrière-plan)

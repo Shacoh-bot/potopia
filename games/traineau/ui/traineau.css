@@ -1,7 +1,10 @@
 /*
- * HO! HO! HOP! : zone de jeu au rapport 2:1 (8:3 sur un écran peu haut), sans zoom ni sélection au
- * double tap (mobile). Sur téléphone, elle prend toute la largeur de l'écran (bord à bord). Le dessin
- * (ui/draw.ts) suit la hauteur affichée : le ciel s'agrandit, le sol et les sprites ne bougent pas.
+ * HO! HO! HOP! : zone de jeu au rapport 2:1 sur téléphone et tablette, 8:3 sur ordinateur (≥ 1024 px)
+ * ou sur un écran peu haut, sans zoom ni sélection au double tap (mobile). Sur grand écran, le 2:1
+ * était surtout du ciel : en 8:3, la vue reste de 24 m de large (même temps de réaction), le traîneau
+ * et les obstacles gardent leur taille et prennent une plus grande part de la zone. Sur téléphone,
+ * elle prend toute la largeur de l'écran (bord à bord). Le dessin (ui/draw.ts) suit la hauteur
+ * affichée : le ciel s'agrandit, le sol et les sprites ne bougent pas.
  */
 .traineau-canvas {
   display: block;
@@ -16,7 +19,7 @@
   background: #070b1f;
 }
 
-@media (max-height: 560px) {
+@media (min-width: 1024px), (max-height: 560px) {
   .traineau-canvas {
     aspect-ratio: 8 / 3;
   }

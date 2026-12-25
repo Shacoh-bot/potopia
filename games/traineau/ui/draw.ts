@@ -11,7 +11,7 @@ import {
   SPRITE_SUBJECT_W,
   VIEW_METERS,
 } from "./engine";
-import type { SpriteName, Sprites } from "./sprites";
+import { type SpriteName, type Sprites, sharpen } from "./sprites";
 
 /*
  * Dessin de HO! HO! HOP! sur un canvas 2D. Avec les images de l'illustrateur (`sprites.ts`) :
@@ -32,7 +32,8 @@ export type Scene = {
 /** Taille logique du canvas (px), mise à l'échelle de la largeur affichée. */
 const W = 960;
 /**
- * Hauteur logique : suit la forme du canvas à l'écran (CSS : 2:1, 8:3 sur un écran peu haut), entre
+ * Hauteur logique : suit la forme du canvas à l'écran (CSS : 2:1 sur téléphone et tablette, 8:3 sur
+ * ordinateur ou écran peu haut), entre
  * `H_MIN` et `H_MAX` ; le sol reste à 64 px du bas, le ciel prend la hauteur en plus.
  */
 const H_MIN = 330;
@@ -133,6 +134,7 @@ function sprite(
   w: number,
   h: number,
 ): void {
+  sharpen(img, h * scale);
   ctx.drawImage(crisp(img, h * scale), x, y, w, h);
 }
 
@@ -144,6 +146,7 @@ function tiled(
   bottom: number,
   height: number,
 ): void {
+  sharpen(img, height * scale);
   const w = (height * img.naturalWidth) / img.naturalHeight;
   // +1 px de recouvrement : pas de fine ligne entre deux copies
   for (let x = -fract(shift / w) * w; x < W; x += w) {
@@ -154,9 +157,10 @@ function tiled(
 function sky(ctx: CanvasRenderingContext2D, time: number, img?: HTMLImageElement): void {
   if (img) {
     // couvre le canvas, ancré en haut (lune et aurore visibles ; le bas passe sous le sol)
-    const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-    const w = img.naturalWidth * scale;
-    const h = img.naturalHeight * scale;
+    const cover = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const w = img.naturalWidth * cover;
+    const h = img.naturalHeight * cover;
+    sharpen(img, h * scale);
     ctx.drawImage(img, (W - w) / 2, 0, w, h);
     return;
   }
@@ -398,6 +402,7 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, s
     if (s.phase === "ready" && title) {
       const tw = 540;
       const th = (tw * title.naturalHeight) / title.naturalWidth;
+      sharpen(title, th * scale);
       ctx.drawImage(title, (W - tw) / 2, H / 2 - th + 10, tw, th);
     } else {
       ctx.font = "bold 34px system-ui, sans-serif";
