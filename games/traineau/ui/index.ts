@@ -1,0 +1,1 @@
+export { TraineauGame } from "./TraineauGame";

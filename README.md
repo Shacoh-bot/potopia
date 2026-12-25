@@ -143,6 +143,13 @@ plus), classement du jour, de la semaine et du mois. Voir
 [le module](games/douze/README.md). La migration additive `20261113190000_douze` crée le schéma
 du jeu (`pnpm db:deploy` en local).
 
+## HO! HO! HOP! (event de Noël)
+
+La tuile **HO! HO! HOP!** (du 25/12/2026 au 02/01/2027 inclus, heure de Paris) ouvre `/traineau` : un runner à un
+bouton, sauter les obstacles, score = distance. Pendant l'event, 1 booster à la 1re partie finie et
+1 de plus à 500 m (2 au plus). Voir [le module](games/traineau/README.md). La migration additive
+`20261225120000_traineau_event_noel` crée le schéma du jeu (`pnpm db:deploy` en local).
+
 ## Commandes
 
 | Commande                | Effet                                                                     |
@@ -191,6 +198,7 @@ games/
   douze/         DOUZE, douze épreuves par jour autour du 12
   goty/          GOTY Party : préparation, pronostics, cérémonie, archives et interface React/TV
   pose/          Pose JoJo, le pantin à mettre dans une pose célèbre, 3 poses par jour
+  traineau/      HO! HO! HOP!, le jeu de l'event de Noël 2026
   tcg/           jeu de cartes : vote du design (/cartes), cartes et effets (admin /admin/cartes),
                  boosters et Potodex des membres (/boosters, /potodex), en test pour les
                  admins (/admin/boosters, /admin/potodex, publication des sets)

@@ -34,6 +34,9 @@ async function createUser(discordId: string): Promise<string> {
 
 beforeEach(truncateTestDb);
 
+/** Hors de toute app d'event (tuile datée). */
+const AFTER_EVENT = new Date("2027-01-10T12:00:00Z");
+
 describe("registre des apps", () => {
   it("retire GOTY pour tous les rôles lorsque le module est désactivé", () => {
     try {
@@ -46,8 +49,16 @@ describe("registre des apps", () => {
       vi.unstubAllEnvs();
     }
   });
+  it("tuile d'event : visible du 25/12/2026 00:00 au 03/01/2027 00:00 (Paris) seulement", () => {
+    const shown = (iso: string) =>
+      getVisibleApps({ role: "member" }, new Date(iso)).some((a) => a.id === "traineau");
+    expect(shown("2026-12-24T22:59:59Z")).toBe(false);
+    expect(shown("2026-12-24T23:00:00Z")).toBe(true);
+    expect(shown("2027-01-02T22:59:59Z")).toBe(true);
+    expect(shown("2027-01-02T23:00:00Z")).toBe(false);
+  });
   it("getVisibleApps filtre par rôle", () => {
-    expect(getVisibleApps({ role: "member" }).map((a) => a.id)).toEqual([
+    expect(getVisibleApps({ role: "member" }, AFTER_EVENT).map((a) => a.id)).toEqual([
       "goty",
       "trois",
       "agents",
@@ -57,7 +68,7 @@ describe("registre des apps", () => {
       "ideas",
       "cards",
     ]);
-    expect(getVisibleApps({ role: "admin" }).map((a) => a.id)).toEqual([
+    expect(getVisibleApps({ role: "admin" }, AFTER_EVENT).map((a) => a.id)).toEqual([
       "goty",
       "trois",
       "agents",

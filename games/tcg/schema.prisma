@@ -318,6 +318,8 @@ enum TcgBoosterCreditKind {
   PURCHASE
   // Donné par un admin (page « Dons aux membres ») : hors limite d'achat ; `period` = id du don.
   ADMIN
+  // Gagné à un jeu d'event (HO! HO! HOP!) : `period` = id de l'event (noel-2026), `seq` 0 ou 1.
+  EVENT
 
   @@schema("tcg")
 }

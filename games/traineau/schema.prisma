@@ -1,0 +1,20 @@
+// Domaine traineau : HO! HO! HOP! (event de Noël 2026). `userId` référence core.users sans
+// relation. Modèles préfixés Traineau : les noms de modèles Prisma sont uniques entre tous les modules.
+
+/// Une partie : créée au départ par le serveur (heure de départ, graine des obstacles), finie une
+/// seule fois avec la distance parcourue (refusée si impossible dans le temps écoulé).
+model TraineauRun {
+  id         String    @id @default(uuid(7))
+  userId     String    @map("user_id")
+  /// Graine des obstacles (entier 32 bits), tirée par le serveur.
+  seed       Int
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+  /// Distance en mètres, posée à la fin.
+  distance   Int?
+
+  @@index([userId, distance])
+  @@index([distance])
+  @@map("runs")
+  @@schema("traineau")
+}

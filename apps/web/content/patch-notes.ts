@@ -65,6 +65,16 @@ export function latestPatchNote(notes: PatchNote[]): string {
 
 export const PATCH_NOTES = parsePatchNotes([
   {
+    date: "2026-12-25",
+    title: "Event de Noël : HO! HO! HOP!",
+    items: [
+      "Joyeux Noël ! Nouveau petit jeu « HO! HO! HOP! » (sa tuile est sur l'accueil) : le traîneau file tout seul, de plus en plus vite ; espace, clic ou tap pour sauter les cheminées, sapins et bonshommes de neige.",
+      "Jusqu'au 2 janvier inclus : 1 booster pour ta première partie finie, 1 de plus en atteignant 500 m (2 au plus).",
+      "Le jeu a sa musique de Noël, avec un bouton pour la couper (ton choix est retenu).",
+      "Les meilleurs scores des membres sont sur la page du jeu, qui reste ouverte après l'event (sans booster).",
+    ],
+  },
+  {
     date: "2026-12-22",
     title: "Tout désenchanter, Douze clics réparé, boosters sûrs et « NEW »",
     items: [
