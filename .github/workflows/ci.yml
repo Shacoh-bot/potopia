@@ -1,6 +1,8 @@
 # Intégration continue de main : à chaque pull request vers main (et à la fusion), le projet doit
 # installer, passer le format, le lint, le typecheck, le contrôle des frontières, les tests
 # (Postgres et stockage S3 réels) et le build du site (sans migration : VERCEL_ENV absent).
+# Les contrôles et les 3 groupes de tests tournent en parallèle (chaque groupe a sa base) ;
+# le job final « ci » (statut requis pour fusionner) n'est vert que si tous sont verts.
 name: CI
 
 on:
@@ -9,14 +11,74 @@ on:
   pull_request:
     branches: [main]
 
+# Un nouveau commit annule le passage en cours de la même PR ; chaque fusion sur main garde
+# son passage complet.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  ci:
+  controles:
+    name: Contrôles
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # Cache local de turbo gardé entre passages : lint, typecheck et build des paquets
+      # intacts sont rejoués depuis le cache (les tests ne passent pas par ce job).
+      - name: Cache turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-controles-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-controles-${{ runner.os }}-
+
+      - name: Installation
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Frontières entre modules
+        run: pnpm check:boundaries
+
+      - name: Build du site
+        run: pnpm build
+
+  tests:
+    name: Tests (${{ matrix.groupe }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - groupe: tcg
+            filtres: --filter=@app/tcg
+          - groupe: web + achievements
+            filtres: --filter=@app/web --filter=@app/achievements
+          # Défini par exclusion : un nouveau paquet tombe ici, jamais oublié.
+          - groupe: reste
+            filtres: --filter='!@app/tcg' --filter='!@app/web' --filter='!@app/achievements'
 
     services:
       # Base de test (les tests la vident) : même image que docker-compose.yml.
@@ -53,7 +115,6 @@ jobs:
       R2_ENDPOINT: http://localhost:9000
       R2_ACCESS_KEY_ID: localaccess
       R2_SECRET_ACCESS_KEY: localsecret
-      TURBO_TELEMETRY_DISABLED: 1
 
     steps:
       - uses: actions/checkout@v4
@@ -68,23 +129,23 @@ jobs:
       - name: Installation
         run: pnpm install --frozen-lockfile
 
-      - name: Format
-        run: pnpm format:check
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Frontières entre modules
-        run: pnpm check:boundaries
-
+      # Suite complète à chaque passage : aucun cache turbo pour les tests (--force).
       - name: Tests
-        run: pnpm test
+        run: pnpm exec turbo run test --concurrency=1 --force ${{ matrix.filtres }}
 
-      - name: Build du site
-        run: pnpm build
+  # Statut requis pour fusionner : vert seulement si les contrôles et les 3 groupes de tests
+  # sont verts (rouge si l'un échoue, est annulé ou sauté).
+  ci:
+    if: always()
+    needs: [controles, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tous les jobs sont verts
+        run: |
+          echo "controles=${{ needs.controles.result }} tests=${{ needs.tests.result }}"
+          test "${{ needs.controles.result }}" = success
+          test "${{ needs.tests.result }}" = success
 
   # Banc de rendu des cartes (filet de sécurité de la refonte) : Firefox et Chrome invisibles, dans
   # l'image Playwright dont viennent les captures de référence (mêmes polices, même rendu).
@@ -96,9 +157,6 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --ipc=host
-    env:
-      TURBO_TELEMETRY_DISABLED: 1
-
     steps:
       - uses: actions/checkout@v4
 
