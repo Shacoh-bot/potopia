@@ -22,11 +22,37 @@ export function migrateTestDb(): void {
   const url = getTestDatabaseUrl();
   assembleSchema();
   const prismaCli = createRequire(import.meta.url).resolve("prisma/build/index.js");
-  execFileSync(process.execPath, [prismaCli, "migrate", "deploy"], {
-    cwd: dbDir,
-    env: { ...process.env, DIRECT_URL: url },
-    stdio: "pipe",
-  });
+  try {
+    execFileSync(process.execPath, [prismaCli, "migrate", "deploy"], {
+      cwd: dbDir,
+      env: { ...process.env, DIRECT_URL: url },
+      stdio: "pipe",
+    });
+  } catch (error) {
+    // L'erreur brute d'execFileSync (tampons stdout/stderr) fait planter l'affichage de vitest
+    // (« code.charCodeAt is not a function ») : on la remplace par un message lisible.
+    throw new Error(migrateErrorMessage(url, error));
+  }
+}
+
+/** Message d'échec des migrations : base visée (sans mot de passe), cause, et comment démarrer la base. */
+export function migrateErrorMessage(url: string, error: unknown): string {
+  const target = new URL(url);
+  target.password = "";
+  target.username = "";
+  const output = (error as { stderr?: unknown; stdout?: unknown } | null) ?? {};
+  const detail = [output.stderr, output.stdout]
+    .map((part) => (part == null ? "" : String(part).trim()))
+    .filter(Boolean)
+    .join("\n")
+    .split("\n")
+    .slice(-8)
+    .join("\n");
+  return [
+    `Migrations de la base de test impossibles sur ${target.host}${target.pathname}.`,
+    "La base est-elle démarrée ? `pnpm db:up` (docker compose), ou une base isolée : voir README, « Tests ».",
+    detail || (error instanceof Error ? error.message : String(error)),
+  ].join("\n");
 }
 
 /** Vide toutes les tables des schémas de domaine (tout sauf `public`, où vit l'historique des migrations). */
